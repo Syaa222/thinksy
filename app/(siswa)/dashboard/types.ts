@@ -29,7 +29,7 @@ export interface AgendaAkademikItem {
   id: string;
   judul: string;
   deskripsi?: string | null;
-  kategori: "ulangan" | "ujian" | "tugas" | "agenda" | "bab_coming_soon" | "kbm";
+  kategori: string;
   tanggal: string; // YYYY-MM-DD
   jam_mulai?: string | null;
   jam_selesai?: string | null;
@@ -92,6 +92,14 @@ export interface ScheduleItem {
   day: string;
   time: string;
   room: string;
+  kelas_id?: string;
+  nama_kelas?: string;
+  jam_mulai?: string;
+  jam_selesai?: string;
+  tahun_ajaran?: string;
+  periode_mulai?: string;
+  periode_selesai?: string;
+  is_active?: boolean;
 }
 
 export interface DailyMission {

@@ -1,1 +1,24 @@
-{}
+{
+  "5bcc80aa-36a6-41ce-ad74-c0c73cadb113": [
+    {
+      "classId": "class-basis-data-1470",
+      "kode_kelas": "basisdata",
+      "joinedAt": "2026-12-21T13:10:21.957Z",
+      "snapshot": {
+        "id": "class-basis-data-1470",
+        "nama_kelas": "Basis Data",
+        "nama_guru": "Cecep Rabowo",
+        "foto_guru": "/images/foto-guru.jpg",
+        "mata_pelajaran": "Basis Data",
+        "ruang": "RPL",
+        "kode_kelas": "basisdata",
+        "banner_color": "#2563EB",
+        "banner_pattern": "tech",
+        "bgGradient": "from-blue-600 via-indigo-600 to-slate-950",
+        "bannerType": "illustration",
+        "bannerPhotoUrl": "",
+        "description": "Mata pelajaran aktif berbasis AI Sokratik untuk materi Basis Data."
+      }
+    }
+  ]
+}

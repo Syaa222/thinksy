@@ -12,7 +12,7 @@ export interface TargetedAgendaRecord {
   id: string;
   judul: string;
   deskripsi?: string | null;
-  kategori: "kbm" | "tugas" | "ujian" | "ulangan" | "agenda" | "bab_coming_soon";
+  kategori: string;
   tanggal: string; // YYYY-MM-DD
   jam_mulai?: string | null;
   jam_selesai?: string | null;

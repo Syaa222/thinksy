@@ -1,4 +1,26 @@
 {
-  "agendas": [],
+  "agendas": [
+    {
+      "id": "8a725fad-2d99-47d6-9454-fa3e5df77c96",
+      "judul": "Jumat bersih",
+      "deskripsi": "Terlambat dendan Rp. 50.000",
+      "kategori": "Kebersihan",
+      "tanggal": "2026-12-25",
+      "jam_mulai": "06:00 - 06:30 WIB",
+      "jam_selesai": "09:00:00",
+      "jam": "06:00 - 06:30 WIB",
+      "lokasi": "Aula Sekolah",
+      "sekolah_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "target_type": "all",
+      "target_class_ids": [],
+      "target_class_names": [],
+      "target_kelas_ids": [],
+      "target_kelas_names": [],
+      "target_student_ids": [],
+      "target_student_names": [],
+      "created_by": "e7ce652c-7c1f-466d-8235-24e56c5bc146",
+      "updated_at": "2026-12-21T13:21:47.086Z"
+    }
+  ],
   "deletedIds": []
 }

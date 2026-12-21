@@ -8,7 +8,9 @@ import StudentDashboardClient from "./StudentDashboardClient";
 import { normalizeMapel } from "@/lib/mapel";
 import { getStudentJoinedClassesFromDb } from "@/lib/guru-mapel-db";
 import { filterAgendasForStudent, mergeDbAndStoredAgendas } from "@/lib/academic-agendas";
-import { StudentDashboardProps, SekolahData, PeerStudent, ClassroomCardItem, deduplicateClasses } from "./types";
+import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
+import { normalizeKbmDay } from "@/lib/jadwal-projection";
+import { StudentDashboardProps, SekolahData, PeerStudent, ClassroomCardItem, ScheduleItem, deduplicateClasses } from "./types";
 
 export default async function SiswaDashboardPage() {
   const supabase = await createClient();
@@ -354,27 +356,61 @@ export default async function SiswaDashboardPage() {
     };
   }
 
-  // 2. Fetch Jadwal Kelas Pelajaran Mingguan
-  let schedules = [
-    { id: "s1", subject: "Matematika", teacher: "Ibu Siti Rahmawati, M.Pd.", day: "Senin", time: "08:00 - 09:30 WIB", room: "Ruang RPL" },
-    { id: "s2", subject: "Bahasa Inggris", teacher: "Budi Santoso, S.Pd.", day: "Rabu", time: "10:00 - 11:30 WIB", room: "Ruang TKR" },
-    { id: "s3", subject: "Bahasa Indonesia", teacher: "Dra. Nurul Hidayah", day: "Jumat", time: "08:00 - 09:30 WIB", room: "Lab Bahasa" },
-  ];
+  // 2. Fetch Jadwal Mapel Tatap Muka (KBM Senin-Jumat) resmi dari Admin Sekolah khusus untuk kelas/jurusan siswa ini
+  let schedules: ScheduleItem[] = [];
+  if (userProfile.kelas_id) {
+    try {
+      await ensureJadwalAndPresensiSchema();
+      const pool = getDbPool();
+      const { rows: jadwalRows } = await pool.query(
+        `SELECT
+           jk.id,
+           jk.kelas_id,
+           k.nama_kelas,
+           jk.mata_pelajaran,
+           COALESCE(NULLIF(TRIM(p.nama_lengkap), ''), jk.nama_guru) AS nama_guru,
+           jk.hari,
+           to_char(jk.jam_mulai, 'HH24:MI') AS jam_mulai,
+           to_char(jk.jam_selesai, 'HH24:MI') AS jam_selesai,
+           jk.ruangan,
+           COALESCE(jk.tahun_ajaran, '2026/2027') AS tahun_ajaran,
+           COALESCE(jk.periode_mulai::text, '2026-07-01') AS periode_mulai,
+           COALESCE(jk.periode_selesai::text, '2027-06-30') AS periode_selesai,
+           COALESCE(jk.is_active, true) AS is_active
+         FROM public.jadwal_kelas jk
+         LEFT JOIN public.kelas k ON k.id = jk.kelas_id
+         LEFT JOIN public.profil p ON p.id = jk.guru_id
+         WHERE jk.kelas_id = $1::uuid
+           AND COALESCE(jk.is_active, true) = true
+         ORDER BY
+           array_position(ARRAY['senin','selasa','rabu','kamis','jumat'], LOWER(TRIM(jk.hari))),
+           jk.jam_mulai ASC`,
+        [userProfile.kelas_id]
+      );
 
-  const { data: dbSchedules } = await supabase
-    .from("jadwal_kelas")
-    .select("*")
-    .order("urutan", { ascending: true });
-
-  if (dbSchedules && dbSchedules.length > 0) {
-    schedules = dbSchedules.map((s) => ({
-      id: s.id,
-      subject: s.mata_pelajaran,
-      teacher: s.nama_guru,
-      day: s.hari,
-      time: `${s.jam_mulai.substring(0, 5)} - ${s.jam_selesai.substring(0, 5)} WIB`,
-      room: s.ruangan,
-    }));
+      schedules = jadwalRows
+        .filter((s: any) => Boolean(normalizeKbmDay(s.hari)))
+        .map((s: any) => ({
+          id: String(s.id),
+          subject: String(s.mata_pelajaran),
+          teacher: String(s.nama_guru || "Guru Pengajar"),
+          day: normalizeKbmDay(s.hari) || "Senin",
+          jam_mulai: String(s.jam_mulai || "07:30"),
+          jam_selesai: String(s.jam_selesai || "09:00"),
+          time: `${String(s.jam_mulai || "07:30")} - ${String(
+            s.jam_selesai || "09:00"
+          )} WIB`,
+          room: String(s.ruangan || `Ruang ${userProfile.nama_kelas || "Kelas"}`),
+          kelas_id: String(s.kelas_id),
+          nama_kelas: String(s.nama_kelas || userProfile.nama_kelas || "Kelas"),
+          tahun_ajaran: String(s.tahun_ajaran || "2026/2027"),
+          periode_mulai: String(s.periode_mulai || "2026-07-01").slice(0, 10),
+          periode_selesai: String(s.periode_selesai || "2027-06-30").slice(0, 10),
+          is_active: Boolean(s.is_active),
+        }));
+    } catch (jadwalErr) {
+      console.warn("[STUDENT DASHBOARD JADWAL QUERY WARNING]", jadwalErr);
+    }
   }
 
   // 3. Fetch List of Chapters (Bab) with Semester and Compute Real Progress

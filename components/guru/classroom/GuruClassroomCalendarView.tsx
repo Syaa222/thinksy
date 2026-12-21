@@ -15,8 +15,16 @@ import {
   Layers,
   Trash2,
   RefreshCw,
+  Lock,
+  MapPin,
+  UserCheck,
 } from "lucide-react";
 import { FormattedNotesView } from "@/components/ui/FormattedNotesView";
+import {
+  KbmScheduleRecord,
+  ProjectedKbmCalendarEvent,
+  projectKbmSchedulesToDates,
+} from "@/lib/jadwal-projection";
 import {
   AcademicAgendaItem,
   ScheduleAgendaDefaults,
@@ -71,8 +79,11 @@ export default function GuruClassroomCalendarView({
   const [currentMonth, setCurrentMonth] = useState<number>(() => nowDate.getMonth());
   const [selectedDateStr, setSelectedDateStr] = useState<string>(() => todayStr);
 
-  // Daftar agenda murni dari server (tanpa data dummy hardcoded)
+  // Daftar agenda murni dari server + jadwal KBM resmi dari Admin Sekolah (Read-only)
   const [agendas, setAgendas] = useState<AcademicAgendaItem[]>([]);
+  const [kbmSchedules, setKbmSchedules] = useState<KbmScheduleRecord[]>([]);
+  const [selectedReadOnlyKbm, setSelectedReadOnlyKbm] =
+    useState<ProjectedKbmCalendarEvent | null>(null);
   const [isLoadingAgendas, setIsLoadingAgendas] = useState<boolean>(true);
 
   const [availableClasses, setAvailableClasses] = useState<TargetClassOption[]>(() =>
@@ -141,6 +152,10 @@ export default function GuruClassroomCalendarView({
               : [],
           }));
           setAgendas(mappedServer);
+        }
+
+        if (Array.isArray(data.kbmSchedules)) {
+          setKbmSchedules(data.kbmSchedules);
         }
 
         if (Array.isArray(data.availableClasses)) {
@@ -264,12 +279,24 @@ export default function GuruClassroomCalendarView({
     } catch {}
   };
 
-  // Build Month Days Matrix (Senin s/d Minggu)
+  // Build Month Days Matrix (Senin s/d Minggu) + Proyeksi Jadwal KBM Admin (Senin-Jumat Read-Only)
   const calendarGrid = useMemo(() => {
     const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
     const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
     const startOffset = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
     const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+
+    const monthIsoDates: string[] = [];
+    for (let d = 1; d <= totalDays; d++) {
+      const monthStr = String(currentMonth + 1).padStart(2, "0");
+      const dayStr = String(d).padStart(2, "0");
+      monthIsoDates.push(`${currentYear}-${monthStr}-${dayStr}`);
+    }
+    if (selectedDateStr && !monthIsoDates.includes(selectedDateStr)) {
+      monthIsoDates.push(selectedDateStr);
+    }
+
+    const kbmByDate = projectKbmSchedulesToDates(kbmSchedules, monthIsoDates);
 
     const days = [];
 
@@ -279,6 +306,7 @@ export default function GuruClassroomCalendarView({
         isCurrentMonth: false,
         isoDate: "",
         agendas: [] as AcademicAgendaItem[],
+        kbmEvents: [] as ProjectedKbmCalendarEvent[],
       });
     }
 
@@ -292,6 +320,7 @@ export default function GuruClassroomCalendarView({
         isCurrentMonth: true,
         isoDate,
         agendas: agendas.filter((a) => a.tanggal === isoDate),
+        kbmEvents: kbmByDate.get(isoDate) || [],
         isToday: isoDate === todayStr,
       });
     }
@@ -304,12 +333,20 @@ export default function GuruClassroomCalendarView({
           isCurrentMonth: false,
           isoDate: "",
           agendas: [] as AcademicAgendaItem[],
+          kbmEvents: [] as ProjectedKbmCalendarEvent[],
         });
       }
     }
 
     return days;
-  }, [currentYear, currentMonth, agendas, todayStr]);
+  }, [currentYear, currentMonth, agendas, kbmSchedules, selectedDateStr, todayStr]);
+
+  const selectedDateKbmEvents = useMemo(() => {
+    if (!selectedDateStr) return [];
+    return projectKbmSchedulesToDates(kbmSchedules, [selectedDateStr]).get(
+      selectedDateStr
+    ) || [];
+  }, [kbmSchedules, selectedDateStr]);
 
   const selectedDateAgendas = useMemo(
     () => agendas.filter((a) => a.tanggal === selectedDateStr),
@@ -355,7 +392,7 @@ export default function GuruClassroomCalendarView({
               Kalender Akademik
             </h1>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Klik tanggal untuk menambah jadwal, pilih agenda untuk mengubah atau menghapus, dan tentukan target kelas atau ID siswa.
+              Jadwal mapel KBM (Senin–Jumat) dikelola oleh Admin Sekolah (hanya lihat detail). Anda tetap bebas menjadwalkan event, tugas, atau agenda khusus siswa di hari Senin–Minggu.
             </p>
           </div>
         </div>
@@ -484,17 +521,18 @@ export default function GuruClassroomCalendarView({
             }
 
             const isSelected = selectedDateStr === cell.isoDate;
+            const totalCellItems = cell.kbmEvents.length + cell.agendas.length;
 
             return (
               <div
                 key={cell.isoDate}
-                onClick={() => handleOpenCreateModal(cell.isoDate)}
+                onClick={() => setSelectedDateStr(cell.isoDate)}
                 className={`min-h-[75px] sm:min-h-[95px] p-2 sm:p-2.5 transition-all cursor-pointer relative flex flex-col justify-between group ${
                   isSelected
                     ? "bg-blue-50/70 ring-2 ring-inset ring-[#0B57D0]"
                     : "hover:bg-slate-50 hover:shadow-2xs"
                 }`}
-                title={`Klik tanggal ${cell.dayNum} untuk membuat jadwal`}
+                title={`Klik tanggal ${cell.dayNum} untuk melihat rincian atau menambah event`}
               >
                 <div className="flex items-center justify-between">
                   <span
@@ -509,32 +547,59 @@ export default function GuruClassroomCalendarView({
                     {cell.dayNum}
                   </span>
 
-                  <span className="opacity-0 group-hover:opacity-100 transition text-[10px] text-slate-600 font-semibold bg-slate-100 px-1.5 py-0.5 rounded-md">
-                    + Jadwal
-                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenCreateModal(cell.isoDate);
+                    }}
+                    className="opacity-0 group-hover:opacity-100 transition text-[10px] text-slate-700 hover:bg-blue-600 hover:text-white font-semibold bg-slate-100 px-1.5 py-0.5 rounded-md cursor-pointer"
+                  >
+                    + Event
+                  </button>
                 </div>
 
                 <div className="space-y-1 mt-1 overflow-hidden">
-                  {cell.agendas.slice(0, 2).map((a) => (
+                  {cell.kbmEvents.slice(0, 2).map((kbm) => (
                     <div
-                      key={a.id}
-                      onClick={(e) => handleOpenEditModal(a, e)}
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md truncate cursor-pointer transition shadow-3xs ${
-                        a.kategori === "kbm"
-                          ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
-                          : a.kategori === "tugas"
-                          ? "bg-amber-100 text-amber-900 hover:bg-amber-200"
-                          : "bg-indigo-100 text-indigo-900 hover:bg-indigo-200"
-                      }`}
-                      title={`${a.judul} (${a.jam})`}
+                      key={kbm.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedDateStr(cell.isoDate);
+                        setSelectedReadOnlyKbm(kbm);
+                      }}
+                      className="text-[10px] font-bold px-1.5 py-0.5 rounded-md truncate cursor-pointer transition bg-sky-100 text-sky-900 border border-sky-200 hover:bg-sky-200/80 flex items-center gap-1"
+                      title={`[KBM Resmi] ${kbm.mata_pelajaran} • Kelas ${kbm.nama_kelas} (${kbm.jam})`}
                     >
-                      {a.judul}
+                      <Lock className="w-2.5 h-2.5 shrink-0 text-sky-700" />
+                      <span className="truncate">
+                        {kbm.jam_mulai} {kbm.mata_pelajaran} ({kbm.nama_kelas})
+                      </span>
                     </div>
                   ))}
 
-                  {cell.agendas.length > 2 && (
+                  {cell.agendas
+                    .slice(0, Math.max(0, 2 - cell.kbmEvents.length))
+                    .map((a) => (
+                      <div
+                        key={a.id}
+                        onClick={(e) => handleOpenEditModal(a, e)}
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md truncate cursor-pointer transition shadow-3xs ${
+                          a.kategori === "kbm"
+                            ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
+                            : a.kategori === "tugas"
+                            ? "bg-amber-100 text-amber-900 hover:bg-amber-200"
+                            : "bg-indigo-100 text-indigo-900 hover:bg-indigo-200"
+                        }`}
+                        title={`${a.judul} (${a.jam})`}
+                      >
+                        {a.judul}
+                      </div>
+                    ))}
+
+                  {totalCellItems > 2 && (
                     <div className="text-[9px] font-bold text-slate-400 pl-1">
-                      +{cell.agendas.length - 2} jadwal lainnya
+                      +{totalCellItems - 2} jadwal lainnya
                     </div>
                   )}
                 </div>
@@ -552,9 +617,9 @@ export default function GuruClassroomCalendarView({
               Agenda {formatIndonesianDate(selectedDateStr)}
             </h3>
             <p className="text-xs text-slate-500 font-medium">
-              {selectedDateAgendas.length > 0
-                ? `${selectedDateAgendas.length} kegiatan terjadwal di tanggal ini`
-                : "Belum ada agenda pada tanggal ini. Klik tanggal kalender atau tombol di samping untuk menambahkan."}
+              {selectedDateKbmEvents.length + selectedDateAgendas.length > 0
+                ? `${selectedDateKbmEvents.length} jadwal mapel KBM & ${selectedDateAgendas.length} event kegiatan pada tanggal ini`
+                : "Belum ada agenda pada tanggal ini. Klik tombol di samping untuk menambahkan event baru."}
             </p>
           </div>
 
@@ -564,9 +629,55 @@ export default function GuruClassroomCalendarView({
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 text-xs font-bold transition cursor-pointer self-start sm:self-center"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Jadwalkan di Tanggal Ini</span>
+            <span>+ Event di Tanggal Ini</span>
           </button>
         </div>
+
+        {/* READ-ONLY KBM LIST FROM ADMIN SEKOLAH */}
+        {selectedDateKbmEvents.length > 0 && (
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-extrabold text-sky-800 uppercase tracking-wider flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-sky-600" />
+                <span>Jadwal Mapel Resmi Sekolah (Hanya Lihat Detail)</span>
+              </span>
+            </div>
+            {selectedDateKbmEvents.map((kbm) => (
+              <div
+                key={kbm.id}
+                onClick={() => setSelectedReadOnlyKbm(kbm)}
+                className="p-4 rounded-2xl border border-sky-200 bg-sky-50/70 hover:bg-sky-50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+                    <BookOpen className="w-4 h-4" />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-slate-900 text-sm">
+                        {kbm.mata_pelajaran}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-600 text-white">
+                        Kelas {kbm.nama_kelas}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-600 border border-slate-200 inline-flex items-center gap-1">
+                        <Lock className="w-2.5 h-2.5" />
+                        <span>Dikelola Admin Sekolah</span>
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-600 font-medium">
+                      {kbm.jam} • {kbm.lokasi} • Pengajar: {kbm.nama_guru}
+                    </div>
+                  </div>
+                </div>
+
+                <span className="px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-xs font-bold text-sky-800 self-end sm:self-center shrink-0">
+                  Lihat Detail
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {selectedDateAgendas.length > 0 ? (
           <div className="space-y-2.5">
@@ -689,6 +800,97 @@ export default function GuruClassroomCalendarView({
           </div>
         )}
       </div>
+
+      {/* MODAL DETAIL JADWAL KBM RESMI (READ-ONLY BAGI GURU) */}
+      {selectedReadOnlyKbm && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setSelectedReadOnlyKbm(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                  <BookOpen className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-600 text-white">
+                    Tatap Muka / KBM
+                  </span>
+                  <h3 className="text-base font-black text-slate-900 mt-1">
+                    {selectedReadOnlyKbm.mata_pelajaran}
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedReadOnlyKbm(null)}
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-medium">Kelas / Jurusan</span>
+                <span className="font-extrabold text-slate-900">
+                  Kelas {selectedReadOnlyKbm.nama_kelas}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-medium">Tanggal & Waktu</span>
+                <span className="font-bold text-slate-800">
+                  {formatIndonesianDate(selectedReadOnlyKbm.tanggal)} •{" "}
+                  {selectedReadOnlyKbm.jam}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-medium">Guru Pengajar</span>
+                <span className="font-bold text-slate-800 inline-flex items-center gap-1">
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>{selectedReadOnlyKbm.nama_guru}</span>
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-medium">Ruangan</span>
+                <span className="font-bold text-slate-800 inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-sky-600" />
+                  <span>{selectedReadOnlyKbm.lokasi}</span>
+                </span>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-slate-200/80">
+                <span className="text-slate-500 font-medium">Periode Aktif</span>
+                <span className="font-semibold text-slate-700">
+                  T.A. {selectedReadOnlyKbm.tahun_ajaran} (
+                  {selectedReadOnlyKbm.periode_mulai} s/d{" "}
+                  {selectedReadOnlyKbm.periode_selesai})
+                </span>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium flex items-start gap-2.5">
+              <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                Jadwal mapel Senin–Jumat dikelola terpusat oleh{" "}
+                <strong>Admin Sekolah</strong>. Hubungi Admin Sekolah apabila
+                terdapat perubahan jam atau pergantian jadwal mengajar.
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSelectedReadOnlyKbm(null)}
+              className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+            >
+              Tutup Detail
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* REUSABLE SIMPLE NEUTRAL MODAL FOR CREATE / UPDATE */}
       <ScheduleAgendaFormModal

@@ -2463,6 +2463,7 @@ export default function StudentDashboardClient({
         <ClassroomCalendarView
           calendarWeeks={calendarWeeks}
           agendasData={agendasState}
+          schedulesData={schedulesData}
           examsData={visibleExams}
           chapters={chapters}
           enrolledClasses={effectiveEnrolledClasses}
@@ -2630,6 +2631,7 @@ export default function StudentDashboardClient({
             <ClassroomCalendarView
               calendarWeeks={calendarWeeks}
               agendasData={agendasState}
+              schedulesData={schedulesData}
               examsData={visibleExams}
               chapters={chapters}
               enrolledClasses={enrolledClasses}

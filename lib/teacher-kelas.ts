@@ -2,13 +2,23 @@ import fs from "fs";
 import path from "path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getDbPool } from "@/lib/db";
-import { getWIBDayName } from "@/lib/streak";
+import { getWIBDateString, getWIBDayName } from "@/lib/streak";
+import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
+import { KBM_DAYS } from "@/lib/jadwal-projection";
 
 export type TeacherKelasAccessReason =
   | "wali_kelas"
   | "jadwal_hari_ini"
-  | "penugasan_admin"
+  | "wali_dan_jadwal_hari_ini"
   | "admin_sekolah";
+
+export interface TeacherTodayScheduleSlot {
+  mata_pelajaran: string;
+  jam_mulai: string;
+  jam_selesai: string;
+  ruangan: string;
+  tahun_ajaran?: string;
+}
 
 export interface TeacherKelasItem {
   id: string;
@@ -16,6 +26,7 @@ export interface TeacherKelasItem {
   sekolah_id: string | null;
   accessReason?: TeacherKelasAccessReason;
   todayDayName?: string;
+  todaySchedules?: TeacherTodayScheduleSlot[];
 }
 
 const ASSIGNMENTS_FILE = path.join(
@@ -46,12 +57,13 @@ export function writeTeacherAssignmentsMap(map: Record<string, string[]>) {
 }
 
 /**
- * Mengambil daftar jurusan/rombel (TKR, TSM, DPIB, RPL, ANIMASI, PBS) yang boleh diakses oleh guru pada hari ini:
- * 1. Admin sekolah -> semua jurusan.
- * 2. Wali kelas (`kelas.wali_kelas_id === teacherId`) -> selalu punya akses ke jurusan perwaliannya.
- * 3. Guru mapel yang memiliki jadwal pada hari ini (WIB) di tabel `jadwal_kelas` untuk jurusan tersebut.
- * 4. Fallback transisi: jika suatu jurusan BELUM memiliki jadwal sama sekali di `jadwal_kelas`,
- *    gunakan pemetaan pengampu di `data/guru_kelas_assignments.json`.
+ * Mengambil daftar kelas/jurusan (TKR, TSM, DPIB, RPL, ANIMASI, PBS) yang berhak
+ * dilihat dan diupdate status presensinya oleh guru pada hari ini (WIB):
+ * 1. Admin Sekolah -> semua kelas.
+ * 2. Wali Kelas (`kelas.wali_kelas_id === teacherId`) -> selalu berhak mengakses kelas perwaliannya.
+ * 3. Guru Mapel yang memiliki jadwal mengajar AKTIF pada hari ini (Senin-Jumat WIB)
+ *    di dalam rentang tanggal Periode Tahun Ajaran (`periode_mulai` s/d `periode_selesai`)
+ *    pada tabel `public.jadwal_kelas`.
  */
 export async function getTeacherAssignedKelas(
   adminDb: SupabaseClient,
@@ -60,8 +72,14 @@ export async function getTeacherAssignedKelas(
 ): Promise<TeacherKelasItem[]> {
   if (!teacherId) return [];
 
+  await ensureJadwalAndPresensiSchema();
+
+  const todayWIB = getWIBDateString(options?.date);
   const todayDayName = getWIBDayName(options?.date);
   const todayNorm = todayDayName.toLowerCase().trim();
+  const isKbmWeekday = (KBM_DAYS as readonly string[]).some(
+    (d) => d.toLowerCase() === todayNorm
+  );
 
   let allKelas: Array<{
     id: string;
@@ -107,80 +125,87 @@ export async function getTeacherAssignedKelas(
       sekolah_id: k.sekolah_id,
       accessReason: "admin_sekolah" as const,
       todayDayName,
+      todaySchedules: [],
     }));
   }
 
-  // Ambil jadwal pelajaran dari public.jadwal_kelas untuk menentukan kelas yang diajar hari ini
-  const classesWithAnySchedule = new Set<string>();
-  const classesScheduledTodayForTeacher = new Set<string>();
-  try {
-    const pool = getDbPool();
-    const { rows: jadwalRows } = await pool.query(
-      `SELECT kelas_id, guru_id, LOWER(TRIM(hari)) AS hari_norm
-       FROM public.jadwal_kelas`
-    );
-    for (const row of jadwalRows) {
-      if (!row.kelas_id) continue;
-      const kId = String(row.kelas_id);
-      classesWithAnySchedule.add(kId);
-      if (
-        row.guru_id &&
-        String(row.guru_id) === teacherId &&
-        String(row.hari_norm || "") === todayNorm
-      ) {
-        classesScheduledTodayForTeacher.add(kId);
-      }
-    }
-  } catch (err) {
-    console.warn("[TEACHER KELAS] jadwal_kelas query skipped:", err);
-  }
+  const todaySchedulesByKelas = new Map<string, TeacherTodayScheduleSlot[]>();
+  if (isKbmWeekday) {
+    try {
+      const pool = getDbPool();
+      const { rows: jadwalRows } = await pool.query(
+        `SELECT
+           kelas_id,
+           mata_pelajaran,
+           to_char(jam_mulai, 'HH24:MI') AS jam_mulai,
+           to_char(jam_selesai, 'HH24:MI') AS jam_selesai,
+           ruangan,
+           tahun_ajaran
+         FROM public.jadwal_kelas
+         WHERE guru_id = $1::uuid
+           AND COALESCE(is_active, true) = true
+           AND LOWER(TRIM(hari)) = $2
+           AND $3::date BETWEEN COALESCE(periode_mulai, '2000-01-01'::date)
+                            AND COALESCE(periode_selesai, '2099-12-31'::date)
+         ORDER BY jam_mulai ASC`,
+        [teacherId, todayNorm, todayWIB]
+      );
 
-  const assignmentsMap = readTeacherAssignmentsMap();
-  const explicitTargets = new Set(
-    (assignmentsMap[teacherId] || []).map((val) => String(val).trim().toLowerCase())
-  );
+      for (const row of jadwalRows) {
+        if (!row.kelas_id) continue;
+        const kId = String(row.kelas_id);
+        const list = todaySchedulesByKelas.get(kId) || [];
+        list.push({
+          mata_pelajaran: String(row.mata_pelajaran || "Mapel"),
+          jam_mulai: String(row.jam_mulai || "07:30"),
+          jam_selesai: String(row.jam_selesai || "09:00"),
+          ruangan: String(row.ruangan || "Ruang Kelas"),
+          tahun_ajaran: row.tahun_ajaran ? String(row.tahun_ajaran) : undefined,
+        });
+        todaySchedulesByKelas.set(kId, list);
+      }
+    } catch (err) {
+      console.warn("[TEACHER KELAS] jadwal_kelas query skipped:", err);
+    }
+  }
 
   const allowed: TeacherKelasItem[] = [];
   for (const k of allKelas) {
-    if (k.wali_kelas_id && k.wali_kelas_id === teacherId) {
+    const isWali = Boolean(k.wali_kelas_id && k.wali_kelas_id === teacherId);
+    const todaySlots = todaySchedulesByKelas.get(k.id) || [];
+    const hasTodaySchedule = todaySlots.length > 0;
+
+    if (isWali && hasTodaySchedule) {
+      allowed.push({
+        id: k.id,
+        nama_kelas: k.nama_kelas,
+        sekolah_id: k.sekolah_id,
+        accessReason: "wali_dan_jadwal_hari_ini",
+        todayDayName,
+        todaySchedules: todaySlots,
+      });
+    } else if (isWali) {
       allowed.push({
         id: k.id,
         nama_kelas: k.nama_kelas,
         sekolah_id: k.sekolah_id,
         accessReason: "wali_kelas",
         todayDayName,
+        todaySchedules: [],
       });
-      continue;
-    }
-
-    if (classesScheduledTodayForTeacher.has(k.id)) {
+    } else if (hasTodaySchedule) {
       allowed.push({
         id: k.id,
         nama_kelas: k.nama_kelas,
         sekolah_id: k.sekolah_id,
         accessReason: "jadwal_hari_ini",
         todayDayName,
+        todaySchedules: todaySlots,
       });
-      continue;
-    }
-
-    // Jika kelas ini belum memiliki jadwal di jadwal_kelas, fallback ke penugasan Admin
-    if (!classesWithAnySchedule.has(k.id)) {
-      const idMatch = explicitTargets.has(k.id.toLowerCase());
-      const nameMatch = explicitTargets.has(k.nama_kelas.toLowerCase());
-      if (idMatch || nameMatch) {
-        allowed.push({
-          id: k.id,
-          nama_kelas: k.nama_kelas,
-          sekolah_id: k.sekolah_id,
-          accessReason: "penugasan_admin",
-          todayDayName,
-        });
-      }
     }
   }
 
-  return allowed.sort((a, b) => a.nama_kelas.localeCompare(b.nama_kelas, "id"));
+  return allowed;
 }
 
 export function setTeacherAssignedKelasNames(

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { ADMIN_ROLES, requireApiAuth } from "@/lib/auth/server-guard";
 import { getWIBDateString, getWIBDayName } from "@/lib/streak";
+import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
 import {
   filterAgendasExcludingInactiveClasses,
   mergeDbAndStoredAgendas,
@@ -33,6 +34,8 @@ export async function GET() {
   try {
     const auth = await requireApiAuth(ADMIN_ROLES);
     if (auth.response) return auth.response;
+
+    await ensureJadwalAndPresensiSchema();
 
     const pool = getDbPool();
     const todayWIB = getWIBDateString();
@@ -85,9 +88,11 @@ export async function GET() {
       pool.query(
         `SELECT kelas_id, COUNT(*)::int AS total
          FROM public.jadwal_kelas
-         WHERE LOWER(TRIM(hari)) = LOWER(TRIM($1))
+         WHERE COALESCE(is_active, true) = true
+           AND LOWER(TRIM(hari)) = LOWER(TRIM($1))
+           AND $2::date BETWEEN COALESCE(periode_mulai, '2000-01-01'::date) AND COALESCE(periode_selesai, '2099-12-31'::date)
          GROUP BY kelas_id`,
-        [todayDayName]
+        [todayDayName, todayWIB]
       ),
       pool
         .query(

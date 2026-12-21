@@ -4,6 +4,7 @@ import { getDbPool } from "@/lib/db";
 import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 import { getTeacherAssignedKelas } from "@/lib/teacher-kelas";
 import { getWIBDateString, getWIBDayName } from "@/lib/streak";
+import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
 
 type UiPresensiStatus = "hadir" | "izin" | "sakit" | "alpha" | "belum_absen";
 
@@ -122,32 +123,28 @@ export async function GET(request: Request) {
     const studentIds = students.map((s: any) => s.id);
 
     // 3. Ambil catatan presensi HARI INI (WIB) untuk siswa di kelas terpilih
+    await ensureJadwalAndPresensiSchema();
     const presensiMap = new Map<string, any>();
     if (studentIds.length > 0) {
-      const { data: presensiToday, error: presErr } = await adminDb
-        .from("presensi")
-        .select("id, siswa_id, tanggal, waktu_masuk, status")
-        .eq("tanggal", todayWIB)
-        .in("siswa_id", studentIds);
-
-      if (presErr) {
-        return NextResponse.json(
-          { error: "Gagal memuat data presensi hari ini: " + presErr.message },
-          { status: 500 }
-        );
-      }
+      const pool = getDbPool();
+      const { rows: presensiToday } = await pool.query(
+        `SELECT id, siswa_id, tanggal::text AS tanggal, waktu_masuk, status, diperbarui_oleh_nama
+         FROM public.presensi
+         WHERE tanggal = $1::date AND siswa_id = ANY($2::uuid[])`,
+        [todayWIB, studentIds]
+      );
 
       (presensiToday || []).forEach((p: any) => {
-        presensiMap.set(p.siswa_id, p);
+        presensiMap.set(String(p.siswa_id), p);
       });
     }
 
     const presensiList = students.map((s: any) => {
-      const pRecord = presensiMap.get(s.id);
+      const pRecord = presensiMap.get(String(s.id));
       const rawStatus = pRecord?.status || null;
       const uiStatus = normalizeUiStatus(rawStatus);
       return {
-        id: pRecord?.id || null,
+        id: pRecord?.id ? String(pRecord.id) : null,
         siswa_id: s.id,
         nama_lengkap: s.nama_lengkap || "Siswa",
         nisn: s.nisn || "-",
@@ -158,6 +155,9 @@ export async function GET(request: Request) {
         waktu_masuk: pRecord?.waktu_masuk ? formatWibTime(pRecord.waktu_masuk) : null,
         status: uiStatus,
         raw_status: rawStatus || "Belum Absen",
+        diperbarui_oleh_nama: pRecord?.diperbarui_oleh_nama
+          ? String(pRecord.diperbarui_oleh_nama)
+          : null,
         is_terlambat: Boolean(
           rawStatus &&
             (String(rawStatus).toLowerCase().includes("terlambat") ||
@@ -277,7 +277,9 @@ export async function POST(request: Request) {
     }
 
     // Simpan perubahan presensi langsung melalui koneksi PostgreSQL server-side (aman dari RLS anon)
+    await ensureJadwalAndPresensiSchema();
     const pool = getDbPool();
+    const updaterName = auth.profil?.nama_lengkap || "Guru Pengajar";
     const { rows: existingToday } = await pool.query(
       `SELECT siswa_id, waktu_masuk
        FROM public.presensi
@@ -297,13 +299,15 @@ export async function POST(request: Request) {
     for (const u of parsedUpdates) {
       const waktuMasuk = existingWaktuMap.get(u.siswaId) || nowIso;
       const { rows: upserted } = await pool.query(
-        `INSERT INTO public.presensi (siswa_id, tanggal, status, waktu_masuk)
-         VALUES ($1::uuid, $2::date, $3, $4::timestamptz)
+        `INSERT INTO public.presensi (siswa_id, tanggal, status, waktu_masuk, diperbarui_oleh, diperbarui_oleh_nama)
+         VALUES ($1::uuid, $2::date, $3, $4::timestamptz, $5::uuid, $6)
          ON CONFLICT (siswa_id, tanggal) DO UPDATE
          SET status = EXCLUDED.status,
-             waktu_masuk = COALESCE(public.presensi.waktu_masuk, EXCLUDED.waktu_masuk)
-         RETURNING id, siswa_id, tanggal, waktu_masuk, status`,
-        [u.siswaId, todayWIB, u.dbStatus, waktuMasuk]
+             waktu_masuk = COALESCE(public.presensi.waktu_masuk, EXCLUDED.waktu_masuk),
+             diperbarui_oleh = EXCLUDED.diperbarui_oleh,
+             diperbarui_oleh_nama = EXCLUDED.diperbarui_oleh_nama
+         RETURNING id, siswa_id, tanggal, waktu_masuk, status, diperbarui_oleh_nama`,
+        [u.siswaId, todayWIB, u.dbStatus, waktuMasuk, auth.user.id, updaterName]
       );
       if (upserted[0]) savedRows.push(upserted[0]);
     }
@@ -319,6 +323,9 @@ export async function POST(request: Request) {
         status: normalizeUiStatus(r.status),
         raw_status: r.status,
         waktu_masuk: formatWibTime(r.waktu_masuk),
+        diperbarui_oleh_nama: r.diperbarui_oleh_nama
+          ? String(r.diperbarui_oleh_nama)
+          : updaterName,
         is_terlambat: Boolean(
           r.status &&
             (String(r.status).toLowerCase().includes("terlambat") ||

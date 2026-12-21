@@ -11,6 +11,7 @@ import {
   ChevronUp,
   GraduationCap,
   Users,
+  DoorOpen,
 } from "lucide-react";
 
 export type AdminNavView =
@@ -19,6 +20,7 @@ export type AdminNavView =
   | "data_siswa"
   | "data_guru"
   | "management_class"
+  | "management_ruangan"
   | "pengaturan";
 
 interface AdminSidebarProps {
@@ -174,6 +176,7 @@ export default function AdminSidebar({
         </div>
 
         {renderItem("management_class", "Management Class", Layers)}
+        {renderItem("management_ruangan", "Management Ruangan", DoorOpen)}
         {renderItem("pengaturan", "Pengaturan", Settings)}
       </div>
     </aside>

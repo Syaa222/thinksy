@@ -1,8 +1,11 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
+import { getDbPool } from "@/lib/db";
+import { ADMIN_ROLES, requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 import { getMapelsByTeacherFromDb, getStudentJoinedClassesFromDb } from "@/lib/guru-mapel-db";
+import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
+import { normalizeKbmDay } from "@/lib/jadwal-projection";
 import { getStudentJoinedClasses } from "@/lib/student-enrollments";
 import {
   deleteStoredAgenda,
@@ -128,10 +131,15 @@ async function sendTargetedAgendaNotifications(
   }
 }
 
+const CALENDAR_STAFF_ROLES = [...STAFF_ROLES, ...ADMIN_ROLES] as const;
+
 export async function GET(req: Request) {
   try {
-    const auth = await requireApiAuth(STAFF_ROLES);
+    const auth = await requireApiAuth(CALENDAR_STAFF_ROLES);
     if (auth.response) return auth.response;
+
+    await ensureJadwalAndPresensiSchema();
+    const isAdminUser = auth.profil?.peran === "admin_sekolah";
 
     const { searchParams } = new URL(req.url);
     const includeTargets = searchParams.get("includeTargets") === "1";
@@ -151,22 +159,116 @@ export async function GET(req: Request) {
       isClassIdentifierHidden
     );
 
-    if (!includeTargets) {
-      return NextResponse.json({ success: true, agendas });
+    // Ambil jadwal KBM Senin-Jumat resmi dari Admin Sekolah (Read-only bagi Guru)
+    let kbmSchedules: any[] = [];
+    try {
+      const pool = getDbPool();
+      const jadwalQuery = isAdminUser
+        ? {
+            sql: `SELECT
+                    jk.id, jk.kelas_id, k.nama_kelas, jk.guru_id, jk.mapel_id,
+                    jk.mata_pelajaran,
+                    COALESCE(NULLIF(TRIM(p.nama_lengkap), ''), jk.nama_guru) AS nama_guru,
+                    jk.hari,
+                    to_char(jk.jam_mulai, 'HH24:MI') AS jam_mulai,
+                    to_char(jk.jam_selesai, 'HH24:MI') AS jam_selesai,
+                    jk.ruangan,
+                    COALESCE(jk.tahun_ajaran, '2026/2027') AS tahun_ajaran,
+                    COALESCE(jk.periode_mulai::text, '2026-07-01') AS periode_mulai,
+                    COALESCE(jk.periode_selesai::text, '2027-06-30') AS periode_selesai,
+                    COALESCE(jk.is_active, true) AS is_active
+                  FROM public.jadwal_kelas jk
+                  LEFT JOIN public.kelas k ON k.id = jk.kelas_id
+                  LEFT JOIN public.profil p ON p.id = jk.guru_id
+                  WHERE COALESCE(jk.is_active, true) = true
+                  ORDER BY jk.jam_mulai ASC`,
+            params: [] as any[],
+          }
+        : {
+            sql: `SELECT
+                    jk.id, jk.kelas_id, k.nama_kelas, jk.guru_id, jk.mapel_id,
+                    jk.mata_pelajaran,
+                    COALESCE(NULLIF(TRIM(p.nama_lengkap), ''), jk.nama_guru) AS nama_guru,
+                    jk.hari,
+                    to_char(jk.jam_mulai, 'HH24:MI') AS jam_mulai,
+                    to_char(jk.jam_selesai, 'HH24:MI') AS jam_selesai,
+                    jk.ruangan,
+                    COALESCE(jk.tahun_ajaran, '2026/2027') AS tahun_ajaran,
+                    COALESCE(jk.periode_mulai::text, '2026-07-01') AS periode_mulai,
+                    COALESCE(jk.periode_selesai::text, '2027-06-30') AS periode_selesai,
+                    COALESCE(jk.is_active, true) AS is_active
+                  FROM public.jadwal_kelas jk
+                  LEFT JOIN public.kelas k ON k.id = jk.kelas_id
+                  LEFT JOIN public.profil p ON p.id = jk.guru_id
+                  WHERE COALESCE(jk.is_active, true) = true
+                    AND (jk.guru_id = $1::uuid OR k.wali_kelas_id = $1::uuid)
+                  ORDER BY jk.jam_mulai ASC`,
+            params: [auth.user.id],
+          };
+
+      const { rows: jkRows } = await pool.query(jadwalQuery.sql, jadwalQuery.params);
+      kbmSchedules = jkRows
+        .filter((r: any) => Boolean(normalizeKbmDay(r.hari)))
+        .map((r: any) => ({
+          id: String(r.id),
+          kelas_id: String(r.kelas_id),
+          nama_kelas: String(r.nama_kelas || "Kelas"),
+          guru_id: r.guru_id ? String(r.guru_id) : null,
+          mapel_id: r.mapel_id ? String(r.mapel_id) : null,
+          mata_pelajaran: String(r.mata_pelajaran),
+          nama_guru: String(r.nama_guru || "Guru"),
+          hari: normalizeKbmDay(r.hari) || "Senin",
+          jam_mulai: String(r.jam_mulai || "07:30"),
+          jam_selesai: String(r.jam_selesai || "09:00"),
+          ruangan: String(r.ruangan || "Ruang Kelas"),
+          tahun_ajaran: String(r.tahun_ajaran || "2026/2027"),
+          periode_mulai: String(r.periode_mulai || "2026-07-01").slice(0, 10),
+          periode_selesai: String(r.periode_selesai || "2027-06-30").slice(0, 10),
+          is_active: Boolean(r.is_active),
+        }));
+    } catch (jkErr) {
+      console.warn("[GET_AGENDA_KBM_SCHEDULES_WARNING]", jkErr);
     }
 
-    // 1. Daftar Mapel aktif milik guru yang sedang login dari Supabase
-    const { activeClasses: teacherMapels } = await getMapelsByTeacherFromDb(auth.user.id);
-    const sharedClasses = teacherMapels.map((c) => {
-      const rawLabel = c.mata_pelajaran || c.mapel || c.nama_kelas || c.name || "";
-      const cleanMapel = rawLabel.replace(/\s*\([^)]*\)/g, "").trim() || rawLabel;
-      return {
-        id: c.id,
-        name: cleanMapel,
-        mapel: cleanMapel,
-        code: c.kode_kelas || c.subjectCode,
-      };
-    });
+    if (!includeTargets) {
+      return NextResponse.json({ success: true, agendas, kbmSchedules });
+    }
+
+    // 1. Daftar Mapel aktif (semua mapel sekolah untuk Admin, atau milik Guru yang login)
+    let sharedClasses: Array<{ id: string; name: string; mapel: string; code?: string }> = [];
+    if (isAdminUser) {
+      try {
+        const pool = getDbPool();
+        const { rows: allMapels } = await pool.query(
+          `SELECT id, nama_mapel, nama_tampilan, kode_mapel
+           FROM public.kelas_aktif_mapel
+           WHERE COALESCE(is_active, true) = true AND COALESCE(is_archived, false) = false
+           ORDER BY nama_mapel ASC`
+        );
+        sharedClasses = allMapels.map((m: any) => {
+          const rawLabel = String(m.nama_tampilan || m.nama_mapel || "Mapel");
+          const cleanMapel = rawLabel.replace(/\s*\([^)]*\)/g, "").trim() || rawLabel;
+          return {
+            id: String(m.id),
+            name: cleanMapel,
+            mapel: cleanMapel,
+            code: m.kode_mapel ? String(m.kode_mapel) : undefined,
+          };
+        });
+      } catch {}
+    } else {
+      const { activeClasses: teacherMapels } = await getMapelsByTeacherFromDb(auth.user.id);
+      sharedClasses = teacherMapels.map((c) => {
+        const rawLabel = c.mata_pelajaran || c.mapel || c.nama_kelas || c.name || "";
+        const cleanMapel = rawLabel.replace(/\s*\([^)]*\)/g, "").trim() || rawLabel;
+        return {
+          id: c.id,
+          name: cleanMapel,
+          mapel: cleanMapel,
+          code: c.kode_kelas || c.subjectCode,
+        };
+      });
+    }
 
     // 2. Daftar Jurusan (TKR, TSM, DPIB, RPL, ANIMASI, PBS) dari tabel `kelas`
     let availableKelas: { id: string; name: string }[] = [];
@@ -246,13 +348,79 @@ export async function GET(req: Request) {
       console.warn("[GET_AGENDA_STUDENTS_WARNING]", stErr);
     }
 
+    // 4. Daftar Kategori Agenda Dinamis (dari public.kategori_agenda + distinct kategori di agenda_akademik)
+    let availableCategories: Array<{ slug: string; nama: string }> = [
+      { slug: "agenda", nama: "Agenda Umum / Event Sekolah" },
+      { slug: "tugas", nama: "Tugas / Pembinaan" },
+      { slug: "ujian", nama: "Ujian / Ulangan" },
+      { slug: "rapat", nama: "Rapat & Koordinasi" },
+      { slug: "ekstrakurikuler", nama: "Ekstrakurikuler" },
+    ];
+    let availableRooms: Array<{
+      id: string;
+      nama_ruangan: string;
+      gedung: string;
+      kapasitas: number;
+    }> = [];
+
+    try {
+      const pool = getDbPool();
+      const [{ rows: catRows }, { rows: distinctDbCats }, { rows: roomRows }] =
+        await Promise.all([
+          pool.query(
+            `SELECT slug, nama FROM public.kategori_agenda ORDER BY dibuat_pada ASC`
+          ),
+          pool
+            .query(
+              `SELECT DISTINCT kategori FROM public.agenda_akademik WHERE kategori IS NOT NULL AND TRIM(kategori) <> ''`
+            )
+            .catch(() => ({ rows: [] as any[] })),
+          pool.query(
+            `SELECT id, nama_ruangan, gedung, kapasitas
+             FROM public.ruangan
+             WHERE status = 'aktif'
+             ORDER BY nama_ruangan ASC`
+          ),
+        ]);
+
+      const catMap = new Map<string, { slug: string; nama: string }>();
+      catRows.forEach((c: any) => {
+        const sl = String(c.slug || "").trim().toLowerCase();
+        if (sl && sl !== "kbm") {
+          catMap.set(sl, { slug: sl, nama: String(c.nama || sl) });
+        }
+      });
+      distinctDbCats.forEach((c: any) => {
+        const raw = String(c.kategori || "").trim();
+        const sl = raw.toLowerCase();
+        if (sl && sl !== "kbm" && !catMap.has(sl)) {
+          catMap.set(sl, { slug: sl, nama: raw });
+        }
+      });
+      if (catMap.size > 0) {
+        availableCategories = Array.from(catMap.values());
+      }
+
+      availableRooms = roomRows.map((r: any) => ({
+        id: String(r.id),
+        nama_ruangan: String(r.nama_ruangan),
+        gedung: String(r.gedung || "Gedung Utama"),
+        kapasitas: Number(r.kapasitas || 36),
+      }));
+    } catch {}
+
     return NextResponse.json({
       success: true,
-      teacherName: auth.profil?.nama_lengkap || "Guru Pengampu",
+      teacherName:
+        auth.profil?.nama_lengkap ||
+        (isAdminUser ? "Admin Sekolah" : "Guru Pengampu"),
       agendas,
+      kbmSchedules,
       availableClasses: sharedClasses,
       availableKelas,
       availableStudents: studentsList,
+      availableCategories,
+      availableRooms,
     });
   } catch (err: any) {
     console.error("[GET_AGENDA_EXCEPTION]", err);
@@ -262,10 +430,21 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const auth = await requireApiAuth(STAFF_ROLES);
+    const auth = await requireApiAuth(CALENDAR_STAFF_ROLES);
     if (auth.response) return auth.response;
 
+    const isAdminUser = auth.profil?.peran === "admin_sekolah";
     const body = await req.json();
+
+    if (!isAdminUser && body?.kategori === "kbm") {
+      return NextResponse.json(
+        {
+          error:
+            "Jadwal mapel (Tatap Muka / KBM) hanya dapat diatur oleh Admin Sekolah.",
+        },
+        { status: 403 }
+      );
+    }
     const {
       id: rawId,
       judul,
@@ -318,6 +497,44 @@ export async function POST(req: Request) {
         ? rawId.trim()
         : crypto.randomUUID();
 
+    // Auto-simpan kategori baru ke database `public.kategori_agenda` jika belum ada
+    const cleanKategoriName = String(kategori || "agenda").trim();
+    const cleanKategoriSlug =
+      cleanKategoriName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "agenda";
+    try {
+      await ensureJadwalAndPresensiSchema();
+      const pool = getDbPool();
+      await pool.query(
+        `INSERT INTO public.kategori_agenda (slug, nama)
+         VALUES ($1, $2)
+         ON CONFLICT (slug) DO NOTHING`,
+        [cleanKategoriSlug, cleanKategoriName]
+      );
+    } catch {}
+
+    // Auto-simpan kategori baru jika diubah menjadi kategori kustom
+    if (kategori && String(kategori).trim()) {
+      const cleanCatName = String(kategori).trim();
+      const cleanCatSlug =
+        cleanCatName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "") || "agenda";
+      try {
+        await ensureJadwalAndPresensiSchema();
+        const pool = getDbPool();
+        await pool.query(
+          `INSERT INTO public.kategori_agenda (slug, nama)
+           VALUES ($1, $2)
+           ON CONFLICT (slug) DO NOTHING`,
+          [cleanCatSlug, cleanCatName]
+        );
+      } catch {}
+    }
+
     const storedRecord = upsertStoredAgenda({
       id: validId,
       judul,
@@ -358,7 +575,9 @@ export async function POST(req: Request) {
       console.warn("[POST_AGENDA_DB_WARNING]", dbErr.message);
     }
 
-    const teacherName = auth.profil?.nama_lengkap || "Guru Pengampu";
+    const teacherName =
+      auth.profil?.nama_lengkap ||
+      (isAdminUser ? "Admin Sekolah" : "Guru Pengampu");
     await sendTargetedAgendaNotifications(supabase, storedRecord, true, teacherName);
 
     return NextResponse.json({
@@ -375,7 +594,7 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    const auth = await requireApiAuth(STAFF_ROLES);
+    const auth = await requireApiAuth(CALENDAR_STAFF_ROLES);
     if (auth.response) return auth.response;
 
     const { searchParams } = new URL(req.url);
@@ -383,6 +602,16 @@ export async function DELETE(req: Request) {
 
     if (!id) {
       return NextResponse.json({ error: "ID wajib disertakan." }, { status: 400 });
+    }
+
+    if (String(id).startsWith("kbm-jadwal-")) {
+      return NextResponse.json(
+        {
+          error:
+            "Jadwal mapel resmi (Senin-Jumat) hanya dapat diubah atau dihapus oleh Admin Sekolah.",
+        },
+        { status: 403 }
+      );
     }
 
     deleteStoredAgenda(id);
@@ -411,10 +640,24 @@ export async function DELETE(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const auth = await requireApiAuth(STAFF_ROLES);
+    const auth = await requireApiAuth(CALENDAR_STAFF_ROLES);
     if (auth.response) return auth.response;
 
+    const isAdminUser = auth.profil?.peran === "admin_sekolah";
     const body = await req.json();
+
+    if (
+      String(body?.id || "").startsWith("kbm-jadwal-") ||
+      (!isAdminUser && body?.kategori === "kbm")
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Jadwal mapel resmi (Senin-Jumat) hanya dapat diubah oleh Admin Sekolah.",
+        },
+        { status: 403 }
+      );
+    }
     const {
       id,
       judul,
@@ -470,6 +713,26 @@ export async function PATCH(req: Request) {
       );
     }
 
+    // Auto-simpan kategori baru jika diubah menjadi kategori kustom
+    if (kategori && String(kategori).trim()) {
+      const cleanCatName = String(kategori).trim();
+      const cleanCatSlug =
+        cleanCatName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "") || "agenda";
+      try {
+        await ensureJadwalAndPresensiSchema();
+        const pool = getDbPool();
+        await pool.query(
+          `INSERT INTO public.kategori_agenda (slug, nama)
+           VALUES ($1, $2)
+           ON CONFLICT (slug) DO NOTHING`,
+          [cleanCatSlug, cleanCatName]
+        );
+      } catch {}
+    }
+
     const storedRecord = upsertStoredAgenda({
       id: String(id).trim(),
       judul: judul ?? existing?.judul ?? "Agenda Akademik",
@@ -517,7 +780,9 @@ export async function PATCH(req: Request) {
       }
     }
 
-    const teacherName = auth.profil?.nama_lengkap || "Guru Pengampu";
+    const teacherName =
+      auth.profil?.nama_lengkap ||
+      (isAdminUser ? "Admin Sekolah" : "Guru Pengampu");
     await sendTargetedAgendaNotifications(supabase, storedRecord, false, teacherName);
 
     return NextResponse.json({

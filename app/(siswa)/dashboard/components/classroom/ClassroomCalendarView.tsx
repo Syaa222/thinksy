@@ -22,12 +22,18 @@ import {
   UjianItem,
   ChapterItem,
   ClassroomCardItem,
+  ScheduleItem,
 } from "../../types";
 import { FormattedNotesView } from "@/components/ui/FormattedNotesView";
+import {
+  KbmScheduleRecord,
+  projectKbmSchedulesToDates,
+} from "@/lib/jadwal-projection";
 
 interface ClassroomCalendarViewProps {
   calendarWeeks?: CalendarWeekItem[];
   agendasData?: AgendaAkademikItem[];
+  schedulesData?: ScheduleItem[];
   examsData?: UjianItem[];
   chapters?: ChapterItem[];
   enrolledClasses?: ClassroomCardItem[];
@@ -110,7 +116,7 @@ const DAY_NAMES = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
 interface CombinedCalendarEvent {
   id: string;
-  source: "teacher_agenda" | "exam_deadline";
+  source: "teacher_agenda" | "exam_deadline" | "admin_kbm";
   judul: string;
   deskripsi?: string | null;
   kategori: string;
@@ -123,12 +129,15 @@ interface CombinedCalendarEvent {
   target_kelas_names?: string[];
   target_kelas_ids?: string[];
   mapel?: string;
+  guruNama?: string;
+  tahunAjaran?: string;
   passingGrade?: number;
   durasiMenit?: number;
 }
 
 export default function ClassroomCalendarView({
   agendasData = [],
+  schedulesData = [],
   examsData = [],
   enrolledClasses = [],
   studentId = "",
@@ -145,6 +154,9 @@ export default function ClassroomCalendarView({
   const [currentYear, setCurrentYear] = useState<number>(() => today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState<number>(() => today.getMonth());
   const [selectedDate, setSelectedDate] = useState<string>(() => todayIso);
+  const [categoryFilter, setCategoryFilter] = useState<
+    "all" | "kbm" | "ujian" | "tugas" | "agenda"
+  >("all");
 
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
@@ -300,32 +312,7 @@ export default function ClassroomCalendarView({
     return list;
   }, [examsData, enrolledClasses]);
 
-  // Gabungkan semua event per tanggal
-  const eventsByDate = useMemo(() => {
-    const map = new Map<string, CombinedCalendarEvent[]>();
-    const addEvent = (ev: CombinedCalendarEvent) => {
-      if (!ev.tanggal) return;
-      const current = map.get(ev.tanggal) || [];
-      // Hindari duplikasi jika id atau judul+tanggal sama persis
-      const dup = current.some(
-        (c) =>
-          c.id === ev.id ||
-          (c.judul.toLowerCase().trim() === ev.judul.toLowerCase().trim() &&
-            c.tanggal === ev.tanggal)
-      );
-      if (!dup) {
-        current.push(ev);
-        map.set(ev.tanggal, current);
-      }
-    };
-
-    visibleTeacherAgendas.forEach(addEvent);
-    enrolledExamDeadlines.forEach(addEvent);
-
-    return map;
-  }, [visibleTeacherAgendas, enrolledExamDeadlines]);
-
-  // Build calendar grid (Senin - Minggu)
+  // Build calendar grid (Senin - Minggu) terlebih dahulu agar tanggal-tanggal bulan aktif dapat diproyeksikan jadwal KBM-nya
   const calendarDays = useMemo(() => {
     const pad = (n: number) => String(n).padStart(2, "0");
     const firstDayInstance = new Date(currentYear, currentMonth, 1);
@@ -359,7 +346,8 @@ export default function ClassroomCalendarView({
     }
 
     const remainingCells = (7 - (days.length % 7)) % 7;
-    const totalCells = days.length + remainingCells < 35 ? 35 : days.length + remainingCells;
+    const totalCells =
+      days.length + remainingCells < 35 ? 35 : days.length + remainingCells;
     const nextDaysNeeded = totalCells - days.length;
 
     for (let d = 1; d <= nextDaysNeeded; d++) {
@@ -376,6 +364,99 @@ export default function ClassroomCalendarView({
 
     return days;
   }, [currentYear, currentMonth, todayIso]);
+
+  // Proyeksi jadwal KBM Senin-Jumat dari Admin Sekolah khusus kelas siswa ini sesuai Periode Tahun Ajaran
+  const projectedKbmEvents = useMemo<CombinedCalendarEvent[]>(() => {
+    if (!Array.isArray(schedulesData) || schedulesData.length === 0) return [];
+
+    const kbmRecords: KbmScheduleRecord[] = schedulesData.map((s) => {
+      const parts = (s.time || "").replace("WIB", "").trim().split("-");
+      const jMulai = s.jam_mulai || (parts[0] ? parts[0].trim() : "07:30");
+      const jSelesai = s.jam_selesai || (parts[1] ? parts[1].trim() : "09:00");
+      return {
+        id: s.id,
+        kelas_id: s.kelas_id || studentKelasId || "kelas",
+        nama_kelas: s.nama_kelas || studentClassName || "Kelas",
+        mata_pelajaran: s.subject,
+        nama_guru: s.teacher,
+        hari: s.day,
+        jam_mulai: jMulai,
+        jam_selesai: jSelesai,
+        ruangan: s.room || "Ruang Kelas",
+        tahun_ajaran: s.tahun_ajaran || "2026/2027",
+        periode_mulai: s.periode_mulai || "2026-07-01",
+        periode_selesai: s.periode_selesai || "2027-06-30",
+        is_active: s.is_active !== false,
+      };
+    });
+
+    const visibleIsoDates = calendarDays.map((d) => d.isoDate);
+    if (selectedDate && !visibleIsoDates.includes(selectedDate)) {
+      visibleIsoDates.push(selectedDate);
+    }
+
+    const projectedMap = projectKbmSchedulesToDates(kbmRecords, visibleIsoDates);
+    const flat: CombinedCalendarEvent[] = [];
+    projectedMap.forEach((items) => {
+      items.forEach((k) => {
+        flat.push({
+          id: k.id,
+          source: "admin_kbm",
+          judul: `${k.mata_pelajaran}`,
+          deskripsi: `Pengajar: ${k.nama_guru} • Tahun Ajaran ${k.tahun_ajaran}`,
+          kategori: "kbm",
+          tanggal: k.tanggal,
+          jam: k.jam,
+          lokasi: k.lokasi,
+          target_type: "kelas",
+          target_kelas_names: [k.nama_kelas],
+          mapel: k.mata_pelajaran,
+          guruNama: k.nama_guru,
+          tahunAjaran: k.tahun_ajaran,
+        });
+      });
+    });
+
+    return flat;
+  }, [schedulesData, calendarDays, selectedDate, studentKelasId, studentClassName]);
+
+  // Gabungkan semua event per tanggal (dan terapkan filter kategori jika dipilih)
+  const eventsByDate = useMemo(() => {
+    const map = new Map<string, CombinedCalendarEvent[]>();
+    const matchesCategory = (kat: string) => {
+      if (categoryFilter === "all") return true;
+      if (categoryFilter === "ujian") return kat === "ujian" || kat === "ulangan";
+      return kat === categoryFilter;
+    };
+
+    const addEvent = (ev: CombinedCalendarEvent) => {
+      if (!ev.tanggal || !matchesCategory(ev.kategori)) return;
+      const current = map.get(ev.tanggal) || [];
+      const dup = current.some(
+        (c) =>
+          c.id === ev.id ||
+          (c.source === ev.source &&
+            c.judul.toLowerCase().trim() === ev.judul.toLowerCase().trim() &&
+            c.tanggal === ev.tanggal &&
+            c.jam === ev.jam)
+      );
+      if (!dup) {
+        current.push(ev);
+        map.set(ev.tanggal, current);
+      }
+    };
+
+    projectedKbmEvents.forEach(addEvent);
+    visibleTeacherAgendas.forEach(addEvent);
+    enrolledExamDeadlines.forEach(addEvent);
+
+    return map;
+  }, [
+    projectedKbmEvents,
+    visibleTeacherAgendas,
+    enrolledExamDeadlines,
+    categoryFilter,
+  ]);
 
   const selectedDateEvents = useMemo(() => {
     return eventsByDate.get(selectedDate) || [];
@@ -397,8 +478,14 @@ export default function ClassroomCalendarView({
     return `${daysIndo[dateObj.getDay()]}, ${d} ${MONTH_NAMES[m - 1]} ${y}`;
   }, [selectedDate]);
 
-  const getStyle = (kategori: string) =>
-    CATEGORY_CONFIG[kategori] || CATEGORY_CONFIG.agenda;
+  const getStyle = (kategori: string) => {
+    const key = (kategori || "agenda").toLowerCase();
+    if (CATEGORY_CONFIG[key]) return CATEGORY_CONFIG[key];
+    return {
+      ...CATEGORY_CONFIG.agenda,
+      label: kategori || "Agenda Sekolah",
+    };
+  };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -418,39 +505,106 @@ export default function ClassroomCalendarView({
             </h1>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
               <Lock className="w-3 h-3" />
-              <span>Dikelola Guru</span>
+              <span>Dikelola Sekolah & Guru</span>
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Lihat jadwal kegiatan, tugas, dan ujian dari guru sesuai kelas dan agenda khusus Anda. Klik tanggal untuk melihat rincian lengkap.
+            Lihat jadwal mapel Tatap Muka / KBM (Senin–Jumat) kelas Anda serta agenda, tugas, dan ujian dari sekolah maupun guru. Klik tanggal untuk melihat rincian lengkap.
           </p>
         </div>
       </div>
 
-      {/* 2. PANDUAN PENANDA WARNA */}
+      {/* 2. PANDUAN & FILTER KATEGORI PENANDA WARNA */}
       <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2 font-bold text-slate-700">
           <Tag className="w-4 h-4 text-blue-600" />
-          <span>Panduan Penanda Acara:</span>
+          <span>Filter Kategori Acara:</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-bold">
-            <span className="w-2 h-2 rounded-full bg-indigo-600" />
-            <span>Ujian / Ulangan</span>
-          </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
-            <span className="w-2 h-2 rounded-full bg-amber-500" />
-            <span>Tugas &amp; Tenggat</span>
-          </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold">
-            <span className="w-2 h-2 rounded-full bg-sky-500" />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCategoryFilter("all")}
+            className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
+              categoryFilter === "all"
+                ? "bg-slate-900 text-white border-slate-900"
+                : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+            }`}
+          >
+            Semua
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setCategoryFilter((cur) => (cur === "kbm" ? "all" : "kbm"))
+            }
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
+              categoryFilter === "kbm"
+                ? "bg-sky-600 text-white border-sky-600"
+                : "bg-sky-50 border-sky-200 text-sky-800 hover:bg-sky-100"
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                categoryFilter === "kbm" ? "bg-white" : "bg-sky-500"
+              }`}
+            />
             <span>Tatap Muka / KBM</span>
-          </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setCategoryFilter((cur) => (cur === "ujian" ? "all" : "ujian"))
+            }
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
+              categoryFilter === "ujian"
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-indigo-50 border-indigo-200 text-indigo-800 hover:bg-indigo-100"
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                categoryFilter === "ujian" ? "bg-white" : "bg-indigo-600"
+              }`}
+            />
+            <span>Ujian / Ulangan</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setCategoryFilter((cur) => (cur === "tugas" ? "all" : "tugas"))
+            }
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
+              categoryFilter === "tugas"
+                ? "bg-amber-500 text-white border-amber-500"
+                : "bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100"
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                categoryFilter === "tugas" ? "bg-white" : "bg-amber-500"
+              }`}
+            />
+            <span>Tugas &amp; Tenggat</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setCategoryFilter((cur) => (cur === "agenda" ? "all" : "agenda"))
+            }
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
+              categoryFilter === "agenda"
+                ? "bg-emerald-600 text-white border-emerald-600"
+                : "bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100"
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                categoryFilter === "agenda" ? "bg-white" : "bg-emerald-500"
+              }`}
+            />
             <span>Agenda Sekolah</span>
-          </div>
+          </button>
         </div>
       </div>
 

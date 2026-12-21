@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { CalendarPlus, Check, Loader2, Search, X } from "lucide-react";
+import { CalendarPlus, Check, ChevronDown, Loader2, Plus, Search, X } from "lucide-react";
 import { useRealtimeDashboard } from "@/hooks/useRealtimeDashboard";
 
 export interface TargetClassOption {
@@ -23,11 +23,31 @@ export interface TargetStudentOption {
   nama_kelas?: string | null;
 }
 
+export interface TargetCategoryOption {
+  slug: string;
+  nama: string;
+}
+
+export interface TargetRoomOption {
+  id: string;
+  nama: string;
+  kode?: string | null;
+  gedung?: string | null;
+  lantai?: string | null;
+  kapasitas?: number | null;
+}
+
+const DEFAULT_CATEGORY_OPTIONS: TargetCategoryOption[] = [
+  { slug: "agenda", nama: "Agenda Umum / Event Sekolah" },
+  { slug: "tugas", nama: "Tugas / Pembinaan" },
+  { slug: "ujian", nama: "Ujian / Ulangan" },
+];
+
 export interface AcademicAgendaItem {
   id: string;
   judul: string;
   deskripsi?: string | null;
-  kategori: "kbm" | "tugas" | "ujian" | "ulangan" | "agenda" | "bab_coming_soon";
+  kategori: string;
   tanggal: string; // YYYY-MM-DD
   jam: string;
   lokasi: string;
@@ -45,7 +65,7 @@ export interface AcademicAgendaItem {
 export interface ScheduleAgendaDefaults {
   judul?: string;
   deskripsi?: string;
-  kategori?: "tugas" | "ujian" | "kbm" | "agenda";
+  kategori?: string;
   tanggal?: string;
   jam?: string;
   lokasi?: string;
@@ -64,6 +84,7 @@ interface ScheduleAgendaFormModalProps {
   availableKelasProp?: TargetKelasOption[];
   availableStudentsProp?: TargetStudentOption[];
   teacherNameProp?: string;
+  allowKbmCategory?: boolean;
   onSaved?: (agenda: AcademicAgendaItem, isNew: boolean) => void;
 }
 
@@ -110,6 +131,7 @@ export function ScheduleAgendaFormModal({
   availableKelasProp = [],
   availableStudentsProp = [],
   teacherNameProp = "",
+  allowKbmCategory = false,
   onSaved,
 }: ScheduleAgendaFormModalProps) {
   const { broadcastEvent } = useRealtimeDashboard();
@@ -130,13 +152,19 @@ export function ScheduleAgendaFormModal({
   const [searchedStudents, setSearchedStudents] = useState<TargetStudentOption[]>(
     availableStudentsProp
   );
+  const [availableCategories, setAvailableCategories] = useState<TargetCategoryOption[]>(
+    DEFAULT_CATEGORY_OPTIONS
+  );
+  const [availableRooms, setAvailableRooms] = useState<TargetRoomOption[]>([]);
   const [isSearchingStudents, setIsSearchingStudents] = useState(false);
 
   const [judul, setJudul] = useState("");
   const [tanggal, setTanggal] = useState(todayStr);
   const [jam, setJam] = useState("08:00 - 09:30 WIB");
-  const [kategori, setKategori] = useState<"tugas" | "ujian" | "kbm" | "agenda">("tugas");
-  const [lokasi, setLokasi] = useState("Ruang Kelas");
+  const [kategori, setKategori] = useState<string>("agenda");
+  const [categoryInput, setCategoryInput] = useState<string>("Agenda Umum / Event Sekolah");
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const [lokasi, setLokasi] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
   const [targetType, setTargetType] = useState<"all" | "class" | "kelas" | "student">("all");
   const [targetClassIds, setTargetClassIds] = useState<string[]>([]);
@@ -147,27 +175,33 @@ export function ScheduleAgendaFormModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
+  const resolveCategoryLabel = (val: string, list: TargetCategoryOption[]) => {
+    const clean = (val || "").trim();
+    if (!clean) return "";
+    const found = list.find(
+      (c) =>
+        c.slug.toLowerCase() === clean.toLowerCase() ||
+        c.nama.toLowerCase() === clean.toLowerCase()
+    );
+    return found ? found.nama : clean;
+  };
+
   // Sinkronkan form setiap kali modal dibuka
   useEffect(() => {
     if (!isOpen) return;
     setErrorMsg(null);
     setStudentQuery("");
+    setCategoryDropdownOpen(false);
 
     if (editingAgenda) {
       setJudul(editingAgenda.judul || "");
       setTanggal(editingAgenda.tanggal || todayStr);
       setJam(editingAgenda.jam || "08:00 - 09:30 WIB");
-      const rawKat = editingAgenda.kategori;
-      setKategori(
-        rawKat === "ujian" || rawKat === "ulangan"
-          ? "ujian"
-          : rawKat === "kbm"
-          ? "kbm"
-          : rawKat === "agenda"
-          ? "agenda"
-          : "tugas"
-      );
-      setLokasi(editingAgenda.lokasi || "Ruang Kelas");
+      const rawKat = (editingAgenda.kategori || "agenda").trim();
+      const nextKat = rawKat === "ulangan" ? "ujian" : rawKat || "agenda";
+      setKategori(nextKat);
+      setCategoryInput(resolveCategoryLabel(nextKat, availableCategories));
+      setLokasi(editingAgenda.lokasi || "");
       setDeskripsi(editingAgenda.deskripsi || "");
       setTargetType(editingAgenda.target_type || "all");
       setTargetClassIds(editingAgenda.target_class_ids || []);
@@ -177,15 +211,18 @@ export function ScheduleAgendaFormModal({
       setJudul(defaults?.judul || "");
       setTanggal(defaults?.tanggal || todayStr);
       setJam(defaults?.jam || "08:00 - 09:30 WIB");
-      setKategori(defaults?.kategori || "tugas");
-      setLokasi(defaults?.lokasi || "Ruang Kelas");
+      const defKat = (defaults?.kategori || "agenda").trim();
+      const nextKat = !allowKbmCategory && defKat === "kbm" ? "agenda" : defKat;
+      setKategori(nextKat);
+      setCategoryInput(resolveCategoryLabel(nextKat, availableCategories));
+      setLokasi(defaults?.lokasi || "");
       setDeskripsi(defaults?.deskripsi || "");
       setTargetType(defaults?.target_type || "all");
       setTargetClassIds(defaults?.target_class_ids || []);
       setTargetKelasIds(defaults?.target_kelas_ids || []);
       setTargetStudentIds(defaults?.target_student_ids || []);
     }
-  }, [isOpen, editingAgenda, defaults, todayStr]);
+  }, [isOpen, editingAgenda, defaults, todayStr, allowKbmCategory]);
 
   // Muat daftar kelas & siswa terbaru dari server saat modal dibuka atau saat ada tambah/hapus kelas
   useEffect(() => {
@@ -219,6 +256,25 @@ export function ScheduleAgendaFormModal({
         if (Array.isArray(data.availableStudents)) {
           setAvailableStudents(data.availableStudents);
           setSearchedStudents(data.availableStudents);
+        }
+
+        if (Array.isArray(data.availableCategories) && data.availableCategories.length > 0) {
+          const filteredCats: TargetCategoryOption[] = data.availableCategories.filter(
+            (c: TargetCategoryOption) => allowKbmCategory || c.slug !== "kbm"
+          );
+          if (filteredCats.length > 0) {
+            setAvailableCategories(filteredCats);
+            setCategoryInput((prev) => {
+              const matched = filteredCats.find(
+                (c) => c.slug.toLowerCase() === prev.toLowerCase()
+              );
+              return matched ? matched.nama : prev;
+            });
+          }
+        }
+
+        if (Array.isArray(data.availableRooms)) {
+          setAvailableRooms(data.availableRooms);
         }
 
         if (data.teacherName) {
@@ -534,34 +590,129 @@ export function ScheduleAgendaFormModal({
               </div>
             </div>
 
-            {/* 3. Kategori & Lokasi */}
+            {/* 3. Kategori (Dropdown + Manual Baru) & Lokasi (Dropdown Ruangan DB) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
+              <div className="relative">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Kategori
+                  Kategori (Pilih atau Ketik Baru)
                 </label>
-                <select
-                  value={kategori}
-                  onChange={(e) => setKategori(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500 cursor-pointer"
-                >
-                  <option value="tugas">Tugas</option>
-                  <option value="ujian">Ujian / Ulangan</option>
-                  <option value="kbm">Tatap Muka / KBM</option>
-                  <option value="agenda">Agenda Umum</option>
-                </select>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={categoryInput}
+                    onFocus={() => setCategoryDropdownOpen(true)}
+                    onBlur={() => {
+                      setTimeout(() => setCategoryDropdownOpen(false), 160);
+                    }}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCategoryInput(val);
+                      setCategoryDropdownOpen(true);
+                      const exact = availableCategories.find(
+                        (c) =>
+                          c.nama.toLowerCase() === val.trim().toLowerCase() ||
+                          c.slug.toLowerCase() === val.trim().toLowerCase()
+                      );
+                      setKategori(exact ? exact.slug : val.trim() || "agenda");
+                    }}
+                    placeholder="Pilih kategori atau ketik baru..."
+                    className="w-full pl-3 pr-8 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500"
+                  />
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setCategoryDropdownOpen((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {categoryDropdownOpen && (() => {
+                  const q = categoryInput.trim().toLowerCase();
+                  const filtered = availableCategories.filter(
+                    (c) =>
+                      !q ||
+                      c.nama.toLowerCase().includes(q) ||
+                      c.slug.toLowerCase().includes(q)
+                  );
+                  const hasExactMatch = availableCategories.some(
+                    (c) =>
+                      c.nama.toLowerCase() === q || c.slug.toLowerCase() === q
+                  );
+                  return (
+                    <div className="absolute z-30 mt-1 w-full rounded-xl border border-slate-200 bg-white shadow-lg max-h-48 overflow-y-auto py-1">
+                      {filtered.map((cat) => {
+                        const selected =
+                          kategori.toLowerCase() === cat.slug.toLowerCase() ||
+                          kategori.toLowerCase() === cat.nama.toLowerCase();
+                        return (
+                          <button
+                            key={cat.slug}
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              setKategori(cat.slug);
+                              setCategoryInput(cat.nama);
+                              setCategoryDropdownOpen(false);
+                            }}
+                            className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between hover:bg-slate-50 cursor-pointer ${
+                              selected
+                                ? "bg-slate-100 font-semibold text-slate-900"
+                                : "text-slate-700"
+                            }`}
+                          >
+                            <span className="truncate">{cat.nama}</span>
+                            {selected && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                      {categoryInput.trim() && !hasExactMatch && (
+                        <button
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            const customName = categoryInput.trim();
+                            setKategori(customName);
+                            setCategoryInput(customName);
+                            setCategoryDropdownOpen(false);
+                          }}
+                          className="w-full text-left px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50/70 hover:bg-blue-100/70 flex items-center gap-1.5 border-t border-slate-100 cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">
+                            Tambah kategori baru &ldquo;{categoryInput.trim()}&rdquo;
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Lokasi / Ruang
                 </label>
-                <input
-                  type="text"
+                <select
                   value={lokasi}
                   onChange={(e) => setLokasi(e.target.value)}
-                  placeholder="Ruang Kelas / Online"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500"
-                />
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500 cursor-pointer"
+                >
+                  <option value="">-- Pilih Ruangan / Lokasi --</option>
+                  {lokasi &&
+                    lokasi !== "Online / Daring" &&
+                    !availableRooms.some((r) => r.nama === lokasi) && (
+                      <option value={lokasi}>{lokasi}</option>
+                    )}
+                  {availableRooms.map((room) => (
+                    <option key={room.id} value={room.nama}>
+                      {room.nama}
+                      {room.gedung ? ` (${room.gedung})` : ""}
+                      {room.kapasitas ? ` • Kap. ${room.kapasitas}` : ""}
+                    </option>
+                  ))}
+                  <option value="Online / Daring">Online / Daring</option>
+                </select>
               </div>
             </div>
 

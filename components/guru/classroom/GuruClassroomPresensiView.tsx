@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRealtimeDashboard } from "@/hooks/useRealtimeDashboard";
 import {
   ArrowLeft,
   Users,
@@ -22,8 +23,18 @@ type EditableStatus = Exclude<UiStatus, "belum_absen">;
 interface TeacherClassOption {
   id: string;
   nama_kelas: string;
-  accessReason?: "wali_kelas" | "jadwal_hari_ini" | "penugasan_admin" | "admin_sekolah";
+  accessReason?:
+    | "wali_kelas"
+    | "jadwal_hari_ini"
+    | "wali_dan_jadwal_hari_ini"
+    | "admin_sekolah";
   todayDayName?: string;
+  todaySchedules?: Array<{
+    mata_pelajaran: string;
+    jam_mulai: string;
+    jam_selesai: string;
+    ruangan: string;
+  }>;
 }
 
 interface StudentPresensiRow {
@@ -38,6 +49,7 @@ interface StudentPresensiRow {
   waktu_masuk: string | null;
   status: UiStatus;
   raw_status: string;
+  diperbarui_oleh_nama?: string | null;
   is_terlambat?: boolean;
 }
 
@@ -75,6 +87,7 @@ const STATUS_OPTIONS: Array<{
 export default function GuruClassroomPresensiView({
   onBackToTeaching,
 }: GuruClassroomPresensiViewProps) {
+  const { broadcastEvent } = useRealtimeDashboard();
   const [classes, setClasses] = useState<TeacherClassOption[]>([]);
   const [selectedKelasId, setSelectedKelasId] = useState<string>("");
   const [students, setStudents] = useState<StudentPresensiRow[]>([]);
@@ -187,11 +200,18 @@ export default function GuruClassroomPresensiView({
                   status: updatedRec.status,
                   raw_status: updatedRec.raw_status,
                   waktu_masuk: updatedRec.waktu_masuk ?? row.waktu_masuk,
+                  diperbarui_oleh_nama:
+                    updatedRec.diperbarui_oleh_nama ?? row.diperbarui_oleh_nama,
                   is_terlambat: false,
                 }
               : row
           )
         );
+
+        broadcastEvent("ATTENDANCE_VERIFIED", {
+          siswa_id: student.siswa_id,
+          status: updatedRec.raw_status,
+        });
       }
 
       const statusLabel =
@@ -328,14 +348,24 @@ export default function GuruClassroomPresensiView({
                 <span className="text-xs font-medium text-slate-500">
                   {students.length} siswa terdaftar di Jurusan {selectedKelasObj.nama_kelas}
                 </span>
-                {selectedKelasObj.accessReason === "wali_kelas" && (
+                {(selectedKelasObj.accessReason === "wali_kelas" ||
+                  selectedKelasObj.accessReason === "wali_dan_jadwal_hari_ini") && (
                   <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
                     Wali Kelas
                   </span>
                 )}
-                {selectedKelasObj.accessReason === "jadwal_hari_ini" && (
+                {(selectedKelasObj.accessReason === "jadwal_hari_ini" ||
+                  selectedKelasObj.accessReason === "wali_dan_jadwal_hari_ini") && (
                   <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    Jadwal Mengajar Hari Ini
+                    {selectedKelasObj.todaySchedules &&
+                    selectedKelasObj.todaySchedules.length > 0
+                      ? `Guru Mapel Hari Ini: ${selectedKelasObj.todaySchedules
+                          .map(
+                            (s) =>
+                              `${s.mata_pelajaran} (${s.jam_mulai}–${s.jam_selesai})`
+                          )
+                          .join(", ")}`
+                      : "Jadwal Mengajar Hari Ini"}
                   </span>
                 )}
               </div>
@@ -446,27 +476,36 @@ export default function GuruClassroomPresensiView({
                         </div>
                       </td>
                       <td className="py-3.5 px-3">
-                        {st.status === "belum_absen" ? (
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                            Belum Absen
-                          </span>
-                        ) : st.status === "hadir" ? (
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                            Hadir
-                          </span>
-                        ) : st.status === "izin" ? (
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
-                            Izin
-                          </span>
-                        ) : st.status === "sakit" ? (
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                            Sakit
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
-                            Alpha
-                          </span>
-                        )}
+                        <div className="space-y-1">
+                          <div>
+                            {st.status === "belum_absen" ? (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                Belum Absen
+                              </span>
+                            ) : st.status === "hadir" ? (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                Hadir {st.waktu_masuk ? `• ${st.waktu_masuk}` : ""}
+                              </span>
+                            ) : st.status === "izin" ? (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                                Izin
+                              </span>
+                            ) : st.status === "sakit" ? (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                Sakit
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                                Alpha
+                              </span>
+                            )}
+                          </div>
+                          {st.diperbarui_oleh_nama && (
+                            <div className="text-[10px] text-slate-500 font-medium">
+                              Diperbarui: {st.diperbarui_oleh_nama}
+                            </div>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3.5 px-3">
                         <div className="flex items-center justify-end gap-1.5 flex-wrap sm:flex-nowrap">

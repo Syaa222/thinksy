@@ -1,4 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
+import { getDbPool } from "@/lib/db";
+import { getWIBDateString } from "@/lib/streak";
+import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
+import { normalizeKbmDay } from "@/lib/jadwal-projection";
 import ScheduleClient from "@/app/(siswa)/schedule/ScheduleClient";
 
 export default async function SchedulePage() {
@@ -13,20 +17,6 @@ export default async function SchedulePage() {
     email: "",
   };
 
-  if (user) {
-    const { data: profil } = await supabase
-      .from("profil")
-      .select("nama_lengkap")
-      .eq("id", user.id)
-      .single();
-
-    userProfile = {
-      nama_lengkap: profil?.nama_lengkap || user.email?.split("@")[0] || "Siswa Thinksy",
-      email: user.email || "",
-    };
-  }
-
-  // Fetch Schedules from Database
   let schedules: Array<{
     id: string;
     subject: string;
@@ -38,33 +28,77 @@ export default async function SchedulePage() {
     room: string;
   }> = [];
 
-  const { data: dbSchedules } = await supabase
-    .from("jadwal_kelas")
-    .select("*")
-    .order("urutan", { ascending: true });
+  if (user) {
+    const { data: profil } = await supabase
+      .from("profil")
+      .select("nama_lengkap")
+      .eq("id", user.id)
+      .maybeSingle();
 
-  if (dbSchedules && dbSchedules.length > 0) {
-    schedules = dbSchedules.map((s) => ({
-      id: s.id,
-      subject: s.mata_pelajaran,
-      teacher: s.nama_guru,
-      day: s.hari,
-      startTime: s.jam_mulai.substring(0, 5),
-      endTime: s.jam_selesai.substring(0, 5),
-      time: `${s.jam_mulai.substring(0, 5)} - ${s.jam_selesai.substring(0, 5)} WIB`,
-      room: s.ruangan,
-    }));
-  } else {
-    // Default Schedule fallback if DB is empty
-    schedules = [
-      { id: "s1", subject: "MATEMATIKA", teacher: "Pak Budi Santoso, S.Pd.", day: "Senin", startTime: "08:00", endTime: "09:30", time: "08:00 - 09:30 WIB", room: "Ruang 204" },
-      { id: "s2", subject: "BAHASA INDONESIA", teacher: "Bu Sari Rahmawati, M.Pd.", day: "Senin", startTime: "09:45", endTime: "11:15", time: "09:45 - 11:15 WIB", room: "Ruang 201" },
-      { id: "s3", subject: "INFORMATIKA", teacher: "Pak Andi Wijaya, S.Kom.", day: "Senin", startTime: "11:15", endTime: "12:30", time: "11:15 - 12:30 WIB", room: "Lab Komputer" },
-      { id: "s4", subject: "IPA (BIOLOGI)", teacher: "Bu Ratna Dewi, M.Si.", day: "Selasa", startTime: "08:00", endTime: "09:30", time: "08:00 - 09:30 WIB", room: "Lab IPA" },
-      { id: "s5", subject: "BAHASA INGGRIS", teacher: "Mr. John Doe, M.Ed.", day: "Rabu", startTime: "10:00", endTime: "11:30", time: "10:00 - 11:30 WIB", room: "Ruang 102" },
-      { id: "s6", subject: "PENDAFTARAN SOKRATIK AI", teacher: "thinksy AI Tutor", day: "Jumat", startTime: "08:00", endTime: "09:30", time: "08:00 - 09:30 WIB", room: "Lab Multimedia" },
-    ];
+    userProfile = {
+      nama_lengkap:
+        profil?.nama_lengkap || user.email?.split("@")[0] || "Siswa Thinksy",
+      email: user.email || "",
+    };
+
+    try {
+      await ensureJadwalAndPresensiSchema();
+      const pool = getDbPool();
+      const todayWIB = getWIBDateString();
+      const { rows: memberRows } = await pool.query(
+        `SELECT kelas_id FROM public.anggota_kelas WHERE siswa_id = $1::uuid LIMIT 1`,
+        [user.id]
+      );
+      const userKelasId = memberRows[0]?.kelas_id
+        ? String(memberRows[0].kelas_id)
+        : null;
+
+      if (userKelasId) {
+        const { rows: dbSchedules } = await pool.query(
+          `SELECT
+             jk.id,
+             jk.mata_pelajaran,
+             COALESCE(NULLIF(TRIM(p.nama_lengkap), ''), jk.nama_guru) AS nama_guru,
+             jk.hari,
+             to_char(jk.jam_mulai, 'HH24:MI') AS jam_mulai,
+             to_char(jk.jam_selesai, 'HH24:MI') AS jam_selesai,
+             jk.ruangan
+           FROM public.jadwal_kelas jk
+           LEFT JOIN public.profil p ON p.id = jk.guru_id
+           WHERE jk.kelas_id = $1::uuid
+             AND COALESCE(jk.is_active, true) = true
+             AND $2::date BETWEEN COALESCE(jk.periode_mulai, '2000-01-01'::date)
+                              AND COALESCE(jk.periode_selesai, '2099-12-31'::date)
+           ORDER BY
+             array_position(ARRAY['senin','selasa','rabu','kamis','jumat'], LOWER(TRIM(jk.hari))),
+             jk.jam_mulai ASC`,
+          [userKelasId, todayWIB]
+        );
+
+        schedules = dbSchedules
+          .filter((s: any) => Boolean(normalizeKbmDay(s.hari)))
+          .map((s: any) => ({
+            id: String(s.id),
+            subject: String(s.mata_pelajaran),
+            teacher: String(s.nama_guru || "Guru Pengajar"),
+            day: normalizeKbmDay(s.hari) || "Senin",
+            startTime: String(s.jam_mulai || "07:30"),
+            endTime: String(s.jam_selesai || "09:00"),
+            time: `${String(s.jam_mulai || "07:30")} - ${String(
+              s.jam_selesai || "09:00"
+            )} WIB`,
+            room: String(s.ruangan || "Ruang Kelas"),
+          }));
+      }
+    } catch (err) {
+      console.warn("[STUDENT SCHEDULE PAGE QUERY WARNING]", err);
+    }
   }
 
-  return <ScheduleClient userProfile={userProfile} initialSchedules={schedules} />;
+  return (
+    <ScheduleClient
+      userProfile={userProfile}
+      initialSchedules={schedules}
+    />
+  );
 }
