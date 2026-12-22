@@ -230,7 +230,7 @@ export default function ClassroomProfileView({
 
     return sourceList.map((ch: any) => {
       const babTitle = ch.judul || `Bab ${ch.urutan}`;
-      const babDesc = ch.deskripsi || "Modul ajar Matematika SMP Kelas 8 Fase D";
+      const babDesc = ch.deskripsi || "Modul ajar Kurikulum Merdeka";
 
       // Cek apakah ada jadwal bab coming soon dari guru
       const matchingAgenda = scheduledAgendas.find(

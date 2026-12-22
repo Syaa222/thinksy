@@ -128,7 +128,7 @@ export default function ClassroomClassDetailView({
       code: "MTK-RPL-2026",
       bgClass: "bg-[#4338CA]",
       avatar: null,
-      description: "Pendalaman konsep nalar kuantitatif, aljabar, geometri, dan pemecahan masalah kontekstual Matematika SMP Kelas 8.",
+      description: "Pendalaman konsep nalar kuantitatif, aljabar, geometri, dan pemecahan masalah kontekstual.",
       filterTag: ["matematika"],
     },
   };

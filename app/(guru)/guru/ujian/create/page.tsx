@@ -330,7 +330,7 @@ function GuruBuatUjianContent() {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
                 <span className="text-[11px] font-black uppercase tracking-wider text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200 inline-block mb-1.5">
-                  Kurikulum Merdeka • Matematika SMP Kelas 8
+                  Kurikulum Merdeka
                 </span>
                 <h1 className="text-2xl font-black text-[#0F172A] tracking-tight">
                   {tipe === "ujian" ? "Rancang Ujian Resmi (PTS / PAS)" : "Rancang Lembar Ulangan / Kuis Formatif"}

@@ -3,23 +3,21 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://thinksy.id"),
-  title: "THINKSY - LMS Matematika SMP Kelas 8 Kurikulum Merdeka",
+  title: "THINKSY - LMS Kurikulum Merdeka",
   description:
-    "Platform pendamping belajar mandiri Matematika Fase D SMP Kelas 8 berbasis AI Sokratik, materi terstandar, dan ujian terpadu.",
+    "Platform pendamping belajar mandiri Kurikulum Merdeka berbasis AI Sokratik, materi terstandar, dan ujian terpadu.",
   keywords: [
     "THINKSY",
-    "Matematika SMP Kelas 8",
     "Kurikulum Merdeka",
-    "Fase D Matematika",
     "LMS Sekolah",
     "AI Sokratik",
     "Ujian Online",
   ],
   authors: [{ name: "THINKSY Team" }],
   openGraph: {
-    title: "THINKSY - Belajar Matematika SMP Kelas 8 Fase D",
+    title: "THINKSY - Platform Pembelajaran Terpadu",
     description:
-      "Platform belajar mandiri Matematika SMP Kelas 8 dengan AI Sokratik, asesmen interaktif, dan pemantauan guru secara realtime.",
+      "Platform belajar mandiri dengan AI Sokratik, asesmen interaktif, dan pemantauan guru secara realtime.",
     siteName: "THINKSY",
     images: [
       {

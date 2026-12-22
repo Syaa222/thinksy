@@ -78,7 +78,7 @@ Tugasmu adalah menyusun Paket **Materi Pembelajaran Lengkap & Modul Pelajaran** 
 
 SPESIFIKASI MODUL & MATERI:
 - Topik Pelajaran: ${topik}
-- Sasaran: SMP Kelas 8
+- Sasaran: ${sasaranLabel}
 - Format Notasi: WAJIB menggunakan KaTeX ($...$ untuk inline, $$...$$ untuk blok).
 
 MENGEMBALIKAN DALAM FORMAT JSON BERIKUT (TANPA MARKDOWN CODE BLOCK BLOCK KECUALI JSON):
@@ -95,7 +95,7 @@ MENGEMBALIKAN DALAM FORMAT JSON BERIKUT (TANPA MARKDOWN CODE BLOCK BLOCK KECUALI
   ]
 }`;
     } else if (tipeSoal === "paket_15" || mode === "paket_15" || jumlah === 15) {
-      promptText = `Kamu adalah Pakar Kurikulum dan Pembuat Soal ${mapel} profesional SMP Kelas 8.
+      promptText = `Kamu adalah Pakar Kurikulum dan Pembuat Soal ${mapel} profesional untuk ${sasaranLabel}.
 Tugasmu adalah menyusun TEPAT 15 BUTIR SOAL LATIHAN / ASESMEN PER-BAB berdasarkan topik: "${topik}".
 KOMPOSISI WAJIB TEPAT:
 - 10 Soal Pilihan Ganda (Nomor 1 s/d 10, masing-masing memiliki 4 opsi A-D, tepat 1 opsi benar=true, dan 3 opsi salah dengan penjelasan alasanSalah/miskonsepsi)

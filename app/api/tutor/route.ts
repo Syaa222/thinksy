@@ -79,7 +79,7 @@ export async function POST(req: Request) {
   // 3. Ambil data soal, bab, dan langkah penyelesaian rahasia dari DB
   let pertanyaanMd = "";
   let pembahasanMd = "";
-  let babJudul = "Matematika SMP Kelas 8";
+  let babJudul = "Materi Pembelajaran";
 
   if (soalId) {
     const { data: soalRow } = await adminDb
