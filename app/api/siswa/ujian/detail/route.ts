@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getExamPackage, getExamQuestions } from "@/lib/exam-questions-store";
+import { seededShuffle } from "@/lib/exam-shuffle";
 
 export async function GET(req: Request) {
   try {
@@ -171,6 +172,31 @@ export async function GET(req: Request) {
           });
         }
       }
+    }
+
+    // 2b. Terapkan pengacakan deterministik per siswa jika diaktifkan oleh Admin Sekolah
+    if (ujian.acak_opsi && formattedQuestions.length > 0) {
+      formattedQuestions = formattedQuestions.map((q) => {
+        if (!Array.isArray(q.opsi) || q.opsi.length <= 1) return q;
+        const shuffledOpsi = seededShuffle(
+          q.opsi,
+          `${user.id}:${ujianId}:${q.id}:opsi`
+        ).map((o, idx) => ({
+          ...o,
+          urutan: idx + 1,
+        }));
+        return { ...q, opsi: shuffledOpsi };
+      });
+    }
+
+    if (ujian.acak_soal && formattedQuestions.length > 1) {
+      formattedQuestions = seededShuffle(
+        formattedQuestions,
+        `${user.id}:${ujianId}:soal`
+      ).map((q, idx) => ({
+        ...q,
+        urutan: idx + 1,
+      }));
     }
 
     // 3. Ambil status sesi siswa saat ini jika ada

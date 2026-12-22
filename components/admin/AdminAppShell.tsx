@@ -38,6 +38,7 @@ const VALID_ADMIN_VIEWS: AdminNavView[] = [
   "data_guru",
   "management_class",
   "management_ruangan",
+  "management_ujian",
   "pengaturan",
 ];
 

@@ -6,6 +6,7 @@ import {
   setTeacherAssignedKelasNames,
 } from "@/lib/teacher-kelas";
 import { ensureJurusanAndKelasSchema } from "@/lib/jurusan-kelas-schema";
+import { ensureUjianWorkflowSchema } from "@/lib/ujian-workflow-schema";
 import {
   parseTingkatFromNamaKelas,
   sortKelasItems,
@@ -43,10 +44,19 @@ export async function GET() {
     const auth = await requireApiAuth(ADMIN_ROLES);
     if (auth.response) return auth.response;
 
-    await ensureJurusanAndKelasSchema();
+    await Promise.all([
+      ensureJurusanAndKelasSchema(),
+      ensureUjianWorkflowSchema(),
+    ]);
     const pool = getDbPool();
 
-    const [{ rows: teachers }, { rows: kelasRows }, { rows: mapelRows }] = await Promise.all([
+    const [
+      { rows: teachers },
+      { rows: kelasRows },
+      { rows: mapelRows },
+      { rows: jurusanRows },
+      { rows: penugasanRows },
+    ] = await Promise.all([
       pool.query(
         `SELECT
            p.id,
@@ -81,6 +91,16 @@ export async function GET() {
          FROM public.kelas_aktif_mapel
          WHERE COALESCE(is_active, true) = true AND COALESCE(is_archived, false) = false AND guru_id IS NOT NULL`
       ),
+      pool.query(
+        `SELECT id, kode, nama_lengkap FROM public.jurusan WHERE aktif = true ORDER BY urutan ASC, kode ASC`
+      ),
+      pool.query(
+        `SELECT gp.id, gp.guru_id, gp.mapel, gp.tingkat, gp.jurusan_id,
+                COALESCE(NULLIF(gp.jurusan_kode, ''), j.kode, '') AS jurusan_kode
+         FROM public.guru_penugasan_ajar gp
+         LEFT JOIN public.jurusan j ON j.id = gp.jurusan_id
+         ORDER BY gp.tingkat ASC, gp.mapel ASC`
+      ),
     ]);
 
     const assignmentsMap = readTeacherAssignmentsMap();
@@ -104,6 +124,29 @@ export async function GET() {
         wali_kelas_nama: k.wali_kelas_nama ? String(k.wali_kelas_nama) : null,
       }))
     );
+
+    const penugasanByGuru = new Map<
+      string,
+      Array<{
+        id: string;
+        mapel: string;
+        tingkat: number;
+        jurusan_id: string | null;
+        jurusan_kode: string;
+      }>
+    >();
+    penugasanRows.forEach((p: any) => {
+      const gId = String(p.guru_id);
+      const list = penugasanByGuru.get(gId) || [];
+      list.push({
+        id: String(p.id),
+        mapel: String(p.mapel),
+        tingkat: Number(p.tingkat || 10),
+        jurusan_id: p.jurusan_id ? String(p.jurusan_id) : null,
+        jurusan_kode: String(p.jurusan_kode || ""),
+      });
+      penugasanByGuru.set(gId, list);
+    });
 
     const formattedTeachers = teachers.map((t: any) => {
       const tId = String(t.id);
@@ -141,6 +184,7 @@ export async function GET() {
         wali_kelas_ids: waliKelasIds,
         assigned_kelas: assignedKelas,
         mapel_list: mapelsByGuru.get(tId) || [],
+        penugasan_ajar: penugasanByGuru.get(tId) || [],
         completeness,
         dibuat_pada: t.dibuat_pada,
       };
@@ -156,6 +200,11 @@ export async function GET() {
         jurusan_kode: k.jurusan_kode,
         wali_kelas_id: k.wali_kelas_id,
         wali_kelas_nama: k.wali_kelas_nama,
+      })),
+      availableJurusan: jurusanRows.map((j: any) => ({
+        id: String(j.id),
+        kode: String(j.kode),
+        nama_lengkap: String(j.nama_lengkap || j.kode),
       })),
     });
   } catch (err: any) {
@@ -179,6 +228,7 @@ export async function PATCH(req: Request) {
       tempat_lahir,
       tanggal_lahir,
       wali_kelas_ids,
+      penugasan_ajar,
     } = body;
 
     if (!id) {
@@ -188,7 +238,10 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Nama lengkap guru wajib diisi." }, { status: 400 });
     }
 
-    await ensureJurusanAndKelasSchema();
+    await Promise.all([
+      ensureJurusanAndKelasSchema(),
+      ensureUjianWorkflowSchema(),
+    ]);
     const pool = getDbPool();
     const { rows } = await pool.query(
       `UPDATE public.profil
@@ -243,9 +296,33 @@ export async function PATCH(req: Request) {
       }
     }
 
+    if (Array.isArray(penugasan_ajar)) {
+      await pool.query(
+        `DELETE FROM public.guru_penugasan_ajar WHERE guru_id = $1::uuid`,
+        [id]
+      );
+      for (const item of penugasan_ajar) {
+        const mapel = String(item?.mapel || "").trim();
+        const tingkat = [10, 11, 12].includes(Number(item?.tingkat))
+          ? Number(item.tingkat)
+          : 10;
+        const jurusanId =
+          item?.jurusan_id && /^[0-9a-f-]{36}$/i.test(String(item.jurusan_id))
+            ? String(item.jurusan_id)
+            : null;
+        const jurusanKode = String(item?.jurusan_kode || "").trim().toUpperCase();
+        if (!mapel) continue;
+        await pool.query(
+          `INSERT INTO public.guru_penugasan_ajar (guru_id, mapel, tingkat, jurusan_id, jurusan_kode)
+           VALUES ($1::uuid, $2, $3, $4::uuid, $5)`,
+          [id, mapel, tingkat, jurusanId, jurusanKode]
+        );
+      }
+    }
+
     return NextResponse.json({
       success: true,
-      message: `Data kelengkapan & wali kelas ${rows[0].nama_lengkap} berhasil diperbarui.`,
+      message: `Data kelengkapan, wali kelas & penugasan mengajar ${rows[0].nama_lengkap} berhasil diperbarui.`,
     });
   } catch (err: any) {
     console.error("[ADMIN GURU PATCH ERROR]", err);

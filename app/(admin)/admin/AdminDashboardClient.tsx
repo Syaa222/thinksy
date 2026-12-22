@@ -9,6 +9,7 @@ import AdminDataGuruView from "@/components/admin/AdminDataGuruView";
 import AdminCalendarView from "@/components/admin/AdminCalendarView";
 import AdminManagementClassView from "@/components/admin/AdminManagementClassView";
 import AdminRuanganView from "@/components/admin/AdminRuanganView";
+import AdminUjianManagementView from "@/components/admin/AdminUjianManagementView";
 import { useAdminShell } from "@/components/admin/AdminAppShell";
 import { Settings } from "lucide-react";
 
@@ -61,6 +62,8 @@ export default function AdminDashboardClient({
       />
     ) : activeView === "management_ruangan" ? (
       <AdminRuanganView />
+    ) : activeView === "management_ujian" ? (
+      <AdminUjianManagementView />
     ) : activeView === "data_siswa" ? (
       <AdminDataSiswaView />
     ) : activeView === "data_guru" ? (

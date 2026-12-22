@@ -4,6 +4,7 @@ import { getDbPool } from "@/lib/db";
 import { redirect } from "next/navigation";
 import { getExamPackage } from "@/lib/exam-questions-store";
 import { getStudentJoinedClasses } from "@/lib/student-enrollments";
+import { parseTingkatFromNamaKelas } from "@/lib/jurusan-kelas-utils";
 import DaftarUjianClient from "@/app/(siswa)/ujian/DaftarUjianClient";
 
 export default async function DaftarUjianPage() {
@@ -241,24 +242,41 @@ export default async function DaftarUjianPage() {
       }
     }
 
-    const m = (u.mapel || "").toLowerCase();
+    // Ujian resmi yang dipublikasi Admin Sekolah tampil sesuai tingkat/jurusan siswa
+    if (u.tipe === "ujian") {
+      if (u.deskripsi) {
+        const targetMatch = u.deskripsi.match(/<!-- EXAM_TARGET:(.*?) -->/);
+        if (targetMatch) {
+          try {
+            const target = JSON.parse(targetMatch[1]);
+            const studentTingkat = parseTingkatFromNamaKelas(namaKelas);
+            if (target.tingkat && Number(target.tingkat) !== studentTingkat) {
+              return false;
+            }
+            if (
+              Array.isArray(target.jurusan) &&
+              target.jurusan.length > 0 &&
+              namaKelas
+            ) {
+              const upperKelas = namaKelas.toUpperCase();
+              const matchJur = target.jurusan.some((j: string) =>
+                upperKelas.includes(String(j).toUpperCase())
+              );
+              if (!matchJur) return false;
+            }
+          } catch {}
+        }
+      }
+      return true;
+    }
+
     const j = (u.judul || "").toLowerCase();
-    const isOther =
-      m.includes("ipa") ||
-      m.includes("inggris") ||
-      m.includes("indonesia") ||
-      m.includes("ips") ||
-      m.includes("agama") ||
-      m.includes("pjok") ||
-      m.includes("seni") ||
-      m.includes("karakter") ||
-      m.includes("literasi") ||
-      m.includes("logika") ||
+    const isSimulasi =
       j.includes("survei karakter") ||
       j.includes("literasi membaca") ||
       j.includes("numerasi bernalar") ||
       u.tipe === "simulasi";
-    return !isOther;
+    return !isSimulasi;
   });
 
   const examMap = new Map<string, any>();
@@ -338,16 +356,16 @@ export default async function DaftarUjianPage() {
     .map((c) => (c.mata_pelajaran || c.nama_kelas || "").toLowerCase().trim())
     .filter(Boolean);
 
-  const visibleExams =
-    joinedClasses.length === 0
-      ? []
-      : exams.filter((ex) => {
-          const exMapel = (ex.mapel || "").toLowerCase().trim();
-          if (!exMapel) return true;
-          return enrolledSubjects.some(
-            (s) => s.includes(exMapel) || exMapel.includes(s)
-          );
-        });
+  const visibleExams = exams.filter((ex) => {
+    // Ujian resmi dari Admin Sekolah selalu tampil untuk siswa target tingkat/jurusan
+    if (ex.tipe === "ujian") return true;
+    if (joinedClasses.length === 0) return false;
+    const exMapel = (ex.mapel || "").toLowerCase().trim();
+    if (!exMapel) return true;
+    return enrolledSubjects.some(
+      (s) => s.includes(exMapel) || exMapel.includes(s)
+    );
+  });
 
   const visibleBabs =
     joinedClasses.length === 0

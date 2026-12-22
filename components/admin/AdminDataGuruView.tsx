@@ -15,6 +15,20 @@ import {
   Clock,
 } from "lucide-react";
 
+interface AvailableJurusanOption {
+  id: string;
+  kode: string;
+  nama_lengkap: string;
+}
+
+interface PenugasanAjarItem {
+  id?: string;
+  mapel: string;
+  tingkat: number;
+  jurusan_id: string | null;
+  jurusan_kode: string;
+}
+
 interface AvailableKelasOption {
   id: string;
   nama_kelas: string;
@@ -39,6 +53,7 @@ interface TeacherRecord {
   wali_kelas_ids: string[];
   assigned_kelas: string[];
   mapel_list: string[];
+  penugasan_ajar?: PenugasanAjarItem[];
   completeness: {
     filled: number;
     total: number;
@@ -85,6 +100,10 @@ export default function AdminDataGuruView() {
   const [activeTab, setActiveTab] = useState<GuruSubTab>("kelengkapan");
   const [teachers, setTeachers] = useState<TeacherRecord[]>([]);
   const [availableKelas, setAvailableKelas] = useState<AvailableKelasOption[]>([]);
+  const [availableJurusan, setAvailableJurusan] = useState<AvailableJurusanOption[]>([]);
+  const [newAssignMapel, setNewAssignMapel] = useState("");
+  const [newAssignTingkat, setNewAssignTingkat] = useState<10 | 11 | 12>(10);
+  const [newAssignJurusanId, setNewAssignJurusanId] = useState("");
   const [loadingTeachers, setLoadingTeachers] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [completenessFilter, setCompletenessFilter] = useState<"all" | "complete" | "incomplete">("all");
@@ -126,6 +145,7 @@ export default function AdminDataGuruView() {
       if (!res.ok) throw new Error(data?.error || "Gagal memuat data guru.");
       setTeachers(Array.isArray(data.teachers) ? data.teachers : []);
       setAvailableKelas(Array.isArray(data.availableKelas) ? data.availableKelas : []);
+      setAvailableJurusan(Array.isArray(data.availableJurusan) ? data.availableJurusan : []);
     } catch (err: any) {
       setErrorMsg(err?.message || "Gagal memuat data guru.");
     } finally {
@@ -193,6 +213,7 @@ export default function AdminDataGuruView() {
           tempat_lahir: editingTeacher.tempat_lahir,
           tanggal_lahir: editingTeacher.tanggal_lahir,
           wali_kelas_ids: editingTeacher.wali_kelas_ids || [],
+          penugasan_ajar: editingTeacher.penugasan_ajar || [],
         }),
       });
       const data = await res.json();
@@ -966,6 +987,106 @@ export default function AdminDataGuruView() {
                       );
                     })}
                   </div>
+                </div>
+
+                {/* Penugasan Mengajar (Mapel + Tingkat + Jurusan) untuk struktur Kirim Soal Ujian */}
+                <div className="sm:col-span-2 pt-3 border-t border-slate-100 space-y-2.5">
+                  <div>
+                    <label className="block font-semibold text-slate-700">
+                      Penugasan Mengajar (Mapel • Tingkat • Jurusan)
+                    </label>
+                    <p className="text-[11px] text-slate-500">
+                      Menentukan struktur mapel, tingkat (X/XI/XII), dan jurusan saat guru membuat & mengirim soal ujian ke Admin.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <input
+                      type="text"
+                      placeholder="Nama Mapel (mis. Matematika, Coding)"
+                      value={newAssignMapel}
+                      onChange={(e) => setNewAssignMapel(e.target.value)}
+                      className="sm:col-span-5 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-900"
+                    />
+                    <select
+                      value={newAssignTingkat}
+                      onChange={(e) => setNewAssignTingkat(Number(e.target.value) as 10 | 11 | 12)}
+                      className="sm:col-span-2 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 cursor-pointer"
+                    >
+                      <option value={10}>Kelas X</option>
+                      <option value={11}>Kelas XI</option>
+                      <option value={12}>Kelas XII</option>
+                    </select>
+                    <select
+                      value={newAssignJurusanId}
+                      onChange={(e) => setNewAssignJurusanId(e.target.value)}
+                      className="sm:col-span-3 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 cursor-pointer"
+                    >
+                      <option value="">Semua Jurusan</option>
+                      {availableJurusan.map((j) => (
+                        <option key={j.id} value={j.id}>
+                          {j.kode}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const cleanMapel = newAssignMapel.trim();
+                        if (!cleanMapel) return;
+                        const foundJ = availableJurusan.find((j) => j.id === newAssignJurusanId);
+                        const nextList = [
+                          ...(editingTeacher.penugasan_ajar || []),
+                          {
+                            mapel: cleanMapel,
+                            tingkat: newAssignTingkat,
+                            jurusan_id: foundJ ? foundJ.id : null,
+                            jurusan_kode: foundJ ? foundJ.kode : "",
+                          },
+                        ];
+                        setEditingTeacher({
+                          ...editingTeacher,
+                          penugasan_ajar: nextList,
+                        });
+                        setNewAssignMapel("");
+                      }}
+                      className="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                    >
+                      + Tambah
+                    </button>
+                  </div>
+
+                  {(editingTeacher.penugasan_ajar || []).length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {(editingTeacher.penugasan_ajar || []).map((item, idx) => {
+                        const roman = item.tingkat === 12 ? "XII" : item.tingkat === 11 ? "XI" : "X";
+                        return (
+                          <span
+                            key={`${item.mapel}-${item.tingkat}-${item.jurusan_kode}-${idx}`}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-[11px] font-bold"
+                          >
+                            <span>
+                              {item.mapel} • {roman} {item.jurusan_kode || "Semua Jurusan"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingTeacher({
+                                  ...editingTeacher,
+                                  penugasan_ajar: (editingTeacher.penugasan_ajar || []).filter(
+                                    (_, i) => i !== idx
+                                  ),
+                                });
+                              }}
+                              className="text-blue-500 hover:text-rose-600 cursor-pointer"
+                            >
+                              ×
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

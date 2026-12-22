@@ -89,17 +89,14 @@ export default async function GuruDaftarUjianPage() {
   (rawExams || [])
     .filter((e) => {
       if (isMapelHidden(e.mapel || "Matematika")) return false;
-      // Ulangan & ujian hanya seputar Matematika yang ada di class
-      const m = (e.mapel || "").toLowerCase();
-      const isOther = /ipa|inggris|indonesia|ips|agama|pjok|seni|karakter|literasi/i.test(m);
-      return !isOther && (m.includes("matematika") || m === "" || !e.mapel);
-    })
-    .forEach((e) => {
       const isOfficial =
         e.tipe === "ujian" ||
         e.id === "e5eebc99-9c0b-4ef8-bb6d-6bb9bd380a55" ||
         /pts|pas|ujian resmi/i.test(e.judul || "");
-      const calculatedTipe: "ulangan" | "ujian" = isOfficial ? "ujian" : "ulangan";
+      return !isOfficial;
+    })
+    .forEach((e) => {
+      const calculatedTipe: "ulangan" | "ujian" = "ulangan";
       const judul = e.judul;
       const localPkg = getExamPackage(e.id);
 
@@ -108,7 +105,7 @@ export default async function GuruDaftarUjianPage() {
         judul,
         tipe: calculatedTipe,
         status: localPkg?.status || e.status || "dipublikasi",
-        durasi_menit: localPkg?.durasi_menit || e.durasi_menit || (isOfficial ? 90 : 60),
+        durasi_menit: localPkg?.durasi_menit || e.durasi_menit || 60,
         passing_grade: localPkg?.passing_grade || e.passing_grade || 75,
       });
     });
@@ -123,7 +120,7 @@ export default async function GuruDaftarUjianPage() {
 
     return {
       ...e,
-      nama_kelas: (e.kelas as any)?.nama_kelas || "Kelas 8 (Matematika)",
+      nama_kelas: (e.kelas as any)?.nama_kelas || (e.mapel ? `Mapel ${e.mapel}` : "Kelas Aktif"),
       peserta_total: st.total,
       peserta_selesai: st.selesai,
       rata_rata_nilai: avgScore,
@@ -140,10 +137,10 @@ export default async function GuruDaftarUjianPage() {
               Manajemen Asesmen & Ujian Server-Timed
             </span>
             <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
-              Ruang Kelola Ujian & Penilaian
+              Ruang Kelola CBT, Ulangan & Pengawas
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              Rancang lembar ujian terstandar, integrasikan butir soal, dan terbitkan asesmen kompetensi untuk siswa.
+              Buat <strong>Ulangan Harian</strong> untuk kelas Anda, <strong>Generate & Kirim Soal Ujian (X, XI, XII)</strong> ke Admin Sekolah untuk diacak dan dipublikasi, serta pantau jadwal <strong>Pengawas Ujian</strong> Anda.
             </p>
           </div>
 
@@ -153,14 +150,14 @@ export default async function GuruDaftarUjianPage() {
               className="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center gap-2 transition shadow-sm cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>+ Buat Ulangan (Per Bab / Keseluruhan)</span>
+              <span>Buat Ulangan</span>
             </Link>
             <Link
-              href="/guru/ujian/create?tipe=ujian"
+              href="/guru/ujian/kirim-soal"
               className="px-4 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs flex items-center gap-2 transition shadow-sm cursor-pointer"
             >
               <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>+ Buat Ujian Resmi (PTS / PAS)</span>
+              <span>Generate & Kirim Soal Ujian</span>
             </Link>
           </div>
         </div>

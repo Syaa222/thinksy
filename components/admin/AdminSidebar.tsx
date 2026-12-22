@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Users,
   DoorOpen,
+  FileCheck2,
 } from "lucide-react";
 
 export type AdminNavView =
@@ -21,6 +22,7 @@ export type AdminNavView =
   | "data_guru"
   | "management_class"
   | "management_ruangan"
+  | "management_ujian"
   | "pengaturan";
 
 interface AdminSidebarProps {
@@ -177,6 +179,7 @@ export default function AdminSidebar({
 
         {renderItem("management_class", "Management Class", Layers)}
         {renderItem("management_ruangan", "Management Ruangan", DoorOpen)}
+        {renderItem("management_ujian", "Kelola Ujian & Soal", FileCheck2)}
         {renderItem("pengaturan", "Pengaturan", Settings)}
       </div>
     </aside>

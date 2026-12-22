@@ -40,6 +40,9 @@ export async function POST(req: Request) {
       tingkatSoal = "sedang",
       tipeSoal = "pilihan_ganda",
       mapel = "Matematika",
+      tingkatKelas = 10,
+      jurusan = "",
+      materiContext = "",
       jumlah = 1,
       fileBase64,
       fileMimeType,
@@ -49,8 +52,11 @@ export async function POST(req: Request) {
     } = body;
 
     const userInstruction = (instruksiTambahan || catatanTambahan || "").trim();
+    const cleanMateriContext = String(materiContext || "").trim();
+    const romanTingkat = Number(tingkatKelas) === 12 ? "XII" : Number(tingkatKelas) === 11 ? "XI" : "X";
+    const sasaranLabel = `SMK/SMA Kelas ${romanTingkat}${jurusan ? ` Jurusan ${jurusan}` : ""}`;
     const is15Pack = tipeSoal === "paket_15" || mode === "paket_15" || jumlah === 15;
-    const cleanJumlah = is15Pack ? 15 : Math.min(Math.max(Number(jumlah) || 1, 1), 5);
+    const cleanJumlah = is15Pack ? 15 : Math.min(Math.max(Number(jumlah) || 1, 1), 15);
 
     const geminiApiKey = process.env.GEMINI_API_KEY;
     if (!geminiApiKey) {
@@ -117,14 +123,16 @@ MENGEMBALIKAN HANYA JSON:
   ]
 }`;
     } else {
-      promptText = `Kamu adalah Pakar Kurikulum dan Pembuat Soal ${mapel} profesional untuk SMP Kelas 8.
+      promptText = `Kamu adalah Pakar Kurikulum dan Pembuat Soal ${mapel} profesional untuk ${sasaranLabel}.
 Tugasmu adalah menghasilkan TEPAT ${cleanJumlah} BUTIR SOAL berkualitas tinggi sesuai standar Kurikulum Merdeka.
 
 SPESIFIKASI SOAL:
-- Materi / Bab Kurikulum: ${topik}
+- Materi / Topik: ${topik}
 - Mata Pelajaran: ${mapel}
+- Sasaran: ${sasaranLabel}
 - Tingkat Kesulitan: ${tingkatSoal} (mudah / sedang / sulit)
 - Jenis Soal yang Diminta: ${tipeSoal === "campuran" ? "Campuran proporsional antara Pilihan Ganda, Isian Singkat, dan Esai" : tipeSoal}
+${cleanMateriContext ? `- Referensi Materi dari Kelas Guru:\n"""\n${cleanMateriContext.slice(0, 3000)}\n"""` : ""}
 ${userInstruction ? `- Instruksi & Catatan Tambahan Khusus Guru: "${userInstruction}"` : ""}
 
 ATURAN FORMULA MATEMATIKA:

@@ -1,0 +1,1197 @@
+"use client";
+
+import React, { useState, useEffect, useCallback } from "react";
+import {
+  FileCheck2,
+  Shuffle,
+  ShieldCheck,
+  Eye,
+  Check,
+  Loader2,
+  AlertCircle,
+  RefreshCw,
+  DoorOpen,
+  Users,
+  Clock,
+  Key,
+  Send,
+  Trash2,
+  X,
+  BookOpen,
+  RotateCcw,
+  Plus,
+} from "lucide-react";
+import { tingkatToRoman } from "@/lib/jurusan-kelas-utils";
+
+interface SubmissionItem {
+  id: string;
+  guru_id: string;
+  guru_nama: string;
+  judul: string;
+  deskripsi: string;
+  mapel: string;
+  kategori: string;
+  tingkat: number;
+  jurusan_labels: string[];
+  sumber_materi: string;
+  soal_json: any[];
+  jumlah_soal: number;
+  status: string;
+  catatan_admin: string;
+  ujian_id: string | null;
+  ujian_status: string | null;
+  ujian_token: string | null;
+  ujian_acak_soal: boolean;
+  ujian_acak_opsi: boolean;
+  dibuat_pada: string;
+}
+
+interface ExamRecord {
+  id: string;
+  judul: string;
+  mapel: string;
+  tipe: string;
+  durasi_menit: number;
+  passing_grade: number;
+  status: string;
+  token: string;
+  acak_soal: boolean;
+  acak_opsi: boolean;
+  nama_kelas: string;
+  guru_nama: string;
+  peserta_total: number;
+  peserta_sedang: number;
+  peserta_selesai: number;
+  peserta_terkunci: number;
+  rata_rata_nilai: number;
+  jumlah_pengawas: number;
+  dibuat_pada: string;
+}
+
+interface ProctorItem {
+  id: string;
+  ujian_id: string;
+  ujian_judul: string;
+  ujian_mapel: string;
+  ujian_status: string;
+  ujian_token: string;
+  ruangan_id: string | null;
+  ruangan_nama: string;
+  ruangan_gedung: string;
+  guru_id: string;
+  guru_nama: string;
+  tanggal: string | null;
+  jam_mulai: string;
+  jam_selesai: string;
+  catatan: string;
+}
+
+interface RoomOption {
+  id: string;
+  nama_ruangan: string;
+  kode_ruangan: string;
+  gedung: string;
+  kapasitas: number;
+}
+
+interface TeacherOption {
+  id: string;
+  nama_lengkap: string;
+  email: string;
+}
+
+interface ClassOption {
+  id: string;
+  nama_kelas: string;
+  tingkat: number;
+}
+
+export default function AdminUjianManagementView() {
+  const [activeTab, setActiveTab] = useState<
+    "kiriman" | "pengawas" | "ulangan"
+  >("kiriman");
+  const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
+  const [publishedExams, setPublishedExams] = useState<ExamRecord[]>([]);
+  const [teacherUlangan, setTeacherUlangan] = useState<ExamRecord[]>([]);
+  const [proctors, setProctors] = useState<ProctorItem[]>([]);
+  const [rooms, setRooms] = useState<RoomOption[]>([]);
+  const [teachers, setTeachers] = useState<TeacherOption[]>([]);
+  const [classes, setClasses] = useState<ClassOption[]>([]);
+
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Modal Publish Kiriman Soal -> Room Ujian Resmi
+  const [publishingSub, setPublishingSub] = useState<SubmissionItem | null>(
+    null
+  );
+  const [pubJudul, setPubJudul] = useState("");
+  const [pubDurasi, setPubDurasi] = useState(90);
+  const [pubPassing, setPubPassing] = useState(75);
+  const [pubToken, setPubToken] = useState("");
+  const [pubKelasId, setPubKelasId] = useState("");
+  const [pubAcakSoal, setPubAcakSoal] = useState(true);
+  const [pubAcakOpsi, setPubAcakOpsi] = useState(true);
+  const [pubSaving, setPubSaving] = useState(false);
+
+  // Preview soal modal
+  const [previewSub, setPreviewSub] = useState<SubmissionItem | null>(null);
+
+  // Form Tambah Penugasan Pengawas & Ruangan
+  const [procUjianId, setProcUjianId] = useState("");
+  const [procGuruId, setProcGuruId] = useState("");
+  const [procRuanganId, setProcRuanganId] = useState("");
+  const [procTanggal, setProcTanggal] = useState(
+    () => new Date().toISOString().split("T")[0]
+  );
+  const [procJamMulai, setProcJamMulai] = useState("07:30");
+  const [procJamSelesai, setProcJamSelesai] = useState("09:00");
+  const [procCatatan, setProcCatatan] = useState("");
+  const [procSaving, setProcSaving] = useState(false);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/admin/ujian", { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal memuat data ujian.");
+      setSubmissions(Array.isArray(data.submissions) ? data.submissions : []);
+      setPublishedExams(
+        Array.isArray(data.publishedExams) ? data.publishedExams : []
+      );
+      setTeacherUlangan(
+        Array.isArray(data.teacherUlangan) ? data.teacherUlangan : []
+      );
+      setProctors(Array.isArray(data.proctors) ? data.proctors : []);
+      setRooms(Array.isArray(data.rooms) ? data.rooms : []);
+      setTeachers(Array.isArray(data.teachers) ? data.teachers : []);
+      setClasses(Array.isArray(data.classes) ? data.classes : []);
+
+      if (
+        !procUjianId &&
+        Array.isArray(data.publishedExams) &&
+        data.publishedExams.length > 0
+      ) {
+        setProcUjianId(data.publishedExams[0].id);
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal memuat manajemen ujian & soal.");
+    } finally {
+      setLoading(false);
+    }
+  }, [procUjianId]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const openPublishModal = (sub: SubmissionItem) => {
+    setPublishingSub(sub);
+    setPubJudul(
+      `${sub.kategori || "PTS"} ${sub.mapel} Kelas ${tingkatToRoman(sub.tingkat)}`
+    );
+    setPubDurasi(90);
+    setPubPassing(75);
+    const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
+    setPubToken(`${(sub.kategori || "UJN").slice(0, 3).toUpperCase()}-${rand}`);
+    setPubKelasId("");
+    setPubAcakSoal(true);
+    setPubAcakOpsi(true);
+  };
+
+  const handlePublishSubmission = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!publishingSub) return;
+    setPubSaving(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/admin/ujian", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "publish_submission",
+          submissionId: publishingSub.id,
+          judul: pubJudul.trim(),
+          durasi_menit: pubDurasi,
+          passing_grade: pubPassing,
+          token: pubToken.trim().toUpperCase(),
+          kelas_id: pubKelasId || null,
+          acak_soal: pubAcakSoal,
+          acak_opsi: pubAcakOpsi,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal mempublikasi ujian.");
+      showToast(data.message || "Room ujian berhasil dipublikasi.");
+      setPublishingSub(null);
+      await loadData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal mempublikasi ujian.");
+    } finally {
+      setPubSaving(false);
+    }
+  };
+
+  const handleRequestRevision = async (sub: SubmissionItem) => {
+    const note = window.prompt(
+      `Masukkan catatan revisi untuk ${sub.guru_nama} (${sub.judul}):`,
+      "Mohon lengkapi kunci jawaban atau periksa kembali butir soal."
+    );
+    if (note === null) return;
+    try {
+      const res = await fetch("/api/admin/ujian", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "request_revision",
+          submissionId: sub.id,
+          catatan_admin: note,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal meminta revisi.");
+      showToast(data.message || "Permintaan revisi dikirim.");
+      await loadData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal meminta revisi.");
+    }
+  };
+
+  const handleToggleExamField = async (
+    exam: ExamRecord,
+    patch: { acak_soal?: boolean; acak_opsi?: boolean; status?: string }
+  ) => {
+    try {
+      const res = await fetch("/api/admin/ujian", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_exam",
+          ujianId: exam.id,
+          ...patch,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal memperbarui ujian.");
+      showToast(data.message || "Pengaturan ujian diperbarui.");
+      await loadData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal memperbarui ujian.");
+    }
+  };
+
+  const handleAssignProctor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!procUjianId || !procGuruId || !procRuanganId) {
+      setErrorMsg("Pilih Room Ujian, Ruangan, dan Guru Pengawas.");
+      return;
+    }
+    setProcSaving(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/admin/ujian", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "assign_proctor",
+          ujian_id: procUjianId,
+          guru_id: procGuruId,
+          ruangan_id: procRuanganId,
+          tanggal: procTanggal || null,
+          jam_mulai: procJamMulai,
+          jam_selesai: procJamSelesai,
+          catatan: procCatatan.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menugaskan pengawas.");
+      showToast(data.message || "Pengawas ujian berhasil ditugaskan.");
+      setProcGuruId("");
+      setProcCatatan("");
+      await loadData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal menugaskan pengawas.");
+    } finally {
+      setProcSaving(false);
+    }
+  };
+
+  const handleDeleteProctor = async (proctorId: string) => {
+    try {
+      const res = await fetch(`/api/admin/ujian?proctorId=${proctorId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menghapus pengawas.");
+      showToast(data.message || "Penugasan pengawas dihapus.");
+      await loadData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal menghapus pengawas.");
+    }
+  };
+
+  const pendingCount = submissions.filter(
+    (s) => s.status === "menunggu_admin"
+  ).length;
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-150">
+      {toast && (
+        <div className="fixed bottom-6 right-6 z-50 bg-[#041E49] text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-semibold border border-blue-400/30">
+          <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>{toast}</span>
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0">
+            <FileCheck2 className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight">
+              Kelola Ujian, Bank Soal & Pengawas
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5 max-w-2xl">
+              Terima kiriman soal ujian dari guru (Kelas X, XI, XII), aktifkan{" "}
+              <strong>Acak Soal & Acak Pilihan Ganda</strong> per siswa lalu
+              publish, atur <strong>Ruangan & Guru Pengawas</strong>, serta
+              pantau seluruh <strong>Ulangan Harian</strong> guru.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={loadData}
+          disabled={loading}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer self-start lg:self-center"
+        >
+          <RefreshCw
+            className={`w-3.5 h-3.5 ${
+              loading ? "animate-spin text-blue-600" : ""
+            }`}
+          />
+          <span>Muat Ulang</span>
+        </button>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl p-2 border border-slate-200/80">
+        <button
+          type="button"
+          onClick={() => setActiveTab("kiriman")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+            activeTab === "kiriman"
+              ? "bg-[#0F172A] text-white"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <Shuffle className="w-4 h-4" />
+          <span>Kiriman Soal & Room Ujian ({submissions.length})</span>
+          {pendingCount > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">
+              {pendingCount} Baru
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("pengawas")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+            activeTab === "pengawas"
+              ? "bg-[#0F172A] text-white"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <ShieldCheck className="w-4 h-4" />
+          <span>Pengawas & Ruangan ({proctors.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("ulangan")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+            activeTab === "ulangan"
+              ? "bg-[#0F172A] text-white"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <Eye className="w-4 h-4" />
+          <span>Pantau Ulangan Guru ({teacherUlangan.length})</span>
+        </button>
+      </div>
+
+      {errorMsg && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setErrorMsg(null)}
+            className="p-1 text-rose-500 hover:text-rose-800 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="py-16 text-center space-y-2.5 bg-white rounded-3xl border border-slate-200/80">
+          <Loader2 className="w-7 h-7 text-indigo-600 animate-spin mx-auto" />
+          <p className="text-xs font-bold text-slate-500">
+            Memuat data kiriman soal, room ujian, dan jadwal pengawas...
+          </p>
+        </div>
+      ) : activeTab === "kiriman" ? (
+        <div className="space-y-6">
+          {/* Bagian A: Kiriman Soal dari Guru */}
+          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-black text-slate-900">
+                  1. Kiriman Paket Soal dari Guru
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Periksa paket soal yang dikirim guru, lalu klik{" "}
+                  <strong>Acak & Publish Ujian</strong> untuk membuka room ujian
+                  resmi bagi siswa.
+                </p>
+              </div>
+            </div>
+
+            {submissions.length === 0 ? (
+              <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
+                Belum ada paket soal ujian yang dikirim guru. Guru dapat
+                mengirimkan soal dari menu <strong>Kelola CBT → Generate & Kirim Soal Ujian</strong>.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {submissions.map((sub) => {
+                  const isPublished = sub.status === "dipublikasi";
+                  const isRevisi = sub.status === "revisi";
+                  return (
+                    <div
+                      key={sub.id}
+                      className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-[10px] font-black uppercase">
+                              {sub.kategori}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[10px] font-black">
+                              Kelas {tingkatToRoman(sub.tingkat)}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-lg bg-slate-200 text-slate-700 text-[10px] font-bold">
+                              {sub.mapel}
+                            </span>
+                            {sub.jurusan_labels.length > 0 && (
+                              <span className="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">
+                                {sub.jurusan_labels.join(", ")}
+                              </span>
+                            )}
+                          </div>
+
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                              isPublished
+                                ? "bg-emerald-100 text-emerald-800"
+                                : isRevisi
+                                ? "bg-rose-100 text-rose-800"
+                                : "bg-amber-100 text-amber-900"
+                            }`}
+                          >
+                            {isPublished
+                              ? "Dipublikasi"
+                              : isRevisi
+                              ? "Perlu Revisi"
+                              : "Menunggu Admin"}
+                          </span>
+                        </div>
+
+                        <h3 className="text-sm font-black text-slate-900">
+                          {sub.judul}
+                        </h3>
+                        <p className="text-xs text-slate-600">
+                          Guru: <strong>{sub.guru_nama}</strong> •{" "}
+                          <strong>{sub.jumlah_soal} Butir Soal</strong>
+                          {sub.sumber_materi ? ` • Sumber: ${sub.sumber_materi}` : ""}
+                        </p>
+
+                        {isPublished && sub.ujian_token && (
+                          <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-bold text-emerald-800">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200">
+                              <Key className="w-3 h-3" /> Token: {sub.ujian_token}
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-800">
+                              <Shuffle className="w-3 h-3" />
+                              {sub.ujian_acak_soal ? "Soal Acak" : "Urut"} •{" "}
+                              {sub.ujian_acak_opsi ? "Opsi Acak" : "Opsi Tetap"}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewSub(sub)}
+                          className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Lihat Soal</span>
+                        </button>
+
+                        {!isPublished && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openPublishModal(sub)}
+                              className="px-3.5 py-1.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Shuffle className="w-3.5 h-3.5" />
+                              <span>Acak & Publish Ujian</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRequestRevision(sub)}
+                              className="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>Minta Revisi</span>
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Bagian B: Room Ujian Resmi yang Aktif / Sudah Dipublikasi */}
+          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
+            <div>
+              <h2 className="text-base font-black text-slate-900">
+                2. Room Ujian Resmi Terpublikasi ({publishedExams.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Kontrol status acak soal, acak pilihan ganda, dan buka/tutup
+                akses ujian resmi untuk siswa.
+              </p>
+            </div>
+
+            {publishedExams.length === 0 ? (
+              <div className="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
+                Belum ada room ujian resmi yang dipublikasi oleh Admin Sekolah.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                      <th className="py-2.5 pr-3 font-extrabold">Ujian & Mapel</th>
+                      <th className="py-2.5 px-3 font-extrabold">Token & Durasi</th>
+                      <th className="py-2.5 px-3 font-extrabold">Pengacakan</th>
+                      <th className="py-2.5 px-3 font-extrabold">Peserta</th>
+                      <th className="py-2.5 pl-3 font-extrabold text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {publishedExams.map((ex) => (
+                      <tr key={ex.id} className="hover:bg-slate-50/70">
+                        <td className="py-3 pr-3">
+                          <div className="font-bold text-slate-900">{ex.judul}</div>
+                          <div className="text-[11px] text-slate-500">
+                            {ex.mapel} • Pembuat Soal: {ex.guru_nama} • {ex.jumlah_pengawas} Pengawas
+                          </div>
+                        </td>
+                        <td className="py-3 px-3">
+                          <span className="px-2 py-0.5 rounded bg-slate-100 font-mono font-bold text-slate-800">
+                            {ex.token || "-"}
+                          </span>
+                          <div className="text-[11px] text-slate-500 mt-0.5">
+                            {ex.durasi_menit} menit
+                          </div>
+                        </td>
+                        <td className="py-3 px-3">
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleToggleExamField(ex, {
+                                  acak_soal: !ex.acak_soal,
+                                })
+                              }
+                              className={`px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${
+                                ex.acak_soal
+                                  ? "bg-indigo-50 text-indigo-800 border-indigo-200"
+                                  : "bg-slate-50 text-slate-500 border-slate-200"
+                              }`}
+                            >
+                              Soal: {ex.acak_soal ? "Acak" : "Urut"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleToggleExamField(ex, {
+                                  acak_opsi: !ex.acak_opsi,
+                                })
+                              }
+                              className={`px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${
+                                ex.acak_opsi
+                                  ? "bg-indigo-50 text-indigo-800 border-indigo-200"
+                                  : "bg-slate-50 text-slate-500 border-slate-200"
+                              }`}
+                            >
+                              Opsi: {ex.acak_opsi ? "Acak" : "Tetap"}
+                            </button>
+                          </div>
+                        </td>
+                        <td className="py-3 px-3">
+                          <div className="font-bold text-slate-800">
+                            {ex.peserta_selesai}/{ex.peserta_total} selesai
+                          </div>
+                          {ex.peserta_sedang > 0 && (
+                            <div className="text-[10px] text-blue-600 font-semibold">
+                              {ex.peserta_sedang} sedang mengerjakan
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-3 pl-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleToggleExamField(ex, {
+                                status:
+                                  ex.status === "dipublikasi"
+                                    ? "ditutup"
+                                    : "dipublikasi",
+                              })
+                            }
+                            className={`px-3 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer ${
+                              ex.status === "dipublikasi"
+                                ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
+                                : "bg-slate-200 text-slate-700 hover:bg-slate-300"
+                            }`}
+                          >
+                            {ex.status === "dipublikasi" ? "Aktif (Tutup)" : "Ditutup (Buka)"}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : activeTab === "pengawas" ? (
+        /* ============================================================== */
+        /* TAB 2: PENUGASAN PENGAWAS & RUANGAN UJIAN                      */
+        /* ============================================================== */
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <form
+            onSubmit={handleAssignProctor}
+            className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4 h-fit"
+          >
+            <div>
+              <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+                <Plus className="w-4 h-4 text-blue-600" />
+                <span>Tugaskan Pengawas Ujian</span>
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Tetapkan guru pengawas pada ruangan ujian tertentu. Tugas
+                otomatis muncul di Ruang Guru terkait.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Room Ujian *
+                </label>
+                <select
+                  required
+                  value={procUjianId}
+                  onChange={(e) => setProcUjianId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                >
+                  <option value="">— Pilih Room Ujian —</option>
+                  {publishedExams.map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      {ex.judul} ({ex.mapel})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Ruangan Ujian *
+                </label>
+                <select
+                  required
+                  value={procRuanganId}
+                  onChange={(e) => setProcRuanganId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                >
+                  <option value="">— Pilih Ruangan —</option>
+                  {rooms.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.nama_ruangan} {r.gedung ? `(${r.gedung})` : ""} • Kapasitas {r.kapasitas}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Guru Pengawas *
+                </label>
+                <select
+                  required
+                  value={procGuruId}
+                  onChange={(e) => setProcGuruId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                >
+                  <option value="">— Pilih Guru —</option>
+                  {teachers.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.nama_lengkap}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-3 sm:col-span-1">
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Tanggal
+                  </label>
+                  <input
+                    type="date"
+                    value={procTanggal}
+                    onChange={(e) => setProcTanggal(e.target.value)}
+                    className="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Mulai
+                  </label>
+                  <input
+                    type="time"
+                    value={procJamMulai}
+                    onChange={(e) => setProcJamMulai(e.target.value)}
+                    className="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Selesai
+                  </label>
+                  <input
+                    type="time"
+                    value={procJamSelesai}
+                    onChange={(e) => setProcJamSelesai(e.target.value)}
+                    className="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Catatan Ruangan (Opsional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Mis. Sesi 1 • Peserta absen 1–20"
+                  value={procCatatan}
+                  onChange={(e) => setProcCatatan(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-800"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={procSaving || publishedExams.length === 0}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+            >
+              {procSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="w-4 h-4" />
+              )}
+              <span>Simpan Penugasan Pengawas</span>
+            </button>
+          </form>
+
+          {/* Daftar Penugasan Pengawas */}
+          <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
+            <h2 className="text-base font-black text-slate-900">
+              Jadwal Pengawas & Ruangan Aktif ({proctors.length})
+            </h2>
+
+            {proctors.length === 0 ? (
+              <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
+                Belum ada guru pengawas yang ditugaskan. Publish room ujian
+                terlebih dahulu lalu tetapkan pengawas & ruangannya di samping.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {proctors.map((p) => (
+                  <div
+                    key={p.id}
+                    className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[11px] font-black">
+                          <DoorOpen className="w-3 h-3" />
+                          {p.ruangan_nama}
+                        </span>
+                        <span className="text-xs font-extrabold text-slate-900">
+                          Pengawas: {p.guru_nama}
+                        </span>
+                      </div>
+                      <div className="text-xs font-bold text-slate-700">
+                        {p.ujian_judul} ({p.ujian_mapel})
+                      </div>
+                      <div className="text-[11px] text-slate-500 flex items-center gap-3 flex-wrap">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {p.tanggal || "Jadwal fleksibel"} • {p.jam_mulai}–{p.jam_selesai} WIB
+                        </span>
+                        {p.ujian_token && (
+                          <span className="font-mono font-bold text-slate-700">
+                            Token: {p.ujian_token}
+                          </span>
+                        )}
+                      </div>
+                      {p.catatan && (
+                        <p className="text-[11px] text-slate-500 italic">
+                          Catatan: {p.catatan}
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteProctor(p.id)}
+                      className="p-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 transition cursor-pointer self-start sm:self-center"
+                      title="Hapus penugasan pengawas"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        /* ============================================================== */
+        /* TAB 3: PANTAU ULANGAN HARIAN GURU                              */
+        /* ============================================================== */
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
+          <div>
+            <h2 className="text-base font-black text-slate-900">
+              Monitoring Aktivitas Ulangan Guru ({teacherUlangan.length})
+            </h2>
+            <p className="text-xs text-slate-500">
+              Ulangan harian dibuat mandiri oleh masing-masing guru dan
+              aktivitasnya terpantau otomatis oleh Admin Sekolah di sini.
+            </p>
+          </div>
+
+          {teacherUlangan.length === 0 ? (
+            <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
+              Belum ada ulangan harian yang dibuat guru.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                    <th className="py-2.5 pr-3 font-extrabold">Judul Ulangan</th>
+                    <th className="py-2.5 px-3 font-extrabold">Guru & Mapel</th>
+                    <th className="py-2.5 px-3 font-extrabold">Peserta</th>
+                    <th className="py-2.5 px-3 font-extrabold">Rata-rata</th>
+                    <th className="py-2.5 pl-3 font-extrabold text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {teacherUlangan.map((u) => (
+                    <tr key={u.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 pr-3">
+                        <div className="font-bold text-slate-900">{u.judul}</div>
+                        <div className="text-[11px] text-slate-500">
+                          {u.nama_kelas} • {u.durasi_menit} menit
+                        </div>
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="font-bold text-slate-800">{u.guru_nama}</div>
+                        <div className="text-[11px] text-slate-500">{u.mapel}</div>
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="inline-flex items-center gap-1 font-bold text-slate-800">
+                          <Users className="w-3.5 h-3.5 text-blue-600" />
+                          {u.peserta_selesai}/{u.peserta_total} selesai
+                        </span>
+                        {u.peserta_sedang > 0 && (
+                          <div className="text-[10px] text-blue-600 font-semibold">
+                            {u.peserta_sedang} sedang mengerjakan
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 font-black text-slate-800">
+                        {u.peserta_selesai > 0 ? u.rata_rata_nilai : "—"}
+                      </td>
+                      <td className="py-3 pl-3 text-right">
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold ${
+                            u.status === "dipublikasi"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-slate-200 text-slate-700"
+                          }`}
+                        >
+                          {u.status === "dipublikasi" ? "Aktif" : u.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MODAL ACAK & PUBLISH ROOM UJIAN */}
+      {publishingSub && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-black text-slate-900">
+                  Acak & Publish Room Ujian Resmi
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Paket soal dari {publishingSub.guru_nama} ({publishingSub.jumlah_soal} soal • {publishingSub.mapel})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPublishingSub(null)}
+                className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handlePublishSubmission} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Judul Room Ujian *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={pubJudul}
+                  onChange={(e) => setPubJudul(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Durasi (Menit)
+                  </label>
+                  <input
+                    type="number"
+                    min={15}
+                    max={240}
+                    value={pubDurasi}
+                    onChange={(e) => setPubDurasi(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    KKM / Passing
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={pubPassing}
+                    onChange={(e) => setPubPassing(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Token Ujian
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={pubToken}
+                    onChange={(e) => setPubToken(e.target.value.toUpperCase())}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold text-slate-900 uppercase"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Target Kelas Spesifik (Opsional — kosongkan untuk seluruh tingkat {tingkatToRoman(publishingSub.tingkat)})
+                </label>
+                <select
+                  value={pubKelasId}
+                  onChange={(e) => setPubKelasId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                >
+                  <option value="">
+                    Semua Kelas Tingkat {tingkatToRoman(publishingSub.tingkat)}
+                  </option>
+                  {classes
+                    .filter((c) => Number(c.tingkat) === Number(publishingSub.tingkat))
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nama_kelas}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              {/* Pengaturan Pengacakan Soal & Opsi */}
+              <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+                <div className="text-xs font-black text-indigo-900 flex items-center gap-1.5">
+                  <Shuffle className="w-4 h-4 text-indigo-600" />
+                  <span>Pengacakan Otomatis Per Siswa</span>
+                </div>
+                <label className="flex items-center gap-2.5 text-xs font-bold text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={pubAcakSoal}
+                    onChange={(e) => setPubAcakSoal(e.target.checked)}
+                    className="w-4 h-4 rounded accent-indigo-600"
+                  />
+                  <span>Acak Urutan Soal untuk setiap siswa</span>
+                </label>
+                <label className="flex items-center gap-2.5 text-xs font-bold text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={pubAcakOpsi}
+                    onChange={(e) => setPubAcakOpsi(e.target.checked)}
+                    className="w-4 h-4 rounded accent-indigo-600"
+                  />
+                  <span>Acak Urutan Pilihan Ganda (A/B/C/D) untuk setiap siswa</span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPublishingSub(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={pubSaving}
+                  className="px-5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {pubSaving ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Send className="w-3.5 h-3.5" />
+                  )}
+                  <span>Publish Room Ujian</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL PREVIEW SOAL KIRIMAN GURU */}
+      {previewSub && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-blue-600" />
+                  <span>{previewSub.judul}</span>
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {previewSub.guru_nama} • {previewSub.mapel} • Kelas {tingkatToRoman(previewSub.tingkat)} • {previewSub.jumlah_soal} Butir Soal
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewSub(null)}
+                className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto space-y-4">
+              {(previewSub.soal_json || []).map((q: any, idx: number) => (
+                <div
+                  key={q.id || idx}
+                  className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2"
+                >
+                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                    <span>Soal #{idx + 1}</span>
+                    <span className="uppercase">{q.tipeSoal || "pilihan_ganda"}</span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-900 whitespace-pre-wrap">
+                    {q.pertanyaan}
+                  </p>
+                  {Array.isArray(q.opsi) && q.opsi.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                      {q.opsi.map((o: any, oIdx: number) => (
+                        <div
+                          key={oIdx}
+                          className={`px-2.5 py-1.5 rounded-lg text-xs border ${
+                            o.benar
+                              ? "bg-emerald-50 border-emerald-300 text-emerald-900 font-bold"
+                              : "bg-white border-slate-200 text-slate-700"
+                          }`}
+                        >
+                          {String.fromCharCode(65 + oIdx)}. {o.teks || o.teksOpsi}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
