@@ -20,6 +20,8 @@ import {
   BookOpen,
   RotateCcw,
   Plus,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-react";
 import { tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 
@@ -51,6 +53,7 @@ interface ExamRecord {
   judul: string;
   mapel: string;
   tipe: string;
+  tingkat?: number;
   durasi_menit: number;
   passing_grade: number;
   status: string;
@@ -111,8 +114,8 @@ export default function AdminUjianManagementView() {
     "kiriman" | "pengawas" | "ulangan"
   >("kiriman");
   const [selectedRoomTingkat, setSelectedRoomTingkat] = useState<
-    "all" | 10 | 11 | 12
-  >("all");
+    10 | 11 | 12 | null
+  >(null);
   const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
   const [publishedExams, setPublishedExams] = useState<ExamRecord[]>([]);
   const [teacherUlangan, setTeacherUlangan] = useState<ExamRecord[]>([]);
@@ -458,31 +461,40 @@ export default function AdminUjianManagementView() {
           </p>
         </div>
       ) : activeTab === "kiriman" ? (
-        <div className="space-y-6">
-          {/* 3 Room Tingkat Terpisah (Kelas X, XI, XII) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        selectedRoomTingkat === null ? (
+          /* Tampilan Awal: HANYA 3 Room Tingkat yang bisa dimasuki */
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {(
               [
                 {
                   tingkat: 10 as const,
                   roman: "X",
                   label: "Room Ujian Kelas X",
-                  activeClass: "border-blue-500 bg-blue-50/70 ring-2 ring-blue-500/20",
+                  subtitle: "Tingkat 10 (Fase E)",
+                  borderClass: "border-blue-200 hover:border-blue-400",
+                  bgClass: "bg-blue-50/70",
                   badgeClass: "bg-blue-600 text-white",
+                  btnClass: "bg-blue-600 hover:bg-blue-700 text-white",
                 },
                 {
                   tingkat: 11 as const,
                   roman: "XI",
                   label: "Room Ujian Kelas XI",
-                  activeClass: "border-purple-500 bg-purple-50/70 ring-2 ring-purple-500/20",
+                  subtitle: "Tingkat 11 (Fase F)",
+                  borderClass: "border-purple-200 hover:border-purple-400",
+                  bgClass: "bg-purple-50/70",
                   badgeClass: "bg-purple-600 text-white",
+                  btnClass: "bg-purple-600 hover:bg-purple-700 text-white",
                 },
                 {
                   tingkat: 12 as const,
                   roman: "XII",
                   label: "Room Ujian Kelas XII",
-                  activeClass: "border-emerald-500 bg-emerald-50/70 ring-2 ring-emerald-500/20",
+                  subtitle: "Tingkat 12 (Fase F)",
+                  borderClass: "border-emerald-200 hover:border-emerald-400",
+                  bgClass: "bg-emerald-50/70",
                   badgeClass: "bg-emerald-600 text-white",
+                  btnClass: "bg-emerald-600 hover:bg-emerald-700 text-white",
                 },
               ]
             ).map((r) => {
@@ -492,98 +504,132 @@ export default function AdminUjianManagementView() {
               const waiting = roomSubs.filter(
                 (s) => s.status === "menunggu_admin"
               ).length;
-              const published = roomSubs.filter(
-                (s) => s.status === "dipublikasi"
-              ).length;
-              const isSelected = selectedRoomTingkat === r.tingkat;
+              const roomPublished = publishedExams.filter(
+                (ex) => Number(ex.tingkat || 10) === r.tingkat
+              );
 
               return (
-                <button
+                <div
                   key={r.tingkat}
-                  type="button"
-                  onClick={() =>
-                    setSelectedRoomTingkat((prev) =>
-                      prev === r.tingkat ? "all" : r.tingkat
-                    )
-                  }
-                  className={`p-5 rounded-3xl border text-left transition cursor-pointer ${
-                    isSelected
-                      ? r.activeClass
-                      : "bg-white border-slate-200/90 hover:border-slate-300"
-                  }`}
+                  className={`rounded-3xl border bg-white overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between ${r.borderClass}`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-black ${r.badgeClass}`}
-                    >
-                      Kelas {r.roman}
-                    </span>
-                    {waiting > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black">
-                        {waiting} Menunggu
+                  <div className={`p-5 border-b border-slate-100 ${r.bgClass}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-black ${r.badgeClass}`}
+                      >
+                        Kelas {r.roman}
                       </span>
-                    )}
+                      {waiting > 0 && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black border border-amber-200">
+                          {waiting} Menunggu Verifikasi
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="text-lg font-black text-slate-900 mt-3">
+                      {r.label}
+                    </h2>
+                    <p className="text-xs text-slate-600 font-medium">
+                      {r.subtitle}
+                    </p>
                   </div>
-                  <div className="text-base font-black text-slate-900 mt-3">
-                    {r.label}
+
+                  <div className="p-5 space-y-4">
+                    <div className="grid grid-cols-2 gap-2.5 text-center">
+                      <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <div className="text-lg font-black text-slate-900">
+                          {roomSubs.length}
+                        </div>
+                        <div className="text-[11px] font-semibold text-slate-500">
+                          Kiriman Soal Guru
+                        </div>
+                      </div>
+                      <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <div className="text-lg font-black text-slate-900">
+                          {roomPublished.length}
+                        </div>
+                        <div className="text-[11px] font-semibold text-slate-500">
+                          Ujian Dipublikasi
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRoomTingkat(r.tingkat)}
+                      className={`w-full py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition shadow-xs cursor-pointer ${r.btnClass}`}
+                    >
+                      <span>Buka Room Kelas {r.roman}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
                   </div>
-                  <div className="text-xs text-slate-500 font-semibold mt-0.5">
-                    {roomSubs.length} Kiriman Guru • {published} Dipublikasi
-                  </div>
-                </button>
+                </div>
               );
             })}
           </div>
-
-          {/* Bagian A: Kiriman Soal dari Guru */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <h2 className="text-base font-black text-slate-900">
-                  1. Kiriman Paket Soal dari Guru{" "}
-                  {selectedRoomTingkat !== "all"
-                    ? `(Room Kelas ${tingkatToRoman(selectedRoomTingkat)})`
-                    : "(Semua Tingkat X, XI, XII)"}
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Periksa paket soal yang dikirim guru, lalu klik{" "}
-                  <strong>Acak & Publish Ujian</strong> untuk membuka room ujian
-                  resmi bagi siswa.
-                </p>
-              </div>
-              {selectedRoomTingkat !== "all" && (
+        ) : (
+          /* Detail Room untuk Tingkat yang Diklik (X, XI, atau XII) */
+          <div className="space-y-5">
+            {/* Bar Navigasi Kembali & Switcher Room X / XI / XII */}
+            <div className="bg-white rounded-2xl p-3.5 border border-slate-200/90 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setSelectedRoomTingkat("all")}
-                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
+                  onClick={() => setSelectedRoomTingkat(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer"
                 >
-                  Tampilkan Semua Tingkat
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Semua Room</span>
                 </button>
-              )}
+                <h2 className="text-sm sm:text-base font-black text-slate-900">
+                  Room Ujian Kelas {tingkatToRoman(selectedRoomTingkat)}
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {([10, 11, 12] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setSelectedRoomTingkat(t)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      selectedRoomTingkat === t
+                        ? "bg-[#0F172A] text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    Kelas {tingkatToRoman(t)}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {submissions.filter(
-              (s) =>
-                selectedRoomTingkat === "all" ||
-                Number(s.tingkat) === selectedRoomTingkat
-            ).length === 0 ? (
-              <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
-                Belum ada paket soal ujian yang dikirim guru
-                {selectedRoomTingkat !== "all"
-                  ? ` untuk Room Kelas ${tingkatToRoman(selectedRoomTingkat)}`
-                  : ""}
-                . Guru dapat mengirimkan soal dari menu{" "}
-                <strong>Kelola CBT → Room Ujian X / XI / XII</strong>.
+            {/* Kiriman Soal Guru khusus Tingkat Ini */}
+            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-slate-900">
+                  Kiriman Paket Soal Guru — Kelas{" "}
+                  {tingkatToRoman(selectedRoomTingkat)}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Periksa butir soal kiriman guru, lalu klik{" "}
+                  <strong>Acak & Publish Ujian</strong> untuk menerbitkan room
+                  ujian ke siswa Kelas {tingkatToRoman(selectedRoomTingkat)}.
+                </p>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {submissions
-                  .filter(
-                    (s) =>
-                      selectedRoomTingkat === "all" ||
-                      Number(s.tingkat) === selectedRoomTingkat
-                  )
-                  .map((sub) => {
+
+              {submissions.filter(
+                (s) => Number(s.tingkat) === selectedRoomTingkat
+              ).length === 0 ? (
+                <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
+                  Belum ada kiriman soal dari guru untuk{" "}
+                  <strong>Kelas {tingkatToRoman(selectedRoomTingkat)}</strong>.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {submissions
+                    .filter((s) => Number(s.tingkat) === selectedRoomTingkat)
+                    .map((sub) => {
                   const isPublished = sub.status === "dipublikasi";
                   const isRevisi = sub.status === "revisi";
                   return (
@@ -688,36 +734,51 @@ export default function AdminUjianManagementView() {
             )}
           </div>
 
-          {/* Bagian B: Room Ujian Resmi yang Aktif / Sudah Dipublikasi */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
-            <div>
-              <h2 className="text-base font-black text-slate-900">
-                2. Room Ujian Resmi Terpublikasi ({publishedExams.length})
-              </h2>
-              <p className="text-xs text-slate-500">
-                Kontrol status acak soal, acak pilihan ganda, dan buka/tutup
-                akses ujian resmi untuk siswa.
-              </p>
-            </div>
-
-            {publishedExams.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
-                Belum ada room ujian resmi yang dipublikasi oleh Admin Sekolah.
+            {/* Room Ujian Resmi Terpublikasi khusus Tingkat Ini */}
+            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-slate-900">
+                  Ujian Resmi Terpublikasi — Kelas{" "}
+                  {tingkatToRoman(selectedRoomTingkat)} (
+                  {
+                    publishedExams.filter(
+                      (ex) => Number(ex.tingkat || 10) === selectedRoomTingkat
+                    ).length
+                  }
+                  )
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Kontrol status acak soal, acak pilihan ganda, dan buka/tutup
+                  akses ujian resmi untuk siswa Kelas{" "}
+                  {tingkatToRoman(selectedRoomTingkat)}.
+                </p>
               </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
-                      <th className="py-2.5 pr-3 font-extrabold">Ujian & Mapel</th>
-                      <th className="py-2.5 px-3 font-extrabold">Token & Durasi</th>
-                      <th className="py-2.5 px-3 font-extrabold">Pengacakan</th>
-                      <th className="py-2.5 px-3 font-extrabold">Peserta</th>
-                      <th className="py-2.5 pl-3 font-extrabold text-right">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {publishedExams.map((ex) => (
+
+              {publishedExams.filter(
+                (ex) => Number(ex.tingkat || 10) === selectedRoomTingkat
+              ).length === 0 ? (
+                <div className="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
+                  Belum ada ujian resmi yang dipublikasi pada Room Kelas{" "}
+                  {tingkatToRoman(selectedRoomTingkat)}.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                        <th className="py-2.5 pr-3 font-extrabold">Ujian & Mapel</th>
+                        <th className="py-2.5 px-3 font-extrabold">Token & Durasi</th>
+                        <th className="py-2.5 px-3 font-extrabold">Pengacakan</th>
+                        <th className="py-2.5 px-3 font-extrabold">Peserta</th>
+                        <th className="py-2.5 pl-3 font-extrabold text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {publishedExams
+                        .filter(
+                          (ex) => Number(ex.tingkat || 10) === selectedRoomTingkat
+                        )
+                        .map((ex) => (
                       <tr key={ex.id} className="hover:bg-slate-50/70">
                         <td className="py-3 pr-3">
                           <div className="font-bold text-slate-900">{ex.judul}</div>
@@ -799,12 +860,13 @@ export default function AdminUjianManagementView() {
                         </td>
                       </tr>
                     ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )
       ) : activeTab === "pengawas" ? (
         /* ============================================================== */
         /* TAB 2: PENUGASAN PENGAWAS & RUANGAN UJIAN                      */

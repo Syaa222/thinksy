@@ -148,12 +148,27 @@ export async function GET() {
         terkunci: 0,
         sumScore: 0,
       };
+      let derivedTingkat = parseTingkatFromNamaKelas(
+        u.nama_kelas || u.judul || ""
+      );
+      if (u.deskripsi) {
+        const tm = String(u.deskripsi).match(/<!-- EXAM_TARGET:(.*?) -->/);
+        if (tm) {
+          try {
+            const parsed = JSON.parse(tm[1]);
+            if ([10, 11, 12].includes(Number(parsed.tingkat))) {
+              derivedTingkat = Number(parsed.tingkat);
+            }
+          } catch {}
+        }
+      }
       return {
         id: uId,
         judul: String(u.judul || "Ujian"),
         deskripsi: String(u.deskripsi || ""),
         mapel: String(u.mapel || "Umum"),
         tipe: String(u.tipe || "ulangan"),
+        tingkat: derivedTingkat,
         durasi_menit: Number(u.durasi_menit || 60),
         passing_grade: Number(u.passing_grade || 75),
         waktu_mulai: u.waktu_mulai ? String(u.waktu_mulai) : null,
