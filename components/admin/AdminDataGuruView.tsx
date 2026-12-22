@@ -108,6 +108,8 @@ export default function AdminDataGuruView() {
   const [searchQuery, setSearchQuery] = useState("");
   const [completenessFilter, setCompletenessFilter] = useState<"all" | "complete" | "incomplete">("all");
   const [editingTeacher, setEditingTeacher] = useState<TeacherRecord | null>(null);
+  const [editModalTab, setEditModalTab] = useState<"biodata" | "wali" | "penugasan">("biodata");
+  const [editWaliTingkat, setEditWaliTingkat] = useState<10 | 11 | 12>(10);
   const [savingTeacher, setSavingTeacher] = useState(false);
 
   // Absensi Guru & Staf state
@@ -802,315 +804,537 @@ export default function AdminDataGuruView() {
         </div>
       )}
 
-      {/* MODAL EDIT KELENGKAPAN PROFIL GURU */}
+      {/* MODAL EDIT KELENGKAPAN, WALI KELAS & PENUGASAN GURU */}
       {editingTeacher && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
           onClick={() => setEditingTeacher(null)}
         >
           <form
             onSubmit={handleSaveTeacher}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl max-h-[90vh] bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col"
           >
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  Lengkapi Data Guru
-                </h3>
-                <p className="text-[11px] text-slate-500">
-                  {editingTeacher.email || "Akun guru terdaftar"}
-                </p>
+            {/* 1. FIXED HEADER */}
+            <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-[#0B57D0] text-white font-black text-sm flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+                  {editingTeacher.foto_url ? (
+                    <img
+                      src={editingTeacher.foto_url}
+                      alt={editingTeacher.nama_lengkap}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    (editingTeacher.nama_lengkap || "G")
+                      .trim()
+                      .slice(0, 2)
+                      .toUpperCase()
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base font-black text-slate-900 truncate">
+                    Kelola Data &amp; Penugasan Guru
+                  </h3>
+                  <p className="text-xs text-slate-500 truncate">
+                    {editingTeacher.nama_lengkap} •{" "}
+                    {editingTeacher.email || "Akun guru terdaftar"}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingTeacher(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-3.5 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="sm:col-span-2">
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Nama Lengkap *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingTeacher.nama_lengkap}
-                    onChange={(e) =>
-                      setEditingTeacher({ ...editingTeacher, nama_lengkap: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
-                  />
-                </div>
+            {/* 2. MODAL SECTION TABS */}
+            <div className="px-6 pt-3 pb-2.5 border-b border-slate-100 bg-white flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setEditModalTab("biodata")}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  editModalTab === "biodata"
+                    ? "bg-slate-900 text-white shadow-2xs"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
+                }`}
+              >
+                1. Biodata Guru
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditModalTab("wali")}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                  editModalTab === "wali"
+                    ? "bg-slate-900 text-white shadow-2xs"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
+                }`}
+              >
+                <span>2. Wali Kelas</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                    editModalTab === "wali"
+                      ? "bg-white/20 text-white"
+                      : "bg-white text-slate-700"
+                  }`}
+                >
+                  {(editingTeacher.wali_kelas_ids || []).length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditModalTab("penugasan")}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                  editModalTab === "penugasan"
+                    ? "bg-slate-900 text-white shadow-2xs"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
+                }`}
+              >
+                <span>3. Penugasan Mengajar</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                    editModalTab === "penugasan"
+                      ? "bg-white/20 text-white"
+                      : "bg-white text-slate-700"
+                  }`}
+                >
+                  {(editingTeacher.penugasan_ajar || []).length}
+                </span>
+              </button>
+            </div>
 
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    NIP / Identitas
-                  </label>
-                  <input
-                    type="text"
-                    value={editingTeacher.nip_nisn}
-                    onChange={(e) =>
-                      setEditingTeacher({ ...editingTeacher, nip_nisn: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
-                  />
-                </div>
+            {/* 3. SCROLLABLE BODY */}
+            <div className="p-6 overflow-y-auto flex-1 text-xs space-y-5">
+              {editModalTab === "biodata" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2">
+                    <label className="block font-bold text-slate-700 mb-1.5">
+                      Nama Lengkap <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingTeacher.nama_lengkap}
+                      onChange={(e) =>
+                        setEditingTeacher({
+                          ...editingTeacher,
+                          nama_lengkap: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
+                    />
+                  </div>
 
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">No. WA</label>
-                  <input
-                    type="text"
-                    value={editingTeacher.no_wa}
-                    onChange={(e) =>
-                      setEditingTeacher({ ...editingTeacher, no_wa: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
-                  />
-                </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1.5">
+                      NIP / Identitas
+                    </label>
+                    <input
+                      type="text"
+                      value={editingTeacher.nip_nisn}
+                      onChange={(e) =>
+                        setEditingTeacher({
+                          ...editingTeacher,
+                          nip_nisn: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
+                    />
+                  </div>
 
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Jenis Kelamin
-                  </label>
-                  <select
-                    value={editingTeacher.jenis_kelamin}
-                    onChange={(e) =>
-                      setEditingTeacher({ ...editingTeacher, jenis_kelamin: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-slate-600"
-                  >
-                    <option value="">-- Pilih --</option>
-                    <option value="Laki-laki">Laki-laki</option>
-                    <option value="Perempuan">Perempuan</option>
-                  </select>
-                </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1.5">
+                      No. WhatsApp
+                    </label>
+                    <input
+                      type="text"
+                      value={editingTeacher.no_wa}
+                      onChange={(e) =>
+                        setEditingTeacher({
+                          ...editingTeacher,
+                          no_wa: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
+                    />
+                  </div>
 
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Tempat Lahir
-                  </label>
-                  <input
-                    type="text"
-                    value={editingTeacher.tempat_lahir}
-                    onChange={(e) =>
-                      setEditingTeacher({ ...editingTeacher, tempat_lahir: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
-                  />
-                </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1.5">
+                      Jenis Kelamin
+                    </label>
+                    <select
+                      value={editingTeacher.jenis_kelamin}
+                      onChange={(e) =>
+                        setEditingTeacher({
+                          ...editingTeacher,
+                          jenis_kelamin: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 cursor-pointer"
+                    >
+                      <option value="">-- Pilih Jenis Kelamin --</option>
+                      <option value="Laki-laki">Laki-laki</option>
+                      <option value="Perempuan">Perempuan</option>
+                    </select>
+                  </div>
 
-                <div className="sm:col-span-2">
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Tanggal Lahir
-                  </label>
-                  <input
-                    type="date"
-                    value={editingTeacher.tanggal_lahir}
-                    onChange={(e) =>
-                      setEditingTeacher({ ...editingTeacher, tanggal_lahir: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
-                  />
-                </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1.5">
+                      Tempat Lahir
+                    </label>
+                    <input
+                      type="text"
+                      value={editingTeacher.tempat_lahir}
+                      onChange={(e) =>
+                        setEditingTeacher({
+                          ...editingTeacher,
+                          tempat_lahir: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
+                    />
+                  </div>
 
-                <div className="sm:col-span-2 pt-2 border-t border-slate-100">
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Wali Kelas (Per Tingkat & Jurusan)
-                  </label>
-                  <p className="text-[11px] text-slate-500 mb-2">
-                    Nama guru ini akan tampil sebagai Wali Kelas di Informasi Akademik siswa pada kelas yang dipilih.
-                  </p>
-                  <div className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
-                    {([10, 11, 12] as const).map((tingkatNum) => {
-                      const roman = tingkatNum === 10 ? "X" : tingkatNum === 11 ? "XI" : "XII";
-                      const kelasInTingkat = availableKelas.filter(
-                        (k) => Number(k.tingkat || 10) === tingkatNum
-                      );
-                      if (kelasInTingkat.length === 0) return null;
-                      return (
-                        <div key={tingkatNum} className="space-y-1">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            Kelas {roman}
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {kelasInTingkat.map((kls) => {
-                              const currentIds = editingTeacher.wali_kelas_ids || [];
-                              const selected = currentIds.includes(kls.id);
-                              const heldByOther =
-                                !selected &&
-                                Boolean(kls.wali_kelas_id) &&
-                                kls.wali_kelas_id !== editingTeacher.id;
-                              return (
-                                <button
-                                  key={kls.id}
-                                  type="button"
-                                  onClick={() => {
-                                    const nextIds = selected
-                                      ? currentIds.filter((x) => x !== kls.id)
-                                      : [...currentIds, kls.id];
-                                    setEditingTeacher({
-                                      ...editingTeacher,
-                                      wali_kelas_ids: nextIds,
-                                    });
-                                  }}
-                                  title={
-                                    heldByOther && kls.wali_kelas_nama
-                                      ? `Saat ini Wali Kelas: ${kls.wali_kelas_nama} (klik untuk alihkan)`
-                                      : `Jadikan Wali Kelas ${kls.nama_kelas}`
-                                  }
-                                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
-                                    selected
-                                      ? "bg-slate-900 text-white border-slate-900"
-                                      : heldByOther
-                                      ? "bg-amber-50/70 text-amber-900 border-amber-200 hover:bg-amber-100/70"
-                                      : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-                                  }`}
-                                >
-                                  {selected && <Check className="w-3 h-3" />}
-                                  <span>{kls.nama_kelas}</span>
-                                  {heldByOther && kls.wali_kelas_nama && (
-                                    <span className="text-[10px] font-normal text-amber-700">
-                                      ({kls.wali_kelas_nama.split(" ")[0]})
-                                    </span>
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
+                  <div className="sm:col-span-2">
+                    <label className="block font-bold text-slate-700 mb-1.5">
+                      Tanggal Lahir
+                    </label>
+                    <input
+                      type="date"
+                      value={editingTeacher.tanggal_lahir}
+                      onChange={(e) =>
+                        setEditingTeacher({
+                          ...editingTeacher,
+                          tanggal_lahir: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
+                    />
                   </div>
                 </div>
+              )}
 
-                {/* Penugasan Mengajar (Mapel + Tingkat + Jurusan) untuk struktur Kirim Soal Ujian */}
-                <div className="sm:col-span-2 pt-3 border-t border-slate-100 space-y-2.5">
-                  <div>
-                    <label className="block font-semibold text-slate-700">
-                      Penugasan Mengajar (Mapel • Tingkat • Jurusan)
-                    </label>
+              {editModalTab === "wali" && (
+                <div className="space-y-4">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                    <div className="font-bold text-slate-800">
+                      Penetapan Wali Kelas (Tingkat X, XI, XII)
+                    </div>
                     <p className="text-[11px] text-slate-500">
-                      Menentukan struktur mapel, tingkat (X/XI/XII), dan jurusan saat guru membuat & mengirim soal ujian ke Admin.
+                      Nama guru ini akan otomatis tampil sebagai Wali Kelas di
+                      Informasi Akademik siswa pada kelas yang dipilih.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                    <input
-                      type="text"
-                      placeholder="Nama Mapel (mis. Matematika, Coding)"
-                      value={newAssignMapel}
-                      onChange={(e) => setNewAssignMapel(e.target.value)}
-                      className="sm:col-span-5 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-900"
-                    />
-                    <select
-                      value={newAssignTingkat}
-                      onChange={(e) => setNewAssignTingkat(Number(e.target.value) as 10 | 11 | 12)}
-                      className="sm:col-span-2 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 cursor-pointer"
-                    >
-                      <option value={10}>Kelas X</option>
-                      <option value={11}>Kelas XI</option>
-                      <option value={12}>Kelas XII</option>
-                    </select>
-                    <select
-                      value={newAssignJurusanId}
-                      onChange={(e) => setNewAssignJurusanId(e.target.value)}
-                      className="sm:col-span-3 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 cursor-pointer"
-                    >
-                      <option value="">Semua Jurusan</option>
-                      {availableJurusan.map((j) => (
-                        <option key={j.id} value={j.id}>
-                          {j.kode}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const cleanMapel = newAssignMapel.trim();
-                        if (!cleanMapel) return;
-                        const foundJ = availableJurusan.find((j) => j.id === newAssignJurusanId);
-                        const nextList = [
-                          ...(editingTeacher.penugasan_ajar || []),
-                          {
-                            mapel: cleanMapel,
-                            tingkat: newAssignTingkat,
-                            jurusan_id: foundJ ? foundJ.id : null,
-                            jurusan_kode: foundJ ? foundJ.kode : "",
-                          },
-                        ];
-                        setEditingTeacher({
-                          ...editingTeacher,
-                          penugasan_ajar: nextList,
-                        });
-                        setNewAssignMapel("");
-                      }}
-                      className="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
-                    >
-                      + Tambah
-                    </button>
+                  {/* Switcher 3 Tingkat (X / XI / XII) */}
+                  <div className="grid grid-cols-3 gap-2">
+                    {([10, 11, 12] as const).map((t) => {
+                      const roman = t === 12 ? "XII" : t === 11 ? "XI" : "X";
+                      const countInT = availableKelas.filter(
+                        (k) =>
+                          Number(k.tingkat || 10) === t &&
+                          (editingTeacher.wali_kelas_ids || []).includes(k.id)
+                      ).length;
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setEditWaliTingkat(t)}
+                          className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                            editWaliTingkat === t
+                              ? "bg-[#0B57D0] text-white border-[#0B57D0] shadow-2xs"
+                              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                          }`}
+                        >
+                          <span>Kelas {roman}</span>
+                          {countInT > 0 && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                                editWaliTingkat === t
+                                  ? "bg-white/20 text-white"
+                                  : "bg-blue-100 text-blue-800"
+                              }`}
+                            >
+                              {countInT}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  {(editingTeacher.penugasan_ajar || []).length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {(editingTeacher.penugasan_ajar || []).map((item, idx) => {
-                        const roman = item.tingkat === 12 ? "XII" : item.tingkat === 11 ? "XI" : "X";
+                  {/* Daftar Kelas pada Tingkat Terpilih */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {availableKelas
+                      .filter((k) => Number(k.tingkat || 10) === editWaliTingkat)
+                      .map((kls) => {
+                        const currentIds = editingTeacher.wali_kelas_ids || [];
+                        const selected = currentIds.includes(kls.id);
+                        const heldByOther =
+                          !selected &&
+                          Boolean(kls.wali_kelas_id) &&
+                          kls.wali_kelas_id !== editingTeacher.id;
                         return (
-                          <span
-                            key={`${item.mapel}-${item.tingkat}-${item.jurusan_kode}-${idx}`}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-[11px] font-bold"
+                          <button
+                            key={kls.id}
+                            type="button"
+                            onClick={() => {
+                              const nextIds = selected
+                                ? currentIds.filter((x) => x !== kls.id)
+                                : [...currentIds, kls.id];
+                              setEditingTeacher({
+                                ...editingTeacher,
+                                wali_kelas_ids: nextIds,
+                              });
+                            }}
+                            title={
+                              heldByOther && kls.wali_kelas_nama
+                                ? `Saat ini Wali Kelas: ${kls.wali_kelas_nama} (klik untuk alihkan)`
+                                : `Jadikan Wali Kelas ${kls.nama_kelas}`
+                            }
+                            className={`p-3 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between gap-1 ${
+                              selected
+                                ? "bg-slate-900 text-white border-slate-900 shadow-xs"
+                                : heldByOther
+                                ? "bg-amber-50/80 text-amber-950 border-amber-200 hover:bg-amber-100/70"
+                                : "bg-white text-slate-800 border-slate-200 hover:border-slate-400 hover:bg-slate-50"
+                            }`}
                           >
-                            <span>
-                              {item.mapel} • {roman} {item.jurusan_kode || "Semua Jurusan"}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingTeacher({
-                                  ...editingTeacher,
-                                  penugasan_ajar: (editingTeacher.penugasan_ajar || []).filter(
-                                    (_, i) => i !== idx
-                                  ),
-                                });
-                              }}
-                              className="text-blue-500 hover:text-rose-600 cursor-pointer"
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-extrabold text-xs">
+                                {kls.nama_kelas}
+                              </span>
+                              {selected && (
+                                <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                              )}
+                            </div>
+                            <span
+                              className={`text-[10px] truncate ${
+                                selected
+                                  ? "text-slate-300"
+                                  : heldByOther
+                                  ? "text-amber-700 font-semibold"
+                                  : "text-slate-400"
+                              }`}
                             >
-                              ×
-                            </button>
-                          </span>
+                              {selected
+                                ? "Dipilih sebagai Wali"
+                                : heldByOther && kls.wali_kelas_nama
+                                ? `Wali: ${kls.wali_kelas_nama}`
+                                : "Belum ada wali"}
+                            </span>
+                          </button>
                         );
                       })}
-                    </div>
-                  )}
+                  </div>
+
+                  {/* Legenda ringkas */}
+                  <div className="flex flex-wrap items-center gap-4 pt-2 text-[11px] text-slate-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-slate-900" />
+                      Dipilih untuk guru ini
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                      Sudah dipegang guru lain
+                    </span>
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {editModalTab === "penugasan" && (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                    <div>
+                      <div className="font-bold text-slate-800">
+                        Tambah Penugasan Mengajar
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Menentukan Room Tingkat (X / XI / XII), Mapel, dan
+                        Jurusan yang terbuka saat guru meng-upload soal ujian ke
+                        Admin.
+                      </p>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Nama Mata Pelajaran
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Contoh: Matematika, Coding, Bahasa Inggris, TKR..."
+                          value={newAssignMapel}
+                          onChange={(e) => setNewAssignMapel(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                            Tingkat Kelas
+                          </label>
+                          <select
+                            value={newAssignTingkat}
+                            onChange={(e) =>
+                              setNewAssignTingkat(
+                                Number(e.target.value) as 10 | 11 | 12
+                              )
+                            }
+                            className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                          >
+                            <option value={10}>Kelas X (10)</option>
+                            <option value={11}>Kelas XI (11)</option>
+                            <option value={12}>Kelas XII (12)</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                            Jurusan
+                          </label>
+                          <select
+                            value={newAssignJurusanId}
+                            onChange={(e) =>
+                              setNewAssignJurusanId(e.target.value)
+                            }
+                            className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                          >
+                            <option value="">Semua Jurusan</option>
+                            {availableJurusan.map((j) => (
+                              <option key={j.id} value={j.id}>
+                                {j.kode}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cleanMapel = newAssignMapel.trim();
+                            if (!cleanMapel) return;
+                            const foundJ = availableJurusan.find(
+                              (j) => j.id === newAssignJurusanId
+                            );
+                            const nextList = [
+                              ...(editingTeacher.penugasan_ajar || []),
+                              {
+                                mapel: cleanMapel,
+                                tingkat: newAssignTingkat,
+                                jurusan_id: foundJ ? foundJ.id : null,
+                                jurusan_kode: foundJ ? foundJ.kode : "",
+                              },
+                            ];
+                            setEditingTeacher({
+                              ...editingTeacher,
+                              penugasan_ajar: nextList,
+                            });
+                            setNewAssignMapel("");
+                          }}
+                          className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap transition cursor-pointer"
+                        >
+                          + Tambah Penugasan
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Daftar Penugasan Aktif */}
+                  <div className="space-y-2">
+                    <div className="font-bold text-slate-700">
+                      Daftar Penugasan Guru (
+                      {(editingTeacher.penugasan_ajar || []).length})
+                    </div>
+                    {(editingTeacher.penugasan_ajar || []).length === 0 ? (
+                      <div className="p-5 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-[11px] text-slate-500">
+                        Belum ada penugasan mengajar ditambahkan. Tambahkan
+                        mapel &amp; tingkat di atas agar Room Ujian guru ini
+                        otomatis terstruktur.
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {(editingTeacher.penugasan_ajar || []).map(
+                          (item, idx) => {
+                            const roman =
+                              item.tingkat === 12
+                                ? "XII"
+                                : item.tingkat === 11
+                                ? "XI"
+                                : "X";
+                            return (
+                              <div
+                                key={`${item.mapel}-${item.tingkat}-${item.jurusan_kode}-${idx}`}
+                                className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-3"
+                              >
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[10px] font-black">
+                                    Kelas {roman}
+                                  </span>
+                                  <span className="font-bold text-slate-900">
+                                    {item.mapel}
+                                  </span>
+                                  <span className="text-[11px] text-slate-500">
+                                    • {item.jurusan_kode || "Semua Jurusan"}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingTeacher({
+                                      ...editingTeacher,
+                                      penugasan_ajar: (
+                                        editingTeacher.penugasan_ajar || []
+                                      ).filter((_, i) => i !== idx),
+                                    });
+                                  }}
+                                  className="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                >
+                                  Hapus
+                                </button>
+                              </div>
+                            );
+                          }
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEditingTeacher(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 cursor-pointer"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={savingTeacher}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
-              >
-                {savingTeacher ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Check className="w-3.5 h-3.5" />
-                )}
-                <span>Simpan Kelengkapan</span>
-              </button>
+            {/* 4. FIXED FOOTER */}
+            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="text-[11px] font-semibold text-slate-500">
+                {(editingTeacher.wali_kelas_ids || []).length} Wali Kelas •{" "}
+                {(editingTeacher.penugasan_ajar || []).length} Penugasan Mapel
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingTeacher(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingTeacher}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                >
+                  {savingTeacher ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Check className="w-3.5 h-3.5" />
+                  )}
+                  <span>Simpan Perubahan</span>
+                </button>
+              </div>
             </div>
           </form>
         </div>
