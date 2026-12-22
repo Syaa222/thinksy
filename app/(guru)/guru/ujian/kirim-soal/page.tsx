@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import GuruLayout from "@/components/guru/GuruLayout";
 import {
   ArrowLeft,
@@ -57,17 +57,28 @@ interface DraftQuestion {
   opsi: DraftOption[];
 }
 
-export default function GuruKirimSoalUjianPage() {
+function GuruKirimSoalUjianContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const paramTingkat = Number(searchParams?.get("tingkat") || 0);
+  const initialTingkatFromUrl: 10 | 11 | 12 | null =
+    paramTingkat === 10 || paramTingkat === 11 || paramTingkat === 12
+      ? (paramTingkat as 10 | 11 | 12)
+      : null;
+
   const [loadingInit, setLoadingInit] = useState(true);
   const [assignments, setAssignments] = useState<TeacherAssignment[]>([]);
+  const [assignedTingkats, setAssignedTingkats] = useState<number[]>([]);
+  const [hasExplicitAssignments, setHasExplicitAssignments] = useState(false);
   const [teacherMapels, setTeacherMapels] = useState<string[]>([]);
   const [jurusanList, setJurusanList] = useState<JurusanOpt[]>([]);
   const [materials, setMaterials] = useState<MaterialOpt[]>([]);
 
   // Identitas Paket Soal Terstruktur
   const [mapel, setMapel] = useState("");
-  const [tingkat, setTingkat] = useState<10 | 11 | 12>(10);
+  const [tingkat, setTingkat] = useState<10 | 11 | 12>(
+    initialTingkatFromUrl || 10
+  );
   const [selectedJurusanIds, setSelectedJurusanIds] = useState<string[]>([]);
   const [kategori, setKategori] = useState<"PTS" | "PAS" | "US">("PTS");
   const [judul, setJudul] = useState("");
@@ -104,6 +115,10 @@ export default function GuruKirimSoalUjianPage() {
           const assigns: TeacherAssignment[] = Array.isArray(data.assignments)
             ? data.assignments
             : [];
+          const aTingkats: number[] = Array.isArray(data.assignedTingkats)
+            ? data.assignedTingkats
+            : [];
+          const hasExplicit = Boolean(data.hasExplicitAssignments);
           const mapels: string[] = Array.isArray(data.teacherMapels)
             ? data.teacherMapels
             : [];
@@ -115,31 +130,39 @@ export default function GuruKirimSoalUjianPage() {
             : [];
 
           setAssignments(assigns);
+          setAssignedTingkats(aTingkats);
+          setHasExplicitAssignments(hasExplicit);
           setTeacherMapels(mapels);
           setJurusanList(jurs);
           setMaterials(mats);
 
-          const initialMapel = mapels[0] || "Matematika";
+          let resolvedTingkat: 10 | 11 | 12 = initialTingkatFromUrl || 10;
+          if (hasExplicit && !aTingkats.includes(resolvedTingkat)) {
+            resolvedTingkat = (aTingkats[0] || 10) as 10 | 11 | 12;
+          }
+          setTingkat(resolvedTingkat);
+
+          const assignForTingkat = assigns.find(
+            (a) => Number(a.tingkat) === resolvedTingkat
+          );
+          const initialMapel =
+            assignForTingkat?.mapel || mapels[0] || "Matematika";
           setMapel(initialMapel);
 
-          if (assigns[0]) {
-            const t = [10, 11, 12].includes(assigns[0].tingkat)
-              ? (assigns[0].tingkat as 10 | 11 | 12)
-              : 10;
-            setTingkat(t);
-            const matchingJurIds = assigns
-              .filter(
-                (a) =>
-                  a.mapel.toLowerCase() === initialMapel.toLowerCase() &&
-                  a.tingkat === t &&
-                  a.jurusan_id
-              )
-              .map((a) => String(a.jurusan_id));
-            if (matchingJurIds.length > 0) {
-              setSelectedJurusanIds(Array.from(new Set(matchingJurIds)));
-            }
+          const matchingJurIds = assigns
+            .filter(
+              (a) =>
+                a.mapel.toLowerCase() === initialMapel.toLowerCase() &&
+                Number(a.tingkat) === resolvedTingkat &&
+                a.jurusan_id
+            )
+            .map((a) => String(a.jurusan_id));
+          if (matchingJurIds.length > 0) {
+            setSelectedJurusanIds(Array.from(new Set(matchingJurIds)));
           }
-          setJudul(`PTS ${initialMapel} Kelas X`);
+          setJudul(
+            `PTS ${initialMapel} Kelas ${tingkatToRoman(resolvedTingkat)}`
+          );
         }
       } catch {
       } finally {
@@ -432,23 +455,42 @@ export default function GuruKirimSoalUjianPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Tingkat Kelas *
+                    Room Tingkat Kelas *
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
-                    {TINGKAT_OPTIONS.map((tOpt) => (
-                      <button
-                        key={tOpt.value}
-                        type="button"
-                        onClick={() => setTingkat(tOpt.value)}
-                        className={`py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                          tingkat === tOpt.value
-                            ? "bg-slate-900 text-white border-slate-900"
-                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-                        }`}
-                      >
-                        {tOpt.roman}
-                      </button>
-                    ))}
+                    {TINGKAT_OPTIONS.map((tOpt) => {
+                      const allowed =
+                        !hasExplicitAssignments ||
+                        assignedTingkats.includes(tOpt.value);
+                      return (
+                        <button
+                          key={tOpt.value}
+                          type="button"
+                          disabled={!allowed}
+                          title={
+                            allowed
+                              ? `Pilih Room Kelas ${tOpt.roman}`
+                              : `Anda tidak ditugaskan mengajar di Kelas ${tOpt.roman}`
+                          }
+                          onClick={() => {
+                            if (!allowed) return;
+                            setTingkat(tOpt.value);
+                            setJudul(
+                              `${kategori} ${mapel || "Ujian"} Kelas ${tOpt.roman}`
+                            );
+                          }}
+                          className={`py-2 rounded-xl text-xs font-bold border transition ${
+                            !allowed
+                              ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+                              : tingkat === tOpt.value
+                              ? "bg-slate-900 text-white border-slate-900 cursor-pointer"
+                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50 cursor-pointer"
+                          }`}
+                        >
+                          {tOpt.roman}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -842,5 +884,13 @@ export default function GuruKirimSoalUjianPage() {
         )}
       </div>
     </GuruLayout>
+  );
+}
+
+export default function GuruKirimSoalUjianPage() {
+  return (
+    <Suspense fallback={null}>
+      <GuruKirimSoalUjianContent />
+    </Suspense>
   );
 }

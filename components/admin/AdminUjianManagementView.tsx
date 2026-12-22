@@ -110,6 +110,9 @@ export default function AdminUjianManagementView() {
   const [activeTab, setActiveTab] = useState<
     "kiriman" | "pengawas" | "ulangan"
   >("kiriman");
+  const [selectedRoomTingkat, setSelectedRoomTingkat] = useState<
+    "all" | 10 | 11 | 12
+  >("all");
   const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
   const [publishedExams, setPublishedExams] = useState<ExamRecord[]>([]);
   const [teacherUlangan, setTeacherUlangan] = useState<ExamRecord[]>([]);
@@ -456,12 +459,91 @@ export default function AdminUjianManagementView() {
         </div>
       ) : activeTab === "kiriman" ? (
         <div className="space-y-6">
+          {/* 3 Room Tingkat Terpisah (Kelas X, XI, XII) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {(
+              [
+                {
+                  tingkat: 10 as const,
+                  roman: "X",
+                  label: "Room Ujian Kelas X",
+                  activeClass: "border-blue-500 bg-blue-50/70 ring-2 ring-blue-500/20",
+                  badgeClass: "bg-blue-600 text-white",
+                },
+                {
+                  tingkat: 11 as const,
+                  roman: "XI",
+                  label: "Room Ujian Kelas XI",
+                  activeClass: "border-purple-500 bg-purple-50/70 ring-2 ring-purple-500/20",
+                  badgeClass: "bg-purple-600 text-white",
+                },
+                {
+                  tingkat: 12 as const,
+                  roman: "XII",
+                  label: "Room Ujian Kelas XII",
+                  activeClass: "border-emerald-500 bg-emerald-50/70 ring-2 ring-emerald-500/20",
+                  badgeClass: "bg-emerald-600 text-white",
+                },
+              ]
+            ).map((r) => {
+              const roomSubs = submissions.filter(
+                (s) => Number(s.tingkat) === r.tingkat
+              );
+              const waiting = roomSubs.filter(
+                (s) => s.status === "menunggu_admin"
+              ).length;
+              const published = roomSubs.filter(
+                (s) => s.status === "dipublikasi"
+              ).length;
+              const isSelected = selectedRoomTingkat === r.tingkat;
+
+              return (
+                <button
+                  key={r.tingkat}
+                  type="button"
+                  onClick={() =>
+                    setSelectedRoomTingkat((prev) =>
+                      prev === r.tingkat ? "all" : r.tingkat
+                    )
+                  }
+                  className={`p-5 rounded-3xl border text-left transition cursor-pointer ${
+                    isSelected
+                      ? r.activeClass
+                      : "bg-white border-slate-200/90 hover:border-slate-300"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-black ${r.badgeClass}`}
+                    >
+                      Kelas {r.roman}
+                    </span>
+                    {waiting > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black">
+                        {waiting} Menunggu
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-base font-black text-slate-900 mt-3">
+                    {r.label}
+                  </div>
+                  <div className="text-xs text-slate-500 font-semibold mt-0.5">
+                    {roomSubs.length} Kiriman Guru • {published} Dipublikasi
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
           {/* Bagian A: Kiriman Soal dari Guru */}
           <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
                 <h2 className="text-base font-black text-slate-900">
-                  1. Kiriman Paket Soal dari Guru
+                  1. Kiriman Paket Soal dari Guru{" "}
+                  {selectedRoomTingkat !== "all"
+                    ? `(Room Kelas ${tingkatToRoman(selectedRoomTingkat)})`
+                    : "(Semua Tingkat X, XI, XII)"}
                 </h2>
                 <p className="text-xs text-slate-500">
                   Periksa paket soal yang dikirim guru, lalu klik{" "}
@@ -469,16 +551,39 @@ export default function AdminUjianManagementView() {
                   resmi bagi siswa.
                 </p>
               </div>
+              {selectedRoomTingkat !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedRoomTingkat("all")}
+                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
+                >
+                  Tampilkan Semua Tingkat
+                </button>
+              )}
             </div>
 
-            {submissions.length === 0 ? (
+            {submissions.filter(
+              (s) =>
+                selectedRoomTingkat === "all" ||
+                Number(s.tingkat) === selectedRoomTingkat
+            ).length === 0 ? (
               <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
-                Belum ada paket soal ujian yang dikirim guru. Guru dapat
-                mengirimkan soal dari menu <strong>Kelola CBT → Generate & Kirim Soal Ujian</strong>.
+                Belum ada paket soal ujian yang dikirim guru
+                {selectedRoomTingkat !== "all"
+                  ? ` untuk Room Kelas ${tingkatToRoman(selectedRoomTingkat)}`
+                  : ""}
+                . Guru dapat mengirimkan soal dari menu{" "}
+                <strong>Kelola CBT → Room Ujian X / XI / XII</strong>.
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {submissions.map((sub) => {
+                {submissions
+                  .filter(
+                    (s) =>
+                      selectedRoomTingkat === "all" ||
+                      Number(s.tingkat) === selectedRoomTingkat
+                  )
+                  .map((sub) => {
                   const isPublished = sub.status === "dipublikasi";
                   const isRevisi = sub.status === "revisi";
                   return (

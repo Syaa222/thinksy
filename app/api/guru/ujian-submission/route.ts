@@ -188,10 +188,20 @@ export async function GET() {
       })),
     ];
 
+    const assignedTingkats = Array.from(
+      new Set(
+        assignments
+          .map((a) => Number(a.tingkat))
+          .filter((t) => [10, 11, 12].includes(t))
+      )
+    ).sort((a, b) => a - b);
+
     return NextResponse.json({
       success: true,
       teacherName: String(profil.nama_lengkap || "Guru"),
       assignments,
+      assignedTingkats,
+      hasExplicitAssignments: assignedTingkats.length > 0,
       teacherMapels,
       jurusanList: jurusanRows.map((j: any) => ({
         id: String(j.id),

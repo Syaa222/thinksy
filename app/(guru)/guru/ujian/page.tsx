@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import Link from "next/link";
@@ -162,8 +163,10 @@ export default async function GuruDaftarUjianPage() {
           </div>
         </div>
 
-        {/* Exams Grid */}
-        <GuruUjianGridClient initialExams={exams} />
+        {/* Exams Grid & 3-Room Tingkat (X, XI, XII) */}
+        <Suspense fallback={null}>
+          <GuruUjianGridClient initialExams={exams} />
+        </Suspense>
       </div>
     </GuruLayout>
   );
