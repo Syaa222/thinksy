@@ -79,13 +79,18 @@ export default function AdminSidebar({
     const isActive = activeView === id;
     return (
       <button
-        key={id}
+        key={`${id}-${isActive ? "active" : "idle"}`}
         type="button"
         aria-current={isActive ? "page" : undefined}
         onClick={() => handleSelect(id)}
-        className={`w-full flex items-center gap-4 px-6 py-3 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left ${
+        style={
           isActive
-            ? "bg-[#D3E3FD] text-[#041E49] font-semibold"
+            ? { backgroundColor: "#D3E3FD", color: "#041E49" }
+            : undefined
+        }
+        className={`w-full flex items-center gap-4 px-6 py-3 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
+          isActive
+            ? "font-semibold"
             : "bg-transparent text-[#444746] hover:bg-slate-100/80 font-medium"
         }`}
       >
@@ -110,6 +115,7 @@ export default function AdminSidebar({
         {/* Management Data (Accordion dengan sub-tab menjorok ke dalam) */}
         <div className="pt-0.5">
           <button
+            key={`management-data-${isDataActive && !isManagementDataOpen ? "active" : "idle"}`}
             type="button"
             onClick={() => {
               const nextOpen = !isManagementDataOpen;
@@ -118,9 +124,14 @@ export default function AdminSidebar({
                 handleSelect("data_siswa");
               }
             }}
-            className={`w-full flex items-center justify-between px-6 py-3 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left ${
+            style={
               isDataActive && !isManagementDataOpen
-                ? "bg-[#D3E3FD] text-[#041E49] font-semibold"
+                ? { backgroundColor: "#D3E3FD", color: "#041E49" }
+                : undefined
+            }
+            className={`w-full flex items-center justify-between px-6 py-3 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
+              isDataActive && !isManagementDataOpen
+                ? "font-semibold"
                 : "bg-transparent text-[#444746] hover:bg-slate-100/80 font-medium"
             }`}
           >
@@ -142,12 +153,18 @@ export default function AdminSidebar({
           {isManagementDataOpen && (
             <div className="space-y-1 pt-0.5">
               <button
+                key={`data-siswa-${activeView === "data_siswa" ? "active" : "idle"}`}
                 type="button"
                 aria-current={activeView === "data_siswa" ? "page" : undefined}
                 onClick={() => handleSelect("data_siswa")}
-                className={`w-full flex items-center gap-3.5 pl-12 pr-6 py-2.5 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left ${
+                style={
                   activeView === "data_siswa"
-                    ? "bg-[#D3E3FD] text-[#041E49] font-semibold"
+                    ? { backgroundColor: "#D3E3FD", color: "#041E49" }
+                    : undefined
+                }
+                className={`w-full flex items-center gap-3.5 pl-12 pr-6 py-2.5 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
+                  activeView === "data_siswa"
+                    ? "font-semibold"
                     : "bg-transparent text-[#444746] hover:bg-slate-100/80 font-medium"
                 }`}
               >
@@ -160,12 +177,18 @@ export default function AdminSidebar({
               </button>
 
               <button
+                key={`data-guru-${activeView === "data_guru" ? "active" : "idle"}`}
                 type="button"
                 aria-current={activeView === "data_guru" ? "page" : undefined}
                 onClick={() => handleSelect("data_guru")}
-                className={`w-full flex items-center gap-3.5 pl-12 pr-6 py-2.5 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left ${
+                style={
                   activeView === "data_guru"
-                    ? "bg-[#D3E3FD] text-[#041E49] font-semibold"
+                    ? { backgroundColor: "#D3E3FD", color: "#041E49" }
+                    : undefined
+                }
+                className={`w-full flex items-center gap-3.5 pl-12 pr-6 py-2.5 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
+                  activeView === "data_guru"
+                    ? "font-semibold"
                     : "bg-transparent text-[#444746] hover:bg-slate-100/80 font-medium"
                 }`}
               >
