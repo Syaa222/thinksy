@@ -18,6 +18,8 @@ import {
 interface AvailableKelasOption {
   id: string;
   nama_kelas: string;
+  tingkat?: number;
+  jurusan_kode?: string;
   wali_kelas_id: string | null;
   wali_kelas_nama: string | null;
 }
@@ -898,53 +900,69 @@ export default function AdminDataGuruView() {
 
                 <div className="sm:col-span-2 pt-2 border-t border-slate-100">
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Wali Kelas Jurusan
+                    Wali Kelas (Per Tingkat & Jurusan)
                   </label>
                   <p className="text-[11px] text-slate-500 mb-2">
-                    Nama guru ini akan tampil sebagai Wali Kelas di Informasi Akademik siswa pada jurusan yang dipilih.
+                    Nama guru ini akan tampil sebagai Wali Kelas di Informasi Akademik siswa pada kelas yang dipilih.
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {availableKelas.map((kls) => {
-                      const currentIds = editingTeacher.wali_kelas_ids || [];
-                      const selected = currentIds.includes(kls.id);
-                      const heldByOther =
-                        !selected &&
-                        Boolean(kls.wali_kelas_id) &&
-                        kls.wali_kelas_id !== editingTeacher.id;
+                  <div className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
+                    {([10, 11, 12] as const).map((tingkatNum) => {
+                      const roman = tingkatNum === 10 ? "X" : tingkatNum === 11 ? "XI" : "XII";
+                      const kelasInTingkat = availableKelas.filter(
+                        (k) => Number(k.tingkat || 10) === tingkatNum
+                      );
+                      if (kelasInTingkat.length === 0) return null;
                       return (
-                        <button
-                          key={kls.id}
-                          type="button"
-                          onClick={() => {
-                            const nextIds = selected
-                              ? currentIds.filter((x) => x !== kls.id)
-                              : [...currentIds, kls.id];
-                            setEditingTeacher({
-                              ...editingTeacher,
-                              wali_kelas_ids: nextIds,
-                            });
-                          }}
-                          title={
-                            heldByOther && kls.wali_kelas_nama
-                              ? `Saat ini Wali Kelas: ${kls.wali_kelas_nama} (klik untuk alihkan)`
-                              : `Jadikan Wali Kelas Jurusan ${kls.nama_kelas}`
-                          }
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
-                            selected
-                              ? "bg-slate-900 text-white border-slate-900"
-                              : heldByOther
-                              ? "bg-amber-50/70 text-amber-900 border-amber-200 hover:bg-amber-100/70"
-                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-                          }`}
-                        >
-                          {selected && <Check className="w-3 h-3" />}
-                          <span>{kls.nama_kelas}</span>
-                          {heldByOther && kls.wali_kelas_nama && (
-                            <span className="text-[10px] font-normal text-amber-700">
-                              ({kls.wali_kelas_nama.split(" ")[0]})
-                            </span>
-                          )}
-                        </button>
+                        <div key={tingkatNum} className="space-y-1">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Kelas {roman}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {kelasInTingkat.map((kls) => {
+                              const currentIds = editingTeacher.wali_kelas_ids || [];
+                              const selected = currentIds.includes(kls.id);
+                              const heldByOther =
+                                !selected &&
+                                Boolean(kls.wali_kelas_id) &&
+                                kls.wali_kelas_id !== editingTeacher.id;
+                              return (
+                                <button
+                                  key={kls.id}
+                                  type="button"
+                                  onClick={() => {
+                                    const nextIds = selected
+                                      ? currentIds.filter((x) => x !== kls.id)
+                                      : [...currentIds, kls.id];
+                                    setEditingTeacher({
+                                      ...editingTeacher,
+                                      wali_kelas_ids: nextIds,
+                                    });
+                                  }}
+                                  title={
+                                    heldByOther && kls.wali_kelas_nama
+                                      ? `Saat ini Wali Kelas: ${kls.wali_kelas_nama} (klik untuk alihkan)`
+                                      : `Jadikan Wali Kelas ${kls.nama_kelas}`
+                                  }
+                                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
+                                    selected
+                                      ? "bg-slate-900 text-white border-slate-900"
+                                      : heldByOther
+                                      ? "bg-amber-50/70 text-amber-900 border-amber-200 hover:bg-amber-100/70"
+                                      : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                                  }`}
+                                >
+                                  {selected && <Check className="w-3 h-3" />}
+                                  <span>{kls.nama_kelas}</span>
+                                  {heldByOther && kls.wali_kelas_nama && (
+                                    <span className="text-[10px] font-normal text-amber-700">
+                                      ({kls.wali_kelas_nama.split(" ")[0]})
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
                       );
                     })}
                   </div>

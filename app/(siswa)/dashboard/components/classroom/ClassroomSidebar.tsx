@@ -382,7 +382,7 @@ export default function ClassroomSidebar({
               {displayStudentName}
             </div>
             <div className="text-[11px] text-slate-500 truncate leading-tight mt-0.5">
-              {studentClass ? `Jurusan ${studentClass} • ` : ""}{schoolName}
+              {studentClass ? `Kelas ${studentClass} • ` : ""}{schoolName}
             </div>
 
             {/* Badge Kondisi Aktif / Tidak */}

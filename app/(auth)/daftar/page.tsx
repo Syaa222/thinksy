@@ -132,6 +132,7 @@ function DaftarFormContent() {
   const [sekolahOptions, setSekolahOptions] = useState<AutocompleteOption[]>([]);
   const [isLoadingSekolah, setIsLoadingSekolah] = useState(false);
 
+  const [selectedTingkat, setSelectedTingkat] = useState<10 | 11 | 12>(10);
   const [namaKelas, setNamaKelas] = useState("");
   const [selectedKelasId, setSelectedKelasId] = useState("");
   const [kelasOptions, setKelasOptions] = useState<AutocompleteOption[]>([]);
@@ -262,9 +263,9 @@ function DaftarFormContent() {
     }
   }, []);
 
-  // Fetch rekomendasi kelas secara realtime dari tabel `kelas`
+  // Fetch rekomendasi kelas secara realtime dari tabel `kelas` (terfilter sekolah & tingkat)
   const fetchKelasRecommendations = useCallback(
-    async (queryText: string, sekolahIdFilter?: string) => {
+    async (queryText: string, sekolahIdFilter?: string, tingkatFilter?: number) => {
       setIsLoadingKelas(true);
       try {
         const params = new URLSearchParams({
@@ -274,13 +275,22 @@ function DaftarFormContent() {
         if (sekolahIdFilter) {
           params.set("sekolahId", sekolahIdFilter);
         }
+        if (tingkatFilter && [10, 11, 12].includes(tingkatFilter)) {
+          params.set("tingkat", String(tingkatFilter));
+        }
         const res = await fetch(`/api/auth/referensi?${params.toString()}`);
         if (res.ok) {
           const data = await res.json();
           const mapped: AutocompleteOption[] = (data.kelas || []).map((k: any) => ({
             id: k.id,
             label: k.nama_kelas,
-            sublabel: !sekolahIdFilter && k.sekolah_nama ? k.sekolah_nama : null,
+            badge: k.jurusan_kode || null,
+            sublabel:
+              k.jurusan_nama && k.jurusan_nama !== k.jurusan_kode
+                ? k.jurusan_nama
+                : !sekolahIdFilter && k.sekolah_nama
+                ? k.sekolah_nama
+                : null,
             meta: k,
           }));
           setKelasOptions(mapped);
@@ -310,13 +320,13 @@ function DaftarFormContent() {
     return () => clearTimeout(timer);
   }, [asalSekolah, fetchSekolahRecommendations]);
 
-  // Debounced realtime query untuk input Kelas (terfilter sekolah jika dipilih)
+  // Debounced realtime query untuk input Kelas (terfilter sekolah & tingkat)
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchKelasRecommendations(namaKelas, selectedSekolahId);
+      fetchKelasRecommendations(namaKelas, selectedSekolahId, selectedTingkat);
     }, 180);
     return () => clearTimeout(timer);
-  }, [namaKelas, selectedSekolahId, fetchKelasRecommendations]);
+  }, [namaKelas, selectedSekolahId, selectedTingkat, fetchKelasRecommendations]);
 
   // Handler validasi Step 1 dan lanjut ke Step 2
   const handleProceedToPhotoStep = async (e: React.FormEvent) => {
@@ -353,7 +363,7 @@ function DaftarFormContent() {
         (k) => k.label.toLowerCase() === namaKelas.trim().toLowerCase()
       );
     if (!exactKelas) {
-      setErrorMessage("Silakan pilih Jurusan dari daftar yang tersedia.");
+      setErrorMessage("Silakan pilih Kelas / Jurusan dari daftar yang tersedia.");
       return;
     }
     if (selectedKelasId !== exactKelas.id) {
@@ -823,24 +833,67 @@ function DaftarFormContent() {
                 </div>
               </div>
 
-              {/* Jurusan & Nomor WhatsApp */}
+              {/* Tingkat Kelas (X / XI / XII) */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Tingkat Kelas <span className="text-red-500">*</span>
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { value: 10, roman: "X", label: "Kelas X (10)" },
+                      { value: 11, roman: "XI", label: "Kelas XI (11)" },
+                      { value: 12, roman: "XII", label: "Kelas XII (12)" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = selectedTingkat === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTingkat(opt.value);
+                          setNamaKelas("");
+                          setSelectedKelasId("");
+                          setErrorMessage(null);
+                        }}
+                        className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                          active
+                            ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Kelas / Jurusan & Nomor WhatsApp */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <RealtimeAutocompleteInput
                   id="reg-kelas"
-                  label="Jurusan"
+                  label={`Kelas & Jurusan (Tingkat ${selectedTingkat === 10 ? "X" : selectedTingkat === 11 ? "XI" : "XII"})`}
                   required
                   value={namaKelas}
                   selectedId={selectedKelasId}
-                  placeholder="Pilih jurusan (TKR, TSM, DPIB, RPL, ANIMASI, PBS)..."
+                  placeholder={`Pilih kelas ${selectedTingkat === 10 ? "X" : selectedTingkat === 11 ? "XI" : "XII"} (mis. ${selectedTingkat === 10 ? "X" : selectedTingkat === 11 ? "XI" : "XII"} TKR A, RPL)...`}
                   icon={<BookOpen className="w-4 h-4 text-slate-400" />}
                   options={kelasOptions}
                   isLoading={isLoadingKelas}
                   emptyMessage={
                     selectedSekolahId
-                      ? "Jurusan tidak ditemukan. Pilihan: TKR, TSM, DPIB, RPL, ANIMASI, PBS."
-                      : "Jurusan tidak ditemukan."
+                      ? `Belum ada kelas tingkat ${selectedTingkat === 10 ? "X" : selectedTingkat === 11 ? "XI" : "XII"} pada sekolah ini.`
+                      : "Kelas / jurusan tidak ditemukan."
                   }
-                  onFocusOpen={() => fetchKelasRecommendations(namaKelas, selectedSekolahId)}
+                  onFocusOpen={() =>
+                    fetchKelasRecommendations(
+                      namaKelas,
+                      selectedSekolahId,
+                      selectedTingkat
+                    )
+                  }
                   onChangeText={(text) => {
                     setNamaKelas(text);
                     setErrorMessage(null);

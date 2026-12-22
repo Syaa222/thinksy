@@ -5,6 +5,8 @@ import { getDbPool } from "@/lib/db";
 import { ADMIN_ROLES, requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 import { getMapelsByTeacherFromDb, getStudentJoinedClassesFromDb } from "@/lib/guru-mapel-db";
 import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
+import { sortKelasItems, parseTingkatFromNamaKelas } from "@/lib/jurusan-kelas-utils";
+import { ensureJurusanAndKelasSchema } from "@/lib/jurusan-kelas-schema";
 import { normalizeKbmDay } from "@/lib/jadwal-projection";
 import { getStudentJoinedClasses } from "@/lib/student-enrollments";
 import {
@@ -270,29 +272,25 @@ export async function GET(req: Request) {
       });
     }
 
-    // 2. Daftar Jurusan (TKR, TSM, DPIB, RPL, ANIMASI, PBS) dari tabel `kelas`
+    // 2. Daftar Kelas / Jurusan dinamis dari tabel `kelas`
     let availableKelas: { id: string; name: string }[] = [];
-    const JURUSAN_ORDER = ["TKR", "TSM", "DPIB", "RPL", "ANIMASI", "PBS"];
     try {
+      await ensureJurusanAndKelasSchema();
       const { data: dbKelas } = await supabase
         .from("kelas")
-        .select("id, nama_kelas")
+        .select("id, nama_kelas, tingkat, kode_paralel")
         .order("nama_kelas", { ascending: true });
       if (Array.isArray(dbKelas)) {
-        availableKelas = dbKelas
-          .filter((k) => Boolean(k.nama_kelas))
-          .map((k) => ({
-            id: String(k.id),
-            name: String(k.nama_kelas),
-          }))
-          .sort((a, b) => {
-            const ia = JURUSAN_ORDER.indexOf(a.name.trim().toUpperCase());
-            const ib = JURUSAN_ORDER.indexOf(b.name.trim().toUpperCase());
-            if (ia !== -1 && ib !== -1) return ia - ib;
-            if (ia !== -1) return -1;
-            if (ib !== -1) return 1;
-            return a.name.localeCompare(b.name);
-          });
+        availableKelas = sortKelasItems(
+          dbKelas
+            .filter((k) => Boolean(k.nama_kelas))
+            .map((k: any) => ({
+              id: String(k.id),
+              nama_kelas: String(k.nama_kelas),
+              tingkat: Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)),
+              kode_paralel: k.kode_paralel ? String(k.kode_paralel) : "",
+            }))
+        ).map((k) => ({ id: k.id, name: k.nama_kelas }));
       }
     } catch (kErr) {
       console.warn("[GET_AGENDA_KELAS_WARNING]", kErr);
@@ -481,7 +479,7 @@ export async function POST(req: Request) {
     }
     if (targetType === "kelas" && (!Array.isArray(target_kelas_ids) || target_kelas_ids.length === 0)) {
       return NextResponse.json(
-        { error: "Pilih minimal satu Jurusan (TKR/TSM/DPIB/RPL/ANIMASI/PBS) tujuan." },
+        { error: "Pilih minimal satu Kelas / Jurusan tujuan." },
         { status: 400 }
       );
     }
@@ -702,7 +700,7 @@ export async function PATCH(req: Request) {
     }
     if (targetType === "kelas" && (!Array.isArray(nextKelasIds) || nextKelasIds.length === 0)) {
       return NextResponse.json(
-        { error: "Pilih minimal satu Jurusan (TKR/TSM/DPIB/RPL/ANIMASI/PBS) tujuan." },
+        { error: "Pilih minimal satu Kelas / Jurusan tujuan." },
         { status: 400 }
       );
     }

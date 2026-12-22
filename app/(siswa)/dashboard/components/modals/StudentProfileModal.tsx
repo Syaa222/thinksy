@@ -161,7 +161,7 @@ export default function StudentProfileModal({
             <div className="flex items-center gap-2.5 text-xs text-slate-700">
               <GraduationCap className="w-4 h-4 text-slate-500 shrink-0" />
               <span>
-                Jurusan:{" "}
+                Kelas / Jurusan:{" "}
                 <strong className="font-semibold text-slate-900">
                   {activeClass || "Belum diatur"}
                 </strong>

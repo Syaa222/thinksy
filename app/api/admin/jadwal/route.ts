@@ -2,13 +2,16 @@ import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { ADMIN_ROLES, requireApiAuth } from "@/lib/auth/server-guard";
 import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
+import { ensureJurusanAndKelasSchema } from "@/lib/jurusan-kelas-schema";
+import {
+  parseTingkatFromNamaKelas,
+  sortKelasItems,
+} from "@/lib/jurusan-kelas-utils";
 import {
   getDefaultAcademicPeriod,
   KBM_DAYS,
   normalizeKbmDay,
 } from "@/lib/jadwal-projection";
-
-const JURUSAN_ORDER = ["TKR", "TSM", "DPIB", "RPL", "ANIMASI", "PBS"];
 
 function normalizeTimeHm(raw?: string | null, fallback = "07:30"): string {
   const clean = String(raw || "").trim();
@@ -28,7 +31,10 @@ export async function GET(req: Request) {
     const auth = await requireApiAuth(ADMIN_ROLES);
     if (auth.response) return auth.response;
 
-    await ensureJadwalAndPresensiSchema();
+    await Promise.all([
+      ensureJadwalAndPresensiSchema(),
+      ensureJurusanAndKelasSchema(),
+    ]);
 
     const url = new URL(req.url);
     const kelasId = url.searchParams.get("kelasId");
@@ -45,10 +51,13 @@ export async function GET(req: Request) {
       { rows: roomRows },
     ] = await Promise.all([
       pool.query(
-        `SELECT k.id, k.nama_kelas, k.sekolah_id, k.wali_kelas_id, p.nama_lengkap AS wali_kelas_nama
+        `SELECT k.id, k.nama_kelas, k.sekolah_id, k.wali_kelas_id,
+                k.jurusan_id, k.tingkat, k.kode_paralel,
+                j.kode AS jurusan_kode, j.nama_lengkap AS jurusan_nama, j.urutan AS jurusan_urutan,
+                p.nama_lengkap AS wali_kelas_nama
          FROM public.kelas k
-         LEFT JOIN public.profil p ON p.id = k.wali_kelas_id
-         ORDER BY array_position(ARRAY['TKR','TSM','DPIB','RPL','ANIMASI','PBS'], upper(trim(k.nama_kelas))), k.nama_kelas ASC`
+         LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
+         LEFT JOIN public.profil p ON p.id = k.wali_kelas_id`
       ),
       pool.query(
         `SELECT ak.kelas_id, COUNT(*)::int AS total_siswa
@@ -91,22 +100,21 @@ export async function GET(req: Request) {
       if (r.kelas_id) studentCountMap.set(String(r.kelas_id), Number(r.total_siswa || 0));
     });
 
-    const classes = kelasListRows
-      .map((k: any) => ({
+    const classes = sortKelasItems(
+      kelasListRows.map((k: any) => ({
         id: String(k.id),
         nama_kelas: String(k.nama_kelas),
+        jurusan_id: k.jurusan_id ? String(k.jurusan_id) : null,
+        jurusan_kode: k.jurusan_kode ? String(k.jurusan_kode) : "",
+        jurusan_nama: k.jurusan_nama ? String(k.jurusan_nama) : "",
+        jurusan_urutan: k.jurusan_urutan != null ? Number(k.jurusan_urutan) : 999,
+        tingkat: Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)),
+        kode_paralel: k.kode_paralel ? String(k.kode_paralel) : "",
         wali_kelas_id: k.wali_kelas_id ? String(k.wali_kelas_id) : null,
         wali_kelas_nama: k.wali_kelas_nama ? String(k.wali_kelas_nama) : null,
         total_siswa: studentCountMap.get(String(k.id)) || 0,
       }))
-      .sort((a, b) => {
-        const ia = JURUSAN_ORDER.indexOf(a.nama_kelas.trim().toUpperCase());
-        const ib = JURUSAN_ORDER.indexOf(b.nama_kelas.trim().toUpperCase());
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-        return a.nama_kelas.localeCompare(b.nama_kelas);
-      });
+    );
 
     const conditions: string[] = ["COALESCE(jk.is_active, true) = true"];
     const values: any[] = [];
@@ -324,7 +332,10 @@ export async function POST(req: Request) {
     const auth = await requireApiAuth(ADMIN_ROLES);
     if (auth.response) return auth.response;
 
-    await ensureJadwalAndPresensiSchema();
+    await Promise.all([
+      ensureJadwalAndPresensiSchema(),
+      ensureJurusanAndKelasSchema(),
+    ]);
 
     const body = await req.json().catch(() => ({}));
     const defaultPeriod = getDefaultAcademicPeriod();
@@ -558,7 +569,10 @@ export async function PUT(req: Request) {
     const auth = await requireApiAuth(ADMIN_ROLES);
     if (auth.response) return auth.response;
 
-    await ensureJadwalAndPresensiSchema();
+    await Promise.all([
+      ensureJadwalAndPresensiSchema(),
+      ensureJurusanAndKelasSchema(),
+    ]);
 
     const body = await req.json().catch(() => ({}));
     const defaultPeriod = getDefaultAcademicPeriod();

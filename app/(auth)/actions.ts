@@ -217,13 +217,7 @@ export async function registerAction(prevState: any, formData: FormData) {
 
   if (!resolvedKelas) {
     return {
-      error: "Jurusan belum dipilih atau tidak sesuai dengan sekolah tersebut. Silakan pilih dari rekomendasi jurusan (TKR, TSM, DPIB, RPL, ANIMASI, atau PBS).",
-    };
-  }
-
-  if (!["TKR", "TSM", "DPIB", "RPL", "ANIMASI", "PBS"].includes(resolvedKelas.nama_kelas.trim().toUpperCase())) {
-    return {
-      error: "Pilihan jurusan registrasi hanya tersedia untuk TKR, TSM, DPIB, RPL, ANIMASI, atau PBS.",
+      error: "Kelas / Jurusan belum dipilih atau tidak sesuai dengan sekolah tersebut. Silakan pilih tingkat dan jurusan yang tersedia.",
     };
   }
 

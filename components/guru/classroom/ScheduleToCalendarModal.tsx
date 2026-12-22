@@ -779,7 +779,7 @@ export function ScheduleAgendaFormModal({
               {targetType === "kelas" && (
                 <div className="space-y-2 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
                   <div className="text-[11px] text-slate-600 font-medium">
-                    Pilih Jurusan (TKR / TSM / DPIB / RPL / ANIMASI / PBS) yang melihat event ini ({targetKelasIds.length} dipilih):
+                    Pilih Kelas / Jurusan yang melihat event ini ({targetKelasIds.length} dipilih):
                   </div>
                   {availableKelas.length === 0 ? (
                     <p className="text-xs text-slate-500">Belum ada jurusan terdaftar.</p>

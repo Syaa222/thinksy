@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getDbPool } from "@/lib/db";
+import { parseTingkatFromNamaKelas } from "@/lib/jurusan-kelas-utils";
 import { getDashboardPathForRole, isStaffRole } from "@/lib/auth/server-guard";
 import { getStudentJoinedClassesFromDb } from "@/lib/guru-mapel-db";
 import {
@@ -204,9 +205,7 @@ export default async function SiswaPortalPersistentLayout({
   }
 
   if (userNamaKelas) {
-    if (/\b7\b|VII|Kelas\s*7/i.test(userNamaKelas)) userTingkatKelas = 7;
-    else if (/\b8\b|VIII|Kelas\s*8/i.test(userNamaKelas)) userTingkatKelas = 8;
-    else if (/\b9\b|IX|Kelas\s*9/i.test(userNamaKelas)) userTingkatKelas = 9;
+    userTingkatKelas = parseTingkatFromNamaKelas(userNamaKelas);
   }
 
   const userJenisKelamin =

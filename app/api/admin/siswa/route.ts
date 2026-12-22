@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { ADMIN_ROLES, requireApiAuth } from "@/lib/auth/server-guard";
+import { ensureJurusanAndKelasSchema } from "@/lib/jurusan-kelas-schema";
+import {
+  parseTingkatFromNamaKelas,
+  sortKelasItems,
+} from "@/lib/jurusan-kelas-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +39,7 @@ export async function GET() {
     const auth = await requireApiAuth(ADMIN_ROLES);
     if (auth.response) return auth.response;
 
+    await ensureJurusanAndKelasSchema();
     const pool = getDbPool();
 
     const [{ rows: studentRows }, { rows: kelasRows }] = await Promise.all([
@@ -75,8 +81,10 @@ export async function GET() {
          ORDER BY k.nama_kelas ASC NULLS LAST, p.nama_lengkap ASC`
       ),
       pool.query(
-        `SELECT id, nama_kelas FROM public.kelas
-         ORDER BY array_position(ARRAY['TKR','TSM','DPIB','RPL','ANIMASI','PBS'], upper(trim(nama_kelas))), nama_kelas ASC`
+        `SELECT k.id, k.nama_kelas, k.tingkat, k.kode_paralel,
+                j.kode AS jurusan_kode, j.urutan AS jurusan_urutan
+         FROM public.kelas k
+         LEFT JOIN public.jurusan j ON j.id = k.jurusan_id`
       ),
     ]);
 
@@ -104,12 +112,25 @@ export async function GET() {
       };
     });
 
+    const sortedAvailableKelas = sortKelasItems(
+      kelasRows.map((k: any) => ({
+        id: String(k.id),
+        nama_kelas: String(k.nama_kelas),
+        tingkat: Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)),
+        jurusan_kode: k.jurusan_kode ? String(k.jurusan_kode) : "",
+        jurusan_urutan: k.jurusan_urutan != null ? Number(k.jurusan_urutan) : 999,
+        kode_paralel: k.kode_paralel ? String(k.kode_paralel) : "",
+      }))
+    );
+
     return NextResponse.json({
       success: true,
       students,
-      availableKelas: kelasRows.map((k: any) => ({
-        id: String(k.id),
-        nama_kelas: String(k.nama_kelas),
+      availableKelas: sortedAvailableKelas.map((k) => ({
+        id: k.id,
+        nama_kelas: k.nama_kelas,
+        tingkat: k.tingkat,
+        jurusan_kode: k.jurusan_kode,
       })),
     });
   } catch (err: any) {
@@ -145,6 +166,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Nama lengkap siswa wajib diisi." }, { status: 400 });
     }
 
+    await ensureJurusanAndKelasSchema();
     const pool = getDbPool();
     const { rows: updated } = await pool.query(
       `UPDATE public.profil

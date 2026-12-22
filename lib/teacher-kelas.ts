@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getDbPool } from "@/lib/db";
 import { getWIBDateString, getWIBDayName } from "@/lib/streak";
 import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
+import { ensureJurusanAndKelasSchema } from "@/lib/jurusan-kelas-schema";
 import { KBM_DAYS } from "@/lib/jadwal-projection";
 
 export type TeacherKelasAccessReason =
@@ -72,7 +73,10 @@ export async function getTeacherAssignedKelas(
 ): Promise<TeacherKelasItem[]> {
   if (!teacherId) return [];
 
-  await ensureJadwalAndPresensiSchema();
+  await Promise.all([
+    ensureJadwalAndPresensiSchema(),
+    ensureJurusanAndKelasSchema(),
+  ]);
 
   const todayWIB = getWIBDateString(options?.date);
   const todayDayName = getWIBDayName(options?.date);
@@ -91,9 +95,10 @@ export async function getTeacherAssignedKelas(
   try {
     const pool = getDbPool();
     const { rows } = await pool.query(
-      `SELECT id, nama_kelas, sekolah_id, wali_kelas_id
-       FROM public.kelas
-       ORDER BY array_position(ARRAY['TKR','TSM','DPIB','RPL','ANIMASI','PBS'], upper(trim(nama_kelas))), nama_kelas ASC`
+      `SELECT k.id, k.nama_kelas, k.sekolah_id, k.wali_kelas_id
+       FROM public.kelas k
+       LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
+       ORDER BY k.tingkat ASC, COALESCE(j.urutan, 999) ASC, k.kode_paralel ASC, k.nama_kelas ASC`
     );
     allKelas = rows.map((r: any) => ({
       id: String(r.id),

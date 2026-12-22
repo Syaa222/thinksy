@@ -3,6 +3,7 @@ import { getDbPool } from "@/lib/db";
 import { ADMIN_ROLES, requireApiAuth } from "@/lib/auth/server-guard";
 import { getWIBDateString, getWIBDayName } from "@/lib/streak";
 import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
+import { ensureJurusanAndKelasSchema } from "@/lib/jurusan-kelas-schema";
 import {
   filterAgendasExcludingInactiveClasses,
   mergeDbAndStoredAgendas,
@@ -35,7 +36,10 @@ export async function GET() {
     const auth = await requireApiAuth(ADMIN_ROLES);
     if (auth.response) return auth.response;
 
-    await ensureJadwalAndPresensiSchema();
+    await Promise.all([
+      ensureJadwalAndPresensiSchema(),
+      ensureJurusanAndKelasSchema(),
+    ]);
 
     const pool = getDbPool();
     const todayWIB = getWIBDateString();
@@ -69,10 +73,13 @@ export async function GET() {
         `SELECT id FROM public.profil WHERE peran = 'siswa'`
       ),
       pool.query(
-        `SELECT k.id, k.nama_kelas, k.wali_kelas_id, p.nama_lengkap AS wali_kelas_nama
+        `SELECT k.id, k.nama_kelas, k.wali_kelas_id, k.tingkat, k.kode_paralel,
+                j.kode AS jurusan_kode, j.urutan AS jurusan_urutan,
+                p.nama_lengkap AS wali_kelas_nama
          FROM public.kelas k
+         LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
          LEFT JOIN public.profil p ON p.id = k.wali_kelas_id
-         ORDER BY array_position(ARRAY['TKR','TSM','DPIB','RPL','ANIMASI','PBS'], upper(trim(k.nama_kelas))), k.nama_kelas ASC`
+         ORDER BY k.tingkat ASC, COALESCE(j.urutan, 999) ASC, k.kode_paralel ASC, k.nama_kelas ASC`
       ),
       pool.query(`SELECT kelas_id, siswa_id FROM public.anggota_kelas`),
       pool.query(

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Layers,
   Users,
@@ -12,15 +12,43 @@ import {
   BookOpen,
   ArrowRight,
   RefreshCw,
+  Plus,
+  Settings2,
+  Trash2,
+  Pencil,
+  X,
+  GraduationCap,
 } from "lucide-react";
 import { KBM_DAYS, KbmScheduleRecord } from "@/lib/jadwal-projection";
+import {
+  TINGKAT_OPTIONS,
+  formatNamaKelas,
+  generateParalelLabels,
+  tingkatToRoman,
+} from "@/lib/jurusan-kelas-utils";
 
 interface AdminClassItem {
   id: string;
   nama_kelas: string;
+  jurusan_id?: string | null;
+  jurusan_kode?: string;
+  jurusan_nama?: string;
+  tingkat: number;
+  kode_paralel?: string;
   wali_kelas_id: string | null;
   wali_kelas_nama: string | null;
   total_siswa: number;
+}
+
+interface AdminJurusanItem {
+  id: string;
+  kode: string;
+  nama_lengkap: string;
+  urutan: number;
+  aktif: boolean;
+  total_kelas: number;
+  total_siswa: number;
+  classes: AdminClassItem[];
 }
 
 interface AdminTeacherItem {
@@ -34,13 +62,41 @@ export default function AdminManagementClassView({
 }: {
   onOpenScheduleForClass: (kelasId: string) => void;
 }) {
+  const [activeTab, setActiveTab] = useState<"kelas" | "pengaturan">("kelas");
   const [classes, setClasses] = useState<AdminClassItem[]>([]);
+  const [jurusanList, setJurusanList] = useState<AdminJurusanItem[]>([]);
   const [teachers, setTeachers] = useState<AdminTeacherItem[]>([]);
   const [schedules, setSchedules] = useState<KbmScheduleRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingKelasId, setSavingKelasId] = useState<string | null>(null);
+  const [busyActionKey, setBusyActionKey] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Filter untuk tab Daftar Kelas
+  const [tingkatFilter, setTingkatFilter] = useState<number | "all">("all");
+  const [jurusanFilter, setJurusanFilter] = useState<string>("all");
+
+  // Modal Tambah / Edit Jurusan
+  const [isJurusanModalOpen, setIsJurusanModalOpen] = useState(false);
+  const [editingJurusan, setEditingJurusan] = useState<AdminJurusanItem | null>(
+    null
+  );
+  const [formKode, setFormKode] = useState("");
+  const [formNamaLengkap, setFormNamaLengkap] = useState("");
+  const [formTingkatList, setFormTingkatList] = useState<number[]>([
+    10, 11, 12,
+  ]);
+  const [formJumlahParalel, setFormJumlahParalel] = useState<number>(1);
+  const [formGayaParalel, setFormGayaParalel] = useState<"alpha" | "numeric">(
+    "alpha"
+  );
+  const [submittingJurusan, setSubmittingJurusan] = useState(false);
+
+  // Gaya paralel default saat tombol "+ Tambah Kelas" di Pengaturan Jurusan diklik
+  const [quickParalelStyle, setQuickParalelStyle] = useState<
+    "alpha" | "numeric"
+  >("alpha");
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -51,14 +107,33 @@ export default function AdminManagementClassView({
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/admin/jadwal", { cache: "no-store" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal memuat data kelas.");
-      setClasses(Array.isArray(data.classes) ? data.classes : []);
-      setTeachers(Array.isArray(data.teachers) ? data.teachers : []);
-      setSchedules(Array.isArray(data.schedules) ? data.schedules : []);
+      const [jadwalRes, jurusanRes] = await Promise.all([
+        fetch("/api/admin/jadwal", { cache: "no-store" }),
+        fetch("/api/admin/jurusan", { cache: "no-store" }),
+      ]);
+      const [jadwalData, jurusanData] = await Promise.all([
+        jadwalRes.json(),
+        jurusanRes.json(),
+      ]);
+      if (!jadwalRes.ok) {
+        throw new Error(jadwalData.error || "Gagal memuat data kelas.");
+      }
+      if (!jurusanRes.ok) {
+        throw new Error(jurusanData.error || "Gagal memuat data jurusan.");
+      }
+
+      setClasses(Array.isArray(jadwalData.classes) ? jadwalData.classes : []);
+      setTeachers(
+        Array.isArray(jadwalData.teachers) ? jadwalData.teachers : []
+      );
+      setSchedules(
+        Array.isArray(jadwalData.schedules) ? jadwalData.schedules : []
+      );
+      setJurusanList(
+        Array.isArray(jurusanData.jurusan) ? jurusanData.jurusan : []
+      );
     } catch (err: any) {
-      setErrorMsg(err?.message || "Gagal memuat manajemen kelas.");
+      setErrorMsg(err?.message || "Gagal memuat manajemen kelas & jurusan.");
     } finally {
       setLoading(false);
     }
@@ -105,6 +180,187 @@ export default function AdminManagementClassView({
     }
   };
 
+  const openCreateJurusanModal = () => {
+    setEditingJurusan(null);
+    setFormKode("");
+    setFormNamaLengkap("");
+    setFormTingkatList([10, 11, 12]);
+    setFormJumlahParalel(1);
+    setFormGayaParalel("alpha");
+    setIsJurusanModalOpen(true);
+  };
+
+  const openEditJurusanModal = (j: AdminJurusanItem) => {
+    setEditingJurusan(j);
+    setFormKode(j.kode);
+    setFormNamaLengkap(j.nama_lengkap);
+    setIsJurusanModalOpen(true);
+  };
+
+  const handleSubmitJurusan = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formKode.trim()) {
+      setErrorMsg("Kode jurusan wajib diisi.");
+      return;
+    }
+
+    setSubmittingJurusan(true);
+    setErrorMsg(null);
+    try {
+      if (editingJurusan) {
+        const res = await fetch("/api/admin/jurusan", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "update_jurusan",
+            id: editingJurusan.id,
+            kode: formKode.trim().toUpperCase(),
+            nama_lengkap: formNamaLengkap.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Gagal memperbarui jurusan.");
+        showToast(data.message || "Jurusan diperbarui.");
+      } else {
+        const res = await fetch("/api/admin/jurusan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "create_jurusan",
+            kode: formKode.trim().toUpperCase(),
+            nama_lengkap: formNamaLengkap.trim(),
+            tingkat_list:
+              formTingkatList.length > 0 ? formTingkatList : [10, 11, 12],
+            jumlah_paralel: formJumlahParalel,
+            gaya_paralel: formGayaParalel,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Gagal menambah jurusan.");
+        showToast(data.message || "Jurusan baru berhasil ditambahkan.");
+      }
+
+      setIsJurusanModalOpen(false);
+      await loadClassData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal menyimpan jurusan.");
+    } finally {
+      setSubmittingJurusan(false);
+    }
+  };
+
+  const handleQuickAddKelas = async (
+    jurusanId: string,
+    tingkat: number,
+    jumlahTambah = 1
+  ) => {
+    const key = `add-${jurusanId}-${tingkat}`;
+    setBusyActionKey(key);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/admin/jurusan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "add_kelas",
+          jurusan_id: jurusanId,
+          tingkat,
+          jumlah_tambah: jumlahTambah,
+          gaya_paralel: quickParalelStyle,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menambah kelas.");
+      showToast(data.message || "Kelas berhasil ditambahkan.");
+      await loadClassData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal menambah kelas.");
+    } finally {
+      setBusyActionKey(null);
+    }
+  };
+
+  const handleDeleteKelas = async (kelas: AdminClassItem) => {
+    if (kelas.total_siswa > 0) {
+      setErrorMsg(
+        `Kelas ${kelas.nama_kelas} masih memiliki ${kelas.total_siswa} siswa aktif. Pindahkan siswa terlebih dahulu di menu Data Siswa.`
+      );
+      return;
+    }
+    const key = `del-k-${kelas.id}`;
+    setBusyActionKey(key);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/admin/jurusan?kelasId=${kelas.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menghapus kelas.");
+      showToast(data.message || "Kelas dihapus.");
+      await loadClassData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal menghapus kelas.");
+    } finally {
+      setBusyActionKey(null);
+    }
+  };
+
+  const handleDeleteJurusan = async (j: AdminJurusanItem) => {
+    if (j.total_siswa > 0) {
+      setErrorMsg(
+        `Jurusan ${j.kode} masih memiliki ${j.total_siswa} siswa terdaftar. Pindahkan siswa terlebih dahulu sebelum menghapus jurusan.`
+      );
+      return;
+    }
+    if (
+      !window.confirm(
+        `Hapus jurusan ${j.kode} beserta seluruh ${j.total_kelas} kelas kosong di dalamnya?`
+      )
+    ) {
+      return;
+    }
+    const key = `del-j-${j.id}`;
+    setBusyActionKey(key);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/admin/jurusan?jurusanId=${j.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menghapus jurusan.");
+      showToast(data.message || "Jurusan dihapus.");
+      await loadClassData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal menghapus jurusan.");
+    } finally {
+      setBusyActionKey(null);
+    }
+  };
+
+  const filteredClasses = useMemo(() => {
+    return classes.filter((k) => {
+      if (tingkatFilter !== "all" && Number(k.tingkat) !== tingkatFilter) {
+        return false;
+      }
+      if (jurusanFilter !== "all" && k.jurusan_id !== jurusanFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [classes, tingkatFilter, jurusanFilter]);
+
+  const previewClassNames = useMemo(() => {
+    const cleanKode = formKode.trim().toUpperCase() || "DKV";
+    const labels = generateParalelLabels(formJumlahParalel, formGayaParalel);
+    const list: string[] = [];
+    for (const t of formTingkatList) {
+      for (const p of labels) {
+        list.push(formatNamaKelas(t, cleanKode, p));
+      }
+    }
+    return list;
+  }, [formKode, formTingkatList, formJumlahParalel, formGayaParalel]);
+
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       {toast && (
@@ -115,41 +371,111 @@ export default function AdminManagementClassView({
       )}
 
       {/* Header */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-200 text-[#0B57D0] flex items-center justify-center shrink-0">
             <Layers className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight">
-              Management Class & Wali Kelas
+              Management Class, Jurusan & Wali Kelas
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5 max-w-2xl">
-              Tetapkan Wali Kelas serta pantau cakupan jadwal guru mapel
-              Senin–Jumat di setiap kelas/jurusan. Wali Kelas dan Guru Mapel
-              yang terjadwal pada hari berjalan otomatis mendapat hak akses{" "}
-              <strong>Presensi Siswa</strong> kelas terkait.
+              Atur jurusan, tingkat kelas (<strong>X, XI, XII</strong>), dan
+              rombel paralel (mis. <strong>X TKR A, B, C</strong>) secara
+              dinamis, sekaligus tetapkan Wali Kelas dan jadwal KBM tiap kelas.
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={loadClassData}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer self-start sm:self-center"
-        >
-          <RefreshCw
-            className={`w-3.5 h-3.5 ${loading ? "animate-spin text-blue-600" : ""}`}
-          />
-          <span>Muat Ulang</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-center">
+          <button
+            type="button"
+            onClick={openCreateJurusanModal}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Tambah Jurusan</span>
+          </button>
+          <button
+            type="button"
+            onClick={loadClassData}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${
+                loading ? "animate-spin text-blue-600" : ""
+              }`}
+            />
+            <span>Muat Ulang</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Sub-Tabs: Daftar Kelas vs Pengaturan Jurusan & Paralel */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-2 border border-slate-200/80">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab("kelas")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === "kelas"
+                ? "bg-[#0F172A] text-white shadow-2xs"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <GraduationCap className="w-4 h-4" />
+            <span>Daftar Kelas & Wali Kelas ({classes.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("pengaturan")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === "pengaturan"
+                ? "bg-[#0F172A] text-white shadow-2xs"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <Settings2 className="w-4 h-4" />
+            <span>Pengaturan Jurusan & Kelas ({jurusanList.length})</span>
+          </button>
+        </div>
+
+        {activeTab === "pengaturan" && (
+          <div className="flex items-center gap-2 px-2 text-xs">
+            <span className="text-slate-500 font-semibold">
+              Format Paralel Otomatis:
+            </span>
+            <select
+              value={quickParalelStyle}
+              onChange={(e) =>
+                setQuickParalelStyle(
+                  e.target.value === "numeric" ? "numeric" : "alpha"
+                )
+              }
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
+            >
+              <option value="alpha">Huruf (A, B, C)</option>
+              <option value="numeric">Angka (1, 2, 3)</option>
+            </select>
+          </div>
+        )}
       </div>
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2.5">
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-          <span>{errorMsg}</span>
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setErrorMsg(null)}
+            className="p-1 text-rose-500 hover:text-rose-800 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
       )}
 
@@ -157,133 +483,557 @@ export default function AdminManagementClassView({
         <div className="py-16 text-center space-y-2.5 bg-white rounded-3xl border border-slate-200/80">
           <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />
           <p className="text-xs font-bold text-slate-500">
-            Memuat daftar kelas dan jadwal pengajar...
+            Memuat daftar jurusan, kelas, dan jadwal pengajar...
           </p>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {classes.map((kls) => {
-            const classSchedules = schedules.filter(
-              (s) => s.kelas_id === kls.id
-            );
-            const uniqueTeachers = Array.from(
-              new Set(classSchedules.map((s) => s.nama_guru).filter(Boolean))
-            );
-            const isSaving = savingKelasId === kls.id;
-
-            return (
-              <div
-                key={kls.id}
-                className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 flex flex-col justify-between space-y-5"
+      ) : activeTab === "pengaturan" ? (
+        /* ============================================================== */
+        /* TAB 2: PENGATURAN JURUSAN & PENAMBAHAN KELAS PER TINGKAT       */
+        /* ============================================================== */
+        <div className="space-y-4">
+          {jurusanList.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-10 text-center space-y-3">
+              <p className="text-sm font-bold text-slate-700">
+                Belum ada jurusan yang terdaftar.
+              </p>
+              <button
+                type="button"
+                onClick={openCreateJurusanModal}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B57D0] text-white text-xs font-bold cursor-pointer"
               >
-                <div className="space-y-4">
-                  {/* Top Title & Student Count */}
-                  <div className="flex items-start justify-between gap-3">
+                <Plus className="w-4 h-4" />
+                <span>Tambah Jurusan Pertama</span>
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+              {jurusanList.map((j) => (
+                <div
+                  key={j.id}
+                  className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 space-y-4"
+                >
+                  {/* Header Jurusan */}
+                  <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
                     <div>
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0B57D0] border border-blue-200">
-                        Kelas / Jurusan
-                      </span>
-                      <h2 className="text-xl font-black text-slate-900 mt-1.5">
-                        {kls.nama_kelas}
-                      </h2>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 text-[#0B57D0] border border-blue-200 text-xs font-black">
+                          {j.kode}
+                        </span>
+                        <span className="text-[11px] font-semibold text-slate-500">
+                          {j.total_kelas} Kelas • {j.total_siswa} Siswa
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-bold text-slate-800 mt-1">
+                        {j.nama_lengkap || j.kode}
+                      </h3>
                     </div>
 
-                    <div className="px-3 py-1.5 rounded-2xl bg-slate-50 border border-slate-200 text-right">
-                      <div className="text-sm font-black text-slate-900 flex items-center justify-end gap-1">
-                        <Users className="w-3.5 h-3.5 text-blue-600" />
-                        <span>{kls.total_siswa}</span>
-                      </div>
-                      <div className="text-[10px] font-semibold text-slate-500">
-                        Siswa Aktif
-                      </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditJurusanModal(j)}
+                        title="Edit Jurusan"
+                        className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteJurusan(j)}
+                        disabled={busyActionKey === `del-j-${j.id}`}
+                        title="Hapus Jurusan"
+                        className="p-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 transition cursor-pointer disabled:opacity-50"
+                      >
+                        {busyActionKey === `del-j-${j.id}` ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3.5 h-3.5" />
+                        )}
+                      </button>
                     </div>
                   </div>
 
-                  {/* Wali Kelas Selector */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                    <label className="text-[11px] font-bold text-slate-600 flex items-center justify-between">
-                      <span className="flex items-center gap-1.5">
-                        <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
-                        <span>Wali Kelas (Akses Presensi Penuh)</span>
-                      </span>
-                      {isSaving && (
-                        <Loader2 className="w-3.5 h-3.5 text-blue-600 animate-spin" />
-                      )}
-                    </label>
-                    <select
-                      value={kls.wali_kelas_id || ""}
-                      disabled={isSaving}
-                      onChange={(e) =>
-                        handleUpdateWaliKelas(kls.id, e.target.value)
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                  {/* Baris per Tingkat (X, XI, XII) */}
+                  <div className="space-y-2.5">
+                    {TINGKAT_OPTIONS.map((tOpt) => {
+                      const kelasDiTingkat = j.classes.filter(
+                        (c) => Number(c.tingkat) === tOpt.value
+                      );
+                      const addKey = `add-${j.id}-${tOpt.value}`;
+                      const isAdding = busyActionKey === addKey;
+
+                      return (
+                        <div
+                          key={tOpt.value}
+                          className="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                        >
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            <span className="text-[11px] font-extrabold text-slate-600 w-16 shrink-0">
+                              Kelas {tOpt.roman}
+                            </span>
+
+                            {kelasDiTingkat.length === 0 ? (
+                              <span className="text-[11px] italic text-slate-400">
+                                Belum ada kelas
+                              </span>
+                            ) : (
+                              <div className="flex flex-wrap gap-1.5">
+                                {kelasDiTingkat.map((kls) => (
+                                  <span
+                                    key={kls.id}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-2xs"
+                                  >
+                                    <span>{kls.nama_kelas}</span>
+                                    <span className="text-[10px] font-semibold text-slate-400">
+                                      ({kls.total_siswa})
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteKelas(kls)}
+                                      disabled={
+                                        busyActionKey === `del-k-${kls.id}`
+                                      }
+                                      title={
+                                        kls.total_siswa > 0
+                                          ? `Masih ada ${kls.total_siswa} siswa`
+                                          : `Hapus kelas ${kls.nama_kelas}`
+                                      }
+                                      className={`ml-0.5 rounded p-0.5 transition cursor-pointer ${
+                                        kls.total_siswa > 0
+                                          ? "text-slate-300 hover:text-slate-400"
+                                          : "text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                                      }`}
+                                    >
+                                      <X className="w-3 h-3" />
+                                    </button>
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleQuickAddKelas(j.id, tOpt.value, 1)
+                            }
+                            disabled={isAdding}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-[#0B57D0] text-[11px] font-bold transition cursor-pointer shrink-0 self-start sm:self-center disabled:opacity-50"
+                          >
+                            {isAdding ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Plus className="w-3 h-3" />
+                            )}
+                            <span>
+                              {kelasDiTingkat.length === 0
+                                ? `Buat Kelas ${tOpt.roman}`
+                                : "Tambah Paralel"}
+                            </span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        /* ============================================================== */
+        /* TAB 1: DAFTAR KELAS, WALI KELAS & JADWAL KBM                   */
+        /* ============================================================== */
+        <div className="space-y-5">
+          {/* Filter Bar: Tingkat (X/XI/XII) & Jurusan */}
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setTingkatFilter("all")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  tingkatFilter === "all"
+                    ? "bg-[#0B57D0] text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                Semua Tingkat ({classes.length})
+              </button>
+              {TINGKAT_OPTIONS.map((tOpt) => {
+                const count = classes.filter(
+                  (c) => Number(c.tingkat) === tOpt.value
+                ).length;
+                return (
+                  <button
+                    key={tOpt.value}
+                    type="button"
+                    onClick={() => setTingkatFilter(tOpt.value)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      tingkatFilter === tOpt.value
+                        ? "bg-[#0B57D0] text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    Kelas {tOpt.roman} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500">
+                Jurusan:
+              </span>
+              <select
+                value={jurusanFilter}
+                onChange={(e) => setJurusanFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
+              >
+                <option value="all">Semua Jurusan</option>
+                {jurusanList.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.kode} — {j.nama_lengkap || j.kode}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {filteredClasses.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-10 text-center space-y-2">
+              <p className="text-sm font-bold text-slate-700">
+                Tidak ada kelas yang cocok dengan filter ini.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setTingkatFilter("all");
+                  setJurusanFilter("all");
+                }}
+                className="text-xs font-bold text-[#0B57D0] hover:underline cursor-pointer"
+              >
+                Reset Filter
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              {filteredClasses.map((kls) => {
+                const classSchedules = schedules.filter(
+                  (s) => s.kelas_id === kls.id
+                );
+                const uniqueTeachers = Array.from(
+                  new Set(classSchedules.map((s) => s.nama_guru).filter(Boolean))
+                );
+                const isSaving = savingKelasId === kls.id;
+
+                return (
+                  <div
+                    key={kls.id}
+                    className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 flex flex-col justify-between space-y-5"
+                  >
+                    <div className="space-y-4">
+                      {/* Top Title & Student Count */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0B57D0] border border-blue-200">
+                              Kelas {tingkatToRoman(kls.tingkat)}
+                            </span>
+                            {kls.jurusan_kode && (
+                              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                {kls.jurusan_kode}
+                              </span>
+                            )}
+                          </div>
+                          <h2 className="text-xl font-black text-slate-900 mt-1.5">
+                            {kls.nama_kelas}
+                          </h2>
+                          {kls.jurusan_nama &&
+                            kls.jurusan_nama !== kls.jurusan_kode && (
+                              <p className="text-[11px] text-slate-500 font-medium">
+                                {kls.jurusan_nama}
+                              </p>
+                            )}
+                        </div>
+
+                        <div className="px-3 py-1.5 rounded-2xl bg-slate-50 border border-slate-200 text-right shrink-0">
+                          <div className="text-sm font-black text-slate-900 flex items-center justify-end gap-1">
+                            <Users className="w-3.5 h-3.5 text-blue-600" />
+                            <span>{kls.total_siswa}</span>
+                          </div>
+                          <div className="text-[10px] font-semibold text-slate-500">
+                            Siswa Aktif
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Wali Kelas Selector */}
+                      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                        <label className="text-[11px] font-bold text-slate-600 flex items-center justify-between">
+                          <span className="flex items-center gap-1.5">
+                            <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>Wali Kelas (Akses Presensi Penuh)</span>
+                          </span>
+                          {isSaving && (
+                            <Loader2 className="w-3.5 h-3.5 text-blue-600 animate-spin" />
+                          )}
+                        </label>
+                        <select
+                          value={kls.wali_kelas_id || ""}
+                          disabled={isSaving}
+                          onChange={(e) =>
+                            handleUpdateWaliKelas(kls.id, e.target.value)
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                        >
+                          <option value="">— Belum Ditetapkan —</option>
+                          {teachers.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.nama_lengkap}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Mon-Fri Schedule Coverage Summary */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                            <BookOpen className="w-3.5 h-3.5 text-sky-600" />
+                            <span>Jadwal KBM Senin–Jumat</span>
+                          </span>
+                          <span className="font-extrabold text-sky-700">
+                            {classSchedules.length} Sesi
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-5 gap-1.5 text-center">
+                          {KBM_DAYS.map((d) => {
+                            const count = classSchedules.filter(
+                              (s) => s.hari.toLowerCase() === d.toLowerCase()
+                            ).length;
+                            return (
+                              <div
+                                key={d}
+                                className={`py-1.5 px-1 rounded-xl border text-[10px] font-bold ${
+                                  count > 0
+                                    ? "bg-sky-50 border-sky-200 text-sky-900"
+                                    : "bg-slate-50 border-slate-200/70 text-slate-400"
+                                }`}
+                              >
+                                <div>{d.slice(0, 3)}</div>
+                                <div className="font-black text-xs">{count}</div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {uniqueTeachers.length > 0 && (
+                          <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
+                            <span className="font-semibold text-slate-700">
+                              Guru Mapel Terjadwal:{" "}
+                            </span>
+                            {uniqueTeachers.join(", ")}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Shortcut to Admin Calendar Matrix for this Class */}
+                    <button
+                      type="button"
+                      onClick={() => onOpenScheduleForClass(kls.id)}
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-2xs"
                     >
-                      <option value="">— Belum Ditetapkan —</option>
-                      {teachers.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.nama_lengkap}
-                        </option>
-                      ))}
-                    </select>
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span>Atur Grid Jadwal Kelas {kls.nama_kelas}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
-                  {/* Mon-Fri Schedule Coverage Summary */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                        <BookOpen className="w-3.5 h-3.5 text-sky-600" />
-                        <span>Jadwal KBM Senin–Jumat</span>
-                      </span>
-                      <span className="font-extrabold text-sky-700">
-                        {classSchedules.length} Sesi
-                      </span>
-                    </div>
+      {/* ================================================================== */}
+      {/* MODAL TAMBAH / EDIT JURUSAN                                        */}
+      {/* ================================================================== */}
+      {isJurusanModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-black text-slate-900">
+                  {editingJurusan
+                    ? `Edit Jurusan ${editingJurusan.kode}`
+                    : "Tambah Jurusan Baru"}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {editingJurusan
+                    ? "Perubahan kode otomatis menyinkronkan nama seluruh kelas di jurusan ini."
+                    : "Atur kode jurusan, tingkat kelas (X/XI/XII), serta jumlah kelas paralelnya."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsJurusanModalOpen(false)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-                    <div className="grid grid-cols-5 gap-1.5 text-center">
-                      {KBM_DAYS.map((d) => {
-                        const count = classSchedules.filter(
-                          (s) => s.hari.toLowerCase() === d.toLowerCase()
-                        ).length;
+            <form onSubmit={handleSubmitJurusan} className="p-6 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Kode Jurusan *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={20}
+                    placeholder="Mis. DKV"
+                    value={formKode}
+                    onChange={(e) => setFormKode(e.target.value.toUpperCase())}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Nama Lengkap Jurusan
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Mis. Desain Komunikasi Visual"
+                    value={formNamaLengkap}
+                    onChange={(e) => setFormNamaLengkap(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              {!editingJurusan && (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Tingkat Kelas yang Dibuka
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {TINGKAT_OPTIONS.map((tOpt) => {
+                        const checked = formTingkatList.includes(tOpt.value);
                         return (
-                          <div
-                            key={d}
-                            className={`py-1.5 px-1 rounded-xl border text-[10px] font-bold ${
-                              count > 0
-                                ? "bg-sky-50 border-sky-200 text-sky-900"
-                                : "bg-slate-50 border-slate-200/70 text-slate-400"
+                          <button
+                            key={tOpt.value}
+                            type="button"
+                            onClick={() => {
+                              setFormTingkatList((prev) =>
+                                checked
+                                  ? prev.length > 1
+                                    ? prev.filter((x) => x !== tOpt.value)
+                                    : prev
+                                  : [...prev, tOpt.value].sort((a, b) => a - b)
+                              );
+                            }}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
+                              checked
+                                ? "bg-[#0F172A] text-white border-[#0F172A]"
+                                : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50"
                             }`}
                           >
-                            <div>{d.slice(0, 3)}</div>
-                            <div className="font-black text-xs">{count}</div>
-                          </div>
+                            {checked && <Check className="w-3.5 h-3.5" />}
+                            <span>{tOpt.label}</span>
+                          </button>
                         );
                       })}
                     </div>
-
-                    {uniqueTeachers.length > 0 && (
-                      <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
-                        <span className="font-semibold text-slate-700">
-                          Guru Mapel Terjadwal:{" "}
-                        </span>
-                        {uniqueTeachers.join(", ")}
-                      </p>
-                    )}
                   </div>
-                </div>
 
-                {/* Shortcut to Admin Calendar Matrix for this Class */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Jumlah Kelas per Tingkat
+                      </label>
+                      <select
+                        value={formJumlahParalel}
+                        onChange={(e) =>
+                          setFormJumlahParalel(Number(e.target.value))
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                      >
+                        <option value={1}>1 Kelas (Tunggal, tanpa A/B/C)</option>
+                        <option value={2}>2 Kelas Paralel</option>
+                        <option value={3}>3 Kelas Paralel</option>
+                        <option value={4}>4 Kelas Paralel</option>
+                        <option value={5}>5 Kelas Paralel</option>
+                        <option value={6}>6 Kelas Paralel</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Format Nama Paralel
+                      </label>
+                      <select
+                        value={formGayaParalel}
+                        disabled={formJumlahParalel === 1}
+                        onChange={(e) =>
+                          setFormGayaParalel(
+                            e.target.value === "numeric" ? "numeric" : "alpha"
+                          )
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
+                      >
+                        <option value="alpha">Huruf (A, B, C)</option>
+                        <option value="numeric">Angka (1, 2, 3)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Preview */}
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                    <div className="text-[11px] font-bold text-slate-600">
+                      Preview Kelas yang Akan Dibuat ({previewClassNames.length}):
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {previewClassNames.map((name) => (
+                        <span
+                          key={name}
+                          className="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-800"
+                        >
+                          {name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => onOpenScheduleForClass(kls.id)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-2xs"
+                  onClick={() => setIsJurusanModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
                 >
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>Atur Grid Jadwal Kelas {kls.nama_kelas}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingJurusan}
+                  className="px-5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {submittingJurusan && (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  )}
+                  <span>
+                    {editingJurusan ? "Simpan Perubahan" : "Simpan Jurusan"}
+                  </span>
                 </button>
               </div>
-            );
-          })}
+            </form>
+          </div>
         </div>
       )}
     </div>

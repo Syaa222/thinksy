@@ -77,14 +77,18 @@ export async function GET() {
         });
       }
 
-      const JURUSAN_ORDER = ["TKR", "TSM", "DPIB", "RPL", "ANIMASI", "PBS"];
       availableKelas = Array.from(kelasSet).sort((a, b) => {
-        const ia = JURUSAN_ORDER.indexOf(a.trim().toUpperCase());
-        const ib = JURUSAN_ORDER.indexOf(b.trim().toUpperCase());
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-        return a.localeCompare(b, "id");
+        const parseRank = (s: string) => {
+          const u = s.trim().toUpperCase();
+          if (/^(XII|12)\b/.test(u)) return 12;
+          if (/^(XI|11)\b/.test(u)) return 11;
+          if (/^(X|10)\b/.test(u)) return 10;
+          return 99;
+        };
+        const ra = parseRank(a);
+        const rb = parseRank(b);
+        if (ra !== rb) return ra - rb;
+        return a.localeCompare(b, "id", { numeric: true });
       });
     } catch (err) {
       console.warn("Notice: Fetch kelas/anggota_kelas:", err);

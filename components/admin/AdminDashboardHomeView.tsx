@@ -147,7 +147,7 @@ export default function AdminDashboardHomeView({
     if (data.alerts.studentsWithoutKelasCount > 0) {
       attentionItems.push({
         id: "unassigned-students",
-        text: `${data.alerts.studentsWithoutKelasCount} siswa belum tergabung ke jurusan (TKR/TSM/DPIB/RPL/ANIMASI/PBS).`,
+        text: `${data.alerts.studentsWithoutKelasCount} siswa belum tergabung ke kelas/jurusan.`,
         actionLabel: "Kelola Data",
         targetView: "data_siswa",
         tone: "amber",
@@ -156,7 +156,7 @@ export default function AdminDashboardHomeView({
     if (data.alerts.kelasWithoutWaliNames.length > 0) {
       attentionItems.push({
         id: "no-wali",
-        text: `Jurusan ${data.alerts.kelasWithoutWaliNames.join(", ")} belum memiliki Wali Kelas.`,
+        text: `Kelas ${data.alerts.kelasWithoutWaliNames.join(", ")} belum memiliki Wali Kelas.`,
         actionLabel: "Atur Kelas",
         targetView: "management_class",
         tone: "amber",

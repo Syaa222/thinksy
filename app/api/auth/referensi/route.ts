@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { ensureJurusanAndKelasSchema } from "@/lib/jurusan-kelas-schema";
+import {
+  parseTingkatFromNamaKelas,
+  sortKelasItems,
+} from "@/lib/jurusan-kelas-utils";
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ALLOWED_REGISTRATION_CLASSES = ["TKR", "TSM", "DPIB", "RPL", "ANIMASI", "PBS"];
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface SekolahRefItem {
   id: string;
@@ -17,14 +22,24 @@ export interface KelasRefItem {
   nama_kelas: string;
   sekolah_id: string;
   sekolah_nama: string | null;
+  tingkat: number;
+  jurusan_id: string | null;
+  jurusan_kode: string;
+  jurusan_nama: string;
+  kode_paralel: string;
+  jurusan_urutan?: number;
 }
 
 export async function GET(request: Request) {
   try {
+    await ensureJurusanAndKelasSchema();
+
     const { searchParams } = new URL(request.url);
     const type = (searchParams.get("type") || "all").toLowerCase();
     const rawQuery = (searchParams.get("q") || "").trim();
     const rawSekolahId = (searchParams.get("sekolahId") || "").trim();
+    const rawTingkat = Number(searchParams.get("tingkat") || 0);
+    const validTingkat = [10, 11, 12].includes(rawTingkat) ? rawTingkat : null;
     const validSekolahId = UUID_REGEX.test(rawSekolahId) ? rawSekolahId : null;
     const likePattern = `%${rawQuery}%`;
 
@@ -47,18 +62,41 @@ export async function GET(request: Request) {
       }
 
       if (type === "kelas" || type === "all") {
-        const res = await pool.query<KelasRefItem>(
-          `SELECT k.id, k.nama_kelas, k.sekolah_id, s.nama AS sekolah_nama
-           FROM kelas k
-           LEFT JOIN sekolah s ON s.id = k.sekolah_id
+        const res = await pool.query(
+          `SELECT
+             k.id,
+             k.nama_kelas,
+             k.sekolah_id,
+             k.tingkat,
+             k.jurusan_id,
+             COALESCE(k.kode_paralel, '') AS kode_paralel,
+             s.nama AS sekolah_nama,
+             COALESCE(j.kode, '') AS jurusan_kode,
+             COALESCE(j.nama_lengkap, '') AS jurusan_nama,
+             COALESCE(j.urutan, 999) AS jurusan_urutan
+           FROM public.kelas k
+           LEFT JOIN public.sekolah s ON s.id = k.sekolah_id
+           LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
            WHERE ($1::uuid IS NULL OR k.sekolah_id = $1::uuid)
-             AND upper(trim(k.nama_kelas)) = ANY($4::text[])
-             AND ($2 = '' OR k.nama_kelas ILIKE $3)
-           ORDER BY array_position($4::text[], upper(trim(k.nama_kelas))), k.nama_kelas ASC
-           LIMIT 30`,
-          [validSekolahId, rawQuery, likePattern, ALLOWED_REGISTRATION_CLASSES]
+             AND ($4::int IS NULL OR k.tingkat = $4::int)
+             AND ($2 = '' OR k.nama_kelas ILIKE $3 OR COALESCE(j.kode, '') ILIKE $3 OR COALESCE(j.nama_lengkap, '') ILIKE $3)
+           LIMIT 120`,
+          [validSekolahId, rawQuery, likePattern, validTingkat]
         );
-        kelasList = res.rows || [];
+        kelasList = sortKelasItems(
+          (res.rows || []).map((k: any) => ({
+            id: String(k.id),
+            nama_kelas: String(k.nama_kelas),
+            sekolah_id: String(k.sekolah_id),
+            sekolah_nama: k.sekolah_nama ? String(k.sekolah_nama) : null,
+            tingkat: Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)),
+            jurusan_id: k.jurusan_id ? String(k.jurusan_id) : null,
+            jurusan_kode: k.jurusan_kode ? String(k.jurusan_kode) : "",
+            jurusan_nama: k.jurusan_nama ? String(k.jurusan_nama) : "",
+            kode_paralel: k.kode_paralel ? String(k.kode_paralel) : "",
+            jurusan_urutan: Number(k.jurusan_urutan ?? 999),
+          }))
+        );
       }
 
       return NextResponse.json({
@@ -86,25 +124,34 @@ export async function GET(request: Request) {
       if (type === "kelas" || type === "all") {
         let kQuery = adminDb
           .from("kelas")
-          .select("id, nama_kelas, sekolah_id, sekolah:sekolah_id(nama)")
-          .in("nama_kelas", ALLOWED_REGISTRATION_CLASSES)
+          .select("id, nama_kelas, sekolah_id, tingkat, jurusan_id, kode_paralel, sekolah:sekolah_id(nama)")
           .order("nama_kelas", { ascending: true })
-          .limit(30);
+          .limit(120);
         if (validSekolahId) {
           kQuery = kQuery.eq("sekolah_id", validSekolahId);
+        }
+        if (validTingkat) {
+          kQuery = kQuery.eq("tingkat", validTingkat);
         }
         if (rawQuery) {
           kQuery = kQuery.ilike("nama_kelas", likePattern);
         }
         const { data } = await kQuery;
-        kelasList = (data || []).map((k: any) => ({
-          id: k.id,
-          nama_kelas: k.nama_kelas,
-          sekolah_id: k.sekolah_id,
-          sekolah_nama: Array.isArray(k.sekolah)
-            ? k.sekolah[0]?.nama || null
-            : k.sekolah?.nama || null,
-        }));
+        kelasList = sortKelasItems(
+          (data || []).map((k: any) => ({
+            id: String(k.id),
+            nama_kelas: String(k.nama_kelas),
+            sekolah_id: String(k.sekolah_id),
+            sekolah_nama: Array.isArray(k.sekolah)
+              ? k.sekolah[0]?.nama || null
+              : k.sekolah?.nama || null,
+            tingkat: Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)),
+            jurusan_id: k.jurusan_id ? String(k.jurusan_id) : null,
+            jurusan_kode: "",
+            jurusan_nama: "",
+            kode_paralel: k.kode_paralel ? String(k.kode_paralel) : "",
+          }))
+        );
       }
 
       return NextResponse.json({
@@ -114,9 +161,9 @@ export async function GET(request: Request) {
       });
     }
   } catch (err: any) {
-    console.error("[GET /api/auth/referensi Error]", err);
+    console.error("[AUTH REFERENSI ERROR]", err);
     return NextResponse.json(
-      { success: false, error: err?.message || "Gagal mengambil data referensi." },
+      { success: false, error: err?.message || "Gagal memuat referensi" },
       { status: 500 }
     );
   }

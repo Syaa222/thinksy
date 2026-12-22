@@ -808,7 +808,7 @@ export default function ClassroomProfileView({
                 </h4>
                 {displayChapters.length > 0 && (
                   <span className="text-[11px] text-slate-400 font-medium">
-                    Jurusan {displayClass}
+                    Kelas {displayClass}
                   </span>
                 )}
               </div>

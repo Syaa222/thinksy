@@ -5,6 +5,11 @@ import {
   readTeacherAssignmentsMap,
   setTeacherAssignedKelasNames,
 } from "@/lib/teacher-kelas";
+import { ensureJurusanAndKelasSchema } from "@/lib/jurusan-kelas-schema";
+import {
+  parseTingkatFromNamaKelas,
+  sortKelasItems,
+} from "@/lib/jurusan-kelas-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +43,7 @@ export async function GET() {
     const auth = await requireApiAuth(ADMIN_ROLES);
     if (auth.response) return auth.response;
 
+    await ensureJurusanAndKelasSchema();
     const pool = getDbPool();
 
     const [{ rows: teachers }, { rows: kelasRows }, { rows: mapelRows }] = await Promise.all([
@@ -63,10 +69,12 @@ export async function GET() {
          ORDER BY p.nama_lengkap ASC`
       ),
       pool.query(
-        `SELECT k.id, k.nama_kelas, k.wali_kelas_id, w.nama_lengkap AS wali_kelas_nama
+        `SELECT k.id, k.nama_kelas, k.wali_kelas_id, k.tingkat, k.kode_paralel,
+                j.kode AS jurusan_kode, j.urutan AS jurusan_urutan,
+                w.nama_lengkap AS wali_kelas_nama
          FROM public.kelas k
-         LEFT JOIN public.profil w ON w.id = k.wali_kelas_id
-         ORDER BY array_position(ARRAY['TKR','TSM','DPIB','RPL','ANIMASI','PBS'], upper(trim(k.nama_kelas))), k.nama_kelas ASC`
+         LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
+         LEFT JOIN public.profil w ON w.id = k.wali_kelas_id`
       ),
       pool.query(
         `SELECT guru_id, COALESCE(NULLIF(TRIM(nama_tampilan), ''), nama_mapel) AS mapel_label
@@ -84,12 +92,18 @@ export async function GET() {
       mapelsByGuru.set(gId, list);
     });
 
-    const kelasList = kelasRows.map((k: any) => ({
-      id: String(k.id),
-      nama_kelas: String(k.nama_kelas),
-      wali_kelas_id: k.wali_kelas_id ? String(k.wali_kelas_id) : null,
-      wali_kelas_nama: k.wali_kelas_nama ? String(k.wali_kelas_nama) : null,
-    }));
+    const kelasList = sortKelasItems(
+      kelasRows.map((k: any) => ({
+        id: String(k.id),
+        nama_kelas: String(k.nama_kelas),
+        tingkat: Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)),
+        jurusan_kode: k.jurusan_kode ? String(k.jurusan_kode) : "",
+        jurusan_urutan: k.jurusan_urutan != null ? Number(k.jurusan_urutan) : 999,
+        kode_paralel: k.kode_paralel ? String(k.kode_paralel) : "",
+        wali_kelas_id: k.wali_kelas_id ? String(k.wali_kelas_id) : null,
+        wali_kelas_nama: k.wali_kelas_nama ? String(k.wali_kelas_nama) : null,
+      }))
+    );
 
     const formattedTeachers = teachers.map((t: any) => {
       const tId = String(t.id);
@@ -138,6 +152,8 @@ export async function GET() {
       availableKelas: kelasList.map((k) => ({
         id: k.id,
         nama_kelas: k.nama_kelas,
+        tingkat: k.tingkat,
+        jurusan_kode: k.jurusan_kode,
         wali_kelas_id: k.wali_kelas_id,
         wali_kelas_nama: k.wali_kelas_nama,
       })),
@@ -172,6 +188,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Nama lengkap guru wajib diisi." }, { status: 400 });
     }
 
+    await ensureJurusanAndKelasSchema();
     const pool = getDbPool();
     const { rows } = await pool.query(
       `UPDATE public.profil
@@ -251,6 +268,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "teacherId wajib disertakan." }, { status: 400 });
     }
 
+    await ensureJurusanAndKelasSchema();
     const pool = getDbPool();
     const { rows } = await pool.query(
       `SELECT id, nama_lengkap FROM public.profil WHERE id = $1::uuid AND peran = 'guru' LIMIT 1`,
