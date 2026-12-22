@@ -81,11 +81,12 @@ export default function AdminSidebar({
       <button
         key={id}
         type="button"
+        aria-current={isActive ? "page" : undefined}
         onClick={() => handleSelect(id)}
-        className={`w-full flex items-center gap-4 px-6 py-3 rounded-r-full mr-3 text-sm font-medium transition cursor-pointer text-left ${
+        className={`w-full flex items-center gap-4 px-6 py-3 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left ${
           isActive
             ? "bg-[#D3E3FD] text-[#041E49] font-semibold"
-            : "text-[#444746] hover:bg-slate-100/80"
+            : "bg-transparent text-[#444746] hover:bg-slate-100/80 font-medium"
         }`}
       >
         <Icon
@@ -102,7 +103,7 @@ export default function AdminSidebar({
     <aside
       className={`fixed top-16 left-0 bottom-0 w-68 sm:w-72 bg-white border-r border-slate-200/80 z-30 ${responsiveVisibilityClass} flex-col py-3 select-none overflow-y-auto shadow-lg lg:shadow-none`}
     >
-      <div className="space-y-1">
+      <div className="space-y-1 pr-3">
         {renderItem("dashboard", "Dashboard", LayoutDashboard)}
         {renderItem("calendar", "Calendar", Calendar)}
 
@@ -117,10 +118,10 @@ export default function AdminSidebar({
                 handleSelect("data_siswa");
               }
             }}
-            className={`w-full flex items-center justify-between px-6 py-3 rounded-r-full mr-3 text-sm font-medium transition cursor-pointer text-left ${
+            className={`w-full flex items-center justify-between px-6 py-3 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left ${
               isDataActive && !isManagementDataOpen
                 ? "bg-[#D3E3FD] text-[#041E49] font-semibold"
-                : "text-[#444746] hover:bg-slate-100/80"
+                : "bg-transparent text-[#444746] hover:bg-slate-100/80 font-medium"
             }`}
           >
             <div className="flex items-center gap-4 min-w-0">
@@ -142,11 +143,12 @@ export default function AdminSidebar({
             <div className="space-y-1 pt-0.5">
               <button
                 type="button"
+                aria-current={activeView === "data_siswa" ? "page" : undefined}
                 onClick={() => handleSelect("data_siswa")}
-                className={`w-full flex items-center gap-3.5 pl-12 pr-6 py-2.5 rounded-r-full mr-3 text-sm transition cursor-pointer text-left ${
+                className={`w-full flex items-center gap-3.5 pl-12 pr-6 py-2.5 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left ${
                   activeView === "data_siswa"
                     ? "bg-[#D3E3FD] text-[#041E49] font-semibold"
-                    : "text-[#444746] hover:bg-slate-100/80 font-medium"
+                    : "bg-transparent text-[#444746] hover:bg-slate-100/80 font-medium"
                 }`}
               >
                 <GraduationCap
@@ -159,11 +161,12 @@ export default function AdminSidebar({
 
               <button
                 type="button"
+                aria-current={activeView === "data_guru" ? "page" : undefined}
                 onClick={() => handleSelect("data_guru")}
-                className={`w-full flex items-center gap-3.5 pl-12 pr-6 py-2.5 rounded-r-full mr-3 text-sm transition cursor-pointer text-left ${
+                className={`w-full flex items-center gap-3.5 pl-12 pr-6 py-2.5 rounded-r-full text-sm transition-colors duration-150 cursor-pointer text-left ${
                   activeView === "data_guru"
                     ? "bg-[#D3E3FD] text-[#041E49] font-semibold"
-                    : "text-[#444746] hover:bg-slate-100/80 font-medium"
+                    : "bg-transparent text-[#444746] hover:bg-slate-100/80 font-medium"
                 }`}
               >
                 <Users

@@ -109,15 +109,11 @@ export default function AdminAppShell({
     setIsMobileOpen(false);
   }, []);
 
-  const [activeView, setActiveView] = useState<AdminNavView>(() => {
-    if (typeof window !== "undefined") {
-      return resolveAdminViewFromUrl(
-        window.location.pathname,
-        window.location.search
-      );
-    }
-    return resolveAdminViewFromUrl(pathname, "");
-  });
+  // SSR-safe initial state (hindari membaca window.location.search saat render awal
+  // agar tidak terjadi hydration mismatch yang membuat 2 menu sidebar ikut tersorot biru)
+  const [activeView, setActiveView] = useState<AdminNavView>(() =>
+    resolveAdminViewFromUrl(pathname, "")
+  );
   const [pendingView, setPendingView] = useState<AdminNavView | null>(null);
 
   useEffect(() => {
