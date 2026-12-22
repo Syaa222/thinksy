@@ -38,10 +38,12 @@ import {
   projectKbmSchedulesToDates,
 } from "@/lib/jadwal-projection";
 import { FormattedNotesView } from "@/components/ui/FormattedNotesView";
+import { parseTingkatFromNamaKelas, tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 
 interface AdminClassItem {
   id: string;
   nama_kelas: string;
+  tingkat?: number;
   wali_kelas_id: string | null;
   wali_kelas_nama: string | null;
   total_siswa: number;
@@ -154,6 +156,7 @@ export default function AdminCalendarView({
   const [savingPeriodDates, setSavingPeriodDates] = useState(false);
 
   // Filters
+  const [selectedTingkat, setSelectedTingkat] = useState<10 | 11 | 12>(10);
   const [selectedKelasId, setSelectedKelasId] =
     useState<string>(initialKelasId);
   const [selectedGuruId, setSelectedGuruId] = useState<string>("all");
@@ -406,10 +409,21 @@ export default function AdminCalendarView({
     return map;
   }, [schedulesInSelectedYear]);
 
-  // Filtered KBM Schedules according to Tahun Ajaran, Kelas, and Guru
+  const classesInTingkat = useMemo(() => {
+    return classes.filter(
+      (c) =>
+        Number(c.tingkat || parseTingkatFromNamaKelas(c.nama_kelas)) ===
+        selectedTingkat
+    );
+  }, [classes, selectedTingkat]);
+
+  // Filtered KBM Schedules according to Tahun Ajaran, Tingkat, Kelas, and Guru
   const filteredKbmSchedules = useMemo(() => {
+    const allowedIds = new Set(classesInTingkat.map((c) => c.id));
     return schedulesInSelectedYear.filter((s) => {
-      if (selectedKelasId !== "all" && s.kelas_id !== selectedKelasId) {
+      if (selectedKelasId === "all") {
+        if (allowedIds.size > 0 && !allowedIds.has(s.kelas_id)) return false;
+      } else if (s.kelas_id !== selectedKelasId) {
         return false;
       }
       if (selectedGuruId !== "all" && s.guru_id !== selectedGuruId) {
@@ -417,7 +431,7 @@ export default function AdminCalendarView({
       }
       return true;
     });
-  }, [schedulesInSelectedYear, selectedKelasId, selectedGuruId]);
+  }, [schedulesInSelectedYear, classesInTingkat, selectedKelasId, selectedGuruId]);
 
   // Filtered Non-Mapel Events (Senin - Minggu)
   const filteredAgendas = useMemo(() => {
@@ -967,18 +981,42 @@ export default function AdminCalendarView({
             </div>
           </div>
 
-          {/* Filter Kelas / Jurusan dari DB */}
+          {/* Pemisah 3 Tingkat (X / XI / XII) + Filter Kelas */}
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Filter Kelas / Jurusan
+              Tingkat &amp; Kelas / Jurusan
             </label>
+            <div className="grid grid-cols-3 gap-1.5 mb-2">
+              {([10, 11, 12] as const).map((t) => {
+                const active = selectedTingkat === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTingkat(t);
+                      setSelectedKelasId("all");
+                    }}
+                    className={`py-1.5 rounded-lg text-[11px] font-black border transition cursor-pointer ${
+                      active
+                        ? "bg-[#0B57D0] text-white border-[#0B57D0]"
+                        : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    Kelas {tingkatToRoman(t)}
+                  </button>
+                );
+              })}
+            </div>
             <select
               value={selectedKelasId}
               onChange={(e) => setSelectedKelasId(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
-              <option value="all">Semua Kelas ({classes.length})</option>
-              {classes.map((k) => {
+              <option value="all">
+                Semua Kelas {tingkatToRoman(selectedTingkat)} ({classesInTingkat.length})
+              </option>
+              {classesInTingkat.map((k) => {
                 const jml = scheduleCountByKelas.get(k.id) || 0;
                 return (
                   <option key={k.id} value={k.id}>

@@ -13,7 +13,10 @@ import {
   AlertCircle,
   Save,
   CalendarDays,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-react";
+import { parseTingkatFromNamaKelas, tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 
 interface StudentRecord {
   id: string;
@@ -44,6 +47,8 @@ interface StudentRecord {
 interface KelasOption {
   id: string;
   nama_kelas: string;
+  tingkat?: number;
+  jurusan_kode?: string;
 }
 
 interface PresensiSiswaConfig {
@@ -63,6 +68,7 @@ export default function AdminDataSiswaView() {
   const [kelasOptions, setKelasOptions] = useState<KelasOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTingkat, setSelectedTingkat] = useState<10 | 11 | 12 | "__none__" | null>(null);
   const [kelasFilter, setKelasFilter] = useState("all");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -202,7 +208,19 @@ export default function AdminDataSiswaView() {
     }
   };
 
+  const getStudentTingkat = (st: StudentRecord): number | null => {
+    if (!st.kelas_id && !st.nama_kelas) return null;
+    const foundK = kelasOptions.find((k) => k.id === st.kelas_id);
+    if (foundK?.tingkat) return Number(foundK.tingkat);
+    return parseTingkatFromNamaKelas(st.nama_kelas);
+  };
+
   const filteredStudents = students.filter((st) => {
+    if (selectedTingkat === "__none__") {
+      if (st.kelas_id) return false;
+    } else if (selectedTingkat !== null) {
+      if (getStudentTingkat(st) !== selectedTingkat) return false;
+    }
     if (kelasFilter === "__none__" && st.kelas_id) return false;
     if (kelasFilter !== "all" && kelasFilter !== "__none__" && st.kelas_id !== kelasFilter) {
       return false;
@@ -216,6 +234,15 @@ export default function AdminDataSiswaView() {
       st.email.toLowerCase().includes(q)
     );
   });
+
+  const kelasOptionsInTingkat =
+    selectedTingkat === 10 || selectedTingkat === 11 || selectedTingkat === 12
+      ? kelasOptions.filter(
+          (k) =>
+            Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)) ===
+            selectedTingkat
+        )
+      : kelasOptions;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
@@ -292,39 +319,196 @@ export default function AdminDataSiswaView() {
         </div>
       )}
 
-      {/* TAB 1: DAFTAR & BIODATA SISWA */}
-      {activeTab === "daftar" && (
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-          <div className="p-4 sm:px-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={kelasFilter}
-                onChange={(e) => setKelasFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-slate-400 cursor-pointer"
-              >
-                <option value="all">Semua Jurusan ({students.length})</option>
-                {kelasOptions.map((k) => (
-                  <option key={k.id} value={k.id}>
-                    Jurusan {k.nama_kelas}
-                  </option>
-                ))}
-                <option value="__none__">Belum Pilih Jurusan</option>
-              </select>
-              <span className="text-xs text-slate-500">
-                Menampilkan {filteredStudents.length} siswa
-              </span>
+      {/* TAB 1: DAFTAR & BIODATA SISWA (DIPISAH 3 TINGKAT: X, XI, XII) */}
+      {activeTab === "daftar" &&
+        (selectedTingkat === null ? (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {(
+                [
+                  {
+                    tingkat: 10 as const,
+                    roman: "X",
+                    label: "Siswa Kelas X",
+                    subtitle: "Tingkat 10 (Fase E)",
+                    borderClass: "border-blue-200 hover:border-blue-400",
+                    bgClass: "bg-blue-50/70",
+                    badgeClass: "bg-blue-600 text-white",
+                    btnClass: "bg-blue-600 hover:bg-blue-700 text-white",
+                  },
+                  {
+                    tingkat: 11 as const,
+                    roman: "XI",
+                    label: "Siswa Kelas XI",
+                    subtitle: "Tingkat 11 (Fase F)",
+                    borderClass: "border-purple-200 hover:border-purple-400",
+                    bgClass: "bg-purple-50/70",
+                    badgeClass: "bg-purple-600 text-white",
+                    btnClass: "bg-purple-600 hover:bg-purple-700 text-white",
+                  },
+                  {
+                    tingkat: 12 as const,
+                    roman: "XII",
+                    label: "Siswa Kelas XII",
+                    subtitle: "Tingkat 12 (Fase F)",
+                    borderClass: "border-emerald-200 hover:border-emerald-400",
+                    bgClass: "bg-emerald-50/70",
+                    badgeClass: "bg-emerald-600 text-white",
+                    btnClass: "bg-emerald-600 hover:bg-emerald-700 text-white",
+                  },
+                ]
+              ).map((t) => {
+                const tStudents = students.filter(
+                  (st) => getStudentTingkat(st) === t.tingkat
+                );
+                const tKelasCount = kelasOptions.filter(
+                  (k) =>
+                    Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)) ===
+                    t.tingkat
+                ).length;
+
+                return (
+                  <div
+                    key={t.tingkat}
+                    className={`rounded-3xl border bg-white overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between ${t.borderClass}`}
+                  >
+                    <div className={`p-5 border-b border-slate-100 ${t.bgClass}`}>
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-black ${t.badgeClass}`}
+                      >
+                        Tingkat {t.roman}
+                      </span>
+                      <h2 className="text-lg font-black text-slate-900 mt-3">
+                        {t.label}
+                      </h2>
+                      <p className="text-xs text-slate-600 font-medium">
+                        {t.subtitle}
+                      </p>
+                    </div>
+
+                    <div className="p-5 space-y-4">
+                      <div className="grid grid-cols-2 gap-2.5 text-center">
+                        <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                          <div className="text-lg font-black text-slate-900">
+                            {tStudents.length}
+                          </div>
+                          <div className="text-[11px] font-semibold text-slate-500">
+                            Total Siswa
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                          <div className="text-lg font-black text-slate-900">
+                            {tKelasCount}
+                          </div>
+                          <div className="text-[11px] font-semibold text-slate-500">
+                            Rombel Aktif
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedTingkat(t.tingkat);
+                          setKelasFilter("all");
+                        }}
+                        className={`w-full py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition shadow-xs cursor-pointer ${t.btnClass}`}
+                      >
+                        <span>Buka Data Siswa Kelas {t.roman}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nama, NISN, atau NIS..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-slate-400"
-              />
+            {students.filter((st) => !st.kelas_id).length > 0 && (
+              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs font-bold text-amber-900">
+                  Ada {students.filter((st) => !st.kelas_id).length} siswa yang belum masuk ke kelas manapun.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedTingkat("__none__");
+                    setKelasFilter("all");
+                  }}
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  Lihat Siswa Belum Punya Kelas
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+          <div className="p-4 sm:px-6 border-b border-slate-100 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedTingkat(null);
+                    setKelasFilter("all");
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Semua Tingkat</span>
+                </button>
+                {([10, 11, 12] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTingkat(t);
+                      setKelasFilter("all");
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      selectedTingkat === t
+                        ? "bg-slate-900 text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    Kelas {tingkatToRoman(t)}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative w-full sm:w-64">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari nama, NISN, atau NIS..."
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-slate-400"
+                />
+              </div>
             </div>
+
+            {selectedTingkat !== "__none__" && (
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={kelasFilter}
+                  onChange={(e) => setKelasFilter(e.target.value)}
+                  className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-slate-400 cursor-pointer"
+                >
+                  <option value="all">
+                    Semua Rombel Kelas {tingkatToRoman(selectedTingkat)} ({filteredStudents.length})
+                  </option>
+                  {kelasOptionsInTingkat.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.nama_kelas}
+                    </option>
+                  ))}
+                </select>
+                <span className="text-xs text-slate-500">
+                  Menampilkan {filteredStudents.length} siswa
+                </span>
+              </div>
+            )}
           </div>
 
           {loading ? (
@@ -421,7 +605,7 @@ export default function AdminDataSiswaView() {
             </div>
           )}
         </div>
-      )}
+        ))}
 
       {/* TAB 2: PENGATURAN PRESENSI SISWA (PENJADWALAN JAM & HARI AKTIF) */}
       {activeTab === "presensi_config" && (
