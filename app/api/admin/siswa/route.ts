@@ -168,6 +168,25 @@ export async function PATCH(req: Request) {
 
     await ensureJurusanAndKelasSchema();
     const pool = getDbPool();
+
+    // Sinkronkan profil.jurusan otomatis dengan kelas baru jika kelas_id diubah
+    let resolvedJurusan = jurusan ? String(jurusan).trim() : null;
+    if (kelas_id && String(kelas_id).trim()) {
+      const { rows: kInfo } = await pool.query(
+        `SELECT k.nama_kelas, j.kode AS jurusan_kode
+         FROM public.kelas k
+         LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
+         WHERE k.id = $1::uuid
+         LIMIT 1`,
+        [String(kelas_id).trim()]
+      );
+      if (kInfo[0]) {
+        resolvedJurusan =
+          String(kInfo[0].jurusan_kode || kInfo[0].nama_kelas || "").trim() ||
+          resolvedJurusan;
+      }
+    }
+
     const { rows: updated } = await pool.query(
       `UPDATE public.profil
        SET
@@ -192,7 +211,7 @@ export async function PATCH(req: Request) {
         tempat_lahir ? String(tempat_lahir).trim() : null,
         tanggal_lahir ? String(tanggal_lahir).trim() : null,
         no_wa ? String(no_wa).trim() : null,
-        jurusan ? String(jurusan).trim() : null,
+        resolvedJurusan,
         tahun_ajaran ? String(tahun_ajaran).trim() : null,
       ]
     );

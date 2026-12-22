@@ -46,14 +46,14 @@ export default async function DaftarUjianPage() {
     .maybeSingle();
 
   const rawKelas = (profil as any)?.anggota_kelas?.[0]?.kelas;
-  const userGrade = 10;
+  let studentKelasId: string | null = rawKelas?.id || null;
   let namaKelas = rawKelas?.nama_kelas || "";
   let waliKelasNama: string | null = null;
 
   try {
     const pool = getDbPool();
     const { rows: kelasRows } = await pool.query(
-      `SELECT k.nama_kelas, wali.nama_lengkap AS wali_kelas_nama
+      `SELECT k.id AS kelas_id, k.nama_kelas, wali.nama_lengkap AS wali_kelas_nama
        FROM public.anggota_kelas ak
        JOIN public.kelas k ON k.id = ak.kelas_id
        LEFT JOIN public.profil wali ON wali.id = k.wali_kelas_id
@@ -63,10 +63,12 @@ export default async function DaftarUjianPage() {
       [user.id]
     );
     if (kelasRows[0]) {
+      if (kelasRows[0].kelas_id) studentKelasId = String(kelasRows[0].kelas_id);
       if (kelasRows[0].nama_kelas) namaKelas = String(kelasRows[0].nama_kelas);
       if (kelasRows[0].wali_kelas_nama) waliKelasNama = String(kelasRows[0].wali_kelas_nama);
     }
   } catch {}
+  const userGrade = parseTingkatFromNamaKelas(namaKelas);
 
   // 2. Ambil data sekolah
   let sekolahData = null;
@@ -188,7 +190,7 @@ export default async function DaftarUjianPage() {
     listBab = DEFAULT_MATEMATIKA_BABS;
   }
 
-  // 4. Ambil daftar ujian aktif khusus Matematika
+  // 4. Ambil daftar ujian & ulangan aktif
   let query = adminSupabase
     .from("ujian")
     .select(`
@@ -197,6 +199,7 @@ export default async function DaftarUjianPage() {
       deskripsi,
       mapel,
       tipe,
+      kelas_id,
       durasi_menit,
       passing_grade,
       waktu_mulai,
@@ -240,6 +243,11 @@ export default async function DaftarUjianPage() {
           }
         } catch {}
       }
+    }
+
+    // Jika ujian/ulangan ditargetkan ke kelas spesifik, pastikan cocok dengan kelas siswa
+    if (u.kelas_id && studentKelasId && String(u.kelas_id) !== String(studentKelasId)) {
+      return false;
     }
 
     // Ujian resmi yang dipublikasi Admin Sekolah tampil sesuai tingkat/jurusan siswa
@@ -298,12 +306,15 @@ export default async function DaftarUjianPage() {
     examMap.set(u.id, {
       ...u,
       judul,
+      deskripsi: String(u.deskripsi || "")
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .trim(),
       tipe: calculatedTipe,
       isPerBab,
       isKeseluruhanBab,
-      status: localPkg?.status || u.status || "dipublikasi",
-      durasi_menit: localPkg?.durasi_menit || u.durasi_menit || (isOfficial ? 90 : 60),
-      passing_grade: localPkg?.passing_grade || u.passing_grade || 75,
+      status: u.status || localPkg?.status || "dipublikasi",
+      durasi_menit: u.durasi_menit || localPkg?.durasi_menit || (isOfficial ? 90 : 60),
+      passing_grade: u.passing_grade || localPkg?.passing_grade || 75,
     });
   });
 

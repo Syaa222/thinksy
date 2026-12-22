@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import ExamRoomClient from "./ExamRoomClient";
-import { shuffleOptionsForStudent } from "@/lib/curriculum-quiz-engine";
+import { seededShuffle } from "@/lib/exam-shuffle";
 import {
   getExamPackage,
   getExamQuestions,
@@ -45,6 +45,9 @@ export default async function DetailUjianPage({
       waktu_mulai,
       waktu_berakhir,
       status,
+      token,
+      acak_soal,
+      acak_opsi,
       bab_id
     `)
     .eq("id", effectiveUjianId)
@@ -65,6 +68,9 @@ export default async function DetailUjianPage({
         waktu_mulai,
         waktu_berakhir,
         status,
+        token,
+        acak_soal,
+        acak_opsi,
         bab_id
       `)
       .eq("bab_id", babId)
@@ -89,6 +95,9 @@ export default async function DetailUjianPage({
       waktu_mulai: null,
       waktu_berakhir: null,
       status: localPackage.status || "dipublikasi",
+      token: localPackage.token || null,
+      acak_soal: false,
+      acak_opsi: false,
       bab_id: localPackage.bab_id || null,
     };
 
@@ -107,14 +116,15 @@ export default async function DetailUjianPage({
       });
     } catch {}
   } else if (ujian && localPackage) {
-    // Selaraskan judul, status, durasi terbaru dari local package jika baru diedit guru
+    // Prioritaskan status terbaru di database (mis. saat Admin menutup/membuka ujian)
     ujian = {
       ...ujian,
-      judul: localPackage.judul || ujian.judul,
-      deskripsi: localPackage.deskripsi || ujian.deskripsi,
-      durasi_menit: localPackage.durasi_menit || ujian.durasi_menit,
-      passing_grade: localPackage.passing_grade || ujian.passing_grade,
-      status: localPackage.status || ujian.status,
+      judul: ujian.judul || localPackage.judul,
+      deskripsi: ujian.deskripsi || localPackage.deskripsi,
+      durasi_menit: ujian.durasi_menit || localPackage.durasi_menit,
+      passing_grade: ujian.passing_grade || localPackage.passing_grade,
+      status: ujian.status || localPackage.status,
+      token: ujian.token || localPackage.token || null,
     };
   }
 
@@ -129,7 +139,10 @@ export default async function DetailUjianPage({
     .eq("id", user?.id || "")
     .maybeSingle();
 
-  const isStaff = userProfil?.peran === "guru";
+  const isStaff =
+    userProfil?.peran === "guru" ||
+    userProfil?.peran === "admin_sekolah" ||
+    userProfil?.peran === "super_admin";
 
   // Periksa apakah siswa dihapus/dikeluarkan dari daftar peserta ujian oleh guru
   if (ujian.deskripsi && user?.id && !isStaff) {
@@ -382,17 +395,38 @@ export default async function DetailUjianPage({
     }));
   }
 
-  // Acak opsi A, B, C, D secara unik per akun siswa (Anti-Contek)
-  const studentSeed = user?.id || ujianId || "siswa-anonim";
-  formattedQuestions = formattedQuestions.map((q) => {
-    if (q.tipe_soal === "pilihan_ganda" && q.opsi && q.opsi.length > 1) {
-      return {
-        ...q,
-        opsi: shuffleOptionsForStudent(q.opsi, studentSeed, q.id),
-      };
-    }
-    return q;
-  });
+  // Acak urutan soal & pilihan ganda secara deterministik per siswa sesuai konfigurasi Admin/Guru
+  const studentSeed = user?.id || effectiveUjianId || "siswa-anonim";
+  const shouldShuffleSoal = Boolean((ujian as any).acak_soal);
+  const shouldShuffleOpsi = Boolean((ujian as any).acak_opsi);
+
+  if (shouldShuffleSoal && formattedQuestions.length > 1) {
+    formattedQuestions = seededShuffle(
+      formattedQuestions,
+      `${studentSeed}:${effectiveUjianId}:soal`
+    ).map((q, idx) => ({
+      ...q,
+      urutan: idx + 1,
+    }));
+  }
+
+  if (shouldShuffleOpsi) {
+    formattedQuestions = formattedQuestions.map((q) => {
+      if (q.tipe_soal === "pilihan_ganda" && q.opsi && q.opsi.length > 1) {
+        return {
+          ...q,
+          opsi: seededShuffle(
+            q.opsi,
+            `${studentSeed}:${effectiveUjianId}:${q.id}:opsi`
+          ).map((o, oIdx) => ({
+            ...o,
+            urutan: oIdx + 1,
+          })),
+        };
+      }
+      return q;
+    });
+  }
 
   // 3. Ambil sesi_ujian siswa saat ini jika ada
   let currentSession = null;
@@ -490,13 +524,52 @@ export default async function DetailUjianPage({
     }
   }
 
+  const isSessionDone =
+    currentSession?.status === "selesai" ||
+    currentSession?.status === "habis_waktu";
+
+  // Lindungi kunci jawaban & pembahasan dari payload RSC sebelum siswa menyelesaikan ujian
+  const safeQuestionsForClient =
+    isSessionDone || isStaff
+      ? formattedQuestions
+      : formattedQuestions.map((q) => ({
+          id: q.id,
+          urutan: q.urutan,
+          pertanyaan: q.pertanyaan,
+          tipe_soal: q.tipe_soal,
+          poin_bobot: q.poin_bobot,
+          opsi: (q.opsi || []).map((o) => ({
+            id: o.id,
+            teks_opsi: o.teks_opsi,
+            urutan: o.urutan,
+          })),
+        }));
+
+  // Bersihkan komentar metadata internal dan jangan kirim token mentah ke client
+  const cleanDeskripsi = String(ujian.deskripsi || "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .trim();
+  const requiresToken = Boolean((ujian as any).token) && ujian.tipe !== "simulasi";
+  const safeUjianForClient = {
+    id: ujian.id,
+    judul: ujian.judul,
+    deskripsi: cleanDeskripsi,
+    mapel: ujian.mapel,
+    tipe: ujian.tipe,
+    durasi_menit: ujian.durasi_menit,
+    passing_grade: ujian.passing_grade,
+    status: ujian.status,
+  };
+
   return (
     <ExamRoomClient
-      ujian={ujian}
-      initialQuestions={formattedQuestions}
+      ujian={safeUjianForClient}
+      initialQuestions={safeQuestionsForClient}
       initialSession={currentSession}
       initialSavedAnswers={savedAnswers}
       initialRemainingSeconds={remainingSeconds}
+      requiresToken={requiresToken}
+      userId={user?.id || ""}
     />
   );
 }

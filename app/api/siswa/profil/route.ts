@@ -11,6 +11,10 @@ export async function POST(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
 
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     let body: any = {};
     try {
       body = await request.json();
@@ -32,41 +36,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "No fields to update" }, { status: 200 });
     }
 
-    if (user) {
-      const { data, error } = await adminDb
-        .from("profil")
-        .update(updateData)
-        .eq("id", user.id)
-        .select()
-        .single();
+    const { data, error } = await adminDb
+      .from("profil")
+      .update(updateData)
+      .eq("id", user.id)
+      .select()
+      .single();
 
-      if (error) {
-        console.error("[POST /api/siswa/profil Error]", error);
-        return NextResponse.json({ error: error.message }, { status: 500 });
-      }
-
-      return NextResponse.json({ success: true, profil: data });
-    } else {
-      // In guest / mock mode, if nisn or name provided, update matching student
-      if (nisn || nama_lengkap) {
-        let query = adminDb.from("profil").update(updateData);
-        if (nisn) {
-          query = query.eq("nisn", nisn.trim());
-        } else if (nama_lengkap) {
-          query = query.ilike("nama_lengkap", `%${nama_lengkap.trim()}%`);
-        }
-        const { data, error } = await query.select();
-        if (!error && data && data.length > 0) {
-          return NextResponse.json({ success: true, profil: data[0] });
-        }
-      }
-
-      return NextResponse.json({
-        success: true,
-        message: "Profile updated in local session (unauthenticated)",
-        data: updateData,
-      });
+    if (error) {
+      console.error("[POST /api/siswa/profil Error]", error);
+      return NextResponse.json({ error: error.message }, { status: 500 });
     }
+
+    return NextResponse.json({ success: true, profil: data });
   } catch (err: any) {
     console.error("[POST /api/siswa/profil Error]", err);
     return NextResponse.json({ error: err.message }, { status: 500 });

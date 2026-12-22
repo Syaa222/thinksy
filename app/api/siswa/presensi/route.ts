@@ -34,12 +34,13 @@ export async function POST(request: Request) {
     const todayWIB = getWIBDateString();
     const now = new Date();
 
-    // Tentukan waktu presensi (Mendukung Mock Time saat UAT/Development)
+    // Tentukan waktu presensi (Mock Time hanya aktif di non-production)
     let hour: number;
     let minute: number;
     let formattedTime: string;
+    const allowMockTime = process.env.NODE_ENV !== "production";
 
-    if (body.mock_time && /^\d{2}:\d{2}$/.test(body.mock_time)) {
+    if (allowMockTime && body.mock_time && /^\d{2}:\d{2}$/.test(body.mock_time)) {
       const [h, m] = body.mock_time.split(":").map(Number);
       hour = h;
       minute = m;
@@ -59,19 +60,46 @@ export async function POST(request: Request) {
 
     const minutesTotal = hour * 60 + minute;
 
-    // ─── AMBIL PENGATURAN BATAS WAKTU SEKOLAH SECARA DINAMIS DARI SUPABASE ───
-    let jamMasukStr = "07:15";
+    // ─── AMBIL PENGATURAN BATAS WAKTU & HARI AKTIF SEKOLAH DARI SUPABASE ───
+    let jamTerlambatStr = "07:15";
     let jamTutupStr = "08:00";
+    let hariAktif: string[] = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
 
-    const { data: profilSekolah } = await supabase
+    const { data: profilSekolah } = await adminDb
       .from("profil")
-      .select("sekolah_id, sekolah (jam_masuk, jam_terlambat, jam_tutup)")
+      .select("sekolah_id, sekolah (jam_masuk, jam_terlambat, jam_tutup, hari_aktif_presensi)")
       .eq("id", user.id)
       .maybeSingle();
 
     const sekolahInfo = profilSekolah?.sekolah as any;
-    if (sekolahInfo?.jam_masuk) jamMasukStr = sekolahInfo.jam_masuk.substring(0, 5);
-    if (sekolahInfo?.jam_tutup) jamTutupStr = sekolahInfo.jam_tutup.substring(0, 5);
+    if (sekolahInfo?.jam_terlambat) {
+      jamTerlambatStr = String(sekolahInfo.jam_terlambat).substring(0, 5);
+    } else if (sekolahInfo?.jam_masuk) {
+      jamTerlambatStr = String(sekolahInfo.jam_masuk).substring(0, 5);
+    }
+    if (sekolahInfo?.jam_tutup) jamTutupStr = String(sekolahInfo.jam_tutup).substring(0, 5);
+    if (Array.isArray(sekolahInfo?.hari_aktif_presensi) && sekolahInfo.hari_aktif_presensi.length > 0) {
+      hariAktif = sekolahInfo.hari_aktif_presensi.map((d: any) => String(d));
+    }
+
+    // Validasi hari aktif presensi (WIB)
+    const weekdayWib = new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
+      weekday: "long",
+    }).format(now);
+    const isTodayActiveDay = hariAktif.some(
+      (d) => d.trim().toLowerCase() === weekdayWib.trim().toLowerCase()
+    );
+    if (!isTodayActiveDay && !(allowMockTime && body.mock_time)) {
+      return NextResponse.json(
+        {
+          error: `Presensi tidak aktif pada hari ${weekdayWib}. Jadwal hari aktif: ${hariAktif.join(", ")}.`,
+          isClosed: true,
+          time: formattedTime,
+        },
+        { status: 403 }
+      );
+    }
 
     const parseMinutes = (timeStr: string) => {
       const [h, m] = timeStr.split(":").map(Number);
@@ -79,7 +107,7 @@ export async function POST(request: Request) {
     };
 
     const maxCutoffMinutes = parseMinutes(jamTutupStr);
-    const lateThresholdMinutes = parseMinutes(jamMasukStr);
+    const lateThresholdMinutes = parseMinutes(jamTerlambatStr);
 
     // ─── ATURAN WAKTU PRESENSI DINAMIS ───────────────────────────────────────
     // 1. > Batas Jam Tutup (default > 08.00 WIB): Presensi Ditutup, Status Alpha

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 import { isMapelHidden } from "@/lib/mapel-lifecycle";
 
 export async function GET(
@@ -8,21 +8,9 @@ export async function GET(
   { params }: { params: Promise<any> }
 ) {
   try {
-    const supabase = await createClient();
+    const auth = await requireApiAuth(STAFF_ROLES);
+    if (auth.response) return auth.response;
     const adminDb = createAdminClient();
-
-    // 1. Authenticate Teacher User
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: "Anda harus masuk terlebih dahulu." },
-        { status: 401 }
-      );
-    }
 
     const resolvedParams = await params;
     const studentId = resolvedParams.id;
@@ -158,20 +146,8 @@ export async function POST(
   { params }: { params: Promise<any> }
 ) {
   try {
-    const supabase = await createClient();
-    const adminDb = createAdminClient();
-
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: "Anda harus masuk terlebih dahulu." },
-        { status: 401 }
-      );
-    }
+    const auth = await requireApiAuth(STAFF_ROLES);
+    if (auth.response) return auth.response;
 
     const resolvedParams = await params;
     const studentId = resolvedParams.id;

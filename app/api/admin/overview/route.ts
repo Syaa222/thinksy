@@ -193,7 +193,10 @@ export async function GET() {
     });
 
     const ujianRows = ujianRes.rows || [];
-    const activeUjianCount = ujianRows.filter((u: any) => u.status === "aktif").length;
+    const activeUjianCount = ujianRows.filter(
+      (u: any) => u.status === "dipublikasi" || u.status === "aktif"
+    ).length;
+    const isWeekend = todayDayName === "Sabtu" || todayDayName === "Minggu";
 
     // Agenda terdekat (>= hari ini WIB)
     const mergedAgendas = filterAgendasExcludingInactiveClasses(
@@ -241,9 +244,11 @@ export async function GET() {
         kelasWithoutWaliNames: kelasSummary
           .filter((k) => !k.waliKelasNama)
           .map((k) => k.nama_kelas),
-        kelasWithoutJadwalTodayNames: kelasSummary
-          .filter((k) => k.jadwalHariIniCount === 0)
-          .map((k) => k.nama_kelas),
+        kelasWithoutJadwalTodayNames: isWeekend
+          ? []
+          : kelasSummary
+              .filter((k) => k.jadwalHariIniCount === 0)
+              .map((k) => k.nama_kelas),
       },
     });
   } catch (err: any) {

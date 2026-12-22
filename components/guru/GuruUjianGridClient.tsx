@@ -436,7 +436,14 @@ export default function GuruUjianGridClient({
                                 )}
 
                                 {!isPub && (
-                                  <div className="flex justify-end pt-1">
+                                  <div className="flex items-center justify-end gap-3 pt-1">
+                                    <Link
+                                      href={`/guru/ujian/kirim-soal?editId=${sub.id}&tingkat=${sub.tingkat}`}
+                                      className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 hover:underline"
+                                    >
+                                      <Edit3 className="w-3 h-3" />
+                                      <span>{isRev ? "Perbaiki & Kirim Ulang" : "Edit Soal"}</span>
+                                    </Link>
                                     <button
                                       type="button"
                                       onClick={() =>
@@ -692,7 +699,7 @@ export default function GuruUjianGridClient({
                 </div>
 
                 <Link
-                  href={`/guru/ujian/${duty.ujian_id}/live`}
+                  href={`/guru/ujian/${duty.ujian_id}/live?ruangan=${encodeURIComponent(duty.ruangan_nama || "")}`}
                   className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 transition shadow-xs"
                 >
                   <ShieldCheck className="w-4 h-4" />

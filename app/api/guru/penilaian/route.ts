@@ -1,24 +1,13 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 
 export async function GET() {
   try {
-    const supabase = await createClient();
+    const auth = await requireApiAuth(STAFF_ROLES);
+    if (auth.response) return auth.response;
+    const user = auth.user;
     const adminDb = createAdminClient();
-
-    // 1. Authenticate Teacher User
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: "Anda harus masuk terlebih dahulu." },
-        { status: 401 }
-      );
-    }
 
     // 2. Fetch Teacher Profile for sekolah_id
     const { data: teacherProfil } = await adminDb
@@ -143,21 +132,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const supabase = await createClient();
+    const auth = await requireApiAuth(STAFF_ROLES);
+    if (auth.response) return auth.response;
     const adminDb = createAdminClient();
-
-    // 1. Authenticate Teacher User
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: "Anda harus masuk terlebih dahulu." },
-        { status: 401 }
-      );
-    }
 
     const body = await req.json();
     const { action, jawabanId, nilai, catatanGuru } = body;

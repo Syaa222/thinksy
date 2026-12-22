@@ -245,13 +245,6 @@ export default function AdminCalendarView({
         if (Array.isArray(jData.schedules)) setKbmSchedules(jData.schedules);
         if (Array.isArray(jData.periods) && jData.periods.length > 0) {
           setPeriods(jData.periods);
-          const matching = jData.periods.find(
-            (p: PeriodOption) => p.tahun_ajaran === selectedTahunAjaran
-          );
-          if (matching) {
-            setPeriodeMulai(matching.periode_mulai);
-            setPeriodeSelesai(matching.periode_selesai);
-          }
         }
       }
 
@@ -292,11 +285,33 @@ export default function AdminCalendarView({
     } finally {
       setLoading(false);
     }
-  }, [selectedTahunAjaran]);
+  }, []);
 
   useEffect(() => {
     loadAllCalendarData();
   }, [loadAllCalendarData]);
+
+  // Sinkronkan tanggal periode ketika tahun ajaran atau daftar periods berubah (tanpa re-fetch API)
+  useEffect(() => {
+    const matching = periods.find((p) => p.tahun_ajaran === selectedTahunAjaran);
+    if (matching) {
+      setPeriodeMulai(matching.periode_mulai);
+      setPeriodeSelesai(matching.periode_selesai);
+    }
+  }, [periods, selectedTahunAjaran]);
+
+  // Sinkronkan tingkat kelas (X / XI / XII) otomatis saat masuk via shortcut Management Class
+  useEffect(() => {
+    if (!initialKelasId || initialKelasId === "all" || classes.length === 0) return;
+    const matched = classes.find((c) => c.id === initialKelasId);
+    if (matched) {
+      const t = Number(matched.tingkat || parseTingkatFromNamaKelas(matched.nama_kelas));
+      if (t === 10 || t === 11 || t === 12) {
+        setSelectedTingkat(t);
+      }
+      setSelectedKelasId(matched.id);
+    }
+  }, [initialKelasId, classes]);
 
   const handleSelectTahunAjaran = (ta: string) => {
     if (ta === "__custom__") {

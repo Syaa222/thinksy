@@ -62,7 +62,7 @@ export async function POST(req: Request) {
             durasi_menit: pkg.durasi_menit,
             status: pkg.status,
             sekolah_id: null,
-            token: pkg.token || "12345",
+            token: pkg.token || "",
             bab_id: pkg.bab_id,
             tipe: pkg.tipe,
           };
@@ -94,16 +94,7 @@ export async function POST(req: Request) {
     }
 
     if (ujian.status === "ditutup" && ujian.tipe !== "simulasi") {
-      return NextResponse.json({ error: "Ujian ini sudah ditutup oleh Guru." }, { status: 400 });
-    }
-
-    if (token && ujian.tipe !== "simulasi") {
-      const inputToken = String(token).trim().toUpperCase();
-      const isUniversal = inputToken === "12345";
-      const isCustom = ujian.token ? inputToken === ujian.token.trim().toUpperCase() : true;
-      if (!isUniversal && !isCustom) {
-        return NextResponse.json({ error: "Password / Kode token tidak valid. Gunakan password sementara: 12345" }, { status: 400 });
-      }
+      return NextResponse.json({ error: "Ujian ini sudah ditutup oleh Guru / Admin." }, { status: 400 });
     }
 
     const now = new Date();
@@ -115,6 +106,18 @@ export async function POST(req: Request) {
       .eq("ujian_id", targetUjianId)
       .eq("siswa_id", user.id)
       .maybeSingle();
+
+    // Wajib verifikasi token yang benar saat membuat sesi baru jika ujian memiliki token
+    const expectedToken = String(ujian.token || "").trim().toUpperCase();
+    if (!existingSesi && expectedToken && ujian.tipe !== "simulasi") {
+      const inputToken = String(token || "").trim().toUpperCase();
+      if (!inputToken || inputToken !== expectedToken) {
+        return NextResponse.json(
+          { error: "Token ujian tidak valid atau belum diisi. Masukkan token dari Guru / Admin Sekolah." },
+          { status: 400 }
+        );
+      }
+    }
 
     if (existingSesi) {
       // Jika sesi sudah selesai
@@ -229,7 +232,7 @@ export async function POST(req: Request) {
           durasi_menit: durasiMenit,
           passing_grade: 75,
           status: "dipublikasi",
-          token: ujian.token || "12345",
+          token: ujian.token || null,
         });
 
         const retryRes = await adminSupabase

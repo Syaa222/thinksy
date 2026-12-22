@@ -22,7 +22,6 @@ export async function POST(req: Request) {
     }
 
     const inputToken = String(token).trim().toUpperCase();
-    const isUniversalTokenValid = inputToken === "12345";
 
     const babId = incomingBabId || (ujianId.startsWith("ulangan-bab-") ? ujianId.replace("ulangan-bab-", "") : null);
     let targetUjianId = ujianId;
@@ -63,7 +62,7 @@ export async function POST(req: Request) {
             durasi_menit: pkg.durasi_menit,
             passing_grade: pkg.passing_grade,
             status: pkg.status,
-            token: pkg.token || "12345",
+            token: pkg.token || "",
             waktu_berakhir: null,
             bab_id: pkg.bab_id,
           };
@@ -113,15 +112,15 @@ export async function POST(req: Request) {
         if (pkg?.token) expectedToken = pkg.token.trim().toUpperCase();
       } catch {}
     }
-    if (!expectedToken) expectedToken = "12345";
-    const isCustomTokenValid = Boolean(expectedToken && inputToken === expectedToken);
 
-    if (!isUniversalTokenValid && !isCustomTokenValid) {
+    const isTokenValid = expectedToken ? inputToken === expectedToken : true;
+
+    if (!isTokenValid) {
       return NextResponse.json(
         {
           success: false,
           valid: false,
-          error: "Password salah! Silakan gunakan password sementara: 12345",
+          error: "Token ujian tidak valid. Periksa kembali token dari Guru atau Admin Sekolah.",
         },
         { status: 400 }
       );

@@ -35,6 +35,7 @@ interface StudentItem {
   email: string;
   nisn?: string;
   foto_url?: string;
+  kelas_nama?: string;
 }
 
 interface SesiItem {
@@ -62,6 +63,7 @@ interface LiveMonitorClientProps {
   initialStudents: StudentItem[];
   initialSessions: SesiItem[];
   initialExcludedStudentIds?: string[];
+  ruanganName?: string;
 }
 
 export default function LiveMonitorClient({
@@ -69,12 +71,14 @@ export default function LiveMonitorClient({
   initialStudents,
   initialSessions,
   initialExcludedStudentIds = [],
+  ruanganName = "",
 }: LiveMonitorClientProps) {
   const [sessions, setSessions] = useState<SesiItem[]>(initialSessions);
   const [allStudents, setAllStudents] = useState<StudentItem[]>(initialStudents);
   const [excludedStudentIds, setExcludedStudentIds] = useState<string[]>(initialExcludedStudentIds);
 
   const [tableSearchQuery, setTableSearchQuery] = useState("");
+  const [selectedKelasFilter, setSelectedKelasFilter] = useState<string>("all");
   const [inviteSearchQuery, setInviteSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<"all" | "aktif" | "tidak_aktif" | "terkunci" | "selesai" | "dikeluarkan">("all");
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -133,14 +137,20 @@ export default function LiveMonitorClient({
   const fetchFreshData = async () => {
     try {
       setIsRefreshing(true);
-      const res = await fetch(`/api/guru/ujian/${ujian.id}/live`);
+      const res = await fetch(`/api/guru/ujian/${ujian.id}/live`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        if (data.students) {
-          // synced
+        if (Array.isArray(data.sessions)) {
+          setSessions(data.sessions);
         }
+        if (Array.isArray(data.rawStudents) && data.rawStudents.length > 0) {
+          setAllStudents(data.rawStudents);
+        }
+        showToast("Data status peserta ujian berhasil diperbarui.", "info");
       }
-    } catch {} finally {
+    } catch {
+      showToast("Gagal memperbarui data live monitor.", "error");
+    } finally {
       setIsRefreshing(false);
     }
   };
@@ -319,6 +329,7 @@ export default function LiveMonitorClient({
         email: st.email,
         nisn: st.nisn || "",
         foto_url: st.foto_url || "",
+        kelas_nama: st.kelas_nama || "",
         isExcluded,
         status,
         score,
@@ -357,9 +368,20 @@ export default function LiveMonitorClient({
       .slice(0, 8); // Top 8 matches
   }, [allStudents, inviteSearchQuery]);
 
+  const availableKelasNames = useMemo(() => {
+    const names = Array.from(
+      new Set(allStudents.map((s) => (s.kelas_nama || "").trim()).filter(Boolean))
+    );
+    return names.sort((a, b) => a.localeCompare(b));
+  }, [allStudents]);
+
   // Filtered rows for the monitor table
   const filteredRows = useMemo(() => {
     let baseList = filterStatus === "dikeluarkan" ? excludedRows : enrolledRows;
+
+    if (selectedKelasFilter !== "all") {
+      baseList = baseList.filter((r) => (r.kelas_nama || "") === selectedKelasFilter);
+    }
 
     if (filterStatus === "aktif") {
       baseList = baseList.filter((r) => r.status === "sedang_mengerjakan");
@@ -377,12 +399,13 @@ export default function LiveMonitorClient({
         (r) =>
           r.name.toLowerCase().includes(q) ||
           r.email.toLowerCase().includes(q) ||
-          r.nisn.toLowerCase().includes(q)
+          r.nisn.toLowerCase().includes(q) ||
+          (r.kelas_nama && r.kelas_nama.toLowerCase().includes(q))
       );
     }
 
     return baseList;
-  }, [filterStatus, enrolledRows, excludedRows, tableSearchQuery]);
+  }, [filterStatus, selectedKelasFilter, enrolledRows, excludedRows, tableSearchQuery]);
 
   return (
     <div className="space-y-6">
@@ -456,6 +479,11 @@ export default function LiveMonitorClient({
               <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
                 KKM: {ujian.passing_grade}
               </span>
+              {ruanganName && (
+                <span className="text-xs font-black px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                  Ruang Pengawas: {ruanganName}
+                </span>
+              )}
               {isRosterSaving && (
                 <span className="text-[11px] font-bold text-blue-600 flex items-center gap-1">
                   <Loader2 className="w-3 h-3 animate-spin" /> Menyimpan perubahan peserta...
@@ -669,15 +697,32 @@ export default function LiveMonitorClient({
       {/* Main Student Monitor Table */}
       <div className="saas-card rounded-3xl p-6 bg-white border border-slate-200 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-            <input
-              type="text"
-              value={tableSearchQuery}
-              onChange={(e) => setTableSearchQuery(e.target.value)}
-              placeholder="Cari siswa di tabel monitor..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+          <div className="flex flex-wrap items-center gap-2.5 flex-1">
+            <div className="relative flex-1 min-w-[200px] max-w-sm">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+              <input
+                type="text"
+                value={tableSearchQuery}
+                onChange={(e) => setTableSearchQuery(e.target.value)}
+                placeholder="Cari siswa di tabel monitor..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            {availableKelasNames.length > 0 && (
+              <select
+                value={selectedKelasFilter}
+                onChange={(e) => setSelectedKelasFilter(e.target.value)}
+                className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="all">Semua Kelas</option>
+                {availableKelasNames.map((kn) => (
+                  <option key={kn} value={kn}>
+                    {kn}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           {/* Filter Tabs */}
@@ -1063,99 +1108,162 @@ export default function LiveMonitorClient({
 
                   {/* Question Cards */}
                   <div className="space-y-4">
-                    {inspectionData.questions
+                    {(inspectionData.questions || [])
                       .filter((q: any) => {
-                        if (inspectionFilter === "benar") return q.isCorrect;
-                        if (inspectionFilter === "salah") return !q.isCorrect;
+                        const isCorrect =
+                          typeof q.isCorrect === "boolean"
+                            ? q.isCorrect
+                            : q.studentAnswer?.isBenar === true;
+                        if (inspectionFilter === "benar") return isCorrect;
+                        if (inspectionFilter === "salah") return !isCorrect;
                         return true;
                       })
-                      .map((q: any) => (
-                        <div
-                          key={q.id}
-                          className={`p-5 rounded-3xl border transition space-y-4 ${
-                            q.isCorrect ? "bg-emerald-50/20 border-emerald-200" : "bg-rose-50/20 border-rose-200"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-100 text-slate-800">
-                              Nomor {q.urutan}
-                            </span>
-                            <span
-                              className={`text-xs font-black px-3 py-1 rounded-full ${
-                                q.isCorrect
-                                  ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                                  : "bg-rose-100 text-rose-800 border border-rose-200"
-                              }`}
-                            >
-                              {q.isCorrect ? "✓ Jawaban Benar" : "✗ Jawaban Salah"} • {q.scoreAwarded} / {q.poinBobot} Poin
-                            </span>
-                          </div>
+                      .map((q: any) => {
+                        const isCorrect =
+                          typeof q.isCorrect === "boolean"
+                            ? q.isCorrect
+                            : q.studentAnswer?.isBenar === true;
+                        const isPartial = q.studentAnswer?.isBenar === null;
+                        const scoreAwarded =
+                          q.scoreAwarded ?? q.studentAnswer?.skorDiperoleh ?? 0;
+                        const poinBobot = q.poinBobot ?? q.poin_bobot ?? 10;
+                        const optionsList = Array.isArray(q.options)
+                          ? q.options
+                          : Array.isArray(q.opsi)
+                          ? q.opsi
+                          : [];
+                        const studentOpsiId =
+                          typeof q.studentAnswer === "string"
+                            ? q.studentAnswer
+                            : q.studentAnswer?.opsiId || null;
+                        const studentEsai =
+                          typeof q.studentAnswer === "object" && q.studentAnswer
+                            ? q.studentAnswer.jawabanEsai
+                            : null;
 
-                          <div className="text-sm font-bold text-slate-900 leading-relaxed">
-                            <MarkdownRenderer content={q.pertanyaan} />
-                          </div>
+                        return (
+                          <div
+                            key={q.id}
+                            className={`p-5 rounded-3xl border transition space-y-4 ${
+                              isCorrect
+                                ? "bg-emerald-50/20 border-emerald-200"
+                                : isPartial
+                                ? "bg-amber-50/20 border-amber-200"
+                                : "bg-rose-50/20 border-rose-200"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-100 text-slate-800">
+                                Nomor {q.urutan}
+                              </span>
+                              <span
+                                className={`text-xs font-black px-3 py-1 rounded-full ${
+                                  isCorrect
+                                    ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                                    : isPartial
+                                    ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                    : "bg-rose-100 text-rose-800 border border-rose-200"
+                                }`}
+                              >
+                                {isCorrect
+                                  ? "✓ Jawaban Benar"
+                                  : isPartial
+                                  ? "• Perlu / Parsial"
+                                  : "✗ Jawaban Salah"}{" "}
+                                • {scoreAwarded} / {poinBobot} Poin
+                              </span>
+                            </div>
 
-                          {/* Options */}
-                          {q.options && q.options.length > 0 && (
-                            <div className="space-y-2 pt-2">
-                              {q.options.map((opt: any) => {
-                                const isStudentPick = opt.id === q.studentAnswer;
-                                const isKey = opt.isKey;
+                            <div className="text-sm font-bold text-slate-900 leading-relaxed">
+                              <MarkdownRenderer content={q.pertanyaan} />
+                            </div>
 
-                                return (
-                                  <div
-                                    key={opt.id}
-                                    className={`p-3 rounded-2xl border text-xs flex items-center justify-between gap-3 ${
-                                      isKey
-                                        ? "bg-emerald-50 border-emerald-300 font-bold text-emerald-950"
-                                        : isStudentPick
-                                        ? "bg-rose-50 border-rose-300 font-bold text-rose-950"
-                                        : "bg-white border-slate-200 text-slate-600"
-                                    }`}
-                                  >
-                                    <div className="flex items-center gap-2.5">
-                                      <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-black text-[11px] flex items-center justify-center shrink-0">
-                                        {opt.keyLabel}
-                                      </span>
-                                      <span>{opt.text}</span>
-                                    </div>
+                            {/* Options (Pilihan Ganda) */}
+                            {optionsList.length > 0 ? (
+                              <div className="space-y-2 pt-2">
+                                {optionsList.map((opt: any, oIdx: number) => {
+                                  const isStudentPick = opt.id === studentOpsiId;
+                                  const isKey = Boolean(opt.isKey ?? opt.benar);
+                                  const keyLabel =
+                                    opt.keyLabel || String.fromCharCode(65 + oIdx);
+                                  const optText = opt.text || opt.teks_opsi || "";
 
-                                    <div className="flex items-center gap-1.5 shrink-0">
-                                      {isKey && (
-                                        <span className="px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-black">
-                                          Kunci Jawaban
+                                  return (
+                                    <div
+                                      key={opt.id || oIdx}
+                                      className={`p-3 rounded-2xl border text-xs flex items-center justify-between gap-3 ${
+                                        isKey
+                                          ? "bg-emerald-50 border-emerald-300 font-bold text-emerald-950"
+                                          : isStudentPick
+                                          ? "bg-rose-50 border-rose-300 font-bold text-rose-950"
+                                          : "bg-white border-slate-200 text-slate-600"
+                                      }`}
+                                    >
+                                      <div className="flex items-center gap-2.5">
+                                        <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-black text-[11px] flex items-center justify-center shrink-0">
+                                          {keyLabel}
                                         </span>
-                                      )}
-                                      {isStudentPick && (
-                                        <span
-                                          className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                                            isKey ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
-                                          }`}
-                                        >
-                                          Pilihan Siswa
-                                        </span>
-                                      )}
+                                        <span>{optText}</span>
+                                      </div>
+
+                                      <div className="flex items-center gap-1.5 shrink-0">
+                                        {isKey && (
+                                          <span className="px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-black">
+                                            Kunci Jawaban
+                                          </span>
+                                        )}
+                                        {isStudentPick && (
+                                          <span
+                                            className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                                              isKey ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
+                                            }`}
+                                          >
+                                            Pilihan Siswa
+                                          </span>
+                                        )}
+                                      </div>
                                     </div>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <div className="space-y-2 pt-1 text-xs">
+                                <div className="p-3 rounded-2xl bg-white border border-slate-200">
+                                  <span className="text-[10px] font-black uppercase text-slate-400 block mb-1">
+                                    Jawaban Siswa
+                                  </span>
+                                  <p className="font-semibold text-slate-800 whitespace-pre-wrap">
+                                    {studentEsai || "(Tidak dijawab)"}
+                                  </p>
+                                </div>
+                                {q.kunci_jawaban && (
+                                  <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                                    <span className="text-[10px] font-black uppercase text-emerald-700 block mb-1">
+                                      Kunci / Rubrik Jawaban
+                                    </span>
+                                    <p className="font-semibold text-emerald-950 whitespace-pre-wrap">
+                                      {q.kunci_jawaban}
+                                    </p>
                                   </div>
-                                );
-                              })}
-                            </div>
-                          )}
+                                )}
+                              </div>
+                            )}
 
-                          {/* Explanation */}
-                          {q.pembahasan && (
-                            <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 space-y-1">
-                              <div className="font-black flex items-center gap-1.5 text-amber-950">
-                                <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
-                                <span>Petunjuk & Pembahasan Guru:</span>
+                            {/* Explanation */}
+                            {q.pembahasan && (
+                              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 space-y-1">
+                                <div className="font-black flex items-center gap-1.5 text-amber-950">
+                                  <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
+                                  <span>Petunjuk & Pembahasan Guru:</span>
+                                </div>
+                                <div className="leading-relaxed font-medium">
+                                  <MarkdownRenderer content={q.pembahasan} />
+                                </div>
                               </div>
-                              <div className="leading-relaxed font-medium">
-                                <MarkdownRenderer content={q.pembahasan} />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      ))}
+                            )}
+                          </div>
+                        );
+                      })}
                   </div>
                 </>
               )}

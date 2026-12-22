@@ -15,6 +15,9 @@ import {
   AlertCircle,
   BookOpen,
   Layers,
+  Upload,
+  X,
+  FileText,
 } from "lucide-react";
 import { TINGKAT_OPTIONS, tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 
@@ -50,7 +53,7 @@ interface DraftOption {
 interface DraftQuestion {
   id: string;
   pertanyaan: string;
-  tipeSoal: "pilihan_ganda" | "esai";
+  tipeSoal: "pilihan_ganda" | "isian_singkat" | "esai";
   kunciJawaban: string;
   pembahasan: string;
   poin: number;
@@ -60,6 +63,7 @@ interface DraftQuestion {
 function GuruKirimSoalUjianContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const editId = searchParams?.get("editId") || "";
   const paramTingkat = Number(searchParams?.get("tingkat") || 0);
   const initialTingkatFromUrl: 10 | 11 | 12 | null =
     paramTingkat === 10 || paramTingkat === 11 || paramTingkat === 12
@@ -67,6 +71,11 @@ function GuruKirimSoalUjianContent() {
       : null;
 
   const [loadingInit, setLoadingInit] = useState(true);
+  const [editingSubmission, setEditingSubmission] = useState<{
+    id: string;
+    status: string;
+    catatan_admin: string | null;
+  } | null>(null);
   const [assignments, setAssignments] = useState<TeacherAssignment[]>([]);
   const [assignedTingkats, setAssignedTingkats] = useState<number[]>([]);
   const [hasExplicitAssignments, setHasExplicitAssignments] = useState(false);
@@ -95,6 +104,11 @@ function GuruKirimSoalUjianContent() {
   const [aiDifficulty, setAiDifficulty] = useState<"mudah" | "sedang" | "sulit">(
     "sedang"
   );
+  const [uploadedFile, setUploadedFile] = useState<{
+    name: string;
+    mimeType: string;
+    base64: string;
+  } | null>(null);
   const [generatingAi, setGeneratingAi] = useState(false);
 
   // Daftar Butir Soal
@@ -136,33 +150,96 @@ function GuruKirimSoalUjianContent() {
           setJurusanList(jurs);
           setMaterials(mats);
 
-          let resolvedTingkat: 10 | 11 | 12 = initialTingkatFromUrl || 10;
-          if (hasExplicit && !aTingkats.includes(resolvedTingkat)) {
-            resolvedTingkat = (aTingkats[0] || 10) as 10 | 11 | 12;
-          }
-          setTingkat(resolvedTingkat);
+          const subs: any[] = Array.isArray(data.submissions)
+            ? data.submissions
+            : [];
+          const existingEdit = editId
+            ? subs.find((s) => String(s.id) === String(editId))
+            : null;
 
-          const assignForTingkat = assigns.find(
-            (a) => Number(a.tingkat) === resolvedTingkat
-          );
-          const initialMapel =
-            assignForTingkat?.mapel || mapels[0] || "Matematika";
-          setMapel(initialMapel);
+          if (existingEdit && existingEdit.status !== "dipublikasi") {
+            setEditingSubmission({
+              id: String(existingEdit.id),
+              status: String(existingEdit.status || "menunggu_admin"),
+              catatan_admin: existingEdit.catatan_admin || null,
+            });
+            const editTingkat = [10, 11, 12].includes(Number(existingEdit.tingkat))
+              ? (Number(existingEdit.tingkat) as 10 | 11 | 12)
+              : 10;
+            setTingkat(editTingkat);
+            setMapel(String(existingEdit.mapel || mapels[0] || "Matematika"));
+            setKategori(
+              (["PTS", "PAS", "US"].includes(existingEdit.kategori)
+                ? existingEdit.kategori
+                : "PTS") as "PTS" | "PAS" | "US"
+            );
+            setJudul(String(existingEdit.judul || ""));
+            setDeskripsi(String(existingEdit.deskripsi || ""));
+            setAiTopik(String(existingEdit.sumber_materi || ""));
+            setSelectedJurusanIds(
+              Array.isArray(existingEdit.jurusan_ids)
+                ? existingEdit.jurusan_ids.map(String)
+                : []
+            );
+            const loadedSoal = Array.isArray(existingEdit.soal_json)
+              ? existingEdit.soal_json.map((q: any, idx: number) => {
+                  const t =
+                    q.tipeSoal === "esai" || q.tipeSoal === "isian_singkat"
+                      ? q.tipeSoal
+                      : "pilihan_ganda";
+                  const rawOpsi = Array.isArray(q.opsi)
+                    ? q.opsi
+                    : Array.isArray(q.opsiSoal)
+                    ? q.opsiSoal
+                    : [];
+                  return {
+                    id: String(q.id || `edit-${Date.now()}-${idx}`),
+                    pertanyaan: String(q.pertanyaan || ""),
+                    tipeSoal: t as "pilihan_ganda" | "isian_singkat" | "esai",
+                    kunciJawaban: String(q.kunciJawaban || ""),
+                    pembahasan: String(q.pembahasan || ""),
+                    poin: Number(q.poin || 10),
+                    opsi:
+                      t === "pilihan_ganda"
+                        ? rawOpsi.map((o: any) => ({
+                            teks: String(o.teks || o.teksOpsi || ""),
+                            benar: Boolean(o.benar),
+                            alasanSalah: String(o.alasanSalah || ""),
+                          }))
+                        : [],
+                  };
+                })
+              : [];
+            setSoalList(loadedSoal);
+          } else {
+            let resolvedTingkat: 10 | 11 | 12 = initialTingkatFromUrl || 10;
+            if (hasExplicit && !aTingkats.includes(resolvedTingkat)) {
+              resolvedTingkat = (aTingkats[0] || 10) as 10 | 11 | 12;
+            }
+            setTingkat(resolvedTingkat);
 
-          const matchingJurIds = assigns
-            .filter(
-              (a) =>
-                a.mapel.toLowerCase() === initialMapel.toLowerCase() &&
-                Number(a.tingkat) === resolvedTingkat &&
-                a.jurusan_id
-            )
-            .map((a) => String(a.jurusan_id));
-          if (matchingJurIds.length > 0) {
-            setSelectedJurusanIds(Array.from(new Set(matchingJurIds)));
+            const assignForTingkat = assigns.find(
+              (a) => Number(a.tingkat) === resolvedTingkat
+            );
+            const initialMapel =
+              assignForTingkat?.mapel || mapels[0] || "Matematika";
+            setMapel(initialMapel);
+
+            const matchingJurIds = assigns
+              .filter(
+                (a) =>
+                  a.mapel.toLowerCase() === initialMapel.toLowerCase() &&
+                  Number(a.tingkat) === resolvedTingkat &&
+                  a.jurusan_id
+              )
+              .map((a) => String(a.jurusan_id));
+            if (matchingJurIds.length > 0) {
+              setSelectedJurusanIds(Array.from(new Set(matchingJurIds)));
+            }
+            setJudul(
+              `PTS ${initialMapel} Kelas ${tingkatToRoman(resolvedTingkat)}`
+            );
           }
-          setJudul(
-            `PTS ${initialMapel} Kelas ${tingkatToRoman(resolvedTingkat)}`
-          );
         }
       } catch {
       } finally {
@@ -170,7 +247,7 @@ function GuruKirimSoalUjianContent() {
       }
     }
     loadInit();
-  }, []);
+  }, [editId]);
 
   const selectedJurusanLabels = useMemo(() => {
     return jurusanList
@@ -185,6 +262,31 @@ function GuruKirimSoalUjianContent() {
       setAiTopik(found.judul);
       setAiMateriContext(found.deskripsi || found.judul);
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg("Ukuran berkas maksimal 5 MB (PDF atau gambar).");
+      e.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      if (!result) return;
+      setUploadedFile({
+        name: file.name,
+        mimeType: file.type || "application/pdf",
+        base64: result,
+      });
+      if (!aiTopik.trim()) {
+        setAiTopik(file.name.replace(/\.[^.]+$/, ""));
+      }
+      setErrorMsg(null);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleGenerateAi = async () => {
@@ -205,13 +307,19 @@ function GuruKirimSoalUjianContent() {
           tipeSoal: aiTipe,
           tingkatSoal: aiDifficulty,
           mode: "soal",
+          fileBase64: uploadedFile?.base64 || undefined,
+          fileMimeType: uploadedFile?.mimeType || undefined,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal generate soal dengan AI.");
 
-      const rawList = Array.isArray(data.daftarSoal)
+      const rawList = Array.isArray(data.soal)
+        ? data.soal
+        : Array.isArray(data.daftarSoal)
         ? data.daftarSoal
+        : data.draft?.pertanyaan
+        ? [data.draft]
         : data.pertanyaan
         ? [data]
         : [];
@@ -221,26 +329,34 @@ function GuruKirimSoalUjianContent() {
       }
 
       const mapped: DraftQuestion[] = rawList.map((item: any, idx: number) => {
-        const isEssay =
-          item.tipeSoal === "esai" || item.tipeSoal === "isian_singkat";
-        const opsiArr: DraftOption[] = Array.isArray(item.opsiSoal)
-          ? item.opsiSoal.map((o: any) => ({
-              teks: String(o.teksOpsi || o.teks || ""),
-              benar: Boolean(o.benar),
-              alasanSalah: String(o.alasanSalah || ""),
-            }))
+        const resolvedTipe: "pilihan_ganda" | "isian_singkat" | "esai" =
+          item.tipeSoal === "esai"
+            ? "esai"
+            : item.tipeSoal === "isian_singkat"
+            ? "isian_singkat"
+            : "pilihan_ganda";
+        const isChoice = resolvedTipe === "pilihan_ganda";
+        const rawOpsi = Array.isArray(item.opsi)
+          ? item.opsi
+          : Array.isArray(item.opsiSoal)
+          ? item.opsiSoal
           : [];
+        const opsiArr: DraftOption[] = rawOpsi.map((o: any) => ({
+          teks: String(o.teks || o.teksOpsi || ""),
+          benar: Boolean(o.benar),
+          alasanSalah: String(o.alasanSalah || o.alasan_salah || ""),
+        }));
         return {
           id: `ai-${Date.now()}-${idx}`,
           pertanyaan: String(item.pertanyaan || ""),
-          tipeSoal: isEssay ? "esai" : "pilihan_ganda",
+          tipeSoal: resolvedTipe,
           kunciJawaban: String(item.kunciJawaban || ""),
           pembahasan: String(item.pembahasan || ""),
-          poin: 10,
+          poin: Number(item.poin || 10),
           opsi:
-            !isEssay && opsiArr.length > 0
+            isChoice && opsiArr.length > 0
               ? opsiArr
-              : isEssay
+              : !isChoice
               ? []
               : [
                   { teks: "", benar: true },
@@ -300,10 +416,12 @@ function GuruKirimSoalUjianContent() {
 
     setSubmitting(true);
     try {
+      const isEditing = Boolean(editingSubmission?.id);
       const res = await fetch("/api/guru/ujian-submission", {
-        method: "POST",
+        method: isEditing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...(isEditing ? { id: editingSubmission!.id } : {}),
           judul: judul.trim(),
           deskripsi: deskripsi.trim(),
           mapel: mapel.trim(),
@@ -311,7 +429,8 @@ function GuruKirimSoalUjianContent() {
           tingkat,
           jurusan_ids: selectedJurusanIds,
           jurusan_labels: selectedJurusanLabels,
-          sumber_materi: aiTopik.trim() || "Input Manual & Materi Kelas",
+          sumber_materi:
+            aiTopik.trim() || uploadedFile?.name || "Input Manual & Materi Kelas",
           soal_json: validQuestions,
         }),
       });
@@ -350,7 +469,11 @@ function GuruKirimSoalUjianContent() {
             ) : (
               <Send className="w-4 h-4" />
             )}
-            <span>Kirim {soalList.length} Soal ke Admin Sekolah</span>
+            <span>
+              {editingSubmission
+                ? `Simpan & Kirim Ulang (${soalList.length} Soal)`
+                : `Kirim ${soalList.length} Soal ke Admin Sekolah`}
+            </span>
           </button>
         </div>
 
@@ -370,6 +493,30 @@ function GuruKirimSoalUjianContent() {
             serta dipublikasi ke siswa.
           </p>
         </div>
+
+        {editingSubmission && (
+          <div
+            className={`p-4 rounded-2xl border text-xs flex items-start gap-2.5 ${
+              editingSubmission.status === "revisi"
+                ? "bg-rose-50 border-rose-200 text-rose-900"
+                : "bg-blue-50 border-blue-200 text-blue-900"
+            }`}
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-black">
+                {editingSubmission.status === "revisi"
+                  ? "Mode Revisi Paket Soal (Diminta Admin Sekolah)"
+                  : "Mode Edit Paket Soal (Menunggu Verifikasi Admin)"}
+              </p>
+              {editingSubmission.catatan_admin && (
+                <p className="font-medium">
+                  Catatan Admin: &ldquo;{editingSubmission.catatan_admin}&rdquo;
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
         {errorMsg && (
           <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
@@ -633,6 +780,44 @@ function GuruKirimSoalUjianContent() {
                 />
               </div>
 
+              <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-white border border-purple-200/80">
+                <div className="flex items-center gap-2 min-w-0">
+                  <FileText className="w-4 h-4 text-purple-600 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-800 truncate">
+                      {uploadedFile
+                        ? uploadedFile.name
+                        : "Lampirkan PDF / Foto Materi (Opsional, maks. 5 MB)"}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      AI akan membaca dokumen atau gambar materi yang dilampirkan.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {uploadedFile && (
+                    <button
+                      type="button"
+                      onClick={() => setUploadedFile(null)}
+                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      title="Hapus lampiran"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold cursor-pointer transition">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadedFile ? "Ganti File" : "Upload PDF/Foto"}</span>
+                    <input
+                      type="file"
+                      accept="application/pdf,image/*"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">
@@ -741,6 +926,8 @@ function GuruKirimSoalUjianContent() {
                           Soal #{idx + 1} •{" "}
                           {q.tipeSoal === "pilihan_ganda"
                             ? "Pilihan Ganda"
+                            : q.tipeSoal === "isian_singkat"
+                            ? "Isian Singkat"
                             : "Esai"}
                         </span>
                         <button
@@ -874,7 +1061,9 @@ function GuruKirimSoalUjianContent() {
                       <Send className="w-4 h-4" />
                     )}
                     <span>
-                      Kirim Paket Soal ({soalList.length} Butir) ke Admin Sekolah
+                      {editingSubmission
+                        ? `Simpan & Kirim Ulang (${soalList.length} Butir) ke Admin Sekolah`
+                        : `Kirim Paket Soal (${soalList.length} Butir) ke Admin Sekolah`}
                     </span>
                   </button>
                 </div>

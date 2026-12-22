@@ -6,10 +6,14 @@ import LiveMonitorClient from "./LiveMonitorClient";
 
 export default async function GuruLiveMonitorPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ ujianId: string }>;
+  searchParams: Promise<{ ruangan?: string }>;
 }) {
   const { ujianId } = await params;
+  const resolvedSearchParams = await searchParams;
+  const ruanganName = String(resolvedSearchParams?.ruangan || "").trim();
   const supabase = await createClient();
   const adminSupabase = createAdminClient();
 
@@ -64,7 +68,7 @@ export default async function GuruLiveMonitorPage({
   // 2. Ambil daftar seluruh siswa di sekolah terdaftar di Supabase
   let studentsQuery = adminSupabase
     .from("profil")
-    .select("id, nama_lengkap, email, nisn, foto_url")
+    .select("id, nama_lengkap, email, nisn, foto_url, kelas:kelas_id ( nama_kelas )")
     .eq("peran", "siswa")
     .order("nama_lengkap", { ascending: true });
 
@@ -78,7 +82,7 @@ export default async function GuruLiveMonitorPage({
   if (!rawStudents || rawStudents.length === 0) {
     const { data: allSiswa } = await adminSupabase
       .from("profil")
-      .select("id, nama_lengkap, email, nisn, foto_url")
+      .select("id, nama_lengkap, email, nisn, foto_url, kelas:kelas_id ( nama_kelas )")
       .eq("peran", "siswa")
       .order("nama_lengkap", { ascending: true });
     rawStudents = allSiswa;
@@ -86,20 +90,18 @@ export default async function GuruLiveMonitorPage({
 
   const initialStudents =
     rawStudents && rawStudents.length > 0
-      ? rawStudents.map((s) => ({
-          id: s.id,
-          nama_lengkap: s.nama_lengkap || "Siswa",
-          email: s.email || "-",
-          nisn: s.nisn || "",
-          foto_url: s.foto_url || "",
-        }))
-      : [
-          { id: "s1", nama_lengkap: "Ahmad Rizky Pratama", email: "ahmad.rizky@sekolah.sch.id", nisn: "0081234567", foto_url: "" },
-          { id: "s2", nama_lengkap: "Bella Safitri", email: "bella.safitri@sekolah.sch.id", nisn: "0081234568", foto_url: "" },
-          { id: "s3", nama_lengkap: "Dimas Anggara", email: "dimas.anggara@sekolah.sch.id", nisn: "0081234569", foto_url: "" },
-          { id: "s4", nama_lengkap: "Fani Rahmawati", email: "fani.rahma@sekolah.sch.id", nisn: "0081234570", foto_url: "" },
-          { id: "s5", nama_lengkap: "Gilang Permana", email: "gilang.permana@sekolah.sch.id", nisn: "0081234571", foto_url: "" },
-        ];
+      ? rawStudents.map((s: any) => {
+          const kObj = Array.isArray(s.kelas) ? s.kelas[0] : s.kelas;
+          return {
+            id: s.id,
+            nama_lengkap: s.nama_lengkap || "Siswa",
+            email: s.email || "-",
+            nisn: s.nisn || "",
+            foto_url: s.foto_url || "",
+            kelas_nama: kObj?.nama_kelas || "",
+          };
+        })
+      : [];
 
   // Ekstrak metadata daftar siswa dikeluarkan / di-invit khusus jika ada
   let initialExcludedIds: string[] = [];
@@ -146,6 +148,7 @@ export default async function GuruLiveMonitorPage({
         initialStudents={initialStudents}
         initialSessions={initialSessions}
         initialExcludedStudentIds={initialExcludedIds}
+        ruanganName={ruanganName}
       />
     </GuruLayout>
   );

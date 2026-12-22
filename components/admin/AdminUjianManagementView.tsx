@@ -137,9 +137,16 @@ export default function AdminUjianManagementView() {
   const [pubPassing, setPubPassing] = useState(75);
   const [pubToken, setPubToken] = useState("");
   const [pubKelasId, setPubKelasId] = useState("");
+  const [pubWaktuMulai, setPubWaktuMulai] = useState("");
+  const [pubWaktuBerakhir, setPubWaktuBerakhir] = useState("");
   const [pubAcakSoal, setPubAcakSoal] = useState(true);
   const [pubAcakOpsi, setPubAcakOpsi] = useState(true);
   const [pubSaving, setPubSaving] = useState(false);
+
+  // Modal Minta Revisi (pengganti window.prompt)
+  const [revisingSub, setRevisingSub] = useState<SubmissionItem | null>(null);
+  const [revisiNote, setRevisiNote] = useState("");
+  const [revisiSaving, setRevisiSaving] = useState(false);
 
   // Preview soal modal
   const [previewSub, setPreviewSub] = useState<SubmissionItem | null>(null);
@@ -181,18 +188,17 @@ export default function AdminUjianManagementView() {
       setClasses(Array.isArray(data.classes) ? data.classes : []);
 
       if (
-        !procUjianId &&
         Array.isArray(data.publishedExams) &&
         data.publishedExams.length > 0
       ) {
-        setProcUjianId(data.publishedExams[0].id);
+        setProcUjianId((prev) => prev || data.publishedExams[0].id);
       }
     } catch (err: any) {
       setErrorMsg(err?.message || "Gagal memuat manajemen ujian & soal.");
     } finally {
       setLoading(false);
     }
-  }, [procUjianId]);
+  }, []);
 
   useEffect(() => {
     loadData();
@@ -208,6 +214,14 @@ export default function AdminUjianManagementView() {
     const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
     setPubToken(`${(sub.kategori || "UJN").slice(0, 3).toUpperCase()}-${rand}`);
     setPubKelasId("");
+    const nowDt = new Date();
+    const endDt = new Date(nowDt.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const toLocalInput = (d: Date) => {
+      const pad = (n: number) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+    setPubWaktuMulai(toLocalInput(nowDt));
+    setPubWaktuBerakhir(toLocalInput(endDt));
     setPubAcakSoal(true);
     setPubAcakOpsi(true);
   };
@@ -229,6 +243,8 @@ export default function AdminUjianManagementView() {
           passing_grade: pubPassing,
           token: pubToken.trim().toUpperCase(),
           kelas_id: pubKelasId || null,
+          waktu_mulai: pubWaktuMulai ? new Date(pubWaktuMulai).toISOString() : undefined,
+          waktu_berakhir: pubWaktuBerakhir ? new Date(pubWaktuBerakhir).toISOString() : undefined,
           acak_soal: pubAcakSoal,
           acak_opsi: pubAcakOpsi,
         }),
@@ -245,28 +261,38 @@ export default function AdminUjianManagementView() {
     }
   };
 
-  const handleRequestRevision = async (sub: SubmissionItem) => {
-    const note = window.prompt(
-      `Masukkan catatan revisi untuk ${sub.guru_nama} (${sub.judul}):`,
-      "Mohon lengkapi kunci jawaban atau periksa kembali butir soal."
+  const openRevisionModal = (sub: SubmissionItem) => {
+    setRevisingSub(sub);
+    setRevisiNote(
+      sub.catatan_admin ||
+        "Mohon lengkapi kunci jawaban atau periksa kembali butir soal."
     );
-    if (note === null) return;
+  };
+
+  const handleSubmitRevision = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revisingSub) return;
+    setRevisiSaving(true);
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/admin/ujian", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "request_revision",
-          submissionId: sub.id,
-          catatan_admin: note,
+          submissionId: revisingSub.id,
+          catatan_admin: revisiNote.trim(),
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal meminta revisi.");
       showToast(data.message || "Permintaan revisi dikirim.");
+      setRevisingSub(null);
       await loadData();
     } catch (err: any) {
       setErrorMsg(err?.message || "Gagal meminta revisi.");
+    } finally {
+      setRevisiSaving(false);
     }
   };
 
@@ -330,6 +356,7 @@ export default function AdminUjianManagementView() {
   };
 
   const handleDeleteProctor = async (proctorId: string) => {
+    if (!window.confirm("Hapus penugasan guru pengawas ujian ini?")) return;
     try {
       const res = await fetch(`/api/admin/ujian?proctorId=${proctorId}`, {
         method: "DELETE",
@@ -682,6 +709,12 @@ export default function AdminUjianManagementView() {
                           {sub.sumber_materi ? ` • Sumber: ${sub.sumber_materi}` : ""}
                         </p>
 
+                        {isRevisi && sub.catatan_admin && (
+                          <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-800">
+                            Catatan Revisi: &ldquo;{sub.catatan_admin}&rdquo;
+                          </div>
+                        )}
+
                         {isPublished && sub.ujian_token && (
                           <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-bold text-emerald-800">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200">
@@ -718,7 +751,7 @@ export default function AdminUjianManagementView() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleRequestRevision(sub)}
+                              onClick={() => openRevisionModal(sub)}
                               className="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
@@ -1249,6 +1282,31 @@ export default function AdminUjianManagementView() {
                 </select>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Waktu Buka Ujian
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={pubWaktuMulai}
+                    onChange={(e) => setPubWaktuMulai(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Waktu Tutup Ujian
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={pubWaktuBerakhir}
+                    onChange={(e) => setPubWaktuBerakhir(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
+                  />
+                </div>
+              </div>
+
               {/* Pengaturan Pengacakan Soal & Opsi */}
               <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
                 <div className="text-xs font-black text-indigo-900 flex items-center gap-1.5">
@@ -1294,6 +1352,67 @@ export default function AdminUjianManagementView() {
                     <Send className="w-3.5 h-3.5" />
                   )}
                   <span>Publish Room Ujian</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL MINTA REVISI SOAL */}
+      {revisingSub && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-black text-slate-900">
+                  Minta Revisi Paket Soal
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Untuk {revisingSub.guru_nama} • {revisingSub.judul}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRevisingSub(null)}
+                className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleSubmitRevision} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Catatan Revisi untuk Guru *
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={revisiNote}
+                  onChange={(e) => setRevisiNote(e.target.value)}
+                  placeholder="Tuliskan bagian soal yang perlu diperbaiki oleh guru..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRevisingSub(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={revisiSaving}
+                  className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {revisiSaving ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <RotateCcw className="w-3.5 h-3.5" />
+                  )}
+                  <span>Kirim Permintaan Revisi</span>
                 </button>
               </div>
             </form>

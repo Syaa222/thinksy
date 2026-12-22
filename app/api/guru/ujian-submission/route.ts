@@ -39,6 +39,7 @@ export async function GET() {
       { rows: babRows },
       { rows: submissionRows },
       { rows: proctorRows },
+      { rows: kelasRows },
     ] = await Promise.all([
       pool.query(
         `SELECT gp.id, gp.mapel, gp.tingkat, gp.jurusan_id,
@@ -105,6 +106,13 @@ export async function GET() {
          WHERE pu.guru_id = $1::uuid
          ORDER BY pu.tanggal DESC NULLS LAST, pu.jam_mulai ASC`,
         [user.id]
+      ),
+      pool.query(
+        `SELECT id, nama_kelas, tingkat
+         FROM public.kelas
+         WHERE ($1::uuid IS NULL OR sekolah_id = $1::uuid)
+         ORDER BY tingkat ASC, nama_kelas ASC`,
+        [profil.sekolah_id || null]
       ),
     ]);
 
@@ -208,6 +216,11 @@ export async function GET() {
         kode: String(j.kode),
         nama_lengkap: String(j.nama_lengkap || j.kode),
       })),
+      kelasList: kelasRows.map((k: any) => ({
+        id: String(k.id),
+        nama_kelas: String(k.nama_kelas || ""),
+        tingkat: Number(k.tingkat || 10),
+      })),
       materials,
       submissions: submissionRows.map((s: any) => ({
         id: String(s.id),
@@ -219,6 +232,7 @@ export async function GET() {
         jurusan_ids: Array.isArray(s.jurusan_ids) ? s.jurusan_ids : [],
         jurusan_labels: Array.isArray(s.jurusan_labels) ? s.jurusan_labels : [],
         sumber_materi: String(s.sumber_materi || ""),
+        soal_json: Array.isArray(s.soal_json) ? s.soal_json : [],
         jumlah_soal: Number(s.jumlah_soal || 0),
         status: String(s.status || "menunggu_admin"),
         catatan_admin: String(s.catatan_admin || ""),
@@ -310,6 +324,37 @@ export async function POST(req: Request) {
       );
     }
 
+    // Validasi server-side: jika Admin sudah menetapkan penugasan tingkat guru,
+    // tolak upload ke tingkat yang tidak diampu oleh guru tersebut.
+    if (profil.peran === "guru") {
+      const [{ rows: expRows }, { rows: jdwRows }] = await Promise.all([
+        pool.query(
+          `SELECT DISTINCT tingkat FROM public.guru_penugasan_ajar WHERE guru_id = $1::uuid`,
+          [user.id]
+        ),
+        pool.query(
+          `SELECT DISTINCT k.tingkat
+           FROM public.jadwal_kelas jk
+           JOIN public.kelas k ON k.id = jk.kelas_id
+           WHERE jk.guru_id = $1::uuid AND COALESCE(jk.is_active, true) = true`,
+          [user.id]
+        ),
+      ]);
+      const allowedTingkats = Array.from(
+        new Set(
+          [...expRows, ...jdwRows]
+            .map((r: any) => Number(r.tingkat))
+            .filter((t) => [10, 11, 12].includes(t))
+        )
+      );
+      if (allowedTingkats.length > 0 && !allowedTingkats.includes(tingkat)) {
+        return NextResponse.json(
+          { error: `Anda tidak memiliki penugasan mengajar pada Room Tingkat ${tingkat === 12 ? "XII" : tingkat === 11 ? "XI" : "X"}.` },
+          { status: 403 }
+        );
+      }
+    }
+
     let sekolahId = profil.sekolah_id ? String(profil.sekolah_id) : null;
     if (!sekolahId) {
       const { rows: sRows } = await pool.query(
@@ -350,6 +395,99 @@ export async function POST(req: Request) {
     console.error("[GURU UJIAN SUBMISSION POST ERROR]", err);
     return NextResponse.json(
       { error: err.message || "Gagal mengirim soal ujian ke Admin Sekolah." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    await ensureUjianWorkflowSchema();
+    const pool = getDbPool();
+    const body = await req.json();
+    const id = String(body.id || "").trim();
+    if (!UUID_REGEX.test(id)) {
+      return NextResponse.json({ error: "ID kiriman soal tidak valid." }, { status: 400 });
+    }
+
+    const judul = String(body.judul || "").trim();
+    const deskripsi = String(body.deskripsi || "").trim();
+    const mapel = String(body.mapel || "").trim();
+    const kategori = String(body.kategori || "PTS").trim().toUpperCase();
+    const tingkat = [10, 11, 12].includes(Number(body.tingkat))
+      ? Number(body.tingkat)
+      : 10;
+    const jurusanIds = Array.isArray(body.jurusan_ids) ? body.jurusan_ids : [];
+    const jurusanLabels = Array.isArray(body.jurusan_labels)
+      ? body.jurusan_labels
+      : [];
+    const sumberMateri = String(body.sumber_materi || "").trim();
+    const soalList = Array.isArray(body.soal_json) ? body.soal_json : [];
+
+    if (!judul || !mapel || soalList.length === 0) {
+      return NextResponse.json(
+        { error: "Judul, mata pelajaran, dan minimal 1 butir soal wajib diisi." },
+        { status: 400 }
+      );
+    }
+
+    const { rows: updated } = await pool.query(
+      `UPDATE public.kiriman_soal_ujian
+       SET judul = $1,
+           deskripsi = $2,
+           mapel = $3,
+           kategori = $4,
+           tingkat = $5,
+           jurusan_ids = $6::jsonb,
+           jurusan_labels = $7::jsonb,
+           sumber_materi = $8,
+           soal_json = $9::jsonb,
+           jumlah_soal = $10,
+           status = 'menunggu_admin',
+           catatan_admin = '',
+           diperbarui_pada = now()
+       WHERE id = $11::uuid AND guru_id = $12::uuid AND status <> 'dipublikasi'
+       RETURNING id`,
+      [
+        judul,
+        deskripsi,
+        mapel,
+        kategori,
+        tingkat,
+        JSON.stringify(jurusanIds),
+        JSON.stringify(jurusanLabels),
+        sumberMateri,
+        JSON.stringify(soalList),
+        soalList.length,
+        id,
+        user.id,
+      ]
+    );
+
+    if (updated.length === 0) {
+      return NextResponse.json(
+        { error: "Kiriman soal tidak ditemukan atau sudah dipublikasi Admin." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      id: updated[0].id,
+      message: `Revisi paket soal "${judul}" (${soalList.length} soal) berhasil dikirim ulang ke Admin Sekolah.`,
+    });
+  } catch (err: any) {
+    console.error("[GURU UJIAN SUBMISSION PATCH ERROR]", err);
+    return NextResponse.json(
+      { error: err.message || "Gagal memperbarui kiriman soal." },
       { status: 500 }
     );
   }

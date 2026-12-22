@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isMapelHidden } from "@/lib/mapel-lifecycle";
+import { parseTingkatFromNamaKelas } from "@/lib/jurusan-kelas-utils";
 
 export async function GET() {
   try {
@@ -26,14 +27,19 @@ export async function GET() {
     // Ambil kelas siswa jika ada
     const { data: anggotaKelas } = await adminSupabase
       .from("anggota_kelas")
-      .select("kelas_id")
+      .select("kelas_id, kelas:kelas_id ( nama_kelas )")
       .eq("siswa_id", user.id)
       .maybeSingle();
 
-    const kelasId = anggotaKelas?.kelas_id;
+    const kelasId = anggotaKelas?.kelas_id || null;
+    const kObj = Array.isArray((anggotaKelas as any)?.kelas)
+      ? (anggotaKelas as any).kelas[0]
+      : (anggotaKelas as any)?.kelas;
+    const namaKelas = String(kObj?.nama_kelas || "");
+    const studentTingkat = parseTingkatFromNamaKelas(namaKelas);
     const sekolahId = profil?.sekolah_id;
 
-    // Query daftar ujian yang dipublikasi
+    // Query daftar ujian yang dipublikasi / ditutup
     let ujianQuery = adminSupabase
       .from("ujian")
       .select(`
@@ -41,6 +47,9 @@ export async function GET() {
         judul,
         deskripsi,
         mapel,
+        tipe,
+        bab_id,
+        token,
         durasi_menit,
         passing_grade,
         waktu_mulai,
@@ -49,7 +58,7 @@ export async function GET() {
         dibuat_pada,
         kelas_id
       `)
-      .eq("status", "dipublikasi")
+      .in("status", ["dipublikasi", "ditutup"])
       .order("waktu_mulai", { ascending: false });
 
     if (sekolahId) {
@@ -70,12 +79,42 @@ export async function GET() {
 
     const sesiMap = new Map((sesiList || []).map((s) => [s.ujian_id, s]));
 
-    // Gabungkan status sesi untuk setiap ujian (kecuali mapel yang diarsipkan/dihapus)
-    const visibleUjianList = (ujianList || []).filter(
-      (u) => !isMapelHidden(u.mapel || "Matematika")
-    );
+    // Gabungkan status sesi untuk setiap ujian (filter roster, kelas, target tingkat/jurusan)
+    const visibleUjianList = (ujianList || []).filter((u: any) => {
+      if (u.mapel && isMapelHidden(u.mapel)) return false;
+      if (u.tipe === "simulasi") return false;
+      if (u.kelas_id && kelasId && String(u.kelas_id) !== String(kelasId)) return false;
+      if (u.deskripsi) {
+        const rosterMatch = u.deskripsi.match(/<!-- EXAM_ROSTER:(.*?) -->/);
+        if (rosterMatch) {
+          try {
+            const parsed = JSON.parse(rosterMatch[1]);
+            if (Array.isArray(parsed.excluded) && parsed.excluded.includes(user.id)) {
+              return false;
+            }
+          } catch {}
+        }
+        if (u.tipe === "ujian") {
+          const targetMatch = u.deskripsi.match(/<!-- EXAM_TARGET:(.*?) -->/);
+          if (targetMatch) {
+            try {
+              const target = JSON.parse(targetMatch[1]);
+              if (target.tingkat && Number(target.tingkat) !== studentTingkat) return false;
+              if (Array.isArray(target.jurusan) && target.jurusan.length > 0 && namaKelas) {
+                const upperKelas = namaKelas.toUpperCase();
+                const matchJur = target.jurusan.some((j: string) =>
+                  upperKelas.includes(String(j).toUpperCase())
+                );
+                if (!matchJur) return false;
+              }
+            } catch {}
+          }
+        }
+      }
+      return true;
+    });
     const now = new Date();
-    const result = visibleUjianList.map((u) => {
+    const result = visibleUjianList.map((u: any) => {
       const sesi = sesiMap.get(u.id);
       let sessionStatus = "belum_mulai";
       let remainingSeconds = u.durasi_menit * 60;
@@ -99,15 +138,24 @@ export async function GET() {
       return {
         id: u.id,
         judul: u.judul,
-        deskripsi: u.deskripsi,
+        deskripsi: String(u.deskripsi || "")
+          .replace(/<!--[\s\S]*?-->/g, "")
+          .trim(),
         mapel: u.mapel,
+        tipe: u.tipe || "ulangan",
+        bab_id: u.bab_id || null,
         durasi_menit: u.durasi_menit,
         passing_grade: u.passing_grade,
         waktu_mulai: u.waktu_mulai,
         waktu_berakhir: u.waktu_berakhir,
+        status: u.status || "dipublikasi",
+        hasToken: Boolean(u.token),
+        sessionStatus,
         session_status: sessionStatus,
         remaining_seconds: remainingSeconds,
+        score,
         nilai_akhir: score,
+        sesiId: sesi?.id || null,
         sesi_id: sesi?.id || null,
       };
     });

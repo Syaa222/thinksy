@@ -545,7 +545,14 @@ export default function AdminDataGuruView() {
                       <td className="py-3.5 px-4 text-right">
                         <button
                           type="button"
-                          onClick={() => setEditingTeacher({ ...guru })}
+                          onClick={() => {
+                            setEditModalTab("biodata");
+                            setEditWaliTingkat(10);
+                            setNewAssignMapel("");
+                            setNewAssignTingkat(10);
+                            setNewAssignJurusanId("");
+                            setEditingTeacher({ ...guru });
+                          }}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs transition cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />

@@ -190,24 +190,9 @@ export default function GuruClassroomTopBar({
           const nextPending = pending.filter((id: string) => id !== req.classId);
           localStorage.setItem("thinksy_pending_unenroll_classes", JSON.stringify(nextPending));
 
-          const joinedStr = localStorage.getItem("thinksy_joined_classes");
-          if (joinedStr) {
-            const joined = JSON.parse(joinedStr);
-            if (Array.isArray(joined)) {
-              const filtered = joined.filter(
-                (c: any) =>
-                  c.id !== req.classId &&
-                  c.kode_kelas !== req.classId &&
-                  c.nama_kelas !== req.className
-              );
-              localStorage.setItem("thinksy_joined_classes", JSON.stringify(filtered));
-              localStorage.setItem("thinksy_permanent_classes", JSON.stringify(filtered));
-            }
-          }
-
-          // Broadcast cross-tab event
+          // Broadcast cross-tab rejection event (jangan hapus kelas karena permintaan ditolak)
           localStorage.setItem(
-            "thinksy_unenroll_approved_event",
+            "thinksy_unenroll_rejected_event",
             JSON.stringify({
               requestId: req.id,
               classId: req.classId,

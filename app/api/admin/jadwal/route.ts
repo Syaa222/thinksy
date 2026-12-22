@@ -3,6 +3,7 @@ import { getDbPool } from "@/lib/db";
 import { ADMIN_ROLES, requireApiAuth } from "@/lib/auth/server-guard";
 import { ensureJadwalAndPresensiSchema } from "@/lib/jadwal-schema";
 import { ensureJurusanAndKelasSchema } from "@/lib/jurusan-kelas-schema";
+import { ensureUjianWorkflowSchema } from "@/lib/ujian-workflow-schema";
 import {
   parseTingkatFromNamaKelas,
   sortKelasItems,
@@ -34,6 +35,7 @@ export async function GET(req: Request) {
     await Promise.all([
       ensureJadwalAndPresensiSchema(),
       ensureJurusanAndKelasSchema(),
+      ensureUjianWorkflowSchema(),
     ]);
 
     const url = new URL(req.url);
@@ -49,6 +51,7 @@ export async function GET(req: Request) {
       { rows: mapels },
       { rows: periodRows },
       { rows: roomRows },
+      { rows: penugasanMapelRows },
     ] = await Promise.all([
       pool.query(
         `SELECT k.id, k.nama_kelas, k.sekolah_id, k.wali_kelas_id,
@@ -92,6 +95,13 @@ export async function GET(req: Request) {
          FROM public.ruangan
          WHERE status = 'aktif'
          ORDER BY nama_ruangan ASC`
+      ),
+      pool.query(
+        `SELECT DISTINCT ON (guru_id, LOWER(TRIM(mapel)))
+                id, guru_id, TRIM(mapel) AS mapel
+         FROM public.guru_penugasan_ajar
+         WHERE TRIM(COALESCE(mapel, '')) <> ''
+         ORDER BY guru_id, LOWER(TRIM(mapel)), id ASC`
       ),
     ]);
 
@@ -232,11 +242,29 @@ export async function GET(req: Request) {
         nama_lengkap: String(t.nama_lengkap || "Guru"),
         email: String(t.email || ""),
       })),
-      mapels: mapels.map((m: any) => ({
-        id: String(m.id),
-        nama_mapel: String(m.nama_tampilan || m.nama_mapel),
-        guru_id: m.guru_id ? String(m.guru_id) : null,
-      })),
+      mapels: (() => {
+        const merged: Array<{ id: string; nama_mapel: string; guru_id: string | null }> = [];
+        const seen = new Set<string>();
+        mapels.forEach((m: any) => {
+          const nama = String(m.nama_tampilan || m.nama_mapel || "").trim();
+          const gid = m.guru_id ? String(m.guru_id) : null;
+          if (!nama) return;
+          const k = `${gid || ""}|${nama.toLowerCase()}`;
+          if (seen.has(k)) return;
+          seen.add(k);
+          merged.push({ id: String(m.id), nama_mapel: nama, guru_id: gid });
+        });
+        penugasanMapelRows.forEach((pm: any) => {
+          const nama = String(pm.mapel || "").trim();
+          const gid = pm.guru_id ? String(pm.guru_id) : null;
+          if (!nama) return;
+          const k = `${gid || ""}|${nama.toLowerCase()}`;
+          if (seen.has(k)) return;
+          seen.add(k);
+          merged.push({ id: `assign-${pm.id}`, nama_mapel: nama, guru_id: gid });
+        });
+        return merged.sort((a, b) => a.nama_mapel.localeCompare(b.nama_mapel));
+      })(),
       rooms: roomRows.map((r: any) => ({
         id: String(r.id),
         nama_ruangan: String(r.nama_ruangan),
@@ -335,6 +363,7 @@ export async function POST(req: Request) {
     await Promise.all([
       ensureJadwalAndPresensiSchema(),
       ensureJurusanAndKelasSchema(),
+      ensureUjianWorkflowSchema(),
     ]);
 
     const body = await req.json().catch(() => ({}));
@@ -572,6 +601,7 @@ export async function PUT(req: Request) {
     await Promise.all([
       ensureJadwalAndPresensiSchema(),
       ensureJurusanAndKelasSchema(),
+      ensureUjianWorkflowSchema(),
     ]);
 
     const body = await req.json().catch(() => ({}));

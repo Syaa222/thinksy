@@ -860,12 +860,13 @@ export default function StudentAppShell({
   }, [sekolahData?.jam_tutup]);
 
   const getLateMinutes = useCallback(() => {
-    if (sekolahData?.jam_masuk) {
-      const [h, m] = sekolahData.jam_masuk.split(":").map(Number);
+    const lateStr = sekolahData?.jam_terlambat || sekolahData?.jam_masuk;
+    if (lateStr) {
+      const [h, m] = lateStr.split(":").map(Number);
       if (!isNaN(h) && !isNaN(m)) return h * 60 + m;
     }
     return 435;
-  }, [sekolahData?.jam_masuk]);
+  }, [sekolahData?.jam_terlambat, sekolahData?.jam_masuk]);
 
   const isPresensiClosed = useCallback(
     () => getEffectiveMinutes() > getCutoffMinutes(),
@@ -882,11 +883,11 @@ export default function StudentAppShell({
   const handleStartAttendance = useCallback(() => {
     if (isPresensiClosed()) {
       const activeTime = getEffectiveCurrentTime();
+      const tutupLabel = (sekolahData?.jam_tutup || "08:00").substring(0, 5);
       setToastNotification({
         show: true,
         title: "Presensi Ditutup (Status: Alpha)",
-        message:
-          "Batas waktu presensi telah berakhir (Pukul >08.00 WIB). Status kehadiran Anda tercatat Alpha. Silakan hubungi wali kelas Anda untuk merubah status kehadiran menjadi hadir.",
+        message: `Batas waktu presensi telah berakhir (Pukul >${tutupLabel} WIB). Status kehadiran Anda tercatat Alpha. Silakan hubungi wali kelas Anda untuk konfirmasi status kehadiran.`,
         time: `${activeTime} WIB`,
         type: "alpha",
       });

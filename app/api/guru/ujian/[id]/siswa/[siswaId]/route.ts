@@ -1,34 +1,18 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
+import { getExamPackage } from "@/lib/exam-questions-store";
 
 export async function GET(
   req: Request,
   { params }: { params: Promise<any> }
 ) {
   try {
+    const auth = await requireApiAuth(STAFF_ROLES);
+    if (auth.response) return auth.response;
+
     const { id: ujianId, siswaId } = await params;
-    const supabase = await createClient();
     const adminSupabase = createAdminClient();
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Verifikasi peran Guru / Admin
-    const { data: guruProfil } = await adminSupabase
-      .from("profil")
-      .select("id, peran, sekolah_id")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (!guruProfil || guruProfil.peran !== "guru") {
-      return NextResponse.json({ error: "Forbidden: Akses khusus Dewan Guru" }, { status: 403 });
-    }
 
     // 1. Ambil detail Ujian
     const { data: ujian, error: ujianErr } = await adminSupabase
@@ -107,7 +91,7 @@ export async function GET(
           urutan: item.urutan || idx + 1,
           pertanyaan: s?.pertanyaan || "Pertanyaan Ujian",
           tipe_soal: s?.tipe_soal || "pilihan_ganda",
-          poin_bobot: item.poin_bobot || 5,
+          poin_bobot: item.poin_bobot || 10,
           pembahasan: s?.pembahasan || null,
           kunci_jawaban: s?.kunci_jawaban || null,
           opsi: sortedOpsi.map((o: any) => ({
@@ -119,42 +103,60 @@ export async function GET(
         };
       });
     } else {
-      // Fallback
-      let qQuery = adminSupabase.from("soal").select(`
-        id,
-        pertanyaan,
-        tipe_soal,
-        pembahasan,
-        kunci_jawaban,
-        opsi_soal (
-          id,
-          teks_opsi,
-          benar,
-          urutan
-        )
-      `);
-      if (ujian.bab_id) {
-        qQuery = qQuery.eq("bab_id", ujian.bab_id);
-      }
-      const { data: fallbackQuestions } = await qQuery.limit(20);
-      rawQuestions = (fallbackQuestions || []).map((q: any, idx: number) => {
-        const rawOpsi = Array.isArray(q.opsi_soal) ? q.opsi_soal : [];
-        return {
-          id: q.id,
+      const localPkg = getExamPackage(ujianId);
+      if (localPkg && Array.isArray(localPkg.soalList) && localPkg.soalList.length > 0) {
+        rawQuestions = localPkg.soalList.map((q: any, idx: number) => ({
+          id: q.id || `q-${idx + 1}`,
           urutan: idx + 1,
-          pertanyaan: q.pertanyaan,
-          tipe_soal: q.tipe_soal || "pilihan_ganda",
-          poin_bobot: 5,
+          pertanyaan: q.pertanyaan || "Pertanyaan Ujian",
+          tipe_soal: q.tipeSoal || "pilihan_ganda",
+          poin_bobot: Number(q.poin || 10),
           pembahasan: q.pembahasan || null,
-          kunci_jawaban: q.kunci_jawaban || null,
-          opsi: rawOpsi.map((o: any) => ({
-            id: o.id,
-            teks_opsi: o.teks_opsi,
-            benar: o.benar ?? false,
-            urutan: o.urutan,
+          kunci_jawaban: q.kunciJawaban || null,
+          opsi: (q.opsi || []).map((o: any, oIdx: number) => ({
+            id: o.id || `${q.id || `q-${idx + 1}`}-opt-${oIdx}`,
+            teks_opsi: o.teks || o.teksOpsi || "",
+            benar: Boolean(o.benar),
+            urutan: oIdx + 1,
           })),
-        };
-      });
+        }));
+      } else {
+        let qQuery = adminSupabase.from("soal").select(`
+          id,
+          pertanyaan,
+          tipe_soal,
+          pembahasan,
+          kunci_jawaban,
+          opsi_soal (
+            id,
+            teks_opsi,
+            benar,
+            urutan
+          )
+        `);
+        if (ujian.bab_id) {
+          qQuery = qQuery.eq("bab_id", ujian.bab_id);
+        }
+        const { data: fallbackQuestions } = await qQuery.limit(20);
+        rawQuestions = (fallbackQuestions || []).map((q: any, idx: number) => {
+          const rawOpsi = Array.isArray(q.opsi_soal) ? q.opsi_soal : [];
+          return {
+            id: q.id,
+            urutan: idx + 1,
+            pertanyaan: q.pertanyaan,
+            tipe_soal: q.tipe_soal || "pilihan_ganda",
+            poin_bobot: 10,
+            pembahasan: q.pembahasan || null,
+            kunci_jawaban: q.kunci_jawaban || null,
+            opsi: rawOpsi.map((o: any) => ({
+              id: o.id,
+              teks_opsi: o.teks_opsi,
+              benar: o.benar ?? false,
+              urutan: o.urutan,
+            })),
+          };
+        });
+      }
     }
 
     // 5. Ambil data jawaban_ujian siswa
@@ -243,6 +245,16 @@ export async function GET(
         ? Number(sesiSiswa.nilai_akhir)
         : Math.round(calculatedScore);
 
+    const answeredCount = evaluatedQuestions.filter(
+      (q) =>
+        Boolean(q.studentAnswer?.opsiId) ||
+        Boolean(q.studentAnswer?.jawabanEsai && String(q.studentAnswer.jawabanEsai).trim())
+    ).length;
+    const accuracy =
+      rawQuestions.length > 0
+        ? Math.round((correctCount / rawQuestions.length) * 100)
+        : 0;
+
     return NextResponse.json({
       success: true,
       student: {
@@ -262,6 +274,8 @@ export async function GET(
         : null,
       summary: {
         totalQuestions: rawQuestions.length,
+        answeredCount,
+        accuracy,
         correctCount,
         partialCount,
         wrongCount,

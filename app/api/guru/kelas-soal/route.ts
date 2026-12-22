@@ -1,20 +1,13 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 
 // GET: Fetch questions and exams integrated with a specific active class
 export async function GET(req: Request) {
   try {
-    const supabase = await createClient();
+    const auth = await requireApiAuth(STAFF_ROLES);
+    if (auth.response) return auth.response;
     const adminDb = createAdminClient();
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Tidak terautentikasi" }, { status: 401 });
-    }
 
     const { searchParams } = new URL(req.url);
     const kelasId = searchParams.get("kelasId");
@@ -171,16 +164,10 @@ export async function GET(req: Request) {
 // POST: Manage question setting, attaching, creating, & exam config for active class
 export async function POST(req: Request) {
   try {
-    const supabase = await createClient();
+    const auth = await requireApiAuth(STAFF_ROLES);
+    if (auth.response) return auth.response;
+    const user = auth.user;
     const adminDb = createAdminClient();
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Tidak terautentikasi" }, { status: 401 });
-    }
 
     const { data: profil } = await adminDb
       .from("profil")
@@ -188,7 +175,7 @@ export async function POST(req: Request) {
       .eq("id", user.id)
       .single();
 
-    if (!profil || profil.peran !== "guru") {
+    if (!profil || !["guru", "admin_sekolah", "super_admin"].includes(profil.peran)) {
       return NextResponse.json({ error: "Akses ditolak" }, { status: 403 });
     }
 

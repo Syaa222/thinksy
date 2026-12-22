@@ -23,7 +23,7 @@ export async function GET() {
       .eq("id", user.id)
       .single();
 
-    if (!profil || profil.peran !== "guru") {
+    if (!profil || !["guru", "admin_sekolah", "super_admin"].includes(profil.peran)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -56,12 +56,10 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    // Ulangan & ujian hanya seputar Matematika aktif yang tidak diarsipkan/dihapus
+    // Filter hanya mapel yang tidak diarsipkan/dihapus (mendukung semua mapel guru)
     const exams = (rawExams || []).filter((e) => {
-      if (isMapelHidden(e.mapel || "Matematika")) return false;
-      const m = (e.mapel || "").toLowerCase();
-      const isOther = /ipa|inggris|indonesia|ips|agama|pjok|seni|karakter|literasi/i.test(m);
-      return !isOther && (m.includes("matematika") || m === "" || !e.mapel);
+      if (e.mapel && isMapelHidden(e.mapel)) return false;
+      return true;
     });
 
     // Ambil statistik pengerjaan untuk setiap ujian
@@ -91,7 +89,7 @@ export async function GET() {
 
       return {
         ...e,
-        nama_kelas: (e.kelas as any)?.nama_kelas || "Semua Kelas 8",
+        nama_kelas: (e.kelas as any)?.nama_kelas || "Semua Kelas",
         peserta_total: st.total,
         peserta_selesai: st.selesai,
         peserta_sedang: st.sedang,
@@ -124,7 +122,7 @@ export async function POST(req: Request) {
       .eq("id", user.id)
       .single();
 
-    if (!profil || profil.peran !== "guru") {
+    if (!profil || !["guru", "admin_sekolah", "super_admin"].includes(profil.peran)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -146,8 +144,14 @@ export async function POST(req: Request) {
       soalList = [],
     } = body;
 
-    // Ulangan & Ujian sementara dikunci khusus seputar Matematika yang ada di class
-    const mapel = "Matematika";
+    const mapel = String(body.mapel || "Matematika").trim() || "Matematika";
+    // Guru hanya membuat Ulangan; Ujian Resmi (PTS/PAS/US) dipublikasikan oleh Admin Sekolah
+    const effectiveTipe =
+      profil.peran === "guru"
+        ? "ulangan"
+        : tipe === "ujian"
+        ? "ujian"
+        : "ulangan";
 
     if (!judul) {
       return NextResponse.json({ error: "Judul ujian wajib diisi" }, { status: 400 });
@@ -157,7 +161,9 @@ export async function POST(req: Request) {
     const start = waktuMulai ? new Date(waktuMulai) : now;
     const end = waktuBerakhir ? new Date(waktuBerakhir) : new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-    const defaultToken = `${mapel.substring(0, 3).toUpperCase()}-${tipe === "ulangan" ? "ULG" : "PTS"}${Math.floor(10 + Math.random() * 90)}`;
+    const mapelPrefix = mapel.replace(/[^A-Za-z]/g, "").substring(0, 3).toUpperCase() || "ULG";
+    const defaultToken = `${mapelPrefix}-${effectiveTipe === "ulangan" ? "ULG" : "PTS"}${Math.floor(10 + Math.random() * 90)}`;
+    const resolvedToken = (token || defaultToken).trim().toUpperCase();
 
     // 1. Insert ke tabel ujian
     const { data: newUjian, error: insertErr } = await adminSupabase
@@ -168,8 +174,8 @@ export async function POST(req: Request) {
         kelas_id: kelasId || null,
         bab_id: babId || null,
         mapel,
-        tipe,
-        token: (token || defaultToken).trim().toUpperCase(),
+        tipe: effectiveTipe,
+        token: resolvedToken,
         judul,
         deskripsi: deskripsi || "",
         durasi_menit: Number(durasiMenit),
@@ -225,7 +231,17 @@ export async function POST(req: Request) {
                 label: String.fromCharCode(65 + oi),
                 alasan_salah: op.alasanSalah || op.alasan_salah || null,
               }));
-              await adminSupabase.from("opsi_soal").insert(opsiPayload);
+              const { error: opsiErr } = await adminSupabase.from("opsi_soal").insert(opsiPayload);
+              if (opsiErr) {
+                await adminSupabase.from("opsi_soal").insert(
+                  item.opsi.map((op: any, oi: number) => ({
+                    soal_id: insertedSoal.id,
+                    teks_opsi: op.teks || op.teksOpsi || "",
+                    benar: Boolean(op.benar),
+                    urutan: oi + 1,
+                  }))
+                );
+              }
             }
           }
         }
@@ -248,6 +264,24 @@ export async function POST(req: Request) {
       }));
 
       await adminSupabase.from("ujian_soal").insert(ujianSoalPayload);
+    }
+
+    // Simpan salinan ke Central Exam Store agar sinkron saat dibuka/diedit
+    if (Array.isArray(soalList) && soalList.length > 0) {
+      saveExamPackage({
+        id: newUjian.id,
+        judul,
+        deskripsi: deskripsi || "",
+        mapel,
+        tipe: effectiveTipe,
+        durasi_menit: Number(durasiMenit),
+        passing_grade: Number(passingGrade),
+        status: "dipublikasi",
+        token: resolvedToken,
+        bab_id: babId || null,
+        soalList,
+        diperbarui_pada: new Date().toISOString(),
+      });
     }
 
     // 3. Catat audit log
@@ -285,7 +319,7 @@ export async function PATCH(req: Request) {
       .eq("id", user.id)
       .maybeSingle();
 
-    if (!profil || profil.peran !== "guru") {
+    if (!profil || !["guru", "admin_sekolah", "super_admin"].includes(profil.peran)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

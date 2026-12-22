@@ -2,36 +2,6 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getDbPool } from "@/lib/db";
 
-const DEFAULT_ACTIVE_NOTIFICATIONS = [
-  {
-    id: "notif-exam-resmi-1",
-    title: "🔔 Ujian Resmi Matematika #1 Telah Dibuka",
-    desc: "Asesmen sumatif resmi semester 1 (Part 1) telah dipublikasikan oleh Guru. Masuk ke ruang ujian dengan token MTK-PTS26.",
-    time: "Baru saja",
-    type: "urgent",
-    dibaca: false,
-    link_url: "/ujian",
-  },
-  {
-    id: "notif-ulangan-sem-1",
-    title: "📝 Ulangan Matematika Semester 1 Siap Dikerjakan",
-    desc: "Evaluasi formatif komprehensif Matematika Semester 1 (Bab 1–4) telah siap dikerjakan di Ruang Ulangan.",
-    time: "Baru saja",
-    type: "info",
-    dibaca: false,
-    link_url: "/ujian",
-  },
-  {
-    id: "notif-ulangan-sem-2",
-    title: "🎯 Ulangan Matematika Semester 2 Tersedia",
-    desc: "Evaluasi formatif komprehensif Matematika Semester 2 (Bab 5–8) telah tersedia untuk dipelajari.",
-    time: "Baru saja",
-    type: "success",
-    dibaca: false,
-    link_url: "/ujian",
-  },
-];
-
 export async function GET(request: Request) {
   try {
     const pool = getDbPool();
@@ -41,63 +11,29 @@ export async function GET(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    const { searchParams } = new URL(request.url);
-    const queryStudentId = searchParams.get("studentId");
-    const queryStudentName = searchParams.get("studentName");
-
-    const targetUserId = user?.id || (queryStudentId && queryStudentId.length > 20 ? queryStudentId : null);
-
-    let rows: any[] = [];
-
-    if (targetUserId) {
-      try {
-        const res = await pool.query(
-          `SELECT id, judul, pesan, tipe, dibaca, dibuat_pada, link_url
-           FROM notifikasi
-           WHERE user_id = $1
-           ORDER BY dibuat_pada DESC
-           LIMIT 25`,
-          [targetUserId]
-        );
-        rows = res.rows;
-      } catch (dbErr) {
-        console.warn("[NOTIFIKASI DB SELECT USER FAILED]", dbErr);
-      }
-    } else if (queryStudentName) {
-      try {
-        const res = await pool.query(
-          `SELECT n.id, n.judul, n.pesan, n.tipe, n.dibaca, n.dibuat_pada, n.link_url
-           FROM notifikasi n
-           JOIN profil p ON n.user_id = p.id
-           WHERE LOWER(TRIM(p.nama_lengkap)) = LOWER(TRIM($1))
-           ORDER BY n.dibuat_pada DESC
-           LIMIT 25`,
-          [queryStudentName]
-        );
-        rows = res.rows;
-      } catch (dbErr) {
-        console.warn("[NOTIFIKASI DB SELECT NAME FAILED]", dbErr);
-      }
+    if (!user) {
+      return NextResponse.json({ notifications: [] }, { status: 401 });
     }
 
-    // If still empty and no specific student or if demo mode, also check recent notifications
-    if (rows.length === 0 && !targetUserId && !queryStudentName) {
-      try {
-        const res = await pool.query(
-          `SELECT id, judul, pesan, tipe, dibaca, dibuat_pada, link_url
-           FROM notifikasi
-           ORDER BY dibuat_pada DESC
-           LIMIT 15`
-        );
-        rows = res.rows;
-      } catch (dbErr) {
-        console.warn("[NOTIFIKASI DB SELECT RECENT FAILED]", dbErr);
-      }
+    let rows: any[] = [];
+    try {
+      const res = await pool.query(
+        `SELECT id, judul, pesan, tipe, dibaca, dibuat_pada, link_url
+         FROM notifikasi
+         WHERE user_id = $1
+         ORDER BY dibuat_pada DESC
+         LIMIT 25`,
+        [user.id]
+      );
+      rows = res.rows;
+    } catch (dbErr) {
+      console.warn("[NOTIFIKASI DB SELECT USER FAILED]", dbErr);
     }
 
     const formattedNotifs = rows.map((n) => {
       const dt = new Date(n.dibuat_pada);
       const timeStr = dt.toLocaleTimeString("id-ID", {
+        timeZone: "Asia/Jakarta",
         hour: "2-digit",
         minute: "2-digit",
       });
@@ -112,22 +48,10 @@ export async function GET(request: Request) {
       };
     });
 
-    // Pastikan notifikasi aktif untuk Ujian Resmi Matematika #1 dan Ulangan Matematika Semester 1 selalu ada
-    const hasUjianNotif = formattedNotifs.some((n) => /ujian resmi|pts/i.test(n.title));
-    const hasUlanganNotif = formattedNotifs.some((n) => /ulangan matematika/i.test(n.title));
-
-    const finalNotifs = [...formattedNotifs];
-    if (!hasUjianNotif) {
-      finalNotifs.unshift(DEFAULT_ACTIVE_NOTIFICATIONS[0]);
-    }
-    if (!hasUlanganNotif) {
-      finalNotifs.unshift(DEFAULT_ACTIVE_NOTIFICATIONS[1]);
-    }
-
-    return NextResponse.json({ notifications: finalNotifs });
+    return NextResponse.json({ notifications: formattedNotifs });
   } catch (err: any) {
     console.error("[NOTIFIKASI GET ERROR]", err);
-    return NextResponse.json({ notifications: DEFAULT_ACTIVE_NOTIFICATIONS });
+    return NextResponse.json({ notifications: [] });
   }
 }
 
@@ -148,20 +72,26 @@ async function handleUpdateNotification(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
 
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
     const { action, id, notifId, judul, pesan, tipe, studentId } = body;
     const targetId = id || notifId;
 
-    // Action: Mark notification(s) as read in Database
-    if (action === "mark_as_read" || targetId) {
+    // Action: Mark notification(s) as read in Database (scoped strictly to authenticated user)
+    if (action === "mark_as_read" || action === "mark_all_read" || targetId) {
       if (targetId) {
-        await pool.query("UPDATE notifikasi SET dibaca = true WHERE id = $1", [targetId]);
-      } else if (user?.id) {
-        await pool.query("UPDATE notifikasi SET dibaca = true WHERE user_id = $1", [user.id]);
-      } else if (studentId) {
-        await pool.query("UPDATE notifikasi SET dibaca = true WHERE user_id = $1", [studentId]);
+        await pool.query(
+          "UPDATE notifikasi SET dibaca = true WHERE id = $1 AND user_id = $2",
+          [targetId, user.id]
+        );
       } else {
-        await pool.query("UPDATE notifikasi SET dibaca = true");
+        await pool.query(
+          "UPDATE notifikasi SET dibaca = true WHERE user_id = $1",
+          [user.id]
+        );
       }
 
       return NextResponse.json({

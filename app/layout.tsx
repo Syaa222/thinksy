@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://thinksy.id"),
-  title: "THINKSY - LMS Kurikulum Merdeka",
+  title: "Thinksy",
   description:
     "Platform pendamping belajar mandiri Kurikulum Merdeka berbasis AI Sokratik, materi terstandar, dan ujian terpadu.",
   keywords: [
@@ -15,10 +15,10 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "THINKSY Team" }],
   openGraph: {
-    title: "THINKSY - Platform Pembelajaran Terpadu",
+    title: "Thinksy",
     description:
       "Platform belajar mandiri dengan AI Sokratik, asesmen interaktif, dan pemantauan guru secara realtime.",
-    siteName: "THINKSY",
+    siteName: "Thinksy",
     images: [
       {
         url: "/icon.png",

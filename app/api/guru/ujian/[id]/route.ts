@@ -191,9 +191,12 @@ export async function PUT(
       tipe = "ulangan",
       token,
       babId,
+      kelasId,
       durasiMenit = 60,
       passingGrade = 75,
       status = "dipublikasi",
+      acakSoal,
+      acakOpsi,
       soalList = [],
     } = body;
 
@@ -236,6 +239,9 @@ export async function PUT(
         };
         if (token) updatePayload.token = String(token).trim().toUpperCase();
         if (babId) updatePayload.bab_id = babId;
+        if (kelasId !== undefined) updatePayload.kelas_id = kelasId || null;
+        if (acakSoal !== undefined) updatePayload.acak_soal = Boolean(acakSoal);
+        if (acakOpsi !== undefined) updatePayload.acak_opsi = Boolean(acakOpsi);
 
         await adminSupabase
           .from("ujian")
@@ -243,12 +249,13 @@ export async function PUT(
           .eq("id", ujianId);
 
         if (Array.isArray(soalList) && soalList.length > 0) {
-          await adminSupabase.from("ujian_soal").delete().eq("ujian_id", ujianId);
+          const resolvedSoalIds: Array<{ soalId: string; poin: number; urutan: number }> = [];
+
           for (let idx = 0; idx < soalList.length; idx++) {
             const item = soalList[idx];
-            const targetSoalId = item.id;
+            let targetSoalId = item.id;
             const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetSoalId || "");
-            const tipeSoal = item.tipeSoal || "pilihan_ganda";
+            const tipeSoal = item.tipeSoal || (Array.isArray(item.opsi) && item.opsi.length > 0 ? "pilihan_ganda" : "esai");
             const correctOpt = Array.isArray(item.opsi) ? item.opsi.find((o: any) => o.benar) : null;
             const kunci = item.kunciJawaban || (tipeSoal === "pilihan_ganda" ? (correctOpt?.teks || "") : "");
 
@@ -273,9 +280,74 @@ export async function PUT(
                   label: String.fromCharCode(65 + oi),
                   alasan_salah: op.alasanSalah || null,
                 }));
-                await adminSupabase.from("opsi_soal").insert(opsiRows);
+                const { error: opsiErr } = await adminSupabase.from("opsi_soal").insert(opsiRows);
+                if (opsiErr) {
+                  await adminSupabase.from("opsi_soal").insert(
+                    item.opsi.map((op: any, oi: number) => ({
+                      soal_id: targetSoalId,
+                      teks_opsi: op.teks || op.teksOpsi || "",
+                      benar: Boolean(op.benar),
+                      urutan: oi + 1,
+                    }))
+                  );
+                }
+              }
+              resolvedSoalIds.push({ soalId: targetSoalId, poin: Number(item.poin || 10), urutan: idx + 1 });
+            } else if (item.pertanyaan) {
+              const { data: insertedSoal } = await adminSupabase
+                .from("soal")
+                .insert({
+                  bab_id: babId || null,
+                  pertanyaan: item.pertanyaan,
+                  tipe_soal: tipeSoal,
+                  tingkat_soal: "sedang",
+                  sumber_konten: "guru_dashboard",
+                  status_soal: "dipublikasi",
+                  kunci_jawaban: kunci,
+                  pembahasan: item.pembahasan || "",
+                  pembuat_id: user.id,
+                })
+                .select("id")
+                .single();
+
+              if (insertedSoal?.id) {
+                targetSoalId = insertedSoal.id;
+                if (tipeSoal === "pilihan_ganda" && Array.isArray(item.opsi)) {
+                  const opsiRows = item.opsi.map((op: any, oi: number) => ({
+                    soal_id: targetSoalId,
+                    teks_opsi: op.teks || op.teksOpsi || "",
+                    benar: Boolean(op.benar),
+                    urutan: oi + 1,
+                    label: String.fromCharCode(65 + oi),
+                    alasan_salah: op.alasanSalah || null,
+                  }));
+                  const { error: opsiErr } = await adminSupabase.from("opsi_soal").insert(opsiRows);
+                  if (opsiErr) {
+                    await adminSupabase.from("opsi_soal").insert(
+                      item.opsi.map((op: any, oi: number) => ({
+                        soal_id: targetSoalId,
+                        teks_opsi: op.teks || op.teksOpsi || "",
+                        benar: Boolean(op.benar),
+                        urutan: oi + 1,
+                      }))
+                    );
+                  }
+                }
+                resolvedSoalIds.push({ soalId: targetSoalId, poin: Number(item.poin || 10), urutan: idx + 1 });
               }
             }
+          }
+
+          if (resolvedSoalIds.length > 0) {
+            await adminSupabase.from("ujian_soal").delete().eq("ujian_id", ujianId);
+            await adminSupabase.from("ujian_soal").insert(
+              resolvedSoalIds.map((r) => ({
+                ujian_id: ujianId,
+                soal_id: r.soalId,
+                urutan: r.urutan,
+                poin_bobot: r.poin,
+              }))
+            );
           }
         }
       }
@@ -386,7 +458,7 @@ export async function DELETE(
         const { error: jwbErr } = await adminSupabase
           .from("jawaban_ujian")
           .delete()
-          .in("sesi_id", sesiIds);
+          .in("sesi_ujian_id", sesiIds);
         if (jwbErr) {
           return NextResponse.json(
             { error: "Gagal menghapus jawaban siswa: " + jwbErr.message },

@@ -31,20 +31,21 @@ function GuruBuatUjianContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const paramTipe = searchParams.get("tipe");
-  const initialTipe: "ulangan" | "ujian" = paramTipe === "ujian" ? "ujian" : "ulangan";
-
-  const [tipe, setTipe] = useState<"ulangan" | "ujian">(initialTipe);
-  const mapel = "Matematika";
+  const [tipe] = useState<"ulangan">("ulangan");
+  const [mapel, setMapel] = useState("Matematika");
+  const [teacherMapels, setTeacherMapels] = useState<string[]>([]);
+  const [kelasList, setKelasList] = useState<Array<{ id: string; nama_kelas: string; tingkat: number }>>([]);
+  const [selectedKelasId, setSelectedKelasId] = useState<string>("");
+  const [acakSoal, setAcakSoal] = useState(false);
+  const [acakOpsi, setAcakOpsi] = useState(false);
   const [judul, setJudul] = useState("Ulangan Formatif Bab 1: Bilangan Berpangkat & Bentuk Akar");
   const [deskripsi, setDeskripsi] = useState(
-    "Kerjakan 15 butir soal latihan dan evaluasi formatif matematika dengan teliti."
+    "Kerjakan butir soal latihan dan evaluasi formatif dengan teliti."
   );
-  const [durasiMenit, setDurasiMenit] = useState(initialTipe === "ulangan" ? 60 : 90);
+  const [durasiMenit, setDurasiMenit] = useState(60);
   const [passingGrade, setPassingGrade] = useState(75);
   const [token, setToken] = useState(() => {
-    const tag = initialTipe === "ulangan" ? "ULG" : "PTS";
-    return `MTK-${tag}${Math.floor(10 + Math.random() * 90)}`;
+    return `ULG-${Math.floor(1000 + Math.random() * 9000)}`;
   });
 
   const [babList, setBabList] = useState(MATEMATIKA_SMP_BAB_LIST);
@@ -53,29 +54,50 @@ function GuruBuatUjianContent() {
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [generatingVariasiId, setGeneratingVariasiId] = useState<string | null>(null);
 
-  // Ambil daftar bab dari API jika tersedia, tetap fallback ke 8 bab matematika
+  // Ambil daftar mapel & kelas guru dari penugasan Admin + daftar bab
+  useEffect(() => {
+    async function fetchInitMeta() {
+      try {
+        const res = await fetch("/api/guru/ujian-submission", { cache: "no-store" });
+        const data = await res.json();
+        if (res.ok) {
+          if (Array.isArray(data.teacherMapels) && data.teacherMapels.length > 0) {
+            setTeacherMapels(data.teacherMapels);
+            setMapel(data.teacherMapels[0]);
+            const prefix = String(data.teacherMapels[0]).replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "ULG";
+            setToken(`${prefix}-ULG${Math.floor(10 + Math.random() * 90)}`);
+          }
+          if (Array.isArray(data.kelasList)) {
+            setKelasList(data.kelasList);
+          }
+        }
+      } catch {}
+    }
+    fetchInitMeta();
+  }, []);
+
   useEffect(() => {
     async function fetchBabDb() {
       try {
-        const res = await fetch("/api/guru/bab?mapel=Matematika&kelas=8");
+        const res = await fetch(`/api/guru/bab?mapel=${encodeURIComponent(mapel || "Matematika")}`);
         const data = await res.json();
         if (data?.babs && Array.isArray(data.babs) && data.babs.length > 0) {
           setBabList(data.babs);
           setSelectedBabId(data.babs[0].id);
         }
       } catch (e) {
-        // Fallback ke MATEMATIKA_SMP_BAB_LIST
+        // Fallback ke daftar bab default
       }
     }
     fetchBabDb();
-  }, []);
+  }, [mapel]);
 
   // Soal List (Default 15 Soal Standar Bab 1)
   const [soalList, setSoalList] = useState<ReviewQuestionItem[]>(() => {
     const initialQuestions = generateChapterQuestions(
       MATEMATIKA_SMP_BAB_LIST[0].judul,
       "Matematika",
-      8
+      10
     );
     return initialQuestions.map((q) => ({
       id: q.id,
@@ -96,17 +118,13 @@ function GuruBuatUjianContent() {
   const handleSelectBab = (babId: string) => {
     setSelectedBabId(babId);
     const activeBab = babList.find((b) => b.id === babId) || MATEMATIKA_SMP_BAB_LIST[0];
-    setJudul(
-      tipe === "ujian"
-        ? `Ujian Tengah/Akhir Semester (Mencakup ${activeBab.judul})`
-        : `Ulangan Formatif ${activeBab.judul}`
-    );
+    setJudul(`Ulangan Formatif ${mapel} - ${activeBab.judul}`);
     loadQuestionsForBab(activeBab.judul);
   };
 
-  // Muat 15 butir soal matematis spesifik bab
+  // Muat 15 butir soal spesifik bab
   const loadQuestionsForBab = (babJudul: string) => {
-    const generated = generateChapterQuestions(babJudul, "Matematika", 8);
+    const generated = generateChapterQuestions(babJudul, mapel || "Matematika", 10);
     setSoalList(
       generated.map((q) => ({
         id: q.id,
@@ -204,7 +222,7 @@ function GuruBuatUjianContent() {
         body: JSON.stringify({
           topik: `${activeBab.judul} - Variasi Soal Serupa: ${targetQ.pertanyaan.substring(0, 100)}`,
           babId: selectedBabId,
-          mapel: "Matematika",
+          mapel: mapel || "Matematika",
           tipeSoal: targetQ.tipeSoal,
           tingkatSoal: "sedang",
           mode: "soal",
@@ -254,8 +272,11 @@ function GuruBuatUjianContent() {
         body: JSON.stringify({
           judul,
           deskripsi,
-          mapel: "Matematika",
-          tipe,
+          mapel: mapel.trim() || "Matematika",
+          tipe: "ulangan",
+          kelasId: selectedKelasId || null,
+          acakSoal,
+          acakOpsi,
           token: token.trim().toUpperCase(),
           durasiMenit,
           passingGrade,
@@ -333,51 +354,69 @@ function GuruBuatUjianContent() {
                   Kurikulum Merdeka
                 </span>
                 <h1 className="text-2xl font-black text-[#0F172A] tracking-tight">
-                  {tipe === "ujian" ? "Rancang Ujian Resmi (PTS / PAS)" : "Rancang Lembar Ulangan / Kuis Formatif"}
+                  Rancang Lembar Ulangan / Kuis Formatif
                 </h1>
               </div>
 
-              {/* Tipe Switcher */}
-              <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTipe("ulangan");
-                    setDurasiMenit(60);
-                  }}
-                  className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition cursor-pointer ${
-                    tipe === "ulangan"
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Ulangan / Kuis Bab
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTipe("ujian");
-                    setDurasiMenit(90);
-                  }}
-                  className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition cursor-pointer ${
-                    tipe === "ujian"
-                      ? "bg-purple-600 text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Ujian Resmi (PTS/PAS)
-                </button>
-              </div>
+              {/* Arahkan Ujian Resmi (PTS/PAS/US) ke alur Kirim Soal ke Admin */}
+              <Link
+                href="/guru/ujian/kirim-soal"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Buat Soal Ujian Resmi (PTS/PAS) ke Admin →</span>
+              </Link>
             </div>
           </div>
 
           {/* Form Fields */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Mata Pelajaran */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-blue-600" />
+                <span>Mata Pelajaran:</span>
+              </label>
+              <input
+                type="text"
+                list="ulangan-mapel-list"
+                value={mapel}
+                onChange={(e) => setMapel(e.target.value)}
+                placeholder="Mis. Matematika, Coding, TKR..."
+                className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <datalist id="ulangan-mapel-list">
+                {teacherMapels.map((m) => (
+                  <option key={m} value={m} />
+                ))}
+              </datalist>
+            </div>
+
+            {/* Target Kelas */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-blue-600" />
+                <span>Target Kelas (Opsional):</span>
+              </label>
+              <select
+                value={selectedKelasId}
+                onChange={(e) => setSelectedKelasId(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+              >
+                <option value="">Semua Kelas di Sekolah</option>
+                {kelasList.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.nama_kelas}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {/* Pilihan Cakupan / Bab */}
             <div className="space-y-1.5 md:col-span-2">
               <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5 text-blue-600" />
-                <span>Pilih Bab Materi Matematika:</span>
+                <span>Pilih Bab / Referensi Materi:</span>
               </label>
               <select
                 value={selectedBabId}
@@ -450,6 +489,31 @@ function GuruBuatUjianContent() {
                 onChange={(e) => setToken(e.target.value.toUpperCase())}
                 className="w-full px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
+            </div>
+
+            {/* Pengacakan Soal & Opsi */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700">Pengacakan Urutan:</label>
+              <div className="flex items-center gap-4 pt-1.5">
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={acakSoal}
+                    onChange={(e) => setAcakSoal(e.target.checked)}
+                    className="accent-blue-600 w-4 h-4 cursor-pointer"
+                  />
+                  <span>Acak Nomor Soal</span>
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={acakOpsi}
+                    onChange={(e) => setAcakOpsi(e.target.checked)}
+                    className="accent-blue-600 w-4 h-4 cursor-pointer"
+                  />
+                  <span>Acak Pilihan Ganda</span>
+                </label>
+              </div>
             </div>
 
             {/* Deskripsi */}

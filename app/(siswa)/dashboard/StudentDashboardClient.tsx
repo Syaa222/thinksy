@@ -1174,20 +1174,22 @@ export default function StudentDashboardClient({
   const effectiveEnrolledClasses = shell ? shell.enrolledClasses : enrolledClasses;
   const effectiveProfileState = shell ? shell.profileState : profileState;
 
-  // Exams & Last Activity hanya tampil untuk kelas yang benar-benar diikuti siswa
+  // Exams tampil: Ujian Resmi dari Admin Sekolah selalu tampil untuk siswa target;
+  // Ulangan harian tampil untuk mapel kelas yang diikuti siswa.
   const visibleExams = useMemo(() => {
-    if (!Array.isArray(effectiveEnrolledClasses) || effectiveEnrolledClasses.length === 0) {
-      return [];
-    }
-    const enrolledSubjects = effectiveEnrolledClasses
-      .map((c: any) =>
-        String(c.mata_pelajaran || c.mapel || c.nama_kelas || c.name || "")
-          .toLowerCase()
-          .trim()
-      )
-      .filter(Boolean);
+    const enrolledSubjects = Array.isArray(effectiveEnrolledClasses)
+      ? effectiveEnrolledClasses
+          .map((c: any) =>
+            String(c.mata_pelajaran || c.mapel || c.nama_kelas || c.name || "")
+              .toLowerCase()
+              .trim()
+          )
+          .filter(Boolean)
+      : [];
 
     return (examsData || []).filter((ex: any) => {
+      if (ex.tipe === "ujian") return true;
+      if (enrolledSubjects.length === 0) return false;
       const exMapel = String(ex.mapel || "").toLowerCase().trim();
       if (!exMapel) return true;
       return enrolledSubjects.some(

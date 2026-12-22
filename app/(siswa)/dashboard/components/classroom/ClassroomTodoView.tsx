@@ -48,16 +48,16 @@ export default function ClassroomTodoView({
   const [filterTab, setFilterTab] = useState<"assigned" | "missing" | "done">("assigned");
   const hasEnrolledClasses = Array.isArray(enrolledClasses) && enrolledClasses.length > 0;
 
-  const activeExams = hasEnrolledClasses
-    ? examsData.filter(
-        (e) => e.status === "dipublikasi" && e.sessionStatus !== "selesai"
-      )
-    : [];
-  const finishedExams = hasEnrolledClasses
-    ? examsData.filter((e) => e.sessionStatus === "selesai")
-    : [];
+  const eligibleExams = examsData.filter(
+    (e) => e.tipe === "ujian" || hasEnrolledClasses
+  );
+  const activeExams = eligibleExams.filter(
+    (e) => e.status === "dipublikasi" && e.sessionStatus !== "selesai"
+  );
+  const finishedExams = eligibleExams.filter((e) => e.sessionStatus === "selesai");
   const visibleActivity = hasEnrolledClasses ? lastActivity : null;
   const assignedCount = activeExams.length + (visibleActivity ? 1 : 0);
+  const hasAnyContent = hasEnrolledClasses || eligibleExams.length > 0;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -78,8 +78,15 @@ export default function ClassroomTodoView({
           </p>
         </div>
 
-        {/* Filter Pills */}
-        <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-full text-xs font-semibold">
+        {/* Filter Pills & Shortcut Ruang Ujian */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/ujian"
+            className="px-3.5 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition"
+          >
+            Buka Ruang Ujian →
+          </Link>
+          <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-full text-xs font-semibold">
           <button
             onClick={() => setFilterTab("assigned")}
             className={`px-4 py-1.5 rounded-full transition cursor-pointer ${
@@ -100,11 +107,12 @@ export default function ClassroomTodoView({
           >
             {t.done} ({finishedExams.length})
           </button>
+          </div>
         </div>
       </div>
 
       {/* Content based on tab */}
-      {!hasEnrolledClasses ? (
+      {!hasAnyContent ? (
         <div className="bg-white rounded-3xl border border-slate-200 p-10 sm:p-12 text-center flex flex-col items-center justify-center space-y-4 shadow-2xs">
           <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400">
             <BookOpen className="w-7 h-7" />

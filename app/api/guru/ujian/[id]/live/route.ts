@@ -1,23 +1,17 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 
 export async function GET(
   req: Request,
   { params }: { params: Promise<any> }
 ) {
   try {
+    const auth = await requireApiAuth(STAFF_ROLES);
+    if (auth.response) return auth.response;
+
     const { id: ujianId } = await params;
-    const supabase = await createClient();
     const adminSupabase = createAdminClient();
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
 
     // 1. Ambil detail ujian
     const { data: ujian, error: ujianErr } = await adminSupabase
@@ -43,7 +37,7 @@ export async function GET(
     // 2. Ambil daftar seluruh siswa di sekolah / kelas terkait
     let studentsQuery = adminSupabase
       .from("profil")
-      .select("id, nama_lengkap, email")
+      .select("id, nama_lengkap, email, nisn, foto_url, kelas:kelas_id ( nama_kelas )")
       .eq("peran", "siswa");
 
     if (ujian.sekolah_id) {
@@ -133,6 +127,26 @@ export async function GET(
         rataRataNilai: avgScore,
       },
       students: studentLiveRows,
+      rawStudents: (allStudents || []).map((st: any) => {
+        const kObj = Array.isArray(st.kelas) ? st.kelas[0] : st.kelas;
+        return {
+          id: st.id,
+          nama_lengkap: st.nama_lengkap || "Siswa",
+          email: st.email || "-",
+          nisn: st.nisn || "",
+          foto_url: st.foto_url || "",
+          kelas_nama: kObj?.nama_kelas || "",
+        };
+      }),
+      sessions: (sessions || []).map((s: any) => ({
+        id: s.id,
+        siswa_id: s.siswa_id,
+        status: s.status,
+        nilai_akhir: s.nilai_akhir ?? undefined,
+        server_start_time: s.server_start_time,
+        server_end_time: s.server_end_time,
+        dikumpulkan_pada: s.dikumpulkan_pada ?? undefined,
+      })),
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

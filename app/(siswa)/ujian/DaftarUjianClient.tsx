@@ -359,6 +359,13 @@ export default function DaftarUjianClient({
         return;
       }
 
+      try {
+        sessionStorage.setItem(
+          `thinksy_verified_token_${selectedExamForToken.id}`,
+          tokenInput.trim().toUpperCase()
+        );
+      } catch {}
+
       setToastNotification({
         show: true,
         title: "Token Terverifikasi ✓",
@@ -490,9 +497,10 @@ export default function DaftarUjianClient({
             <h3 className="text-base font-extrabold text-slate-900 leading-snug line-clamp-2">
               {exam.judul}
             </h3>
-            {exam.deskripsi ? (
+            {exam.deskripsi &&
+            exam.deskripsi.replace(/<!--[\s\S]*?-->/g, "").trim() ? (
               <p className="text-xs text-slate-500 mt-1 line-clamp-2">
-                {exam.deskripsi}
+                {exam.deskripsi.replace(/<!--[\s\S]*?-->/g, "").trim()}
               </p>
             ) : (
               <p className="text-xs text-slate-400 mt-1 italic">

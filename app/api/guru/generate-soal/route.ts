@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { sanitizeMathContent } from "@/lib/math-sanitizer";
 
 export async function POST(req: Request) {
+  let parsedBody: any = {};
   try {
     const supabase = await createClient();
 
@@ -25,18 +26,18 @@ export async function POST(req: Request) {
       .eq("id", user.id)
       .single();
 
-    if (!profil || profil.peran !== "guru") {
+    if (!profil || !["guru", "admin_sekolah", "super_admin"].includes(profil.peran)) {
       return NextResponse.json(
-        { error: "Akses ditolak. Hanya Guru yang dapat membuat soal dan materi." },
+        { error: "Akses ditolak. Hanya Guru atau Admin yang dapat membuat soal dan materi." },
         { status: 403 }
       );
     }
 
     // 2. Parse Request Body
-    const body = await req.json();
+    parsedBody = await req.json();
     const {
       babId,
-      topik = "Pola Bilangan Aritmatika",
+      topik = "Materi Pokok",
       tingkatSoal = "sedang",
       tipeSoal = "pilihan_ganda",
       mapel = "Matematika",
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
       mode = "auto", // "soal" | "materi" | "paket_15" | "auto"
       instruksiTambahan = "",
       catatanTambahan = "",
-    } = body;
+    } = parsedBody;
 
     const userInstruction = (instruksiTambahan || catatanTambahan || "").trim();
     const cleanMateriContext = String(materiContext || "").trim();
@@ -73,7 +74,7 @@ export async function POST(req: Request) {
     let promptText = "";
 
     if (isMateriRequested) {
-      promptText = `Kamu adalah Pakar Kurikulum Matematika dan Asisten Guru profesional SMP.
+      promptText = `Kamu adalah Pakar Kurikulum ${mapel} dan Asisten Guru profesional.
 Tugasmu adalah menyusun Paket **Materi Pembelajaran Lengkap & Modul Pelajaran** sekaligus 1 Paket Latihan Soal berdasarkan topik/berkas terlampir.
 
 SPESIFIKASI MODUL & MATERI:
@@ -262,7 +263,7 @@ Catatan:
       }));
     } else if (is15Pack) {
       const { generateChapterQuestions } = await import("@/lib/curriculum-quiz-engine");
-      const fallbackList = generateChapterQuestions(topik || "Bab Kurikulum", mapel || "Matematika", 8);
+      const fallbackList = generateChapterQuestions(topik || "Bab Kurikulum", mapel || "Matematika", Number(tingkatKelas || 10));
       finalSoalList = fallbackList.map((q) => ({
         id: q.id,
         pertanyaan: sanitizeMathContent(q.pertanyaan),
@@ -332,47 +333,38 @@ Catatan:
     console.error("Error in generate-soal route:", error);
     // Fallback otomatis menggunakan engine standar kurikulum
     try {
-      const body = await req.clone().json().catch(() => ({}));
+      const body = parsedBody || {};
       const fallbackMapel = body.mapel || "Matematika";
       const fallbackTopik = body.topik || "Bab Kurikulum";
       const fallbackTipe = body.tipeSoal || "pilihan_ganda";
-      const is15Pack = fallbackTipe === "paket_15" || body.mode === "paket_15" || body.jumlah === 15;
+      const fallbackTingkat = Number(body.tingkatKelas || 10);
+      const is15Pack = fallbackTipe === "paket_15" || body.mode === "paket_15" || Number(body.jumlah) === 15;
+      const requestedCount = is15Pack ? 15 : Math.min(Math.max(Number(body.jumlah) || 1, 1), 15);
 
       const { generateChapterQuestions } = await import("@/lib/curriculum-quiz-engine");
-      const fallbackList = generateChapterQuestions(fallbackTopik, fallbackMapel, 8);
+      const fallbackList = generateChapterQuestions(fallbackTopik, fallbackMapel, fallbackTingkat);
+
+      const mapQ = (q: any, idx: number) => ({
+        id: `${q.id}-${idx}`,
+        pertanyaan: q.pertanyaan,
+        tipeSoal: q.tipeSoal,
+        kunciJawaban: q.kunciJawaban,
+        pembahasan: q.pembahasan,
+        poin: 10,
+        opsi: (q.opsiSoal || []).map((o: any) => ({
+          teks: o.teksOpsi,
+          benar: Boolean(o.benar),
+          alasanSalah: o.benar ? "" : "Konsep dasar materi pada opsi ini perlu diperiksa kembali.",
+        })),
+      });
 
       let finalFallback: any[] = [];
-      if (is15Pack) {
-        finalFallback = fallbackList.map((q) => ({
-          id: q.id,
-          pertanyaan: q.pertanyaan,
-          tipeSoal: q.tipeSoal,
-          kunciJawaban: q.kunciJawaban,
-          pembahasan: q.pembahasan,
-          poin: 10,
-          opsi: (q.opsiSoal || []).map((o) => ({
-            teks: o.teksOpsi,
-            benar: Boolean(o.benar),
-            alasanSalah: o.benar ? "" : "Konsep dasar materi pada opsi ini perlu diperiksa kembali.",
-          })),
-        }));
+      if (is15Pack || fallbackTipe === "campuran") {
+        finalFallback = fallbackList.slice(0, requestedCount).map(mapQ);
       } else {
-        const matchingQ = fallbackList.find((q) => q.tipeSoal === fallbackTipe) || fallbackList[0];
-        finalFallback = [
-          {
-            id: matchingQ.id,
-            pertanyaan: matchingQ.pertanyaan,
-            tipeSoal: matchingQ.tipeSoal,
-            kunciJawaban: matchingQ.kunciJawaban,
-            pembahasan: matchingQ.pembahasan,
-            poin: 10,
-            opsi: (matchingQ.opsiSoal || []).map((o) => ({
-              teks: o.teksOpsi,
-              benar: Boolean(o.benar),
-              alasanSalah: o.benar ? "" : "Konsep dasar materi pada opsi ini perlu diperiksa kembali.",
-            })),
-          },
-        ];
+        const filtered = fallbackList.filter((q) => q.tipeSoal === fallbackTipe);
+        const source = filtered.length > 0 ? filtered : fallbackList;
+        finalFallback = source.slice(0, requestedCount).map(mapQ);
       }
 
       return NextResponse.json({

@@ -97,6 +97,8 @@ interface ExamRoomClientProps {
   initialSession: SesiData | null;
   initialSavedAnswers?: Record<string, AnswerItem>;
   initialRemainingSeconds?: number;
+  requiresToken?: boolean;
+  userId?: string;
 }
 
 export default function ExamRoomClient({
@@ -105,6 +107,8 @@ export default function ExamRoomClient({
   initialSession,
   initialSavedAnswers = {},
   initialRemainingSeconds,
+  requiresToken = false,
+  userId = "",
 }: ExamRoomClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -210,6 +214,43 @@ export default function ExamRoomClient({
   const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isStartingExam, setIsStartingExam] = useState(false);
+  const [lobbyToken, setLobbyToken] = useState("");
+  const [lobbyTokenError, setLobbyTokenError] = useState<string | null>(null);
+  const [hasStoredToken, setHasStoredToken] = useState(false);
+
+  const draftStorageKey = `thinksy_exam_draft_${userId || "u"}_${ujian.id}`;
+  const tokenStorageKey = `thinksy_verified_token_${ujian.id}`;
+
+  // Restore localStorage draft backup & verified token from DaftarUjianClient
+  useEffect(() => {
+    try {
+      const storedTok = sessionStorage.getItem(tokenStorageKey);
+      if (storedTok) {
+        setLobbyToken(storedTok);
+        setHasStoredToken(true);
+      }
+      if (!isCompleted && Object.keys(initialSavedAnswers).length === 0) {
+        const rawDraft = localStorage.getItem(draftStorageKey);
+        if (rawDraft) {
+          const parsed = JSON.parse(rawDraft);
+          if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+            setAnswers(parsed);
+          }
+        }
+      }
+    } catch {}
+  }, [draftStorageKey, tokenStorageKey]);
+
+  // Persist local draft backup on every answer change (protects non-UUID exams on refresh)
+  useEffect(() => {
+    try {
+      if (isCompleted) {
+        localStorage.removeItem(draftStorageKey);
+      } else if (Object.keys(answers).length > 0) {
+        localStorage.setItem(draftStorageKey, JSON.stringify(answers));
+      }
+    } catch {}
+  }, [answers, isCompleted, draftStorageKey]);
 
   // Fullscreen state & handler
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -264,6 +305,7 @@ export default function ExamRoomClient({
   const currentQuestion = initialQuestions[currentIndex];
 
   const handleSendSocratic = async (customText?: string) => {
+    if (isUjianResmi) return;
     const textToSend = (customText || socraticInput).trim();
     if (!textToSend || !currentQuestion || isAskingSocratic || quizTokensLeft <= 0) return;
 
@@ -439,11 +481,27 @@ export default function ExamRoomClient({
   // Start Exam Action
   const handleStartExam = async () => {
     try {
+      setLobbyTokenError(null);
+      let effectiveToken = lobbyToken.trim().toUpperCase();
+      if (!effectiveToken && typeof window !== "undefined") {
+        try {
+          effectiveToken = (sessionStorage.getItem(tokenStorageKey) || "").trim().toUpperCase();
+        } catch {}
+      }
+
+      if (requiresToken && !initialSession && !effectiveToken) {
+        setLobbyTokenError("Masukkan token ujian dari Guru / Admin Sekolah terlebih dahulu.");
+        return;
+      }
+
       setIsStartingExam(true);
       const res = await fetch("/api/siswa/ujian/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ujianId: ujian.id }),
+        body: JSON.stringify({
+          ujianId: ujian.id,
+          token: effectiveToken || undefined,
+        }),
       });
 
       const data = await res.json();
@@ -453,7 +511,7 @@ export default function ExamRoomClient({
           alert(data.error || "Sesi ujian resmi Anda terkunci. Hubungi Guru di Dashboard Guru.");
           return;
         }
-        alert(data.error || "Gagal memulai ujian.");
+        setLobbyTokenError(data.error || "Gagal memulai ujian.");
         return;
       }
 
@@ -467,6 +525,7 @@ export default function ExamRoomClient({
       }
     } catch (err) {
       console.error("Failed to start exam:", err);
+      setLobbyTokenError("Gagal menghubungi server. Coba lagi.");
     } finally {
       setIsStartingExam(false);
     }
@@ -705,13 +764,14 @@ export default function ExamRoomClient({
 
           <div className="space-y-2 border-b border-slate-100 pb-5">
             <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 inline-block">
-              {ujian.mapel} • Kelas 8
+              {ujian.mapel} • {isUjianResmi ? "Ujian Resmi" : "Ulangan"}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
               {ujian.judul}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {ujian.deskripsi || "Asesmen kompetensi pembelajaran Kurikulum Merdeka Fase D."}
+              {(ujian.deskripsi || "").replace(/<!--[\s\S]*?-->/g, "").trim() ||
+                "Asesmen kompetensi pembelajaran terstandar."}
             </p>
           </div>
 
@@ -742,6 +802,32 @@ export default function ExamRoomClient({
               </li>
             </ul>
           </div>
+
+          {requiresToken && !initialSession && !hasStoredToken && (
+            <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-2">
+              <label className="text-xs font-extrabold text-purple-950 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-purple-600" />
+                <span>Token Akses Ujian (dari Guru / Admin Sekolah)</span>
+              </label>
+              <input
+                type="text"
+                value={lobbyToken}
+                onChange={(e) => {
+                  setLobbyToken(e.target.value.toUpperCase());
+                  setLobbyTokenError(null);
+                }}
+                placeholder="Masukkan token ujian..."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-purple-200 text-xs font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+          )}
+
+          {lobbyTokenError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{lobbyTokenError}</span>
+            </div>
+          )}
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
             <div className="text-xs text-slate-500 flex items-center gap-2">
@@ -1400,7 +1486,8 @@ export default function ExamRoomClient({
             </div>
           </div>
 
-          {/* Card Bantuan Sokratik (Di Bawah Card Nomor Ujian, Simetris dengan Card Soal) */}
+          {/* Card Bantuan Sokratik — hanya tersedia untuk latihan/ulangan, TIDAK tampil saat Ujian Resmi CBT */}
+          {!isUjianResmi && (
           <div
             id="sokratik-card"
             className="rounded-3xl p-5 sm:p-6 bg-amber-50/40 border border-amber-200/90 shadow-sm flex-1 flex flex-col justify-between space-y-4 transition-all duration-200"
@@ -1645,6 +1732,7 @@ export default function ExamRoomClient({
               </div>
             )}
           </div>
+          )}
         </div>
       </div>
 

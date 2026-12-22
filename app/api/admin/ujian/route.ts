@@ -3,7 +3,7 @@ import { getDbPool } from "@/lib/db";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ADMIN_ROLES, requireApiAuth } from "@/lib/auth/server-guard";
 import { ensureUjianWorkflowSchema } from "@/lib/ujian-workflow-schema";
-import { saveExamPackage, ExamQuestion } from "@/lib/exam-questions-store";
+import { getExamPackage, saveExamPackage, ExamQuestion } from "@/lib/exam-questions-store";
 import {
   parseTingkatFromNamaKelas,
   sortKelasItems,
@@ -500,6 +500,36 @@ export async function POST(req: Request) {
         "Ruang Ujian Utama";
       const sekolahId = uRows[0].sekolah_id || gRows[0].sekolah_id || null;
 
+      // Validasi bentrok waktu untuk ruangan & guru pengawas pada tanggal yang sama
+      if (tanggal) {
+        const { rows: conflicts } = await pool.query(
+          `SELECT id, guru_id, guru_nama, ruangan_id, ruangan_nama, jam_mulai, jam_selesai
+           FROM public.pengawas_ujian
+           WHERE tanggal = $1::date
+             AND jam_mulai < $3
+             AND jam_selesai > $2
+             AND (
+               guru_id = $4::uuid
+               OR ($5::uuid IS NOT NULL AND ruangan_id = $5::uuid)
+               OR LOWER(TRIM(ruangan_nama)) = LOWER(TRIM($6))
+             )
+           LIMIT 1`,
+          [tanggal, jamMulai, jamSelesai, guruId, rRows[0]?.id || null, ruanganNama]
+        );
+        if (conflicts[0]) {
+          const c = conflicts[0];
+          const isSameGuru = String(c.guru_id) === guruId;
+          return NextResponse.json(
+            {
+              error: isSameGuru
+                ? `Bentrok jadwal: ${guruNama} sudah bertugas mengawas di ${c.ruangan_nama} (${c.jam_mulai}–${c.jam_selesai}) pada tanggal ${tanggal}.`
+                : `Bentrok ruangan: ${c.ruangan_nama} sudah dipakai oleh pengawas ${c.guru_nama} (${c.jam_mulai}–${c.jam_selesai}) pada tanggal ${tanggal}.`,
+            },
+            { status: 409 }
+          );
+        }
+      }
+
       const { rows: inserted } = await pool.query(
         `INSERT INTO public.pengawas_ujian
            (sekolah_id, ujian_id, ruangan_id, ruangan_nama, guru_id, guru_nama, tanggal, jam_mulai, jam_selesai, catatan)
@@ -594,6 +624,16 @@ export async function PATCH(req: Request) {
         `UPDATE public.ujian SET ${sets.join(", ")} WHERE id = $${vals.length}::uuid`,
         vals
       );
+
+      // Sinkronkan status terbaru ke Central Exam Store (data/ujian_store.json) bila ada
+      try {
+        const localPkg = getExamPackage(ujianId);
+        if (localPkg && body.status && ["dipublikasi", "ditutup", "draft"].includes(body.status)) {
+          localPkg.status = body.status;
+          saveExamPackage(localPkg);
+        }
+      } catch {}
+
       return NextResponse.json({
         success: true,
         message: "Pengaturan room ujian berhasil diperbarui.",

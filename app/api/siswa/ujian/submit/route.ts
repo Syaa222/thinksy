@@ -80,10 +80,10 @@ export async function POST(req: Request) {
         const { getExamQuestions } = await import("@/lib/exam-questions-store");
         const storeQuestions = getExamQuestions(ujianId);
         if (storeQuestions && storeQuestions.length > 0) {
-          storeQuestions.forEach((q, qIdx) => {
+          storeQuestions.forEach((q) => {
             soalMap.set(q.id, {
               soal_id: q.id,
-              poin_bobot: q.poin || 5,
+              poin_bobot: Number(q.poin || 10),
               soal: {
                 id: q.id,
                 pertanyaan: q.pertanyaan,
@@ -91,7 +91,7 @@ export async function POST(req: Request) {
                 pembahasan: q.pembahasan,
                 kunci_jawaban: q.kunciJawaban,
                 opsi_soal: (q.opsi || []).map((o, oIdx) => ({
-                  id: o.id || `opt-${qIdx}-${oIdx}`,
+                  id: o.id || `${q.id}-opt-${oIdx}`,
                   teks_opsi: o.teks,
                   benar: Boolean(o.benar),
                   urutan: oIdx + 1,
@@ -103,11 +103,43 @@ export async function POST(req: Request) {
       } catch {}
     }
 
+    const UUID_REGEX =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const isSesiUuid = UUID_REGEX.test(String(sesiId || ""));
+
+    let maxPossiblePoints = 0;
+    let maxObjectivePoints = 0;
+    let earnedObjectivePoints = 0;
+
+    if (soalMap.size > 0) {
+      soalMap.forEach((qItem) => {
+        const w = Number(qItem?.poin_bobot || 10);
+        maxPossiblePoints += w;
+        if (qItem?.soal?.tipe_soal === "pilihan_ganda") {
+          maxObjectivePoints += w;
+        }
+      });
+    }
+
+    const answerBySoalId = new Map<string, any>();
     for (const ans of answers) {
-      if (!ans.soalId) continue;
-      const qItem = soalMap.get(ans.soalId);
+      if (ans?.soalId) answerBySoalId.set(ans.soalId, ans);
+    }
+
+    // Evaluasi semua soal di paket ujian agar soal yang tidak dijawab juga terhitung adil
+    const targetSoalIds: string[] =
+      soalMap.size > 0
+        ? Array.from(soalMap.keys())
+        : Array.from(answerBySoalId.keys());
+
+    for (const soalId of targetSoalIds) {
+      const ans = answerBySoalId.get(soalId) || { soalId };
+      const qItem = soalMap.get(soalId);
       const s = qItem?.soal;
-      const questionWeight = qItem?.poin_bobot || 5;
+      const questionWeight = Number(qItem?.poin_bobot || 10);
+      if (soalMap.size === 0) {
+        maxPossiblePoints += questionWeight;
+      }
 
       let isBenar: boolean | null = null;
       let skorDiperoleh = 0;
@@ -122,6 +154,7 @@ export async function POST(req: Request) {
         if (chosenOpsi && chosenOpsi.benar === true) {
           isBenar = true;
           skorDiperoleh = questionWeight;
+          earnedObjectivePoints += questionWeight;
           correctCount++;
           koreksiAi = "Jawaban pilihan ganda tepat.";
         } else {
@@ -132,39 +165,72 @@ export async function POST(req: Request) {
             ? `Jawaban kurang tepat. Kunci jawaban: ${correctOpsi.teks_opsi}`
             : "Jawaban kurang tepat.";
         }
-      } else if (ans.jawabanEsai && ans.jawabanEsai.trim().length > 0) {
-        // Soal Esai: Evaluasi AI (mendekati benar = setengah poin, benar penuh = poin penuh)
-        const text = ans.jawabanEsai.trim().toLowerCase();
-        const refAnswer = (s?.kunci_jawaban || s?.pembahasan || "").toLowerCase();
+      } else if (ans.jawabanEsai && String(ans.jawabanEsai).trim().length > 0) {
+        const rawText = String(ans.jawabanEsai).trim();
+        const text = rawText.toLowerCase();
+        const tipeSoal = String(s?.tipe_soal || "esai").toLowerCase();
 
-        // Ekstrak kata kunci penting dari referensi
-        const refKeywords = refAnswer
-          .replace(/[^\w\s]/g, " ")
-          .split(/\s+/)
-          .filter((w: string) => w.length > 4);
+        if (tipeSoal === "isian_singkat") {
+          const normalizeShort = (v: string) =>
+            v
+              .toLowerCase()
+              .replace(/[,;]+/g, ".")
+              .replace(/[^\w.\-\/]/g, "")
+              .trim();
+          const studentNorm = normalizeShort(rawText);
+          const rawKeys = String(s?.kunci_jawaban || "")
+            .split(/[|;]/)
+            .map((k) => normalizeShort(k))
+            .filter(Boolean);
+          const exactMatch =
+            rawKeys.length > 0 &&
+            rawKeys.some(
+              (k) =>
+                studentNorm === k ||
+                (studentNorm.length >= 2 && (studentNorm.includes(k) || k.includes(studentNorm)))
+            );
 
-        const matchCount = refKeywords.filter((k: string) => text.includes(k)).length;
-        const matchRatio = refKeywords.length > 0 ? matchCount / refKeywords.length : 0.5;
-
-        if (text.length >= 25 && (matchRatio >= 0.5 || matchCount >= 3)) {
-          // Benar Penuh
-          isBenar = true;
-          skorDiperoleh = questionWeight;
-          correctCount++;
-          koreksiAi = "Jawaban esai lengkap, logis, dan mencakup konsep utama dengan tepat.";
-        } else if (text.length >= 12 && (matchRatio >= 0.2 || matchCount >= 1)) {
-          // Mendekati Benar / Setengah Benar (setengah poin)
-          isBenar = null; // status parsial / mendekati benar
-          skorDiperoleh = Number((questionWeight / 2).toFixed(1)); // 2.5 poin
-          partialCount++;
-          koreksiAi =
-            "Jawaban mendekati benar. Pemahaman konsep sudah cukup baik namun belum lengkap sepenuhnya.";
+          if (exactMatch) {
+            isBenar = true;
+            skorDiperoleh = questionWeight;
+            correctCount++;
+            koreksiAi = "Jawaban isian singkat tepat sesuai kunci.";
+          } else {
+            isBenar = false;
+            skorDiperoleh = 0;
+            wrongCount++;
+            koreksiAi = s?.kunci_jawaban
+              ? `Jawaban belum tepat. Kunci: ${s.kunci_jawaban}`
+              : "Jawaban isian singkat belum sesuai kunci.";
+          }
         } else {
-          // Salah / Tidak relevan
-          isBenar = false;
-          skorDiperoleh = 0;
-          wrongCount++;
-          koreksiAi = "Penjelasan esai belum sesuai dengan konsep materi yang ditanyakan.";
+          // Soal Esai: Evaluasi berbasis kata kunci rubrik (mendekati benar = setengah poin, benar penuh = poin penuh)
+          const refAnswer = (s?.kunci_jawaban || s?.pembahasan || "").toLowerCase();
+          const refKeywords = refAnswer
+            .replace(/[^\w\s]/g, " ")
+            .split(/\s+/)
+            .filter((w: string) => w.length > 3);
+
+          const matchCount = refKeywords.filter((k: string) => text.includes(k)).length;
+          const matchRatio = refKeywords.length > 0 ? matchCount / refKeywords.length : 0.5;
+
+          if (text.length >= 25 && (matchRatio >= 0.5 || matchCount >= 3)) {
+            isBenar = true;
+            skorDiperoleh = questionWeight;
+            correctCount++;
+            koreksiAi = "Jawaban esai lengkap, logis, dan mencakup konsep utama dengan tepat.";
+          } else if (text.length >= 10 && (matchRatio >= 0.2 || matchCount >= 1)) {
+            isBenar = null;
+            skorDiperoleh = Number((questionWeight / 2).toFixed(1));
+            partialCount++;
+            koreksiAi =
+              "Jawaban mendekati benar. Pemahaman konsep sudah cukup baik namun belum lengkap sepenuhnya.";
+          } else {
+            isBenar = false;
+            skorDiperoleh = 0;
+            wrongCount++;
+            koreksiAi = "Penjelasan esai belum sesuai dengan konsep materi yang ditanyakan.";
+          }
         }
       } else {
         // Tidak dijawab
@@ -176,39 +242,45 @@ export async function POST(req: Request) {
 
       totalScoreAccumulator += skorDiperoleh;
 
-      // Upsert jawaban ke tabel jawaban_ujian
-      const { data: existingJawaban } = await adminSupabase
-        .from("jawaban_ujian")
-        .select("id")
-        .eq("sesi_ujian_id", sesiId)
-        .eq("soal_id", ans.soalId)
-        .maybeSingle();
+      // Hanya simpan ke tabel relasional jawaban_ujian bila sesi_ujian_id & soal_id berupa UUID valid
+      if (isSesiUuid && UUID_REGEX.test(String(soalId))) {
+        const safeOpsiUuid =
+          ans.opsiId && UUID_REGEX.test(String(ans.opsiId)) ? ans.opsiId : null;
+        try {
+          const { data: existingJawaban } = await adminSupabase
+            .from("jawaban_ujian")
+            .select("id")
+            .eq("sesi_ujian_id", sesiId)
+            .eq("soal_id", soalId)
+            .maybeSingle();
 
-      if (existingJawaban) {
-        await adminSupabase
-          .from("jawaban_ujian")
-          .update({
-            opsi_dipilih_id: ans.opsiId || null,
-            jawaban_esai: ans.jawabanEsai || "",
-            is_benar: isBenar,
-            skor_diperoleh: skorDiperoleh,
-            koreksi_ai: koreksiAi,
-          })
-          .eq("id", existingJawaban.id);
-      } else {
-        await adminSupabase.from("jawaban_ujian").insert({
-          sesi_ujian_id: sesiId,
-          soal_id: ans.soalId,
-          opsi_dipilih_id: ans.opsiId || null,
-          jawaban_esai: ans.jawabanEsai || "",
-          is_benar: isBenar,
-          skor_diperoleh: skorDiperoleh,
-          koreksi_ai: koreksiAi,
-        });
+          if (existingJawaban) {
+            await adminSupabase
+              .from("jawaban_ujian")
+              .update({
+                opsi_dipilih_id: safeOpsiUuid,
+                jawaban_esai: ans.jawabanEsai || "",
+                is_benar: isBenar,
+                skor_diperoleh: skorDiperoleh,
+                koreksi_ai: koreksiAi,
+              })
+              .eq("id", existingJawaban.id);
+          } else {
+            await adminSupabase.from("jawaban_ujian").insert({
+              sesi_ujian_id: sesiId,
+              soal_id: soalId,
+              opsi_dipilih_id: safeOpsiUuid,
+              jawaban_esai: ans.jawabanEsai || "",
+              is_benar: isBenar,
+              skor_diperoleh: skorDiperoleh,
+              koreksi_ai: koreksiAi,
+            });
+          }
+        } catch {}
       }
 
       evaluations.push({
-        soalId: ans.soalId,
+        soalId,
         isBenar,
         skorDiperoleh,
         koreksiAi,
@@ -219,9 +291,15 @@ export async function POST(req: Request) {
       });
     }
 
-    // 3. Hitung Nilai Akhir (0 - 100)
-    // 20 soal dengan bobot 5 = 100 max. Jika salah 1 = 95.
-    const finalScore = Math.min(100, Math.max(0, Math.round(totalScoreAccumulator)));
+    // 3. Hitung Nilai Akhir dinormalisasi ke skala 0 - 100
+    const finalScore =
+      maxPossiblePoints > 0
+        ? Math.min(100, Math.max(0, Math.round((totalScoreAccumulator / maxPossiblePoints) * 100)))
+        : 0;
+    const normalizedObjectiveScore =
+      maxObjectivePoints > 0
+        ? Math.min(100, Math.max(0, Math.round((earnedObjectivePoints / maxObjectivePoints) * 100)))
+        : finalScore;
     const isPassed = finalScore >= passingGrade;
     const now = new Date();
 
@@ -232,7 +310,7 @@ export async function POST(req: Request) {
         .from("sesi_ujian")
         .update({
           status: "selesai",
-          skor_objektif: correctCount * 5,
+          skor_objektif: normalizedObjectiveScore,
           nilai_akhir: finalScore,
           dikumpulkan_pada: now.toISOString(),
         })
@@ -248,7 +326,7 @@ export async function POST(req: Request) {
         ujian_id: ujianId,
         siswa_id: user.id,
         status: "selesai",
-        skor_objektif: correctCount * 5,
+        skor_objektif: normalizedObjectiveScore,
         nilai_akhir: finalScore,
         dikumpulkan_pada: now.toISOString(),
       };
@@ -293,7 +371,7 @@ export async function POST(req: Request) {
       nilaiAkhir: finalScore,
       isPassed,
       passingGrade,
-      totalQuestions: answers.length,
+      totalQuestions: targetSoalIds.length,
       correctCount,
       partialCount,
       wrongCount,

@@ -527,6 +527,7 @@ export default async function SiswaDashboardPage() {
         deskripsi,
         mapel,
         tipe,
+        kelas_id,
         durasi_menit,
         passing_grade,
         waktu_mulai,
@@ -558,30 +559,63 @@ export default async function SiswaDashboardPage() {
       });
     }
 
-    const validMathExams = (rawExams || []).filter((u) => {
-      const m = (u.mapel || "").toLowerCase();
+    const studentNamaKelas = userProfile.nama_kelas || "";
+    const studentKelasId = userProfile.kelas_id || null;
+    const studentTingkat = parseTingkatFromNamaKelas(studentNamaKelas);
+
+    const validExams = (rawExams || []).filter((u) => {
       const j = (u.judul || "").toLowerCase();
-      const isOther =
-        m.includes("ipa") ||
-        m.includes("inggris") ||
-        m.includes("indonesia") ||
-        m.includes("ips") ||
-        m.includes("agama") ||
-        m.includes("pjok") ||
-        m.includes("seni") ||
-        m.includes("karakter") ||
-        m.includes("literasi") ||
-        m.includes("logika") ||
+      const isSimulasi =
         j.includes("survei karakter") ||
         j.includes("literasi membaca") ||
         j.includes("numerasi bernalar") ||
         u.tipe === "simulasi";
-      return !isOther;
+      if (isSimulasi) return false;
+
+      // Cek apakah siswa dikeluarkan dari roster ujian oleh guru
+      if (u.deskripsi && user?.id) {
+        const rosterMatch = u.deskripsi.match(/<!-- EXAM_ROSTER:(.*?) -->/);
+        if (rosterMatch) {
+          try {
+            const parsed = JSON.parse(rosterMatch[1]);
+            if (Array.isArray(parsed.excluded) && parsed.excluded.includes(user.id)) {
+              return false;
+            }
+          } catch {}
+        }
+      }
+
+      // Cek target kelas spesifik jika ditentukan
+      if (u.kelas_id && studentKelasId && String(u.kelas_id) !== String(studentKelasId)) {
+        return false;
+      }
+
+      // Untuk Ujian Resmi dari Admin Sekolah, cek kecocokan tingkat & jurusan
+      if (u.tipe === "ujian" && u.deskripsi) {
+        const targetMatch = u.deskripsi.match(/<!-- EXAM_TARGET:(.*?) -->/);
+        if (targetMatch) {
+          try {
+            const target = JSON.parse(targetMatch[1]);
+            if (target.tingkat && Number(target.tingkat) !== studentTingkat) {
+              return false;
+            }
+            if (Array.isArray(target.jurusan) && target.jurusan.length > 0 && studentNamaKelas) {
+              const upperKelas = studentNamaKelas.toUpperCase();
+              const matchJur = target.jurusan.some((jur: string) =>
+                upperKelas.includes(String(jur).toUpperCase())
+              );
+              if (!matchJur) return false;
+            }
+          } catch {}
+        }
+      }
+
+      return true;
     });
 
     const examSourceMap = new Map<string, any>();
 
-    validMathExams.forEach((u) => {
+    validExams.forEach((u) => {
       const isOfficial =
         u.tipe === "ujian" ||
         u.id === "e5eebc99-9c0b-4ef8-bb6d-6bb9bd380a55" ||
@@ -592,6 +626,9 @@ export default async function SiswaDashboardPage() {
       examSourceMap.set(u.id, {
         ...u,
         judul,
+        deskripsi: String(u.deskripsi || "")
+          .replace(/<!--[\s\S]*?-->/g, "")
+          .trim(),
         tipe: calculatedTipe,
         durasi_menit: u.durasi_menit || (isOfficial ? 90 : 60),
         passing_grade: u.passing_grade || 75,
@@ -674,17 +711,16 @@ export default async function SiswaDashboardPage() {
     .map((c) => (c.mata_pelajaran || c.nama_kelas || "").toLowerCase().trim())
     .filter(Boolean);
 
-  // Hanya tampilkan exams dari kelas yang diikuti oleh siswa ini
-  const filteredExamsData =
-    classesData.length === 0
-      ? []
-      : examsData.filter((ex: any) => {
-          const exMapel = (ex.mapel || "").toLowerCase().trim();
-          if (!exMapel) return true;
-          return enrolledSubjectLabels.some(
-            (s) => s.includes(exMapel) || exMapel.includes(s)
-          );
-        });
+  // Tampilkan seluruh Ujian Resmi target tingkat/jurusan siswa + Ulangan dari mapel kelas yang diikuti
+  const filteredExamsData = examsData.filter((ex: any) => {
+    if (ex.tipe === "ujian") return true;
+    if (classesData.length === 0) return false;
+    const exMapel = (ex.mapel || "").toLowerCase().trim();
+    if (!exMapel) return true;
+    return enrolledSubjectLabels.some(
+      (s) => s.includes(exMapel) || exMapel.includes(s)
+    );
+  });
 
   // Filter agenda akademik agar siswa hanya menerima event untuk semua siswa, mapel yang diikuti, jurusan (TKR/TSM/DPIB/RPL/ANIMASI/PBS), atau ID siswa ini
   const agendasData = filterAgendasForStudent(
