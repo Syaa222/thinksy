@@ -344,6 +344,38 @@ export default function AdminManagementClassView({
     }
   };
 
+  const handleDeleteGuruClass = async (gc: AdminGuruClassItem) => {
+    if (
+      !window.confirm(
+        `Hapus permanen class "${gc.name}" (${gc.teacherName || "Guru"}) dari Admin, Guru, dan Siswa?`
+      )
+    ) {
+      return;
+    }
+    const targetId = gc.dbId || gc.id;
+    const key = `del-gc-${targetId}`;
+    setBusyActionKey(key);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(
+        `/api/classroom/classes?id=${encodeURIComponent(targetId)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Gagal menghapus class guru.");
+      setGuruClasses((prev) =>
+        prev.filter((item) => (item.dbId || item.id) !== targetId)
+      );
+      showToast(data.message || `Class "${gc.name}" berhasil dihapus.`);
+    } catch (err: any) {
+      const msg = err?.message || "Gagal menghapus class guru.";
+      setErrorMsg(msg);
+      showToast(msg);
+    } finally {
+      setBusyActionKey(null);
+    }
+  };
+
   const handleDeleteJurusan = async (j: AdminJurusanItem) => {
     if (j.total_siswa > 0) {
       const msg = `Jurusan ${j.kode} masih memiliki ${j.total_siswa} siswa terdaftar. Pindahkan siswa terlebih dahulu sebelum menghapus jurusan.`;
@@ -617,9 +649,24 @@ export default function AdminManagementClassView({
                             {jurLabel}
                           </span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-lg bg-white/20 font-mono text-[10px] font-bold">
-                          {gc.subjectCode}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-lg bg-white/20 font-mono text-[10px] font-bold">
+                            {gc.subjectCode}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={busyActionKey === `del-gc-${gc.dbId || gc.id}`}
+                            onClick={() => handleDeleteGuruClass(gc)}
+                            title={`Hapus class ${gc.name}`}
+                            className="p-1 rounded-lg bg-black/25 hover:bg-rose-600 text-white transition cursor-pointer disabled:opacity-50"
+                          >
+                            {busyActionKey === `del-gc-${gc.dbId || gc.id}` ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
                       </div>
                       <h3 className="text-lg font-black leading-tight truncate">
                         {gc.name}

@@ -1,7 +1,18 @@
 import { getDbPool } from "@/lib/db";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { SharedClassRecord } from "@/lib/shared-classes";
+import { getDeletedClassIds, type SharedClassRecord } from "@/lib/shared-classes";
 import type { StudentClassSnapshot } from "@/lib/student-enrollments";
+
+const LEGACY_SEED_CODES = new Set(["mtk-8", "eng-8", "ind-8", "ipa-8", "mat-8"]);
+
+function isLegacySeedClass(row: any): boolean {
+  const code = String(row.kode_mapel || row.subjectCode || "").trim().toLowerCase();
+  const name = String(row.nama_tampilan || row.nama_mapel || row.name || "").trim().toLowerCase();
+  if (LEGACY_SEED_CODES.has(code)) return true;
+  if (name.includes("(kelas 8)") || name.includes("kelas 8")) return true;
+  if (!row.guru_id && !row.guruId) return true;
+  return false;
+}
 
 export interface GuruMapelRecord extends SharedClassRecord {
   dbId: string;
@@ -31,6 +42,15 @@ export async function ensureGuruMapelTingkatColumns(): Promise<void> {
         ALTER TABLE public.kelas_aktif_mapel
           DROP CONSTRAINT IF EXISTS kelas_aktif_mapel_nama_mapel_key;
         DROP INDEX IF EXISTS public.kelas_aktif_mapel_nama_mapel_key;
+      `);
+    } catch {}
+    // Bersihkan seed legacy Kelas 8 (MTK-8, ENG-8, IND-8, IPA-8) yang tidak punya guru_id
+    try {
+      await pool.query(`
+        DELETE FROM public.kelas_aktif_mapel
+        WHERE guru_id IS NULL
+           OR LOWER(COALESCE(kode_mapel, '')) IN ('mtk-8', 'eng-8', 'ind-8', 'ipa-8', 'mat-8')
+           OR LOWER(COALESCE(nama_tampilan, nama_mapel, '')) LIKE '%kelas 8%'
       `);
     } catch {}
     guruMapelSchemaEnsured = true;
@@ -185,6 +205,17 @@ export async function getMapelsByTeacherFromDb(guruId: string): Promise<{
 }
 
 export async function getAllActiveMapelsFromDb(): Promise<GuruMapelRecord[]> {
+  const deletedSet = new Set(getDeletedClassIds().map((s) => s.toLowerCase().trim()));
+  const filterValid = (items: GuruMapelRecord[]) =>
+    items.filter((c) => {
+      if (isLegacySeedClass(c)) return false;
+      const keys = [c.id, c.dbId, c.subjectCode, c.kode_kelas]
+        .filter(Boolean)
+        .map((v) => String(v).toLowerCase().trim());
+      if (keys.some((k) => deletedSet.has(k))) return false;
+      return true;
+    });
+
   try {
     await ensureGuruMapelTingkatColumns();
     const pool = getDbPool();
@@ -199,10 +230,11 @@ export async function getAllActiveMapelsFromDb(): Promise<GuruMapelRecord[]> {
        LEFT JOIN public.anggota_mapel am ON am.mapel_id = km.id
        WHERE COALESCE(km.is_active, true) = true
          AND COALESCE(km.is_archived, false) = false
+         AND km.guru_id IS NOT NULL
        GROUP BY km.id, gp.nama_lengkap, gp.foto_url
        ORDER BY km.urutan ASC NULLS LAST, km.dibuat_pada DESC`
     );
-    return rows.map(mapDbRowToGuruMapel);
+    return filterValid(rows.map(mapDbRowToGuruMapel));
   } catch (pgErr) {
     console.warn("[GURU MAPEL DB] PG fallback to Supabase REST for getAllActiveMapelsFromDb:", pgErr);
     try {
@@ -213,7 +245,10 @@ export async function getAllActiveMapelsFromDb(): Promise<GuruMapelRecord[]> {
         .order("dibuat_pada", { ascending: false });
 
       const activeRows = (rows || []).filter(
-        (r: any) => r.is_active !== false && r.is_archived !== true
+        (r: any) =>
+          r.is_active !== false &&
+          r.is_archived !== true &&
+          !isLegacySeedClass(r)
       );
 
       const guruIds = Array.from(
@@ -247,15 +282,17 @@ export async function getAllActiveMapelsFromDb(): Promise<GuruMapelRecord[]> {
         });
       }
 
-      return activeRows.map((r: any) => {
-        const g = r.guru_id ? guruMap.get(String(r.guru_id)) : null;
-        return mapDbRowToGuruMapel({
-          ...r,
-          resolved_guru_nama: g?.nama || r.guru_pengampu || "Guru Pengampu",
-          resolved_guru_foto: g?.foto || null,
-          student_count: countMap.get(String(r.id)) || 0,
-        });
-      });
+      return filterValid(
+        activeRows.map((r: any) => {
+          const g = r.guru_id ? guruMap.get(String(r.guru_id)) : null;
+          return mapDbRowToGuruMapel({
+            ...r,
+            resolved_guru_nama: g?.nama || r.guru_pengampu || "Guru Pengampu",
+            resolved_guru_foto: g?.foto || null,
+            student_count: countMap.get(String(r.id)) || 0,
+          });
+        })
+      );
     } catch (restErr) {
       console.error("[GURU MAPEL DB] REST fallback gagal:", restErr);
       return [];
