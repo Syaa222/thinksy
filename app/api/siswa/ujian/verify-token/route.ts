@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  normalizeTokenInput,
+  parseExamLiveConfig,
+  verifyRollingToken,
+} from "@/lib/exam-rolling-token";
 
 export async function POST(req: Request) {
   try {
@@ -103,24 +108,45 @@ export async function POST(req: Request) {
       );
     }
 
-    // Periksa token dari database atau central store
-    let expectedToken = (ujian.token || "").trim().toUpperCase();
-    if (!expectedToken) {
-      try {
-        const { getExamPackage } = await import("@/lib/exam-questions-store");
-        const pkg = getExamPackage(targetUjianId);
-        if (pkg?.token) expectedToken = pkg.token.trim().toUpperCase();
-      } catch {}
+    // Periksa token: dukung Rolling Token 5 Menit untuk ujian resmi yang mengaktifkannya
+    const liveCfg = parseExamLiveConfig(ujian.deskripsi);
+    const isRollingOfficial =
+      ujian.tipe === "ujian" && liveCfg.rolling_token !== false;
+
+    let isTokenValid = false;
+    if (isRollingOfficial) {
+      isTokenValid = verifyRollingToken(
+        targetUjianId,
+        inputToken,
+        liveCfg.token_salt || "v1",
+        liveCfg.token_rotated_at || null
+      );
     }
 
-    const isTokenValid = expectedToken ? inputToken === expectedToken : true;
+    if (!isTokenValid) {
+      let expectedToken = (ujian.token || "").trim().toUpperCase();
+      if (!expectedToken) {
+        try {
+          const { getExamPackage } = await import("@/lib/exam-questions-store");
+          const pkg = getExamPackage(targetUjianId);
+          if (pkg?.token) expectedToken = pkg.token.trim().toUpperCase();
+        } catch {}
+      }
+      if (!isRollingOfficial) {
+        isTokenValid = expectedToken
+          ? normalizeTokenInput(inputToken) === normalizeTokenInput(expectedToken)
+          : true;
+      }
+    }
 
     if (!isTokenValid) {
       return NextResponse.json(
         {
           success: false,
           valid: false,
-          error: "Token ujian tidak valid. Periksa kembali token dari Guru atau Admin Sekolah.",
+          error: isRollingOfficial
+            ? "Token ujian tidak valid atau sudah berganti (token berubah otomatis setiap 5 menit). Minta token terbaru dari Pengawas / Admin."
+            : "Token ujian tidak valid. Periksa kembali token dari Guru atau Admin Sekolah.",
         },
         { status: 400 }
       );

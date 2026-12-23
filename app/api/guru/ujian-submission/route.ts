@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getDbPool } from "@/lib/db";
 import { ensureUjianWorkflowSchema } from "@/lib/ujian-workflow-schema";
+import {
+  getRollingTokenState,
+  parseExamLiveConfig,
+} from "@/lib/exam-rolling-token";
 
 export const dynamic = "force-dynamic";
 
@@ -96,6 +100,7 @@ export async function GET() {
                 pu.tanggal::text AS tanggal, pu.jam_mulai, pu.jam_selesai,
                 pu.catatan,
                 u.judul AS ujian_judul, u.mapel AS ujian_mapel,
+                u.deskripsi AS ujian_deskripsi,
                 u.status AS ujian_status, u.token AS ujian_token,
                 u.durasi_menit AS ujian_durasi_menit,
                 u.acak_soal AS ujian_acak_soal, u.acak_opsi AS ujian_acak_opsi,
@@ -243,25 +248,35 @@ export async function GET() {
         ujian_acak_opsi: Boolean(s.ujian_acak_opsi),
         dibuat_pada: s.dibuat_pada,
       })),
-      proctorDuties: proctorRows.map((p: any) => ({
-        id: String(p.id),
-        ujian_id: String(p.ujian_id),
-        ujian_judul: String(p.ujian_judul),
-        ujian_mapel: String(p.ujian_mapel || ""),
-        ujian_status: String(p.ujian_status || "dipublikasi"),
-        ujian_token: String(p.ujian_token || ""),
-        ujian_durasi_menit: Number(p.ujian_durasi_menit || 90),
-        ujian_acak_soal: Boolean(p.ujian_acak_soal),
-        ujian_acak_opsi: Boolean(p.ujian_acak_opsi),
-        ruangan_id: p.ruangan_id ? String(p.ruangan_id) : null,
-        ruangan_nama: String(p.ruangan_nama || ""),
-        ruangan_gedung: String(p.ruangan_gedung || ""),
-        ruangan_kapasitas: Number(p.ruangan_kapasitas || 36),
-        tanggal: p.tanggal || null,
-        jam_mulai: String(p.jam_mulai || "07:30"),
-        jam_selesai: String(p.jam_selesai || "09:00"),
-        catatan: String(p.catatan || ""),
-      })),
+      proctorDuties: proctorRows.map((p: any) => {
+        const liveCfg = parseExamLiveConfig(p.ujian_deskripsi);
+        const isRolling = liveCfg.rolling_token !== false;
+        const tokenState = getRollingTokenState(
+          String(p.ujian_id),
+          liveCfg.token_salt || "v1"
+        );
+        return {
+          id: String(p.id),
+          ujian_id: String(p.ujian_id),
+          ujian_judul: String(p.ujian_judul),
+          ujian_mapel: String(p.ujian_mapel || ""),
+          ujian_status: String(p.ujian_status || "dipublikasi"),
+          ujian_token: isRolling
+            ? tokenState.token
+            : String(p.ujian_token || tokenState.token),
+          ujian_durasi_menit: Number(p.ujian_durasi_menit || 90),
+          ujian_acak_soal: Boolean(p.ujian_acak_soal),
+          ujian_acak_opsi: Boolean(p.ujian_acak_opsi),
+          ruangan_id: p.ruangan_id ? String(p.ruangan_id) : null,
+          ruangan_nama: String(p.ruangan_nama || ""),
+          ruangan_gedung: String(p.ruangan_gedung || ""),
+          ruangan_kapasitas: Number(p.ruangan_kapasitas || 36),
+          tanggal: p.tanggal || null,
+          jam_mulai: String(p.jam_mulai || "07:30"),
+          jam_selesai: String(p.jam_selesai || "09:00"),
+          catatan: String(p.catatan || ""),
+        };
+      }),
     });
   } catch (err: any) {
     console.error("[GURU UJIAN SUBMISSION GET ERROR]", err);

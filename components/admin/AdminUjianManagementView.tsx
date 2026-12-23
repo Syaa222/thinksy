@@ -24,6 +24,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { tingkatToRoman } from "@/lib/jurusan-kelas-utils";
+import AdminRuangUjianLivePanel from "@/components/admin/AdminRuangUjianLivePanel";
 
 interface SubmissionItem {
   id: string;
@@ -111,8 +112,8 @@ interface ClassOption {
 
 export default function AdminUjianManagementView() {
   const [activeTab, setActiveTab] = useState<
-    "kiriman" | "pengawas" | "ulangan"
-  >("kiriman");
+    "live" | "kiriman" | "pengawas" | "ulangan"
+  >("live");
   const [selectedRoomTingkat, setSelectedRoomTingkat] = useState<
     10 | 11 | 12 | null
   >(null);
@@ -383,42 +384,21 @@ export default function AdminUjianManagementView() {
         </div>
       )}
 
-      {/* Header */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0">
-            <FileCheck2 className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight">
-              Kelola Ujian, Bank Soal & Pengawas
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5 max-w-2xl">
-              Terima kiriman soal ujian dari guru (Kelas X, XI, XII), aktifkan{" "}
-              <strong>Acak Soal & Acak Pilihan Ganda</strong> per siswa lalu
-              publish, atur <strong>Ruangan & Guru Pengawas</strong>, serta
-              pantau seluruh <strong>Ulangan Harian</strong> guru.
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={loadData}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer self-start lg:self-center"
-        >
-          <RefreshCw
-            className={`w-3.5 h-3.5 ${
-              loading ? "animate-spin text-blue-600" : ""
-            }`}
-          />
-          <span>Muat Ulang</span>
-        </button>
-      </div>
-
       {/* Tabs */}
       <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl p-2 border border-slate-200/80">
+        <button
+          type="button"
+          onClick={() => setActiveTab("live")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+            activeTab === "live"
+              ? "bg-[#0F172A] text-white"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <Key className="w-4 h-4" />
+          <span>Ruang Ujian & Token Live ({publishedExams.length})</span>
+        </button>
+
         <button
           type="button"
           onClick={() => setActiveTab("kiriman")}
@@ -429,7 +409,7 @@ export default function AdminUjianManagementView() {
           }`}
         >
           <Shuffle className="w-4 h-4" />
-          <span>Kiriman Soal & Room Ujian ({submissions.length})</span>
+          <span>Kiriman Soal Guru ({submissions.length})</span>
           {pendingCount > 0 && (
             <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">
               {pendingCount} Baru
@@ -480,7 +460,9 @@ export default function AdminUjianManagementView() {
         </div>
       )}
 
-      {loading ? (
+      {activeTab === "live" ? (
+        <AdminRuangUjianLivePanel onToast={showToast} />
+      ) : loading ? (
         <div className="py-16 text-center space-y-2.5 bg-white rounded-3xl border border-slate-200/80">
           <Loader2 className="w-7 h-7 text-indigo-600 animate-spin mx-auto" />
           <p className="text-xs font-bold text-slate-500">
