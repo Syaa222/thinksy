@@ -1,8 +1,13 @@
 import fs from "fs";
 import path from "path";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAllSharedClasses } from "@/lib/shared-classes";
-import { getStudentJoinedClasses } from "@/lib/student-enrollments";
+import { getDbPool } from "@/lib/db";
+import { ensureJurusanAndKelasSchema } from "@/lib/jurusan-kelas-schema";
+import {
+  parseTingkatFromNamaKelas,
+  sortKelasItems,
+  tingkatToRoman,
+} from "@/lib/jurusan-kelas-utils";
 import { isMapelHidden } from "@/lib/mapel-lifecycle";
 
 export type RekapanTabId = "presensi" | "kuis" | "ulangan" | "ujian";
@@ -28,6 +33,10 @@ export interface RekapanStudentRow {
   nama: string;
   nisn: string;
   kelas: string;
+  kelasId: string | null;
+  tingkat: 10 | 11 | 12 | null;
+  jurusanKode: string;
+  rombelLabel: string;
   enrolledClassIds: string[];
   foto: string | null;
   presensi: {
@@ -62,10 +71,27 @@ export interface RekapanStudentRow {
   };
 }
 
+export interface RekapanJurusanOption {
+  id: string;
+  kode: string;
+  nama_lengkap: string;
+}
+
+export interface RekapanKelasOption {
+  id: string;
+  nama_kelas: string;
+  tingkat: 10 | 11 | 12;
+  jurusan_kode: string;
+  kode_paralel: string;
+  rombel_label: string;
+}
+
 export interface RekapanPayload {
   sekolahNama: string;
   month: string; // YYYY-MM
   availableClasses: { id: string; name: string }[];
+  availableJurusan: RekapanJurusanOption[];
+  availableKelas: RekapanKelasOption[];
   attendanceDates: string[]; // sorted YYYY-MM-DD in selected month
   quizColumns: RekapanColumnDef[];
   ulanganColumns: RekapanColumnDef[];
@@ -189,32 +215,113 @@ export async function getGuruRekapanData(options?: {
 
   const studentIds = dbStudents.map((s) => s.id);
 
-  // 3. Homeroom class (`anggota_kelas`) & joined classes
-  const homeroomMap = new Map<string, string>();
-  if (studentIds.length > 0) {
-    try {
-      const { data: members } = await adminDb
-        .from("anggota_kelas")
-        .select("siswa_id, kelas:kelas_id ( id, nama_kelas )")
-        .in("siswa_id", studentIds);
+  // 3. Master Jurusan (6+ jurusan dinamis Admin) & Rombel Kelas (X, XI, XII) dari Postgres
+  let availableJurusan: RekapanJurusanOption[] = [];
+  let availableKelas: RekapanKelasOption[] = [];
+  const homeroomMap = new Map<
+    string,
+    {
+      kelasId: string;
+      namaKelas: string;
+      tingkat: 10 | 11 | 12;
+      jurusanKode: string;
+      rombelLabel: string;
+    }
+  >();
 
-      (members || []).forEach((m: any) => {
-        const kObj = Array.isArray(m.kelas) ? m.kelas[0] : m.kelas;
-        if (m.siswa_id && kObj?.nama_kelas && !homeroomMap.has(m.siswa_id)) {
-          homeroomMap.set(m.siswa_id, kObj.nama_kelas);
-        }
+  try {
+    await ensureJurusanAndKelasSchema();
+    const pool = getDbPool();
+
+    const [{ rows: jurusanRows }, { rows: kelasRows }, { rows: anggotaRows }] =
+      await Promise.all([
+        pool.query(
+          `SELECT id, kode, nama_lengkap, urutan
+           FROM public.jurusan
+           WHERE aktif = true
+           ORDER BY urutan ASC, kode ASC`
+        ),
+        pool.query(
+          `SELECT k.id, k.nama_kelas, k.tingkat, k.kode_paralel,
+                  COALESCE(j.kode, '') AS jurusan_kode,
+                  COALESCE(j.urutan, 999) AS jurusan_urutan
+           FROM public.kelas k
+           LEFT JOIN public.jurusan j ON j.id = k.jurusan_id`
+        ),
+        studentIds.length > 0
+          ? pool.query(
+              `SELECT DISTINCT ON (ak.siswa_id)
+                      ak.siswa_id, k.id AS kelas_id, k.nama_kelas, k.tingkat, k.kode_paralel,
+                      COALESCE(j.kode, '') AS jurusan_kode
+               FROM public.anggota_kelas ak
+               JOIN public.kelas k ON k.id = ak.kelas_id
+               LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
+               WHERE ak.siswa_id = ANY($1::uuid[])
+               ORDER BY ak.siswa_id, ak.dibuat_pada DESC`,
+              [studentIds]
+            )
+          : Promise.resolve({ rows: [] as any[] }),
+      ]);
+
+    availableJurusan = jurusanRows.map((j: any) => ({
+      id: String(j.id),
+      kode: String(j.kode),
+      nama_lengkap: String(j.nama_lengkap || j.kode),
+    }));
+
+    const sortedKelas = sortKelasItems(
+      kelasRows.map((k: any) => {
+        const namaKelas = String(k.nama_kelas || "");
+        const rawTingkat = Number(k.tingkat || parseTingkatFromNamaKelas(namaKelas));
+        const tingkat = (rawTingkat === 11 ? 11 : rawTingkat === 12 ? 12 : 10) as 10 | 11 | 12;
+        const cleanRombel =
+          namaKelas.replace(/^(X|XI|XII|10|11|12)\s+/i, "").trim() || namaKelas;
+        const jurKode =
+          String(k.jurusan_kode || "").trim() ||
+          cleanRombel.split(/\s+/)[0] ||
+          "";
+        return {
+          id: String(k.id),
+          nama_kelas: namaKelas,
+          tingkat,
+          jurusan_kode: jurKode,
+          jurusan_urutan: Number(k.jurusan_urutan ?? 999),
+          kode_paralel: String(k.kode_paralel || ""),
+          rombel_label: cleanRombel,
+        };
+      })
+    );
+
+    availableKelas = sortedKelas.map((k) => ({
+      id: k.id,
+      nama_kelas: k.nama_kelas,
+      tingkat: k.tingkat,
+      jurusan_kode: k.jurusan_kode,
+      kode_paralel: k.kode_paralel,
+      rombel_label: k.rombel_label,
+    }));
+
+    anggotaRows.forEach((m: any) => {
+      const namaKelas = String(m.nama_kelas || "");
+      const rawTingkat = Number(m.tingkat || parseTingkatFromNamaKelas(namaKelas));
+      const tingkat = (rawTingkat === 11 ? 11 : rawTingkat === 12 ? 12 : 10) as 10 | 11 | 12;
+      const cleanRombel =
+        namaKelas.replace(/^(X|XI|XII|10|11|12)\s+/i, "").trim() || namaKelas;
+      const jurKode =
+        String(m.jurusan_kode || "").trim() ||
+        cleanRombel.split(/\s+/)[0] ||
+        "";
+      homeroomMap.set(String(m.siswa_id), {
+        kelasId: String(m.kelas_id),
+        namaKelas,
+        tingkat,
+        jurusanKode: jurKode,
+        rombelLabel: cleanRombel,
       });
-    } catch {}
-  }
-
-  const sharedClasses = getAllSharedClasses();
-  const availableClassesMap = new Map<string, { id: string; name: string }>();
-  sharedClasses.forEach((c) => {
-    availableClassesMap.set(c.id, {
-      id: c.id,
-      name: c.nama_kelas || c.name,
     });
-  });
+  } catch (err) {
+    console.warn("[REKAPAN JURUSAN/KELAS QUERY]", err);
+  }
 
   // 4. Daily attendance (`presensi`) for selected month
   const presensiRowsByStudent = new Map<string, Map<string, DailyAttendanceCell>>();
@@ -312,7 +419,7 @@ export async function getGuruRekapanData(options?: {
     id: b.id,
     label: b.judul || `Bab ${b.urutan || idx + 1}`,
     shortLabel: `Bab ${b.urutan || idx + 1}`,
-    mapel: b.mapel || "Matematika",
+    mapel: b.mapel || "Umum",
   }));
 
   // 6. Ulangan & Ujian columns (`ujian`) + results (`sesi_ujian`)
@@ -343,7 +450,7 @@ export async function getGuruRekapanData(options?: {
     const col: RekapanColumnDef = {
       id: u.id,
       label: u.judul || "Asesmen",
-      mapel: u.mapel || "Matematika",
+      mapel: u.mapel || "Umum",
       kkm: u.passing_grade || KKM,
     };
     const isUjian =
@@ -388,23 +495,17 @@ export async function getGuruRekapanData(options?: {
     }
   }
 
-  // 7. Assemble strictly real student rows
+  // 7. Assemble strictly real student rows (tanpa data lokal shared-classes / Basis Data)
   const students: RekapanStudentRow[] = dbStudents.map((st, idx) => {
-    const joinedClasses = getStudentJoinedClasses(st.id);
-    const enrolledClassIds = joinedClasses.map((c) => c.id);
-
-    joinedClasses.forEach((jc) => {
-      if (!availableClassesMap.has(jc.id)) {
-        availableClassesMap.set(jc.id, { id: jc.id, name: jc.nama_kelas });
-      }
-    });
-
     const homeroom = homeroomMap.get(st.id);
-    const kelasLabel =
-      homeroom ||
-      (joinedClasses.length > 0
-        ? joinedClasses.map((c) => c.nama_kelas).join(", ")
-        : "Belum Masuk Kelas");
+    const kelasId = homeroom?.kelasId || null;
+    const tingkat = homeroom?.tingkat || null;
+    const jurusanKode = homeroom?.jurusanKode || "";
+    const rombelLabel = homeroom?.rombelLabel || "";
+    const kelasLabel = homeroom
+      ? `Kelas ${tingkatToRoman(homeroom.tingkat)} ${homeroom.rombelLabel}`
+      : "Belum Masuk Kelas";
+    const enrolledClassIds = kelasId ? [kelasId] : [];
 
     // Presensi harian untuk siswa ini
     const stPresMap = presensiRowsByStudent.get(st.id) || new Map();
@@ -511,6 +612,10 @@ export async function getGuruRekapanData(options?: {
       nama: st.nama_lengkap || "Siswa",
       nisn: st.nisn ? String(st.nisn) : "-",
       kelas: kelasLabel,
+      kelasId,
+      tingkat,
+      jurusanKode,
+      rombelLabel,
       enrolledClassIds,
       foto: st.foto_url || null,
       presensi: {
@@ -549,7 +654,9 @@ export async function getGuruRekapanData(options?: {
   return {
     sekolahNama,
     month,
-    availableClasses: Array.from(availableClassesMap.values()),
+    availableClasses: availableKelas.map((k) => ({ id: k.id, name: k.nama_kelas })),
+    availableJurusan,
+    availableKelas,
     attendanceDates,
     quizColumns,
     ulanganColumns,

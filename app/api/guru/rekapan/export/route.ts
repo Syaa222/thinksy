@@ -6,6 +6,7 @@ import {
   getGuruRekapanData,
   RekapanTabId,
 } from "@/lib/rekapan-service";
+import { tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 
 function formatShortDate(isoDate: string): string {
   try {
@@ -75,7 +76,9 @@ export async function GET(req: Request) {
         ? rawTab
         : "presensi";
     const month = searchParams.get("month") || getDefaultMonthStr();
-    const classId = searchParams.get("classId") || "all";
+    const tingkatParam = searchParams.get("tingkat") || "all";
+    const jurusanParam = searchParams.get("jurusan") || "all";
+    const kelasIdParam = searchParams.get("kelasId") || searchParams.get("classId") || "all";
     const q = (searchParams.get("q") || "").trim().toLowerCase();
 
     const payload = await getGuruRekapanData({
@@ -85,19 +88,25 @@ export async function GET(req: Request) {
 
     // Terapkan filter yang persis sama dengan UI tabel di RekapanClient
     let students = payload.students || [];
-    if (classId !== "all") {
+    if (tingkatParam === "10" || tingkatParam === "11" || tingkatParam === "12") {
+      const tNum = Number(tingkatParam);
+      students = students.filter((s) => s.tingkat === tNum);
+    }
+    if (jurusanParam !== "all") {
       students = students.filter(
-        (s) =>
-          s.enrolledClassIds.includes(classId) ||
-          s.kelas.toLowerCase().includes(classId.toLowerCase())
+        (s) => s.jurusanKode.toLowerCase() === jurusanParam.toLowerCase()
       );
+    }
+    if (kelasIdParam !== "all") {
+      students = students.filter((s) => s.kelasId === kelasIdParam);
     }
     if (q) {
       students = students.filter(
         (s) =>
           s.nama.toLowerCase().includes(q) ||
           s.nisn.toLowerCase().includes(q) ||
-          s.kelas.toLowerCase().includes(q)
+          s.rombelLabel.toLowerCase().includes(q) ||
+          s.jurusanKode.toLowerCase().includes(q)
       );
     }
 
@@ -121,6 +130,7 @@ export async function GET(req: Request) {
         "Nama Siswa",
         "NISN",
         "Kelas",
+        "Jurusan",
         ...payload.attendanceDates.map((d) => formatShortDate(d)),
         "Hadir",
         "Terlambat",
@@ -131,7 +141,8 @@ export async function GET(req: Request) {
 
       centeredColumns.add(1);
       centeredColumns.add(3);
-      for (let c = 5; c <= headers.length; c++) centeredColumns.add(c);
+      centeredColumns.add(4);
+      for (let c = 6; c <= headers.length; c++) centeredColumns.add(c);
 
       students.forEach((st, idx) => {
         const dailyValues = payload.attendanceDates.map((dt) => {
@@ -144,7 +155,8 @@ export async function GET(req: Request) {
           idx + 1,
           st.nama,
           st.nisn,
-          st.kelas,
+          st.tingkat ? `Kelas ${tingkatToRoman(st.tingkat)}` : "-",
+          st.rombelLabel || "-",
           ...dailyValues,
           st.presensi.hadir,
           st.presensi.terlambat,
@@ -161,6 +173,7 @@ export async function GET(req: Request) {
         "Nama Siswa",
         "NISN",
         "Kelas",
+        "Jurusan",
         ...payload.quizColumns.map((col) => col.shortLabel || col.label),
         "Selesai",
         "Rata-rata Kuis",
@@ -168,7 +181,8 @@ export async function GET(req: Request) {
 
       centeredColumns.add(1);
       centeredColumns.add(3);
-      for (let c = 5; c <= headers.length; c++) centeredColumns.add(c);
+      centeredColumns.add(4);
+      for (let c = 6; c <= headers.length; c++) centeredColumns.add(c);
 
       students.forEach((st, idx) => {
         const quizVals = payload.quizColumns.map((col) => {
@@ -179,7 +193,8 @@ export async function GET(req: Request) {
           idx + 1,
           st.nama,
           st.nisn,
-          st.kelas,
+          st.tingkat ? `Kelas ${tingkatToRoman(st.tingkat)}` : "-",
+          st.rombelLabel || "-",
           ...quizVals,
           `${st.kuis.completedCount} / ${st.kuis.totalCount}`,
           st.kuis.average !== null ? st.kuis.average : "-",
@@ -191,6 +206,7 @@ export async function GET(req: Request) {
         "Nama Siswa",
         "NISN",
         "Kelas",
+        "Jurusan",
         ...payload.ulanganColumns.map((col) => col.label),
         "Selesai",
         "Rata-rata",
@@ -199,7 +215,8 @@ export async function GET(req: Request) {
 
       centeredColumns.add(1);
       centeredColumns.add(3);
-      for (let c = 5; c <= headers.length; c++) centeredColumns.add(c);
+      centeredColumns.add(4);
+      for (let c = 6; c <= headers.length; c++) centeredColumns.add(c);
 
       students.forEach((st, idx) => {
         const vals = payload.ulanganColumns.map((col) => {
@@ -210,7 +227,8 @@ export async function GET(req: Request) {
           idx + 1,
           st.nama,
           st.nisn,
-          st.kelas,
+          st.tingkat ? `Kelas ${tingkatToRoman(st.tingkat)}` : "-",
+          st.rombelLabel || "-",
           ...vals,
           `${st.ulangan.completedCount} / ${st.ulangan.totalCount}`,
           st.ulangan.average !== null ? st.ulangan.average : "-",
@@ -223,6 +241,7 @@ export async function GET(req: Request) {
         "Nama Siswa",
         "NISN",
         "Kelas",
+        "Jurusan",
         ...payload.ujianColumns.map((col) => col.label),
         "Selesai",
         "Rata-rata",
@@ -231,7 +250,8 @@ export async function GET(req: Request) {
 
       centeredColumns.add(1);
       centeredColumns.add(3);
-      for (let c = 5; c <= headers.length; c++) centeredColumns.add(c);
+      centeredColumns.add(4);
+      for (let c = 6; c <= headers.length; c++) centeredColumns.add(c);
 
       students.forEach((st, idx) => {
         const vals = payload.ujianColumns.map((col) => {
@@ -242,7 +262,8 @@ export async function GET(req: Request) {
           idx + 1,
           st.nama,
           st.nisn,
-          st.kelas,
+          st.tingkat ? `Kelas ${tingkatToRoman(st.tingkat)}` : "-",
+          st.rombelLabel || "-",
           ...vals,
           `${st.ujian.completedCount} / ${st.ujian.totalCount}`,
           st.ujian.average !== null ? st.ujian.average : "-",
@@ -251,11 +272,20 @@ export async function GET(req: Request) {
       });
     }
 
-    const totalCols = Math.max(headers.length, 5);
-    const classLabel =
-      classId === "all"
-        ? "Semua Kelas"
-        : payload.availableClasses.find((c) => c.id === classId)?.name || classId;
+    const totalCols = Math.max(headers.length, 6);
+    const tingkatLabel =
+      tingkatParam === "10" || tingkatParam === "11" || tingkatParam === "12"
+        ? `Kelas ${tingkatToRoman(Number(tingkatParam))}`
+        : "Semua Tingkat";
+    const jurusanLabel =
+      jurusanParam === "all" ? "Semua Jurusan" : jurusanParam.toUpperCase();
+    const rombelObj =
+      kelasIdParam !== "all"
+        ? payload.availableKelas.find((k) => k.id === kelasIdParam)
+        : null;
+    const filterSummaryLabel = rombelObj
+      ? `Kelas ${tingkatToRoman(rombelObj.tingkat)} ${rombelObj.rombel_label}`
+      : `${tingkatLabel} • ${jurusanLabel}`;
     const downloadedAt = new Date().toLocaleDateString("id-ID", {
       day: "numeric",
       month: "long",
@@ -273,7 +303,7 @@ export async function GET(req: Request) {
     // Row 2: Subtitle metadata
     sheet.mergeCells(2, 1, 2, totalCols);
     const subCell = sheet.getCell(2, 1);
-    subCell.value = `Sekolah: ${payload.sekolahNama}  |  Kelas: ${classLabel}${
+    subCell.value = `Sekolah: ${payload.sekolahNama}  |  Filter: ${filterSummaryLabel}${
       tab === "presensi" ? `  |  Periode: ${payload.month}` : ""
     }  |  Diunduh: ${downloadedAt}`;
     subCell.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF475569" } };
@@ -374,7 +404,15 @@ export async function GET(req: Request) {
     });
 
     const buffer = await workbook.xlsx.writeBuffer();
-    const safeFilename = `${meta.filePrefix}_${
+    const filterSlugParts: string[] = [];
+    if (tingkatParam === "10" || tingkatParam === "11" || tingkatParam === "12") {
+      filterSlugParts.push(`Kelas_${tingkatToRoman(Number(tingkatParam))}`);
+    }
+    if (jurusanParam !== "all") {
+      filterSlugParts.push(jurusanParam.replace(/[^A-Za-z0-9_-]/g, ""));
+    }
+    const filterSlug = filterSlugParts.length > 0 ? `_${filterSlugParts.join("_")}` : "";
+    const safeFilename = `${meta.filePrefix}${filterSlug}_${
       tab === "presensi" ? payload.month : new Date().toISOString().split("T")[0]
     }.xlsx`;
 

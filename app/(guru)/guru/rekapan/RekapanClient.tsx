@@ -20,6 +20,7 @@ import type {
   RekapanStudentRow,
   RekapanTabId,
 } from "@/lib/rekapan-service";
+import { tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 
 interface RekapanClientProps {
   initialData: RekapanPayload;
@@ -93,7 +94,9 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
   const [data, setData] = useState<RekapanPayload>(initialData);
   const [activeTab, setActiveTab] = useState<RekapanTabId>("presensi");
   const [selectedMonth, setSelectedMonth] = useState<string>(initialData.month);
-  const [selectedClassId, setSelectedClassId] = useState<string>("all");
+  const [selectedTingkat, setSelectedTingkat] = useState<"all" | 10 | 11 | 12>("all");
+  const [selectedJurusan, setSelectedJurusan] = useState<string>("all");
+  const [selectedKelasId, setSelectedKelasId] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [isExporting, setIsExporting] = useState<boolean>(false);
@@ -118,6 +121,8 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
             sekolahNama: json.sekolahNama,
             month: json.month,
             availableClasses: json.availableClasses || [],
+            availableJurusan: json.availableJurusan || [],
+            availableKelas: json.availableKelas || [],
             attendanceDates: json.attendanceDates || [],
             quizColumns: json.quizColumns || [],
             ulanganColumns: json.ulanganColumns || [],
@@ -141,16 +146,37 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
     }
   };
 
-  // Filter siswa berdasarkan kelas yang dipilih & kata kunci pencarian
+  // Rombel paralel yang cocok dengan tingkat & jurusan terpilih (misal TKR A, B, C)
+  const matchingRombels = useMemo(() => {
+    const list = data.availableKelas || [];
+    return list.filter((k) => {
+      if (selectedTingkat !== "all" && k.tingkat !== selectedTingkat) return false;
+      if (
+        selectedJurusan !== "all" &&
+        k.jurusan_kode.toLowerCase() !== selectedJurusan.toLowerCase()
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [data.availableKelas, selectedTingkat, selectedJurusan]);
+
+  // Filter siswa berdasarkan Tingkat Kelas (X/XI/XII), Jurusan, Rombel & kata kunci pencarian
   const filteredStudents = useMemo<RekapanStudentRow[]>(() => {
     let list = data.students || [];
 
-    if (selectedClassId !== "all") {
+    if (selectedTingkat !== "all") {
+      list = list.filter((s) => s.tingkat === selectedTingkat);
+    }
+
+    if (selectedJurusan !== "all") {
       list = list.filter(
-        (s) =>
-          s.enrolledClassIds.includes(selectedClassId) ||
-          s.kelas.toLowerCase().includes(selectedClassId.toLowerCase())
+        (s) => s.jurusanKode.toLowerCase() === selectedJurusan.toLowerCase()
       );
+    }
+
+    if (selectedKelasId !== "all") {
+      list = list.filter((s) => s.kelasId === selectedKelasId);
     }
 
     const q = searchQuery.trim().toLowerCase();
@@ -159,12 +185,13 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
         (s) =>
           s.nama.toLowerCase().includes(q) ||
           s.nisn.toLowerCase().includes(q) ||
-          s.kelas.toLowerCase().includes(q)
+          s.rombelLabel.toLowerCase().includes(q) ||
+          s.jurusanKode.toLowerCase().includes(q)
       );
     }
 
     return list;
-  }, [data.students, selectedClassId, searchQuery]);
+  }, [data.students, selectedTingkat, selectedJurusan, selectedKelasId, searchQuery]);
 
   // Unduh file Excel (.xlsx) persis sesuai tab aktif dan filter saat ini
   const handleDownloadExcel = async () => {
@@ -178,7 +205,9 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
       const params = new URLSearchParams({
         tab: activeTab,
         month: selectedMonth,
-        classId: selectedClassId,
+        tingkat: String(selectedTingkat),
+        jurusan: selectedJurusan,
+        kelasId: selectedKelasId,
         q: searchQuery.trim(),
       });
 
@@ -412,14 +441,76 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
           ))}
         </div>
 
-        {/* Filter Bar */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
+        {/* Filter Bar: Tab 3 Tingkat Kelas (X/XI/XII) + Jurusan Dinamis + Rombel + Pencarian */}
+        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs space-y-3">
+          {/* Baris 1: Tab Tingkat Kelas (Semua / X / XI / XII) + Search & Export */}
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTingkat("all");
+                  setSelectedKelasId("all");
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  selectedTingkat === "all"
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                Semua Tingkat ({data.students.length})
+              </button>
+              {([10, 11, 12] as const).map((t) => {
+                const count = data.students.filter((s) => s.tingkat === t).length;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTingkat(t);
+                      setSelectedKelasId("all");
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      selectedTingkat === t
+                        ? "bg-slate-900 text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    Kelas {tingkatToRoman(t)} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div className="relative sm:w-64">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari nama siswa atau NISN..."
+                  className="w-full pl-9 pr-3 py-2 text-xs font-medium rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleDownloadExcel}
+                disabled={isExporting || filteredStudents.length === 0}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Unduh Excel</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Baris 2: Bulan (Presensi) + Dropdown Jurusan (6+ Jurusan Dinamis Admin) + Rombel Paralel */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
             {activeTab === "presensi" && (
               <div className="flex items-center gap-2">
-                <label className="text-xs font-bold text-slate-600">
-                  Bulan:
-                </label>
+                <label className="text-xs font-bold text-slate-600">Bulan:</label>
                 <input
                   type="month"
                   value={selectedMonth}
@@ -432,41 +523,41 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
             <div className="flex items-center gap-2">
               <label className="text-xs font-bold text-slate-600">Jurusan:</label>
               <select
-                value={selectedClassId}
-                onChange={(e) => setSelectedClassId(e.target.value)}
+                value={selectedJurusan}
+                onChange={(e) => {
+                  setSelectedJurusan(e.target.value);
+                  setSelectedKelasId("all");
+                }}
                 className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
               >
-                <option value="all">Semua Jurusan</option>
-                {data.availableClasses.map((cls) => (
-                  <option key={cls.id} value={cls.id}>
-                    {cls.name}
+                <option value="all">Semua Jurusan ({(data.availableJurusan || []).length})</option>
+                {(data.availableJurusan || []).map((j) => (
+                  <option key={j.id} value={j.kode}>
+                    {j.kode} — {j.nama_lengkap}
                   </option>
                 ))}
               </select>
             </div>
-          </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <div className="relative sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nama siswa atau NISN..."
-                className="w-full pl-9 pr-3 py-2 text-xs font-medium rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={handleDownloadExcel}
-              disabled={isExporting || filteredStudents.length === 0}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition cursor-pointer disabled:opacity-50"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Unduh Excel</span>
-            </button>
+            {selectedTingkat !== "all" &&
+              selectedJurusan !== "all" &&
+              matchingRombels.length > 1 && (
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-bold text-slate-600">Rombel:</label>
+                  <select
+                    value={selectedKelasId}
+                    onChange={(e) => setSelectedKelasId(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
+                  >
+                    <option value="all">Semua Rombel {selectedJurusan}</option>
+                    {matchingRombels.map((k) => (
+                      <option key={k.id} value={k.id}>
+                        {k.rombel_label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
           </div>
         </div>
 
@@ -505,7 +596,8 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                     <th className="px-4 py-3">No</th>
                     <th className="px-4 py-3 min-w-[190px]">Nama Siswa</th>
                     <th className="px-4 py-3">NISN</th>
-                    <th className="px-4 py-3 min-w-[130px]">Kelas</th>
+                    <th className="px-4 py-3 min-w-[95px]">Kelas</th>
+                    <th className="px-4 py-3 min-w-[110px]">Jurusan</th>
                     {data.attendanceDates.map((dt) => (
                       <th
                         key={dt}
@@ -534,7 +626,24 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                       <td className="px-4 py-3 font-mono text-slate-600">
                         {st.nisn}
                       </td>
-                      <td className="px-4 py-3 text-slate-600">{st.kelas}</td>
+                      <td className="px-4 py-3">
+                        {st.tingkat ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
+                            Kelas {tingkatToRoman(st.tingkat)}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">-</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        {st.rombelLabel ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-800 font-semibold text-[11px]">
+                            {st.rombelLabel}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">Belum diatur</span>
+                        )}
+                      </td>
                       {data.attendanceDates.map((dt) => {
                         const cell = st.presensi.dailyByDate[dt];
                         const code = cell?.code || "-";
@@ -599,7 +708,8 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                     <th className="px-4 py-3">No</th>
                     <th className="px-4 py-3 min-w-[190px]">Nama Siswa</th>
                     <th className="px-4 py-3">NISN</th>
-                    <th className="px-4 py-3 min-w-[130px]">Kelas</th>
+                    <th className="px-4 py-3 min-w-[95px]">Kelas</th>
+                    <th className="px-4 py-3 min-w-[110px]">Jurusan</th>
                     {data.quizColumns.map((col) => (
                       <th
                         key={col.id}
@@ -625,7 +735,24 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                       <td className="px-4 py-3 font-mono text-slate-600">
                         {st.nisn}
                       </td>
-                      <td className="px-4 py-3 text-slate-600">{st.kelas}</td>
+                      <td className="px-4 py-3">
+                        {st.tingkat ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
+                            Kelas {tingkatToRoman(st.tingkat)}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">-</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        {st.rombelLabel ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-800 font-semibold text-[11px]">
+                            {st.rombelLabel}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">Belum diatur</span>
+                        )}
+                      </td>
                       {data.quizColumns.map((col) => {
                         const score = st.kuis.scores[col.id];
                         return (
@@ -669,7 +796,8 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                     <th className="px-4 py-3">No</th>
                     <th className="px-4 py-3 min-w-[190px]">Nama Siswa</th>
                     <th className="px-4 py-3">NISN</th>
-                    <th className="px-4 py-3 min-w-[130px]">Kelas</th>
+                    <th className="px-4 py-3 min-w-[95px]">Kelas</th>
+                    <th className="px-4 py-3 min-w-[110px]">Jurusan</th>
                     {data.ulanganColumns.map((col) => (
                       <th
                         key={col.id}
@@ -697,7 +825,24 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                       <td className="px-4 py-3 font-mono text-slate-600">
                         {st.nisn}
                       </td>
-                      <td className="px-4 py-3 text-slate-600">{st.kelas}</td>
+                      <td className="px-4 py-3">
+                        {st.tingkat ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
+                            Kelas {tingkatToRoman(st.tingkat)}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">-</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        {st.rombelLabel ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-800 font-semibold text-[11px]">
+                            {st.rombelLabel}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">Belum diatur</span>
+                        )}
+                      </td>
                       {data.ulanganColumns.map((col) => {
                         const score = st.ulangan.scores[col.id];
                         return (
@@ -754,7 +899,8 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                     <th className="px-4 py-3">No</th>
                     <th className="px-4 py-3 min-w-[190px]">Nama Siswa</th>
                     <th className="px-4 py-3">NISN</th>
-                    <th className="px-4 py-3 min-w-[130px]">Kelas</th>
+                    <th className="px-4 py-3 min-w-[95px]">Kelas</th>
+                    <th className="px-4 py-3 min-w-[110px]">Jurusan</th>
                     {data.ujianColumns.map((col) => (
                       <th
                         key={col.id}
@@ -782,7 +928,24 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                       <td className="px-4 py-3 font-mono text-slate-600">
                         {st.nisn}
                       </td>
-                      <td className="px-4 py-3 text-slate-600">{st.kelas}</td>
+                      <td className="px-4 py-3">
+                        {st.tingkat ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
+                            Kelas {tingkatToRoman(st.tingkat)}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">-</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        {st.rombelLabel ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-800 font-semibold text-[11px]">
+                            {st.rombelLabel}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">Belum diatur</span>
+                        )}
+                      </td>
                       {data.ujianColumns.map((col) => {
                         const score = st.ujian.scores[col.id];
                         return (
