@@ -377,7 +377,7 @@ export default function GuruClassroomHomeView({
                   {/* Teacher Avatar & Details */}
                   <div className="mt-6 flex items-center justify-between text-xs relative z-10">
                     <span className="font-medium text-white/90 drop-shadow-xs">
-                      {cls.studentCount || 32} Siswa Terdaftar
+                      {cls.studentCount ?? 0} Siswa Terdaftar
                     </span>
 
                     {/* Class Token Badge */}

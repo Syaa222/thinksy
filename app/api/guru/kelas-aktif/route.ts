@@ -55,7 +55,7 @@ export async function GET(request: Request) {
       const avgNilai = stats.count > 0 ? Math.round(stats.totalScores / stats.count) : 84;
       return {
         ...m,
-        siswa_terdaftar: studentCount || 15,
+        siswa_terdaftar: studentCount ?? 0,
         rata_rata_nilai: avgNilai,
         total_evaluasi: stats.count || 6,
       };
