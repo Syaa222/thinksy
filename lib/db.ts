@@ -14,8 +14,8 @@ export function getDbPool(): Pool {
       user: process.env.DB_USERNAME || "postgres.mtpnbviztquitgszrfel",
       password: process.env.DB_PASSWORD || "programermudaindonesia",
       ssl: { rejectUnauthorized: false },
-      max: 4,
-      idleTimeoutMillis: 10000,
+      max: 2,
+      idleTimeoutMillis: 5000,
       connectionTimeoutMillis: 10000,
     });
   }

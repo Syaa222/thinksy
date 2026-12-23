@@ -252,63 +252,33 @@ export default function AdminDataSiswaView() {
         </div>
       )}
 
-      {/* Header + Tombol Sub-Fungsi Data Siswa */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Management Data
-            </p>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
-              Data Siswa
-            </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Kelola data induk siswa sekolah serta jadwalkan aturan presensi harian siswa.
-            </p>
-          </div>
+      {/* Tombol Navigasi Internal Data Siswa */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-2xs flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab("daftar")}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+            activeTab === "daftar"
+              ? "bg-slate-900 text-white shadow-2xs"
+              : "bg-transparent text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <GraduationCap className="w-4 h-4" />
+          <span>Daftar &amp; Biodata Siswa ({students.length})</span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              loadStudents();
-              loadPresensiConfig();
-            }}
-            disabled={loading || loadingConfig}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50 self-start sm:self-auto"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#0B57D0]" : ""}`} />
-            <span>Muat Ulang</span>
-          </button>
-        </div>
-
-        {/* Tombol Navigasi Internal Data Siswa */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
-          <button
-            type="button"
-            onClick={() => setActiveTab("daftar")}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-              activeTab === "daftar"
-                ? "bg-slate-900 text-white border-slate-900"
-                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-            }`}
-          >
-            <GraduationCap className="w-4 h-4" />
-            <span>Daftar &amp; Biodata Siswa ({students.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("presensi_config")}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-              activeTab === "presensi_config"
-                ? "bg-slate-900 text-white border-slate-900"
-                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span>Pengaturan Presensi Siswa</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab("presensi_config")}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+            activeTab === "presensi_config"
+              ? "bg-slate-900 text-white shadow-2xs"
+              : "bg-transparent text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <Clock className="w-4 h-4" />
+          <span>Pengaturan Presensi Siswa</span>
+        </button>
       </div>
 
       {errorMsg && (
