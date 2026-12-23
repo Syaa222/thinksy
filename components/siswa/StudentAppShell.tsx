@@ -189,15 +189,11 @@ export default function StudentAppShell({
     setIsMobileOpen(false);
   }, []);
 
-  const [classroomView, setClassroomView] = useState<ClassroomViewMode>(() => {
-    if (typeof window !== "undefined") {
-      return resolveStudentViewFromUrl(
-        window.location.pathname,
-        window.location.search
-      ).view;
-    }
-    return resolveStudentViewFromUrl(pathname, "").view;
-  });
+  // SSR-safe initial state (hindari membaca window.location.search saat render awal
+  // agar tidak terjadi hydration mismatch yang membuat 2 menu sidebar ikut tersorot biru)
+  const [classroomView, setClassroomView] = useState<ClassroomViewMode>(
+    () => resolveStudentViewFromUrl(pathname, "").view
+  );
   const [selectedSubjectClass, setSelectedSubjectClass] =
     useState<string>("Matematika");
   const [selectedClassId, setSelectedClassId] = useState<string>("mat-8");

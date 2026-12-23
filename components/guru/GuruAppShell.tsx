@@ -185,15 +185,11 @@ export default function GuruAppShell({
       )?.id || ""
   );
 
-  const [activeView, setActiveView] = useState<GuruClassroomViewMode>(() => {
-    if (typeof window !== "undefined") {
-      return resolveGuruViewFromUrl(
-        window.location.pathname,
-        window.location.search
-      ).view;
-    }
-    return resolveGuruViewFromUrl(pathname, "").view;
-  });
+  // SSR-safe initial state (hindari membaca window.location.search saat render awal
+  // agar tidak terjadi hydration mismatch yang membuat 2 menu sidebar ikut tersorot biru)
+  const [activeView, setActiveView] = useState<GuruClassroomViewMode>(
+    () => resolveGuruViewFromUrl(pathname, "").view
+  );
 
   const [pendingView, setPendingView] = useState<GuruClassroomViewMode | null>(
     null

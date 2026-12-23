@@ -430,31 +430,7 @@ export default function ClassroomProfileView({
   return (
     <div className="w-full space-y-6 animate-in fade-in duration-200 pb-12 font-sans">
       {/* ======================================================== */}
-      {/* 1. HEADER BANNER: PROFIL SAYA                           */}
-      {/* ======================================================== */}
-      <div className="rounded-3xl bg-gradient-to-r from-blue-50/90 via-indigo-50/60 to-purple-50/30 border border-slate-200/80 p-6 sm:p-8 flex items-center justify-between shadow-2xs relative overflow-hidden">
-        <div className="absolute -right-8 -top-8 w-44 h-44 bg-blue-400/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-sans">
-            Profil Saya
-          </h1>
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 font-medium">
-            <button
-              type="button"
-              onClick={onBackToHome}
-              className="hover:text-blue-600 hover:underline cursor-pointer"
-            >
-              Home
-            </button>
-            <span>•</span>
-            <span className="text-slate-800 font-bold">Profil Saya</span>
-          </div>
-        </div>
-      </div>
-
-      {/* ======================================================== */}
-      {/* 2. DUA KOLOM: BIODATA SISWA (KIRI) & GRAFIK GITHUB (KANAN)*/}
+      {/* DUA KOLOM: BIODATA SISWA (KIRI) & GRAFIK GITHUB (KANAN)  */}
       {/* ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* ======================================================== */}

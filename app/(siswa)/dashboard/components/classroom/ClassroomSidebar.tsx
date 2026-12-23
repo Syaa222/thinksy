@@ -125,11 +125,14 @@ export default function ClassroomSidebar({
           <div className="space-y-1 pl-2.5">
             {/* Dashboard Siswa (Home) */}
             <button
+              key={`home-${activeView === "home" ? "active" : "idle"}`}
+              type="button"
+              aria-current={activeView === "home" ? "page" : undefined}
               onClick={() => handleViewClick("home")}
-              className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-all cursor-pointer ${
+              className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none ${
                 activeView === "home"
                   ? "bg-[#4C75F2] text-white shadow-xs font-semibold"
-                  : "text-slate-600 hover:bg-slate-100 font-medium"
+                  : "bg-transparent text-slate-600 hover:bg-slate-100 font-medium"
               }`}
             >
               <GraduationCap
@@ -142,11 +145,14 @@ export default function ClassroomSidebar({
 
             {/* Agenda Akademik */}
             <button
+              key={`calendar-${activeView === "calendar" ? "active" : "idle"}`}
+              type="button"
+              aria-current={activeView === "calendar" ? "page" : undefined}
               onClick={() => handleViewClick("calendar")}
-              className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-all cursor-pointer ${
+              className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none ${
                 activeView === "calendar"
                   ? "bg-[#4C75F2] text-white shadow-xs font-semibold"
-                  : "text-slate-600 hover:bg-slate-100 font-medium"
+                  : "bg-transparent text-slate-600 hover:bg-slate-100 font-medium"
               }`}
             >
               <Calendar
@@ -181,11 +187,14 @@ export default function ClassroomSidebar({
             <div className="border-l-2 border-slate-100 dark:border-slate-800 ml-4 pl-2 space-y-1">
               {/* Assignments & Tasks (Tugas & Ujian) */}
               <button
+                key={`todo-${activeView === "todo" ? "active" : "idle"}`}
+                type="button"
+                aria-current={activeView === "todo" ? "page" : undefined}
                 onClick={() => handleViewClick("todo")}
-                className={`w-full py-2 px-3 flex items-center justify-between text-xs rounded-xl transition-all cursor-pointer ${
+                className={`w-full py-2 px-3 flex items-center justify-between text-xs rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none ${
                   activeView === "todo"
                     ? "bg-[#4C75F2] text-white shadow-xs font-semibold"
-                    : "text-slate-600 hover:bg-slate-100 font-medium"
+                    : "bg-transparent text-slate-600 hover:bg-slate-100 font-medium"
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -267,7 +276,9 @@ export default function ClassroomSidebar({
 
                   return (
                     <button
-                      key={cls.id || idx}
+                      key={`${cls.id || idx}-${isSelected ? "active" : "idle"}`}
+                      type="button"
+                      aria-current={isSelected ? "page" : undefined}
                       onClick={() => {
                         closeMobileOnly();
                         if (onSelectSubjectClass) {
@@ -276,12 +287,12 @@ export default function ClassroomSidebar({
                           onSelectView("matematika");
                         }
                       }}
-                      className={`w-full py-2 px-3 flex items-center justify-between text-xs rounded-xl transition-all cursor-pointer ${
+                      className={`w-full py-2 px-3 flex items-center justify-between text-xs rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none ${
                         isSelected
                           ? isIpa
                             ? "bg-emerald-600 text-white shadow-xs font-semibold"
                             : "bg-[#4C75F2] text-white shadow-xs font-semibold"
-                          : "text-slate-600 hover:bg-slate-100 font-medium"
+                          : "bg-transparent text-slate-600 hover:bg-slate-100 font-medium"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -318,13 +329,16 @@ export default function ClassroomSidebar({
           <div className="space-y-1 pl-2.5">
             {/* Profil Saya */}
             <button
+              key={`profil-${activeView === "profil" ? "active" : "idle"}`}
+              type="button"
+              aria-current={activeView === "profil" ? "page" : undefined}
               onClick={() => {
                 handleViewClick("profil");
               }}
-              className={`w-full py-2.5 px-3 flex items-center gap-3 text-xs font-medium rounded-xl transition-all cursor-pointer ${
+              className={`w-full py-2.5 px-3 flex items-center gap-3 text-xs font-medium rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none ${
                 activeView === "profil"
                   ? "bg-blue-600 text-white font-bold shadow-md shadow-blue-600/25"
-                  : "text-slate-600 hover:bg-slate-100"
+                  : "bg-transparent text-slate-600 hover:bg-slate-100"
               }`}
             >
               <UserCircle
