@@ -686,17 +686,43 @@ export async function deleteGuruMapelInDb(params: {
 }): Promise<GuruMapelRecord | null> {
   const { guruId, allowAdmin = false, classIdOrCode } = params;
   if (!classIdOrCode) return null;
-  const pool = getDbPool();
-  const idMatch = buildIdentifierClause(classIdOrCode, 2);
+  const clean = classIdOrCode.trim();
 
-  const { rows } = await pool.query(
-    `DELETE FROM public.kelas_aktif_mapel
-     WHERE (guru_id = $1::uuid OR $3::boolean = true) AND ${idMatch.clause}
-     RETURNING *, 0::int AS student_count`,
-    [guruId, ...idMatch.params, allowAdmin]
-  );
+  try {
+    const pool = getDbPool();
+    const idMatch = buildIdentifierClause(clean, 2);
 
-  return rows[0] ? mapDbRowToGuruMapel(rows[0]) : null;
+    const { rows } = await pool.query(
+      `DELETE FROM public.kelas_aktif_mapel
+       WHERE (guru_id = $1::uuid OR $3::boolean = true) AND ${idMatch.clause}
+       RETURNING *, 0::int AS student_count`,
+      [guruId, ...idMatch.params, allowAdmin]
+    );
+
+    return rows[0] ? mapDbRowToGuruMapel(rows[0]) : null;
+  } catch (pgErr) {
+    console.warn("[GURU MAPEL DB] PG fallback to REST for deleteGuruMapelInDb:", pgErr);
+    try {
+      const adminDb = createAdminClient();
+      const { data: allRows } = await adminDb
+        .from("kelas_aktif_mapel")
+        .select("*");
+      const target = (allRows || []).find((r: any) => {
+        const ownerOk = allowAdmin || String(r.guru_id || "") === guruId;
+        if (!ownerOk) return false;
+        return (
+          String(r.id) === clean ||
+          String(r.client_key || "").toLowerCase() === clean.toLowerCase() ||
+          String(r.kode_mapel || "").toLowerCase() === clean.toLowerCase()
+        );
+      });
+      if (!target) return null;
+      await adminDb.from("kelas_aktif_mapel").delete().eq("id", target.id);
+      return mapDbRowToGuruMapel({ ...target, student_count: 0 });
+    } catch {
+      return null;
+    }
+  }
 }
 
 export async function enrollStudentInMapelDb(siswaId: string, mapelDbId: string): Promise<void> {

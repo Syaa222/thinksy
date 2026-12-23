@@ -20,6 +20,8 @@ import {
   updateGuruMapelInDb,
 } from "@/lib/guru-mapel-db";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: Request) {
   try {
     const auth = await requireApiAuth();
