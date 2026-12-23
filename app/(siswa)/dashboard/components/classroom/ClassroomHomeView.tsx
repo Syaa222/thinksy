@@ -387,7 +387,7 @@ export default function ClassroomHomeView({
                     {mathTheme.teacherName || "Ibu Siti Rahmawati, M.Pd."}
                   </p>
                   <p className="text-[11px] text-white/80 truncate">
-                    {mathTheme.section || "Kelas 8 • Fase D"}
+                    {mathTheme.section || "Kurikulum Merdeka"}
                   </p>
                 </div>
               </div>

@@ -203,7 +203,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Judul ujian wajib diisi" }, { status: 400 });
       }
 
-      const generatedToken = (token || `${mapel.substring(0, 3).toUpperCase()}-K8${Math.floor(10 + Math.random() * 90)}`).trim().toUpperCase();
+      const generatedToken = (token || `${mapel.substring(0, 3).toUpperCase()}-UJ${Math.floor(10 + Math.random() * 90)}`).trim().toUpperCase();
 
       if (examId) {
         // Update existing exam

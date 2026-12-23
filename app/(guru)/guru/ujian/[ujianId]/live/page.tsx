@@ -47,20 +47,6 @@ export default async function GuruLiveMonitorPage({
 
   ujianData = dbUjian;
 
-  // Fallback jika ID ujian adalah mockup starter PTS
-  if (!ujianData && ujianId === "pts-matematika-k8") {
-    ujianData = {
-      id: "pts-matematika-k8",
-      judul: "Penilaian Tengah Semester (PTS) Matematika Terpadu",
-      deskripsi: "Asesmen sumatif resmi tengah semester mata pelajaran Matematika Kelas 8.",
-      mapel: "Matematika",
-      tipe: "ujian",
-      durasi_menit: 90,
-      passing_grade: 75,
-      status: "dipublikasi",
-    };
-  }
-
   if (!ujianData) {
     notFound();
   }

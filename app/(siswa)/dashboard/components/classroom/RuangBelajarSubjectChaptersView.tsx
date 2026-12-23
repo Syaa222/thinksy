@@ -550,7 +550,7 @@ export default function RuangBelajarSubjectChaptersView({
               {classTheme.subjectCode ? classTheme.subjectCode.toUpperCase() : meta.code} • {classTheme.section || "Kurikulum Merdeka"}
             </span>
             <span className="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-white/90 border border-white/10">
-              Kelas {userProfile?.tingkat_kelas || 8} ({userProfile?.nama_kelas || classTheme.room || "Kelas 8"})
+              {userProfile?.nama_kelas || classTheme.room || "Kurikulum Merdeka"}
             </span>
           </div>
 

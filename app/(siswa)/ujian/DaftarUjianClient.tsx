@@ -648,7 +648,7 @@ export default function DaftarUjianClient({
                     Ulangan Harian & Formatif
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Ulangan Semester 1 (Bab 1–4) & Semester 2 (Bab 5–8) Matematika Kelas 8 Fase D.
+                    Daftar ulangan harian dan asesmen formatif dari guru mata pelajaran Anda.
                   </p>
                 </div>
               </div>

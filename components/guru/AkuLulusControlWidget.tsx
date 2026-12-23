@@ -420,7 +420,7 @@ export default function AkuLulusControlWidget() {
             onChange={(e) => setSelectedMapelFilter(e.target.value)}
             className="text-xs bg-slate-50 border border-slate-200 rounded-full px-3.5 py-1.5 font-medium text-slate-700 focus:outline-none focus:bg-white focus:border-[#1967D2] cursor-pointer"
           >
-            <option value="semua">Semua (Matematika Kelas 8)</option>
+            <option value="semua">Semua Mata Pelajaran</option>
             <option value="Matematika">Matematika</option>
           </select>
 

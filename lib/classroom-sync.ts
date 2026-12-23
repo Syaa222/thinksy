@@ -19,19 +19,19 @@ export interface ActiveClassTheme {
 }
 
 export const DEFAULT_CLASS_THEME: ActiveClassTheme = {
-  id: "mat-8",
-  name: "Matematika (Kelas 8)",
-  mapel: "Matematika",
-  section: "Fase D • Kurikulum Merdeka",
-  room: "Ruang RPL",
-  subjectCode: "mtk8xpk",
+  id: "",
+  name: "Mata Pelajaran",
+  mapel: "",
+  section: "Kurikulum Merdeka",
+  room: "Ruang Kelas",
+  subjectCode: "",
   themeColor: "#1967D2",
   bgGradient: "from-blue-700 via-indigo-700 to-slate-900",
   bannerType: "illustration",
-  bannerIllustration: "math",
+  bannerIllustration: "tech",
   bannerPhotoUrl: "",
-  teacherName: "Ibu Siti Rahmawati, M.Pd.",
-  description: "Aljabar, Teorema Pythagoras, Persamaan Linear, Statistika, Peluang & Penalaran Matematika.",
+  teacherName: "Guru Pengampu",
+  description: "Mata pelajaran aktif berbasis AI Sokratik.",
 };
 
 /**

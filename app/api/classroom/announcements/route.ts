@@ -40,7 +40,7 @@ export async function POST(req: Request) {
       authorName = "Ibu Siti Rahmawati, M.Pd.",
       authorAvatarText = "S",
       authorAvatarColor = "bg-[#1a73e8]",
-      subjectTag = "mat-8",
+      subjectTag = "umum",
       className = "Matematika (RPL)",
       attachments = [],
       comment,

@@ -559,7 +559,7 @@ export default function ClassroomProfileView({
                   Tahun Ajaran
                 </span>
                 <p className="font-bold text-slate-800">
-                  2026/2027 (Fase D)
+                  2026/2027 (Kurikulum Merdeka)
                 </p>
               </div>
 
@@ -642,7 +642,7 @@ export default function ClassroomProfileView({
                   </h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Matematika Kelas 8 (Fase D) • Semester Ganjil 2026/2027
+                  Kurikulum Merdeka • Semester Ganjil 2026/2027
                 </p>
               </div>
 
@@ -887,7 +887,7 @@ export default function ClassroomProfileView({
           {/* Footer Card Selaras dengan Bawah Card Kiri */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span className="font-semibold text-slate-700">
-              SMK Muhammadiyah 1 • Kelas 8
+              SMK Muhammadiyah 1 • {displayClass}
             </span>
             <span className="text-[11px] text-slate-400">
               Sinkronisasi modul ajar terpadu & real-time

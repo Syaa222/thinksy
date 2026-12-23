@@ -100,7 +100,7 @@ function PenilaianSiswaInner() {
     return [
       {
         id: `exam-1-${student.id}`,
-        judulUjian: mapelParam ? `Ujian ${mapelParam} — Kelas 8` : "Ujian Tengah Semester 1 — Matematika 8",
+        judulUjian: mapelParam ? `Ujian ${mapelParam}` : "Ujian Tengah Semester 1",
         tanggal: "28 Agt 2026",
         skorAkhir: student.skorRataRata,
         status: student.skorRataRata >= 70 ? "Tuntas" : "Remedial",

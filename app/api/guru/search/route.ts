@@ -49,7 +49,7 @@ export async function GET(request: Request) {
 
     // Format Siswa results
     const siswa = (siswaData || []).map((s: any) => {
-      const kelasName = s.anggota_kelas?.[0]?.kelas?.nama_kelas || "Kelas 8";
+      const kelasName = s.anggota_kelas?.[0]?.kelas?.nama_kelas || "Kelas X";
       return {
         id: s.id,
         nama_lengkap: s.nama_lengkap,

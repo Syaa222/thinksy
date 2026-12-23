@@ -30,14 +30,14 @@ export function buildEssayEvaluationPrompt(context: EssayEvaluationContext): str
       ? rubrikJson
       : JSON.stringify(rubrikJson, null, 2);
 
-  return `Kamu penilai jawaban esai matematika SMP kelas 8. Nilai HANYA berdasarkan rubrik di bawah.
+  return `Kamu penilai jawaban esai pembelajaran sekolah. Nilai HANYA berdasarkan rubrik di bawah.
 Jangan menambah kriteria sendiri. Jangan menilai gaya bahasa kecuali rubrik memintanya.
 
 PERTANYAAN:
 ${pertanyaan}
 
 KUNCI KONSEP ACUAN:
-${kunciJawaban || pembahasan || "Konsep logika matematis kelas 8 terkait."}
+${kunciJawaban || pembahasan || "Konsep materi terkait."}
 
 RUBRIK:
 ${rubrikStr}

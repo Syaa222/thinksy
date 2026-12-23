@@ -423,7 +423,7 @@ export async function registerAction(prevState: any, formData: FormData) {
         tempat_lahir: tempatLahir || null,
         tanggal_lahir: tanggalLahir || null,
         no_wa: noWa || null,
-        jurusan: "Fase D (Kurikulum Merdeka)",
+        jurusan: "Kurikulum Merdeka",
         tahun_ajaran: "2026/2027",
       });
     }

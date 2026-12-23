@@ -168,10 +168,10 @@ export default async function MateriDetailPage({
       judulBab={babData.judul}
       deskripsiBab={
         babData.deskripsi ||
-        "Capaian Pembelajaran Kurikulum Merdeka Fase D (Matematika Kelas 8)."
+        "Capaian Pembelajaran Kurikulum Merdeka."
       }
       urutanBab={babData.urutan || 1}
-      mapel={babData.mapel || "Matematika"}
+      mapel={babData.mapel || "Mata Pelajaran"}
       kelas={babData.kelas || 8}
       namaKelas={namaKelas}
       studentName={studentName}

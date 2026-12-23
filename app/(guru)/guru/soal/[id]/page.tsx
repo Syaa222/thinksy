@@ -107,7 +107,7 @@ export default function EditorSoalReviewGatePage({
       setKunciJawaban(soalData.kunci_jawaban || "");
       setPembahasan(soalData.pembahasan || "");
       setDireviewAt(soalData.direview_at || null);
-      setBabJudul((soalData as any)?.bab?.judul || "Matematika Kelas 8");
+      setBabJudul((soalData as any)?.bab?.judul || "Materi Pembelajaran");
 
       if (Array.isArray(soalData.rubrik) && soalData.rubrik.length > 0) {
         setRubrikList(soalData.rubrik);

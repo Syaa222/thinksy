@@ -110,8 +110,8 @@ interface EditBabNormalScreenProps {
 
 export default function EditBabNormalScreen({
   bab,
-  subjectName = "Matematika",
-  classNameTitle = "Matematika (Kelas 8)",
+  subjectName = "Mata Pelajaran",
+  classNameTitle = "Kelas Pembelajaran",
   onBack,
   onSaveSuccess,
 }: EditBabNormalScreenProps) {
@@ -254,7 +254,7 @@ export default function EditBabNormalScreen({
           topik: aiChapterTopic.trim() || bab.judul,
           babJudul: bab.judul,
           mapel: subjectName,
-          kelas: 8,
+          kelas: 10,
           durasiMenit: 25,
           instruksiKhusus: aiChapterInstruction.trim(),
           mode: "full_chapter_modules",
@@ -821,7 +821,7 @@ export default function EditBabNormalScreen({
 
               <div>
                 <label className="text-xs font-bold text-slate-700 mb-1.5 block">
-                  Deskripsi / Capaian Pembelajaran (CP) Fase D
+                  Deskripsi / Capaian Pembelajaran (CP)
                 </label>
                 <textarea
                   rows={4}
@@ -1119,7 +1119,7 @@ export default function EditBabNormalScreen({
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-400 mt-0.5">
-                          {subjectName} (Kelas 8) • Bab {nomor}
+                          {subjectName} • Bab {nomor}
                         </p>
                       </div>
                     </div>
@@ -1151,7 +1151,7 @@ export default function EditBabNormalScreen({
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          {subjectName} (Kelas 8) • Bab {nomor}
+                          {subjectName} • Bab {nomor}
                         </p>
                       </div>
                     </div>

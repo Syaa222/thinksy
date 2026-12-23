@@ -284,7 +284,7 @@ export default function AIQuestionGeneratorPage() {
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
                     <span>Mata Pelajaran</span>
-                    <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Khusus Fase D</span>
+                    <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Kurikulum Merdeka</span>
                   </label>
                   <select
                     value={mapel}

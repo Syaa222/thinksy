@@ -121,7 +121,7 @@ export async function GET(
         name: studentProfil?.nama_lengkap || studentProfil?.email?.split("@")[0] || "Ahmad Raihan",
         email: studentProfil?.email || "siswa@sekolah.sch.id",
         nis: studentProfil?.nisn || `192837${studentId.substring(0, 2)}`,
-        class: "Kelas 8",
+        class: "Kelas X",
         attendance: "98%",
         status: "Aktif",
         overallScore: Math.min(100, (studentProfil?.poin || 0) > 0 ? 75 + ((studentProfil?.poin || 0) % 25) : 82),
@@ -162,7 +162,7 @@ export async function POST(
         throw new Error("API Key Anthropic belum dikonfigurasi.");
       }
 
-      const prompt = `Anda adalah Pakar Asesmen Diagnostik Pembelajaran Matematika SMP (Kurikulum Merdeka).
+      const prompt = `Anda adalah Pakar Asesmen Diagnostik Pembelajaran Sekolah (Kurikulum Merdeka).
 Silakan analisis data siswa berikut dan berikan Rekomendasi Remedial & Intervensi Guru yang tajam, empatik, dan aplikatif.
 
 Detail Siswa:

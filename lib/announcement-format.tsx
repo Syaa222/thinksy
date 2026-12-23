@@ -39,7 +39,7 @@ export const DEFAULT_ANNOUNCEMENTS: StreamAnnouncement[] = [
     authorAvatarColor: "bg-[#1a73e8]",
     timeAgo: "Kemarin, 09:15",
     text: "Selamat pagi anak-anak! Materi **Bab 1 Bilangan Berpangkat** dan **Bab 2 Teorema Pythagoras** sudah dibuka. Jangan lupa cek latihan mandiri dan diskusikan soal sulit dengan AI Tutor Sokratik.",
-    subjectTag: "mat-8",
+    subjectTag: "umum",
     className: "Matematika (RPL)",
     isPinned: true,
     comments: [
@@ -66,7 +66,7 @@ export const DEFAULT_ANNOUNCEMENTS: StreamAnnouncement[] = [
     authorAvatarColor: "bg-[#1a73e8]",
     timeAgo: "2:22 PM",
     text: "halo guys kerjakan tugasnya",
-    subjectTag: "mat-8",
+    subjectTag: "umum",
     className: "Matematika (RPL)",
     isPinned: false,
     comments: [

@@ -41,7 +41,7 @@ export default function TeacherHelpModal({
       items: [
         {
           q: "Bagaimana cara membuat kelas baru?",
-          a: "Klik ikon Tambah (+) di navbar atas > pilih 'Buat Kelas Baru & Token'. Isi nama kelas, mata pelajaran (Matematika Kelas 8), ruang, dan pilih tema warna banner kelas.",
+          a: "Klik ikon Tambah (+) di navbar atas > pilih 'Buat Kelas Baru & Token'. Isi nama kelas, mata pelajaran, ruang, dan pilih tema warna banner kelas.",
         },
         {
           q: "Bagaimana cara siswa bergabung ke kelas?",

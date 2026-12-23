@@ -72,7 +72,7 @@ export default function StudentDashboardClient({
   const router = useRouter();
   const [classroomView, setClassroomView] = useState<ClassroomViewMode>("home");
   const [selectedSubjectClass, setSelectedSubjectClass] = useState<string>("Matematika");
-  const [selectedClassId, setSelectedClassId] = useState<string>("mat-8");
+  const [selectedClassId, setSelectedClassId] = useState<string>("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Dynamic Student Profile (synced with settings & localStorage after mount)
@@ -889,14 +889,14 @@ export default function StudentDashboardClient({
       {
         id: "cm1",
         nama_penulis: "Budi Santoso",
-        kelas_penulis: "Kelas 8",
+        kelas_penulis: "Kelas X",
         konten: "Saya tertarik ikut seleksi robotik!",
         dibuat_pada: "5 menit lalu",
       },
       {
         id: "cm2",
         nama_penulis: "Siti Aminah",
-        kelas_penulis: "Kelas 8",
+        kelas_penulis: "Kelas X",
         konten: "Bisa hubungi siapa untuk info lebih lanjut?",
         dibuat_pada: "2 menit lalu",
       },
@@ -905,7 +905,7 @@ export default function StudentDashboardClient({
       {
         id: "cm3",
         nama_penulis: "Andi Wijaya",
-        kelas_penulis: "Kelas 8",
+        kelas_penulis: "Kelas X",
         konten: "Boleh banget, nanti sore di perpustakaan ya!",
         dibuat_pada: "15 menit lalu",
       },
@@ -1910,7 +1910,7 @@ export default function StudentDashboardClient({
     const newChatObj: GlobalChatItem = {
       id: tempId,
       nama_penulis: studentName,
-      kelas_penulis: profileState.nama_kelas || "Kelas 8",
+      kelas_penulis: profileState.nama_kelas || "Kelas X",
       konten,
       minat_kategori: "Diskusi",
       jumlah_suka: 0,
@@ -1997,7 +1997,7 @@ export default function StudentDashboardClient({
     const tempComment: ChatCommentItem = {
       id: Date.now().toString(),
       nama_penulis: studentName,
-      kelas_penulis: profileState.nama_kelas || "Kelas 8",
+      kelas_penulis: profileState.nama_kelas || "Kelas X",
       konten: replyText,
       dibuat_pada: "Baru saja",
     };
@@ -2527,7 +2527,7 @@ export default function StudentDashboardClient({
       <TabBelajar
         studentId={userProfile?.id || "student-1"}
         studentName={studentName}
-        namaKelas={userProfile.nama_kelas || "Kelas 8"}
+        namaKelas={userProfile.nama_kelas || "Kelas X"}
         learningProgressPercent={learningProgressPercent}
         sekolahData={sekolahData}
         calendarWeeks={calendarWeeks}
@@ -2674,7 +2674,7 @@ export default function StudentDashboardClient({
             <TabBelajar
               studentId={userProfile?.id || "student-1"}
               studentName={studentName}
-              namaKelas={userProfile.nama_kelas || "Kelas 8"}
+              namaKelas={userProfile.nama_kelas || "Kelas X"}
               learningProgressPercent={learningProgressPercent}
               sekolahData={sekolahData}
               calendarWeeks={calendarWeeks}

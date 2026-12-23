@@ -91,7 +91,7 @@ export default function CustomizeBannerModal({
   isOpen,
   onClose,
   classNameTitle = "Kelas",
-  sectionTitle = "Fase D Kurikulum Merdeka",
+  sectionTitle = "Kurikulum Merdeka",
   roomTitle = "Ruang Kelas",
   tokenCode = "thinksy",
   initialType = "illustration",

@@ -1445,7 +1445,7 @@ export default function GuruKelolaSiswaPage() {
                     LAPORAN HASIL BELAJAR PESERTA DIDIK (RAPOR PROGRES)
                   </h2>
                   <p className="text-xs font-medium text-slate-600">
-                    SMP MUHAMMADIYAH 1 • TAHUN PELAJARAN 2025/2026
+                    SMK MUHAMMADIYAH 1 • TAHUN PELAJARAN 2026/2027
                   </p>
                 </div>
 
@@ -1457,7 +1457,7 @@ export default function GuruKelolaSiswaPage() {
                     <div><strong>Kelas / Rombongan Belajar:</strong> {selectedStudent.namaKelas}</div>
                   </div>
                   <div className="text-left sm:text-right print:text-right space-y-1">
-                    <div><strong>Mata Pelajaran:</strong> Matematika (Fase D)</div>
+                    <div><strong>Kurikulum:</strong> Kurikulum Merdeka</div>
                     <div><strong>Guru Pengampu:</strong> Ibu Siti Rahmawati, M.Pd.</div>
                     <div><strong>Kriteria Ketuntasan (KKM):</strong> 75 Poin</div>
                   </div>

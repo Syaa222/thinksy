@@ -76,7 +76,7 @@ export const NOTIFICATION_TEMPLATES = [
   {
     id: "tpl-3",
     title: "📚 Pengumpulan Tugas & PR Hari Ini",
-    desc: "Bagi siswa kelas 8, batas akhir unggah tugas catatan/latihan adalah pukul 17:00 WIB sore ini. Pastikan seluruh berkas sudah terkirim.",
+    desc: "Bagi seluruh siswa, batas akhir unggah tugas catatan/latihan adalah pukul 17:00 WIB sore ini. Pastikan seluruh berkas sudah terkirim.",
     type: "warning",
     target: "all",
     link_url: "/belajar",

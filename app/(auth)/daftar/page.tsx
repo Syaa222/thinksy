@@ -514,7 +514,7 @@ function DaftarFormContent() {
           nama_kelas: namaKelas,
           nis: nisn.slice(-6) || "260481",
           nisn: nisn.trim(),
-          jurusan: "Fase D (Kurikulum Merdeka)",
+          jurusan: "Kurikulum Merdeka",
           tempat_tgl_lahir: `${tempatLahir.trim()}, ${tanggalLahir}`,
           jenis_kelamin: jenisKelamin,
           agama: "Islam",

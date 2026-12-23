@@ -33,8 +33,8 @@ export default function QuestionNormalEditorScreen({
   questionNumber,
   babNomor,
   babJudul,
-  subjectName = "Matematika",
-  classNameTitle = "Matematika (Kelas 8)",
+  subjectName = "Mata Pelajaran",
+  classNameTitle = "Kelas Pembelajaran",
   onSave,
   onBack,
 }: QuestionNormalEditorScreenProps) {

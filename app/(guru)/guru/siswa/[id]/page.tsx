@@ -35,7 +35,7 @@ export default function GuruDetailSiswaPage({
     id: studentId,
     name: "Ahmad Raihan",
     nis: "0091827361",
-    class: "Kelas 8",
+    class: "Kelas X",
     attendance: "98%",
     target: "Bab 4 Selesai",
     status: "Aktif",
@@ -76,7 +76,7 @@ export default function GuruDetailSiswaPage({
               id: data.student.id,
               name: data.student.name,
               nis: data.student.nis || prev.nis,
-              class: data.student.class || "Kelas 8",
+              class: data.student.class || "Kelas X",
               overallScore: data.student.overallScore,
               status: data.student.status || "Aktif",
             }));

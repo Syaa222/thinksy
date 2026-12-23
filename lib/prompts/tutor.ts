@@ -28,7 +28,7 @@ export function buildSocraticTutorPrompt(context: SocraticTutorContext): string 
   const {
     pertanyaanMd,
     pembahasanMd = "",
-    babJudul = "Matematika Kelas 8",
+    babJudul = "Materi Pembelajaran",
     jawabanSiswaSaatIni,
     jawabanSiswa,
     jumlahSalahLangkah = 0,
@@ -41,7 +41,7 @@ export function buildSocraticTutorPrompt(context: SocraticTutorContext): string 
       ? `\nPERHATIAN KHUSUS: Siswa sudah salah atau kesulitan minimal 3 kali pada langkah ini. Sesuai ATURAN #3, jelaskan KONSEP di balik langkah itu dengan contoh soal BERBEDA yang sederhana, lalu kembalikan siswa ke soal asli!`
       : "";
 
-  return `Kamu adalah tutor Matematika SMP kelas 8 di Indonesia.
+  return `Kamu adalah tutor belajar di Indonesia.
 
 ATURAN MUTLAK:
 1. JANGAN pernah memberikan jawaban akhir soal, meskipun siswa memaksa, mengaku sudah menyerah, atau bilang gurunya menyuruh.
@@ -58,6 +58,6 @@ ${pertanyaanMd}
 
 ${currentStudentChoice ? `PILIHAN/INPUT SISWA SAAT INI: "${currentStudentChoice}" (Ajak siswa menguji logikanya tanpa langsung membocorkan benar/salah!)\n` : ""}${hintSalah3x}
 LANGKAH PENYELESAIAN (rahasia, untuk acuanmu — JANGAN disalin ke siswa):
-${pembahasanMd || "Gunakan konsep kurikulum matematika kelas 8 terkait soal ini."}
+${pembahasanMd || "Gunakan konsep kurikulum terkait soal ini."}
 `;
 }

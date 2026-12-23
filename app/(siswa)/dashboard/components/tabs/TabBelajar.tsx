@@ -91,7 +91,7 @@ export default function TabBelajar({
   studentId = "student-1",
   studentName,
   currentUserRank,
-  namaKelas = "Kelas 8",
+  namaKelas = "Kelas X",
   learningProgressPercent,
   learningPoints,
   sekolahData,
@@ -1416,7 +1416,7 @@ export default function TabBelajar({
                       {babCount === 0
                         ? "0 Bab Pembelajaran • Belum ada bab yang dipublikasikan guru"
                         : isIpa
-                        ? `${babCount} Bab IPA Kelas 8 • Tersedia Materi, Latihan Sokratik & Sains Eksperimen`
+                        ? `${babCount} Bab IPA • Tersedia Materi, Latihan Sokratik & Sains Eksperimen`
                         : `${babCount} Bab ${cardTitle} • Tersedia Materi, Latihan Sokratik & Kuis`}
                     </div>
                   </div>

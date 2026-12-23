@@ -50,24 +50,8 @@ interface OfficialExamSubject {
   accentBorder: string;
 }
 
-// Asesmen Sumatif Resmi (Hanya Matematika Kelas 8 Fase D)
-const OFFICIAL_EXAM_SUBJECTS: OfficialExamSubject[] = [
-  {
-    id: "e5eebc99-9c0b-4ef8-bb6d-6bb9bd380a55",
-    key: "matematika",
-    name: "Ujian Resmi Matematika #1",
-    code: "MTK-PTS8",
-    curriculum: "Kurikulum Merdeka • Fase D",
-    desc: "Asesmen sumatif resmi terstandar CBT Matematika Kelas 8 (Part 1 - Semester 1) materi Aljabar, Teorema Pythagoras, dan Relasi Fungsi.",
-    durasi: 90,
-    kkm: 75,
-    totalSoal: 35,
-    icon: BookOpen,
-    defaultToken: "MTK-PTS26",
-    badgeColor: "bg-purple-50 text-purple-700 border-purple-200",
-    accentBorder: "hover:border-purple-300",
-  },
-];
+// Asesmen Sumatif Resmi (Diambil dinamis dari jadwal ujian sekolah)
+const OFFICIAL_EXAM_SUBJECTS: OfficialExamSubject[] = [];
 
 export default function RuangUjianSubjectsView({
   examsData = [],
@@ -204,7 +188,7 @@ export default function RuangUjianSubjectsView({
               Tahun Ajaran 2026/2027
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-medium">
-              Kelas {userProfile?.tingkat_kelas || 8} ({userProfile?.nama_kelas || "Kelas 8"})
+              {userProfile?.nama_kelas || "Kelas Aktif"}
             </span>
           </div>
 
@@ -244,18 +228,18 @@ export default function RuangUjianSubjectsView({
       <div className="flex items-center justify-between pb-1">
         <div>
           <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-            Daftar Mata Pelajaran Ujian Resmi (Matematika)
+            Daftar Mata Pelajaran Ujian Resmi
           </h2>
           <p className="text-xs text-slate-500 font-normal">
             Klik tombol mata pelajaran untuk memasukkan token dan membuka lembar soal ujian.
           </p>
         </div>
         <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
-          Matematika Kelas 8 Aktif
+          Ujian Resmi Aktif
         </span>
       </div>
 
-      {/* 4. SUBJECT CARDS BERTAHAP PER MAPEL (Contoh: Matematika Kelas 8) */}
+      {/* 4. SUBJECT CARDS BERTAHAP PER MAPEL */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {OFFICIAL_EXAM_SUBJECTS.map((subj) => {
           const Icon = subj.icon;
@@ -387,7 +371,7 @@ export default function RuangUjianSubjectsView({
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Kelas:</span>
-                <strong className="text-slate-900">{userProfile?.nama_kelas || "Kelas 8"}</strong>
+                <strong className="text-slate-900">{userProfile?.nama_kelas || "Kelas Aktif"}</strong>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Waktu:</span>

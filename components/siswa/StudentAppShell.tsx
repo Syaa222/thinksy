@@ -196,7 +196,7 @@ export default function StudentAppShell({
   );
   const [selectedSubjectClass, setSelectedSubjectClass] =
     useState<string>("Matematika");
-  const [selectedClassId, setSelectedClassId] = useState<string>("mat-8");
+  const [selectedClassId, setSelectedClassId] = useState<string>("");
 
   const [pendingView, setPendingView] = useState<ClassroomViewMode | null>(
     null
@@ -989,7 +989,7 @@ export default function StudentAppShell({
         authorAvatarColor: "bg-blue-600",
         timeAgo: "Baru saja",
         text: `📌 [Catatan Belajar Siswa - ${subject}]\n${title}\n\n${content}`,
-        subjectTag: "mat-8",
+        subjectTag: "umum",
         comments: [],
       };
 

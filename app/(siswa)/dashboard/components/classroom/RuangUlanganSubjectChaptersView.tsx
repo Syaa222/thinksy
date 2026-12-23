@@ -122,7 +122,7 @@ export default function RuangUlanganSubjectChaptersView({
               {activeSubjectMeta.code} • Kurikulum Merdeka
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-medium">
-              Kelas {userProfile?.tingkat_kelas || 8} ({userProfile?.nama_kelas || "Kelas 8"})
+              {userProfile?.nama_kelas || "Kelas Aktif"}
             </span>
           </div>
 

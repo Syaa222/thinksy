@@ -90,6 +90,15 @@ function formatShortDate(isoDate: string): string {
   }
 }
 
+const DEFAULT_JURUSAN_OPTIONS = [
+  { id: "tkr", kode: "TKR", nama_lengkap: "Teknik Kendaraan Ringan" },
+  { id: "tsm", kode: "TSM", nama_lengkap: "Teknik Sepeda Motor" },
+  { id: "dpib", kode: "DPIB", nama_lengkap: "Desain Pemodelan & Informasi Bangunan" },
+  { id: "rpl", kode: "RPL", nama_lengkap: "Rekayasa Perangkat Lunak" },
+  { id: "animasi", kode: "ANIMASI", nama_lengkap: "Animasi" },
+  { id: "pbs", kode: "PBS", nama_lengkap: "Perbankan Syariah" },
+];
+
 export default function RekapanClient({ initialData }: RekapanClientProps) {
   const [data, setData] = useState<RekapanPayload>(initialData);
   const [activeTab, setActiveTab] = useState<RekapanTabId>("presensi");
@@ -331,6 +340,14 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
     ];
   }, [activeTab, filteredStudents, data]);
 
+  const jurusanOptions = useMemo(
+    () =>
+      data.availableJurusan && data.availableJurusan.length > 0
+        ? data.availableJurusan
+        : DEFAULT_JURUSAN_OPTIONS,
+    [data.availableJurusan]
+  );
+
   const activeTabInfo =
     TAB_CONFIG.find((t) => t.id === activeTab) || TAB_CONFIG[0];
 
@@ -343,7 +360,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
 
   return (
     <GuruLayout activeView="rekapan">
-      <div className="space-y-6 pb-12">
+      <div className="space-y-4 pb-12">
         {/* Toast notification */}
         {toastMsg && (
           <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-xs font-semibold flex items-center gap-2">
@@ -351,55 +368,6 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
             <span>{toastMsg}</span>
           </div>
         )}
-
-        {/* Header */}
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-[#0B57D0] border border-blue-200">
-                <FileSpreadsheet className="w-3.5 h-3.5" />
-                <span>Rekapan Terpusat</span>
-              </span>
-              <span className="text-xs font-medium text-slate-500">
-                {data.sekolahNama}
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Rekapan Siswa
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-2xl">
-              Pantau rekapan presensi harian, nilai kuis, nilai ulangan, dan nilai ujian tiap siswa lalu unduh langsung sebagai file Excel (.xlsx) yang rapi.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => fetchRekapan()}
-              disabled={isRefreshing}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`w-4 h-4 ${isRefreshing ? "animate-spin text-blue-600" : ""}`}
-              />
-              <span>Muat Ulang</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDownloadExcel}
-              disabled={isExporting || filteredStudents.length === 0}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs transition cursor-pointer"
-            >
-              {isExporting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Download className="w-4 h-4" />
-              )}
-              <span>{activeTabInfo.excelLabel} (.xlsx)</span>
-            </button>
-          </div>
-        </div>
 
         {/* 4 Tabs Navigation */}
         <div className="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs grid grid-cols-2 lg:grid-cols-4 gap-1.5">
@@ -424,90 +392,9 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
           })}
         </div>
 
-        {/* Summary KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {tabSummary.map((card) => (
-            <div
-              key={card.label}
-              className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-1"
-            >
-              <div className="text-[11px] font-bold text-slate-500">
-                {card.label}
-              </div>
-              <div className="text-lg sm:text-2xl font-black text-slate-900">
-                {card.value}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Filter Bar: Tab 3 Tingkat Kelas (X/XI/XII) + Jurusan Dinamis + Rombel + Pencarian */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs space-y-3">
-          {/* Baris 1: Tab Tingkat Kelas (Semua / X / XI / XII) + Search & Export */}
-          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedTingkat("all");
-                  setSelectedKelasId("all");
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  selectedTingkat === "all"
-                    ? "bg-slate-900 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                Semua Tingkat ({data.students.length})
-              </button>
-              {([10, 11, 12] as const).map((t) => {
-                const count = data.students.filter((s) => s.tingkat === t).length;
-                return (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => {
-                      setSelectedTingkat(t);
-                      setSelectedKelasId("all");
-                    }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                      selectedTingkat === t
-                        ? "bg-slate-900 text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
-                  >
-                    Kelas {tingkatToRoman(t)} ({count})
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <div className="relative sm:w-64">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari nama siswa atau NISN..."
-                  className="w-full pl-9 pr-3 py-2 text-xs font-medium rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleDownloadExcel}
-                disabled={isExporting || filteredStudents.length === 0}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition cursor-pointer disabled:opacity-50"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Unduh Excel</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Baris 2: Bulan (Presensi) + Dropdown Jurusan (6+ Jurusan Dinamis Admin) + Rombel Paralel */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
+        {/* Filter Bar: Bulan + Tingkat Kelas (X/XI/XII) + 6+ Jurusan + Rombel + Pencarian & Export */}
+        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {activeTab === "presensi" && (
               <div className="flex items-center gap-2">
                 <label className="text-xs font-bold text-slate-600">Bulan:</label>
@@ -521,6 +408,26 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
             )}
 
             <div className="flex items-center gap-2">
+              <label className="text-xs font-bold text-slate-600">Tingkat:</label>
+              <select
+                value={String(selectedTingkat)}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setSelectedTingkat(
+                    v === "10" ? 10 : v === "11" ? 11 : v === "12" ? 12 : "all"
+                  );
+                  setSelectedKelasId("all");
+                }}
+                className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
+              >
+                <option value="all">Semua Tingkat</option>
+                <option value="10">Kelas X</option>
+                <option value="11">Kelas XI</option>
+                <option value="12">Kelas XII</option>
+              </select>
+            </div>
+
+            <div className="flex items-center gap-2">
               <label className="text-xs font-bold text-slate-600">Jurusan:</label>
               <select
                 value={selectedJurusan}
@@ -530,8 +437,8 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                 }}
                 className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
               >
-                <option value="all">Semua Jurusan ({(data.availableJurusan || []).length})</option>
-                {(data.availableJurusan || []).map((j) => (
+                <option value="all">Semua Jurusan</option>
+                {jurusanOptions.map((j) => (
                   <option key={j.id} value={j.kode}>
                     {j.kode} — {j.nama_lengkap}
                   </option>
@@ -558,6 +465,47 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                   </select>
                 </div>
               )}
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div className="relative sm:w-56">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari nama siswa atau NISN..."
+                className="w-full pl-9 pr-3 py-2 text-xs font-medium rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => fetchRekapan()}
+                disabled={isRefreshing}
+                title="Muat Ulang Data"
+                className="inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`w-4 h-4 ${isRefreshing ? "animate-spin text-blue-600" : ""}`}
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadExcel}
+                disabled={isExporting || filteredStudents.length === 0}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+              >
+                {isExporting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                <span>Unduh Excel</span>
+              </button>
+            </div>
           </div>
         </div>
 

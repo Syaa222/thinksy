@@ -706,7 +706,7 @@ export default function GuruClassroomTopBar({
                   </div>
                   <div className="flex items-center gap-2.5 text-xs text-slate-700">
                     <BookOpen className="w-4 h-4 text-slate-500 shrink-0" />
-                    <span>Kelas Binaan: Matematika (Kelas 8)</span>
+                    <span>Pengajar Aktif • Kurikulum Merdeka</span>
                   </div>
                 </div>
               </div>

@@ -80,10 +80,10 @@ export const THEME_COLOR_OPTIONS: {
 
 export const DEFAULT_PROFILE: StudentCardProfile = {
   nama_lengkap: "Siswa Thinksy",
-  nama_kelas: "Kelas 8",
+  nama_kelas: "Kelas X",
   nis: "260481",
   nisn: "0089247182",
-  jurusan: "Fase D (Kurikulum Merdeka)",
+  jurusan: "Kurikulum Merdeka",
   tempat_tgl_lahir: "Gunungkidul, 12 Agustus 2010",
   jenis_kelamin: "Laki-laki",
   agama: "Islam",

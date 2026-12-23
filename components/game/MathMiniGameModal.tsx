@@ -313,7 +313,7 @@ export default function MathMiniGameModal({ isOpen, onClose }: MathMiniGameModal
                 Math Blitz: Tantangan Hitung Cepat
               </h3>
               <p className="text-[10px] text-slate-500 font-bold">
-                Asah Otak Matematika • Kelas 8 SMP
+                Asah Otak Matematika • Thinksy
               </p>
             </div>
           </div>

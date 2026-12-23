@@ -43,7 +43,7 @@ export function mapDbRowToGuruMapel(row: any): GuruMapelRecord {
     row.banner_type === "photo" && bannerPhotoUrl ? "photo" : "illustration";
   const bannerIllustration = String(row.banner_illustration || "math");
   const room = String(row.room || "Ruang Kelas");
-  const section = String(row.section || "Fase D • Kurikulum Merdeka");
+  const section = String(row.section || "Kurikulum Merdeka");
   const teacherName = String(
     row.resolved_guru_nama || row.guru_pengampu || "Guru Pengampu"
   ).trim();
@@ -259,7 +259,7 @@ export async function createOrUpdateGuruMapelInDb(params: {
     throw err;
   }
 
-  const section = String(payload.section || "Fase D • Kurikulum Merdeka").trim();
+  const section = String(payload.section || "Kurikulum Merdeka").trim();
   const room = String(payload.room || payload.ruang || "Ruang Kelas").trim();
   const themeColor = String(payload.themeColor || payload.banner_color || "#1967D2").trim();
   const bgGradient = String(

@@ -319,7 +319,7 @@ export default async function DetailBabPage({
     <DaftarMateriClient
       babId={id}
       judulBab={resolvedBab.judul}
-      deskripsiBab={resolvedBab.deskripsi || "Capaian Pembelajaran Kurikulum Merdeka Fase D."}
+      deskripsiBab={resolvedBab.deskripsi || "Capaian Pembelajaran Kurikulum Merdeka."}
       urutanBab={resolvedBab.urutan || 1}
       mapel={resolvedBab.mapel || "Matematika"}
       kelas={resolvedBab.kelas || 8}

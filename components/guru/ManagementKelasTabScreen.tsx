@@ -121,183 +121,26 @@ export interface ClassroomSubject {
   }[];
 }
 
-const CLASSROOM_SUBJECTS: ClassroomSubject[] = [
-  {
-    id: "mat-8",
-    name: "Matematika (Kelas 8)",
-    section: "Fase D • Kurikulum Merdeka",
-    room: "Ruang RPL",
-    subjectCode: "mtk8xpk",
-    themeColor: "#1967D2",
-    bgGradient: "from-blue-900 via-indigo-950 to-slate-900",
-    bannerType: "illustration",
-    bannerIllustration: "math",
-    teacher: {
-      name: "Ibu Siti Rahmawati, M.Pd.",
-      avatarText: "S",
-      avatarColor: "bg-blue-600",
-      role: "Wali Kelas & Guru Matematika",
-    },
-    babs: [
-      {
-        id: "mat-bab-1",
-        nomor: 1,
-        judul: "Bab 1: Bilangan Berpangkat & Bentuk Akar",
-        deskripsi: "Sifat-sifat eksponen, perkalian pembagian pangkat bulat, dan menyederhanakan bentuk akar.",
-        materiCount: 4,
-        kuisCount: 2,
-        tugasCount: 2,
-        isOpen: true,
-        materials: [
-          { id: "m-m1", title: "Rangkuman Konsep: Sifat Dasar Bilangan Berpangkat", type: "material", postedDate: "Kemarin" },
-          { id: "m-m2", title: "Latihan Soal: Operasi Perkalian dan Pembagian Pangkat", type: "assignment", postedDate: "Kemarin", dueDate: "Besok, 12:00", points: 100 },
-          { id: "m-m3", title: "Kuis Formatif Bab 1 Bilangan Berpangkat", type: "quiz", postedDate: "Kemarin", points: 100 },
-        ],
-      },
-      {
-        id: "mat-bab-2",
-        nomor: 2,
-        judul: "Bab 2: Teorema Pythagoras",
-        deskripsi: "Pembuktian rumus Pythagoras pada segitiga siku-siku, tripel Pythagoras, dan aplikasinya.",
-        materiCount: 3,
-        kuisCount: 1,
-        tugasCount: 1,
-        isOpen: true,
-        materials: [
-          { id: "m-m4", title: "Modul Pembelajaran Teorema Pythagoras & Tripel", type: "material", postedDate: "6 Okt" },
-          { id: "m-m5", title: "Latihan Soal Cerita Penerapan Pythagoras", type: "assignment", postedDate: "6 Okt", dueDate: "10 Okt", points: 100 },
-        ],
-      },
-      {
-        id: "mat-bab-3",
-        nomor: 3,
-        judul: "Bab 3: Persamaan & Pertidaksamaan Linear Satu Variabel",
-        deskripsi: "Pemodelan matematika sistem linear satu variabel dan penyelesaian nilai x.",
-        materiCount: 3,
-        kuisCount: 1,
-        tugasCount: 1,
-        isOpen: true,
-        materials: [
-          { id: "m-m6", title: "Lembar Kerja Siswa: PLSV & Garis Bilangan", type: "assignment", postedDate: "2 Okt", points: 100 },
-        ],
-      },
-      {
-        id: "mat-bab-4",
-        nomor: 4,
-        judul: "Bab 4: Relasi dan Fungsi",
-        deskripsi: "Memahami domain, kodomain, range, rumus fungsi f(x), dan grafik fungsi.",
-        materiCount: 3,
-        kuisCount: 1,
-        tugasCount: 1,
-        isOpen: true,
-        materials: [
-          { id: "m-m7", title: "Konsep Relasi & Diagram Panah", type: "material", postedDate: "28 Sep" },
-        ],
-      },
-      {
-        id: "mat-bab-5",
-        nomor: 5,
-        judul: "Bab 5: Persamaan Garis Lurus (Gradien)",
-        deskripsi: "Kemiringan garis (gradien m), persamaan y = mx + c, dan garis sejajar/tegak lurus.",
-        materiCount: 3,
-        kuisCount: 1,
-        tugasCount: 1,
-        isOpen: true,
-        materials: [
-          { id: "m-m8", title: "Modul: Menentukan Gradien Garis Lurus Melalui Dua Titik", type: "material", postedDate: "20 Sep" },
-          { id: "m-m9", title: "Latihan: Menggambar Grafik Persamaan Garis y = mx + c", type: "assignment", postedDate: "20 Sep", dueDate: "26 Sep", points: 100 },
-          { id: "m-m10", title: "Kuis Formatif: Gradien Garis Sejajar & Tegak Lurus", type: "quiz", postedDate: "22 Sep", points: 100 },
-        ],
-      },
-      {
-        id: "mat-bab-6",
-        nomor: 6,
-        judul: "Bab 6: Statistika & Ukuran Pemusatan Data",
-        deskripsi: "Mean, median, modus, jangkauan data tunggal serta penyajian diagram batang dan lingkaran.",
-        materiCount: 3,
-        kuisCount: 1,
-        tugasCount: 1,
-        isOpen: true,
-        materials: [
-          { id: "m-m11", title: "Rangkuman Konsep: Mean, Median, Modus Data Tunggal", type: "material", postedDate: "15 Sep" },
-          { id: "m-m12", title: "Proyek Survei Mini: Pengolahan Data Nilai Harian", type: "assignment", postedDate: "15 Sep", dueDate: "22 Sep", points: 100 },
-          { id: "m-m13", title: "Kuis Cepat: Ukuran Pemusatan & Penyebaran Data", type: "quiz", postedDate: "17 Sep", points: 100 },
-        ],
-      },
-    ],
-  },
-];
+const CLASSROOM_SUBJECTS: ClassroomSubject[] = [];
 
-const IPA_BABS = [
-  {
-    id: "ipa-bab-1",
-    nomor: 1,
-    judul: "Bab 1: Pengenalan Sel & Mikroskop",
-    deskripsi: "Struktur sel hewan dan tumbuhan, penggunaan mikroskop cahaya, dan hierarki organisasi kehidupan.",
-    materiCount: 3,
-    kuisCount: 1,
-    tugasCount: 1,
-    isOpen: true,
-    materials: [
-      { id: "m-ipa-1", title: "Modul: Struktur & Organel Sel Hewan vs Tumbuhan", type: "material" as const, postedDate: "Kemarin" },
-      { id: "m-ipa-2", title: "Praktikum Virtual Penggunaan Mikroskop Cahaya", type: "assignment" as const, postedDate: "Kemarin", dueDate: "Besok, 12:00", points: 100 },
-      { id: "m-ipa-3", title: "Kuis Formatif Bab 1 Organisasi Kehidupan", type: "quiz" as const, postedDate: "Kemarin", points: 100 },
-    ],
+const EMPTY_SUBJECT_FALLBACK: ClassroomSubject = {
+  id: "",
+  name: "Belum Ada Mapel",
+  section: "Kurikulum Merdeka",
+  room: "Ruang Kelas",
+  subjectCode: "-",
+  themeColor: "#1967D2",
+  bgGradient: "from-blue-700 via-indigo-700 to-slate-900",
+  bannerType: "illustration",
+  bannerIllustration: "tech",
+  teacher: {
+    name: "Guru Pengampu",
+    avatarText: "G",
+    avatarColor: "bg-blue-600",
+    role: "Guru Pengampu",
   },
-  {
-    id: "ipa-bab-2",
-    nomor: 2,
-    judul: "Bab 2: Struktur dan Fungsi Tubuh Manusia",
-    deskripsi: "Sistem pencernaan, peredaran darah, pernapasan, dan ekskresi pada manusia serta nutrisi seimbang.",
-    materiCount: 3,
-    kuisCount: 1,
-    tugasCount: 1,
-    isOpen: true,
-    materials: [
-      { id: "m-ipa-4", title: "Rangkuman Sistem Pencernaan & Enzim", type: "material" as const, postedDate: "6 Okt" },
-      { id: "m-ipa-5", title: "Latihan Analisis Golongan Darah & Sistem Sirkulasi", type: "assignment" as const, postedDate: "6 Okt", dueDate: "10 Okt", points: 100 },
-    ],
-  },
-  {
-    id: "ipa-bab-3",
-    nomor: 3,
-    judul: "Bab 3: Usaha, Energi, dan Pesawat Sederhana",
-    deskripsi: "Konsep usaha fisik, transformasi energi mekanik, kinetik, potensial, serta tuas dan katrol.",
-    materiCount: 3,
-    kuisCount: 1,
-    tugasCount: 1,
-    isOpen: true,
-    materials: [
-      { id: "m-ipa-6", title: "Lembar Kerja Siswa: Perhitungan Usaha & Tuas", type: "assignment" as const, postedDate: "2 Okt", points: 100 },
-    ],
-  },
-  {
-    id: "ipa-bab-4",
-    nomor: 4,
-    judul: "Bab 4: Getaran, Gelombang, dan Cahaya",
-    deskripsi: "Konsep frekuensi, periode getaran, perambatan gelombang bunyi, serta sifat-sifat pembiasan cahaya.",
-    materiCount: 3,
-    kuisCount: 1,
-    tugasCount: 1,
-    isOpen: true,
-    materials: [
-      { id: "m-ipa-7", title: "Konsep Resonansi Bunyi dan Cermin Optik", type: "material" as const, postedDate: "28 Sep" },
-    ],
-  },
-  {
-    id: "ipa-bab-5",
-    nomor: 5,
-    judul: "Bab 5: Unsur, Senyawa, dan Struktur Bumi",
-    deskripsi: "Klasifikasi materi, tabel periodik, pemisahan campuran, serta lapisan litosfer dan tata surya.",
-    materiCount: 3,
-    kuisCount: 1,
-    tugasCount: 1,
-    isOpen: true,
-    materials: [
-      { id: "m-ipa-8", title: "Modul Pemisahan Campuran Filtrasi & Kristalisasi", type: "material" as const, postedDate: "20 Sep" },
-    ],
-  },
-];
+  babs: [],
+};
 
 // Supabase UUID Mapping untuk 6 Bab Matematika Kelas 8
 export const SUPABASE_BAB_MAP: Record<string, string> = {
@@ -331,7 +174,9 @@ export default function ManagementKelasTabScreen({
   // ════════════════════════════════════════════════════════════════════════════
   // 1. STATE MANAGEMENT KELAS & GOOGLE CLASSROOM INTERFACE
   // ════════════════════════════════════════════════════════════════════════════
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(() => selectedClassId || "mat-8");
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(
+    () => selectedClassId || (customClasses?.[0]?.id ? String(customClasses[0].id) : "")
+  );
 
   // Sync selectedSubjectId when prop changes
   useEffect(() => {
@@ -359,69 +204,55 @@ export default function ManagementKelasTabScreen({
     return {};
   });
 
-  // Merge default subjects with custom created classes
-  // CATATAN: Kelas baru yang dibuat guru TIDAK memiliki bab awal (0 bab) sampai guru menambahkannya
+  // Hanya tampilkan mata pelajaran nyata buatan guru (tanpa data bawaan Matematika Kelas 8 / IPA Kelas 8)
   const allSubjects = useMemo(() => {
-    const defaultList: ClassroomSubject[] = CLASSROOM_SUBJECTS.map((s) => {
-      const addedBabs = classBabsMap[s.id] || [];
-      return {
-        ...s,
-        babs: addedBabs.length > 0 ? [...s.babs, ...addedBabs] : s.babs,
-      };
-    });
-
     const filteredCustom = (customClasses || []).filter((c) => {
-      const id = (c.id || "").toLowerCase();
-      return id !== "class-matematika-9753" && id !== "class-matematika-8156";
+      const id = String(c.id || "").toLowerCase();
+      const nm = String(c.name || c.nama_kelas || "").toLowerCase();
+      if (
+        id === "mat-8" ||
+        id === "ipa-8" ||
+        id === "class-matematika-9753" ||
+        id === "class-matematika-8156"
+      ) {
+        return false;
+      }
+      if (nm.includes("matematika (kelas 8)") || nm.includes("matematika kelas 8")) {
+        return false;
+      }
+      return true;
     });
 
-    if (filteredCustom.length === 0) return defaultList;
+    if (filteredCustom.length === 0) return [] as ClassroomSubject[];
 
     const mapped: ClassroomSubject[] = filteredCustom.map((c) => {
-      const isIpa = (c.name || "").toLowerCase().includes("ipa") || (c.mapel || "").toLowerCase().includes("ipa");
-      const isDefaultMat = c.id === "mat-8";
-      const isDefaultIpa = c.id === "ipa-8";
       const addedBabs = classBabsMap[c.id] || [];
-
-      // Tentukan bab bawaan:
-      // Hanya kelas bawaan sistem (mat-8 & ipa-8) yang memiliki bab awal kurikulum.
-      // Seluruh kelas baru buatan guru (apapun namanya: Coding, Matematika baru, IPA baru, dsb)
-      // DIJAMIN 100% mulai dari 0 bab bersih, hanya memiliki tombol "+ Buat Bab Pertama" / "+ Bab".
-      let baseBabs: ClassroomSubject["babs"] = [];
-      if (isDefaultMat) {
-        baseBabs = CLASSROOM_SUBJECTS[0]?.babs || [];
-      } else if (isDefaultIpa) {
-        baseBabs = (IPA_BABS as ClassroomSubject["babs"]) || [];
-      }
-
-      const finalBabs = isDefaultMat || isDefaultIpa
-        ? (addedBabs.length > 0 ? [...baseBabs, ...addedBabs] : baseBabs)
-        : addedBabs;
-
+      const teacherName =
+        c.teacher?.name || c.teacherName || c.nama_guru || "Guru Pengampu";
       return {
         id: c.id,
-        name: c.name,
-        section: c.section || (isIpa ? "Kelas 8 • Laboratorium Sains" : "Kelas 8 • Fase D Kurikulum Merdeka"),
-        room: c.room || (isIpa ? "Lab IPA" : "Ruang RPL"),
+        name: c.name || c.nama_kelas || "Mata Pelajaran",
+        section: c.section || "Kurikulum Merdeka",
+        room: c.room || c.ruang || "Ruang Kelas",
         subjectCode: c.subjectCode || c.kode_kelas || "token",
-        themeColor: c.themeColor || (isIpa ? "#0F9D58" : "#1967D2"),
-        bgGradient: c.bgGradient || (isIpa ? "from-emerald-600 via-teal-700 to-slate-950" : "from-blue-700 via-indigo-700 to-slate-900"),
+        themeColor: c.themeColor || "#1967D2",
+        bgGradient: c.bgGradient || "from-blue-700 via-indigo-700 to-slate-900",
         bannerType: c.bannerType || (c.bannerPhotoUrl ? "photo" : "illustration"),
-        bannerIllustration: (c.bannerIllustration && c.bannerIllustration !== "math")
-          ? c.bannerIllustration
-          : resolveIllustrationType(c.bannerIllustration, c.name),
+        bannerIllustration:
+          c.bannerIllustration && c.bannerIllustration !== "math"
+            ? c.bannerIllustration
+            : resolveIllustrationType(c.bannerIllustration, c.name),
         bannerPhotoUrl: c.bannerPhotoUrl,
         teacher: {
-          name: "Ibu Siti Rahmawati, M.Pd.",
-          avatarText: c.name?.charAt(0).toUpperCase() || (isIpa ? "I" : "S"),
-          avatarColor: isIpa ? "bg-emerald-600" : "bg-blue-600",
+          name: teacherName,
+          avatarText: (c.name || teacherName || "G").charAt(0).toUpperCase(),
+          avatarColor: "bg-blue-600",
           role: "Guru Pengampu",
         },
-        babs: finalBabs,
+        babs: addedBabs,
       };
     });
     const map = new Map<string, ClassroomSubject>();
-    defaultList.forEach((s) => map.set(s.id, s));
     mapped.forEach((s) => map.set(s.id, s));
     return Array.from(map.values());
   }, [customClasses, classBabsMap]);
@@ -648,7 +479,9 @@ export default function ManagementKelasTabScreen({
 
   // Active Subject Object
   const currentSubject =
-    allSubjects.find((s) => s.id === selectedSubjectId) || allSubjects[0];
+    allSubjects.find((s) => s.id === selectedSubjectId) ||
+    allSubjects[0] ||
+    EMPTY_SUBJECT_FALLBACK;
 
   // Close class code menu on click outside
   useEffect(() => {
@@ -796,7 +629,7 @@ export default function ManagementKelasTabScreen({
           ...prev,
         ];
       });
-      showToast(`Siswa baru bergabung: ${newStudent.name} (${newStudent.kelas || "Kelas 8"})!`);
+      showToast(`Siswa baru bergabung: ${newStudent.name} (${newStudent.kelas || "Kelas X"})!`);
     };
 
     const handleNoteShared = (e: any) => {
@@ -1576,67 +1409,6 @@ export default function ManagementKelasTabScreen({
             <span>Kelas Aktif • Semester Ganjil</span>
           </span>
         </div>
-      </div>
-
-      {/* ════════════════════════════════════════════════════════════════════════════
-          2. HEADER IDENTITAS MATA PELAJARAN (MATEMATIKA KELAS 8)
-          Membentang penuh di bawah Tab Navigasi agar leluasa & terstruktur
-         ════════════════════════════════════════════════════════════════════════════ */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Identitas Mata Pelajaran & Pilihan Dropdown */}
-        <div className="flex flex-wrap items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-xs shrink-0">
-            {currentSubject.name.charAt(0)}
-          </div>
-
-          <div className="flex flex-col">
-            {/* Subject Dropdown Selector & Title */}
-            <div className="flex items-center gap-2">
-              <div className="relative inline-block">
-                <select
-                  value={selectedSubjectId}
-                  onChange={(e) => {
-                    setSelectedSubjectId(e.target.value);
-                    const chosen = allSubjects.find((s) => s.id === e.target.value);
-                    if (chosen) showToast(`Beralih ke kelas ${chosen.name}`);
-                  }}
-                  className="text-lg sm:text-xl font-extrabold text-slate-900 bg-transparent pr-7 pl-1 py-0.5 rounded-lg border-b-2 border-transparent hover:border-blue-400 focus:outline-none focus:border-[#1967D2] cursor-pointer appearance-none transition"
-                  title="Pilih Mata Pelajaran"
-                >
-                  {allSubjects.map((sub) => (
-                    <option key={sub.id} value={sub.id} className="text-sm font-semibold">
-                      {sub.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-1 top-1/2 -translate-y-1/2" />
-              </div>
-            </div>
-
-            {/* Subtitle / Section, Room, Teacher & Switch Account / Settings Redirect */}
-            <div className="flex items-center gap-2 text-xs text-slate-500 font-medium flex-wrap mt-0.5">
-              <span>{currentSubject.section}</span>
-              <span className="text-slate-300">•</span>
-              <span>{currentSubject.room}</span>
-              <span className="text-slate-300">•</span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
-                Pengajar: {currentSubject.teacher.name}
-              </span>
-              {onNavigateView && (
-                <button
-                  type="button"
-                  onClick={() => onNavigateView("pengaturan")}
-                  className="text-[11px] font-bold text-[#1967D2] hover:text-blue-700 hover:underline transition cursor-pointer flex items-center gap-1 ml-1"
-                  title="Ke Pengaturan Guru untuk ganti akun atau profil"
-                >
-                  <User className="w-3 h-3" />
-                  <span>Pengaturan Guru / Switch Akun</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
       </div>
 
       {/* Toast Notification */}

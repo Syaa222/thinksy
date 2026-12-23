@@ -226,97 +226,64 @@ export default function GuruClassroomSidebar({
             MANAJEMEN KELAS
           </div>
           <div className="space-y-1 pl-2.5">
-            {/* 3. Kelola Siswa (Realtime Badge) */}
+            {/* 3. Kelola Siswa */}
             <button
               key={`kelola_siswa-${isKelolaSiswa ? "active" : "idle"}`}
               type="button"
               aria-current={isKelolaSiswa ? "page" : undefined}
               onClick={() => handleNavigate("kelola_siswa", "/guru/siswa")}
-              className={`w-full py-2 px-3 flex items-center justify-between text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
+              className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 isKelolaSiswa
                   ? "bg-[#4C75F2] text-white shadow-xs font-semibold"
                   : "bg-transparent text-slate-600 hover:bg-slate-100 font-medium"
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Users
-                  className={`w-4 h-4 shrink-0 ${
-                    isKelolaSiswa ? "text-white" : "text-slate-500"
-                  }`}
-                />
-                <span className="truncate">Kelola Siswa</span>
-              </div>
-              <span
-                className={`text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                  isKelolaSiswa
-                    ? "bg-white/20 text-white"
-                    : "bg-[#E8F0FE] text-[#1967D2]"
+              <Users
+                className={`w-4 h-4 shrink-0 ${
+                  isKelolaSiswa ? "text-white" : "text-slate-500"
                 }`}
-              >
-                Realtime
-              </span>
+              />
+              <span className="truncate">Kelola Siswa</span>
             </button>
 
-            {/* 4. Atur Presensi Siswa (Harian Badge) */}
+            {/* 4. Atur Presensi Siswa */}
             <button
               key={`presensi-${isPresensi ? "active" : "idle"}`}
               type="button"
               aria-current={isPresensi ? "page" : undefined}
               onClick={() => handleNavigate("presensi", "/guru?view=presensi")}
-              className={`w-full py-2 px-3 flex items-center justify-between text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
+              className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 isPresensi
                   ? "bg-[#4C75F2] text-white shadow-xs font-semibold"
                   : "bg-transparent text-slate-600 hover:bg-slate-100 font-medium"
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <UserCheck
-                  className={`w-4 h-4 shrink-0 ${
-                    isPresensi ? "text-white" : "text-slate-500"
-                  }`}
-                />
-                <span className="truncate">Atur Presensi Siswa</span>
-              </div>
-              <span
-                className={`text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                  isPresensi
-                    ? "bg-white/20 text-white"
-                    : "bg-[#E6F4EA] text-[#137333]"
+              <UserCheck
+                className={`w-4 h-4 shrink-0 ${
+                  isPresensi ? "text-white" : "text-slate-500"
                 }`}
-              >
-                Harian
-              </span>
+              />
+              <span className="truncate">Atur Presensi Siswa</span>
             </button>
 
-            {/* 5. Kelola CBT (Ujian Badge) */}
+            {/* 5. Kelola CBT */}
             <button
               key={`ujian-${isUjian ? "active" : "idle"}`}
               type="button"
               aria-current={isUjian ? "page" : undefined}
               onClick={() => handleNavigate("ujian", "/guru/ujian")}
-              className={`w-full py-2 px-3 flex items-center justify-between text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
+              className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 isUjian
                   ? "bg-[#4C75F2] text-white shadow-xs font-semibold"
                   : "bg-transparent text-slate-600 hover:bg-slate-100 font-medium"
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Layers
-                  className={`w-4 h-4 shrink-0 ${
-                    isUjian ? "text-white" : "text-slate-500"
-                  }`}
-                />
-                <span className="truncate">Kelola CBT</span>
-              </div>
-              <span
-                className={`text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                  isUjian
-                    ? "bg-white/20 text-white"
-                    : "bg-[#FCE8E6] text-[#C5221F]"
+              <Layers
+                className={`w-4 h-4 shrink-0 ${
+                  isUjian ? "text-white" : "text-slate-500"
                 }`}
-              >
-                Ujian
-              </span>
+              />
+              <span className="truncate">Kelola CBT</span>
             </button>
 
             {/* 6. Rekapan */}
@@ -325,29 +292,18 @@ export default function GuruClassroomSidebar({
               type="button"
               aria-current={isRekapan ? "page" : undefined}
               onClick={() => handleNavigate("rekapan", "/guru/rekapan")}
-              className={`w-full py-2 px-3 flex items-center justify-between text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
+              className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 isRekapan
                   ? "bg-[#4C75F2] text-white shadow-xs font-semibold"
                   : "bg-transparent text-slate-600 hover:bg-slate-100 font-medium"
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <FileSpreadsheet
-                  className={`w-4 h-4 shrink-0 ${
-                    isRekapan ? "text-white" : "text-slate-500"
-                  }`}
-                />
-                <span className="truncate">Rekapan</span>
-              </div>
-              <span
-                className={`text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                  isRekapan
-                    ? "bg-white/20 text-white"
-                    : "bg-emerald-100 text-emerald-800"
+              <FileSpreadsheet
+                className={`w-4 h-4 shrink-0 ${
+                  isRekapan ? "text-white" : "text-slate-500"
                 }`}
-              >
-                Nilai & Absen
-              </span>
+              />
+              <span className="truncate">Rekapan</span>
             </button>
           </div>
         </div>

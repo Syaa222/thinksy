@@ -88,7 +88,11 @@ export default function StudentNotesModal({
               onChange={(e) => setNoteSubject(e.target.value)}
               className="px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white font-bold text-slate-700 focus:ring-2 focus:ring-amber-500 focus:outline-none cursor-pointer"
             >
-              <option value="Matematika">Matematika (Kelas 8)</option>
+              <option value="Umum">Umum</option>
+              <option value="Produktif">Produktif / Kejuruan</option>
+              <option value="Matematika">Matematika</option>
+              <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+              <option value="Bahasa Inggris">Bahasa Inggris</option>
             </select>
           </div>
           <textarea

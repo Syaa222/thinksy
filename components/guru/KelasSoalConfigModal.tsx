@@ -114,7 +114,7 @@ export default function KelasSoalConfigModal({
         } else {
           setExamJudul(`Ujian & Asesmen ${kelasName} (${mapel})`);
           setExamDeskripsi(`Evaluasi kurikulum untuk ${kelasTitle || kelasName}`);
-          setExamToken(`${mapel.substring(0, 3).toUpperCase()}-K8${Math.floor(10 + Math.random() * 90)}`);
+          setExamToken(`${mapel.substring(0, 3).toUpperCase()}-UJ${Math.floor(10 + Math.random() * 90)}`);
         }
       }
     } catch (err) {

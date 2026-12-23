@@ -197,7 +197,7 @@ export async function POST(req: Request) {
     // 5. Build Socratic Prompt from Library (v2.0 with full database knowledge and peer socratic persona)
     const systemPrompt = buildSocraticTutorPrompt({
       mapel: activeMapel || mapel || "Informatika / Matematika",
-      tingkatKelas: "SMP / MTs Kelas 8",
+      tingkatKelas: "SMK / SMA (Kurikulum Merdeka)",
       babJudul: activeBabJudul || babJudul || activeMateriJudul || "Pembelajaran Aktif",
       materiJudul: activeMateriJudul || materiJudul || activeBabJudul || "",
       nomorSoal: soalNomor || undefined,

@@ -62,7 +62,7 @@ export default function FloatingGuruAssistantModal() {
         setNotes([
           {
             id: "note-1",
-            title: "Remedial Bab 4 Kelas 8",
+            title: "Remedial Bab 4",
             category: "Evaluasi Siswa",
             content: "Siapkan 5 soal remedial materi pemfaktoran kuadrat untuk Ahmad Raihan dan Eko Prasetyo pada hari Rabu jam ke-3.",
             createdAt: new Date().toLocaleDateString("id-ID"),
@@ -71,7 +71,7 @@ export default function FloatingGuruAssistantModal() {
             id: "note-2",
             title: "Materi Pengayaan Teorema Pythagoras",
             category: "Materi",
-            content: "Gunakan model pembelajaran berbasis masalah (PBL) untuk pembuktian segitiga siku-siku di kelas 8.",
+            content: "Gunakan model pembelajaran berbasis masalah (PBL) untuk pendalaman konsep materi di kelas.",
             createdAt: new Date().toLocaleDateString("id-ID"),
           },
         ]);

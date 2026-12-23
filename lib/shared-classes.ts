@@ -182,54 +182,7 @@ export function isClassDeleted(identifier: string): boolean {
   return deleted.includes(clean);
 }
 
-export const DEFAULT_CLASSES: SharedClassRecord[] = [
-  {
-    id: "mat-8",
-    name: "Matematika (Kelas 8)",
-    nama_kelas: "Matematika (Kelas 8)",
-    mapel: "Matematika",
-    mata_pelajaran: "Matematika",
-    section: "Fase D • Kurikulum Merdeka",
-    room: "Ruang RPL",
-    ruang: "Ruang RPL",
-    subjectCode: "mtk8xpk",
-    kode_kelas: "mtk8xpk",
-    themeColor: "#1967D2",
-    banner_color: "#1967D2",
-    bgGradient: "from-blue-700 via-indigo-700 to-slate-900",
-    bannerType: "illustration",
-    bannerIllustration: "math",
-    banner_pattern: "matematika",
-    bannerPhotoUrl: "",
-    teacherName: "Ibu Siti Rahmawati, M.Pd.",
-    nama_guru: "Ibu Siti Rahmawati, M.Pd.",
-    studentCount: 32,
-    description: "Aljabar, Teorema Pythagoras, Persamaan Linear, Statistika, Peluang & Penalaran Matematika.",
-  },
-  {
-    id: "ipa-8",
-    name: "IPA (Ilmu Pengetahuan Alam)",
-    nama_kelas: "IPA (Ilmu Pengetahuan Alam)",
-    mapel: "IPA",
-    mata_pelajaran: "IPA",
-    section: "Kelas 8 • Laboratorium Sains",
-    room: "Lab IPA",
-    ruang: "Lab IPA",
-    subjectCode: "ipa8xpk",
-    kode_kelas: "ipa8xpk",
-    themeColor: "#0F9D58",
-    banner_color: "#0F9D58",
-    bgGradient: "from-emerald-600 via-teal-600 to-slate-950",
-    bannerType: "illustration",
-    bannerIllustration: "science",
-    banner_pattern: "science",
-    bannerPhotoUrl: "",
-    teacherName: "Ibu Siti Rahmawati, M.Pd.",
-    nama_guru: "Ibu Siti Rahmawati, M.Pd.",
-    studentCount: 32,
-    description: "Sistem Organisasi Kehidupan, Gerak dan Gaya, Usaha dan Energi, Struktur Bumi & Tata Surya.",
-  },
-];
+export const DEFAULT_CLASSES: SharedClassRecord[] = [];
 
 let inMemoryClasses: SharedClassRecord[] = [...DEFAULT_CLASSES];
 
@@ -460,8 +413,8 @@ export function saveSharedClass(newClass: Partial<SharedClassRecord>): SharedCla
 
   const code = (newClass.subjectCode || newClass.kode_kelas || "").toLowerCase().trim();
   const id = newClass.id || `cls-${Date.now()}`;
-  const mapel = newClass.mapel || newClass.mata_pelajaran || "IPA";
-  const name = newClass.name || newClass.nama_kelas || `${mapel} (Kelas 8)`;
+  const mapel = newClass.mapel || newClass.mata_pelajaran || "Mata Pelajaran";
+  const name = newClass.name || newClass.nama_kelas || mapel;
 
   const completeRecord: SharedClassRecord = {
     id,
@@ -469,7 +422,7 @@ export function saveSharedClass(newClass: Partial<SharedClassRecord>): SharedCla
     nama_kelas: name,
     mapel,
     mata_pelajaran: mapel,
-    section: newClass.section || "Fase D Kurikulum Merdeka",
+    section: newClass.section || "Kurikulum Merdeka",
     room: newClass.room || newClass.ruang || (mapel.toLowerCase().includes("ipa") ? "Lab IPA" : "Ruang Kelas"),
     ruang: newClass.room || newClass.ruang || (mapel.toLowerCase().includes("ipa") ? "Lab IPA" : "Ruang Kelas"),
     subjectCode: code,
@@ -537,65 +490,11 @@ export function findSharedClassByToken(token: string): SharedClassRecord | null 
   );
   if (exact) return exact;
 
-  // 2. Cek token alias umum
-  const aliases: Record<string, string> = {
-    "12345": "mtk8xpk",
-    mtk8: "mtk8xpk",
-    ipa8: "ipa8xpk",
-    ipa: "ipa8xpk",
-    matematika: "mtk8xpk",
-  };
-  if (aliases[clean]) {
-    const aliasTarget = aliases[clean];
-    if (isClassDeleted(aliasTarget) || isClassArchived(aliasTarget)) return null;
-    const aliased = list.find((c) => c.subjectCode.toLowerCase() === aliasTarget);
-    if (aliased) return aliased;
-  }
-
-  // 3. Prefix matching cerdas jika guru membuat token IPA dinamis (misal "ipa8w7x", "ipa9...")
-  if (clean.startsWith("ipa")) {
-    if (
-      isClassDeleted("ipa-8") ||
-      isClassDeleted("ipa8xpk") ||
-      isClassDeleted(clean) ||
-      isClassArchived("ipa-8") ||
-      isClassArchived("ipa8xpk") ||
-      isClassArchived(clean)
-    ) {
-      return null;
-    }
-    const existingIpa = list.find((c) => c.mapel.toLowerCase() === "ipa");
-    if (existingIpa) {
-      return {
-        ...existingIpa,
-        subjectCode: clean,
-        kode_kelas: clean,
-      };
-    }
-
-    // Buat kelas IPA baru otomatis
-    return saveSharedClass({
-      name: "IPA (Ilmu Pengetahuan Alam)",
-      nama_kelas: "IPA (Ilmu Pengetahuan Alam)",
-      mapel: "IPA",
-      mata_pelajaran: "IPA",
-      section: "Fase D • Kurikulum Merdeka",
-      room: "Lab IPA",
-      subjectCode: clean,
-      themeColor: "#0F9D58",
-      bgGradient: "from-emerald-600 via-teal-600 to-slate-950",
-      bannerIllustration: "science",
-      bannerType: "illustration",
-      teacherName: "Ibu Siti Rahmawati, M.Pd.",
-      description: "Sistem Organisasi Kehidupan, Gerak dan Gaya, Usaha dan Energi, Struktur Bumi & Tata Surya.",
-    });
-  }
-
-  // 4. Prefix mapel lainnya (bin, ing, inf, cdn, ips)
+  // 2. Prefix mapel umum (bin, ing, inf, cdn, ips)
   const mapelPrefixMap: Record<string, { name: string; mapel: string; room: string; color: string; illu: string }> = {
     bin: { name: "Bahasa Indonesia", mapel: "Bahasa Indonesia", room: "Ruang TKR", color: "#7C3AED", illu: "literature" },
-    ing: { name: "Bahasa Inggris (Kelas 8)", mapel: "Bahasa Inggris", room: "Lab Bahasa", color: "#E11D48", illu: "english" },
-    inf: { name: "Informatika / TIK (Kelas 8)", mapel: "Informatika", room: "Lab Komputer", color: "#0284C7", illu: "tech" },
+    ing: { name: "Bahasa Inggris", mapel: "Bahasa Inggris", room: "Lab Bahasa", color: "#E11D48", illu: "english" },
+    inf: { name: "Informatika / TIK", mapel: "Informatika", room: "Lab Komputer", color: "#0284C7", illu: "tech" },
     cdn: { name: "Coding", mapel: "Coding", room: "Lab Komputer", color: "#2563EB", illu: "tech" },
     ips: { name: "IPS (Ilmu Pengetahuan Sosial)", mapel: "IPS", room: "Ruang PBS", color: "#D97706", illu: "social" },
   };
@@ -607,14 +506,14 @@ export function findSharedClassByToken(token: string): SharedClassRecord | null 
         nama_kelas: meta.name,
         mapel: meta.mapel,
         mata_pelajaran: meta.mapel,
-        section: "Fase D • Kurikulum Merdeka",
+        section: "Kurikulum Merdeka",
         room: meta.room,
         subjectCode: clean,
         themeColor: meta.color,
         bgGradient: "from-slate-700 via-slate-800 to-slate-950",
         bannerIllustration: meta.illu,
         bannerType: "illustration",
-        teacherName: "Ibu Siti Rahmawati, M.Pd.",
+        teacherName: "Guru Pengampu",
       });
     }
   }

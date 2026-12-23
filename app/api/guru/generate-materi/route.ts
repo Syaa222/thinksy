@@ -126,11 +126,11 @@ async function generateWithGemini(params: {
   let prompt = "";
 
   if (mode === "full_chapter_modules") {
-    prompt = `Kamu adalah Pakar Kurikulum Pembelajaran ${mapel} SMP/MTs (Fase D) dan Asisten Guru AI Senior.
+    prompt = `Kamu adalah Pakar Kurikulum Pembelajaran ${mapel} (Kurikulum Merdeka) dan Asisten Guru AI Senior.
 Tugasmu adalah menyusun RANGKAIAN LENGKAP 3 SUB-MATERI / MODUL PEMBELAJARAN untuk Bab: "${babJudul || topik}".
 
 Mata Pelajaran: ${mapel}
-Sasaran: Siswa Kelas ${kelas} SMP
+Sasaran: Siswa Kelas ${kelas}
 Gaya Pembelajaran: ${gayaBelajar}
 Instruksi Tambahan Guru: "${instruksiKhusus || "Susun materi secara runut dari pengenalan konsep dasar hingga penerapan kompleks"}"
 
@@ -168,12 +168,12 @@ KEMBALIKAN DALAM FORMAT JSON BERIKUT (TANPA MARKDOWN DI LUAR JSON):
   ]
 }`;
   } else {
-    prompt = `Kamu adalah Pakar Kurikulum Pembelajaran ${mapel} SMP/MTs (Fase D) dan Asisten Guru AI Senior.
+    prompt = `Kamu adalah Pakar Kurikulum Pembelajaran ${mapel} (Kurikulum Merdeka) dan Asisten Guru AI Senior.
 Tugasmu adalah menyusun MATERI PEMBELAJARAN LENGKAP & MODUL AJAR DIGITAL untuk topik: "${topik}" (Bab: "${babJudul || topik}").
 
 SPESIFIKASI:
 - Mata Pelajaran: ${mapel}
-- Kelas: ${kelas} SMP
+- Kelas: ${kelas}
 - Estimasi Durasi Belajar: ${durasiMenit} Menit
 - Gaya Belajar: ${gayaBelajar}
 - Elemen Wajib Disertakan: ${elemen.join(", ")}
@@ -182,7 +182,7 @@ ${instruksiKhusus ? `- Instruksi Tambahan Guru: "${instruksiKhusus}"` : ""}
 ATURAN STRUKTUR & PEDAGOGI (KURIKULUM MERDEKA):
 1. **Header & Judul**: Mulai dengan judul yang menarik dan jelas.
 2. **Tujuan Pembelajaran**: Tuliskan 2-3 capaian pembelajaran yang terukur.
-3. **Apersepsi & Analogi Kontekstual**: Kaitkan dengan situasi nyata kehidupan sehari-hari siswa SMP agar mudah dipahami.
+3. **Apersepsi & Analogi Kontekstual**: Kaitkan dengan situasi nyata kehidupan sehari-hari siswa agar mudah dipahami.
 4. **Penjelasan Konseptual & Teori Utama**: Jelaskan secara sistematis, bertahap, dan tidak membingungkan.
    - ${isMath ? "WAJIB gunakan notasi KaTeX ($...$ untuk rumus sebaris, $$...$$ untuk rumus terpisah) tanpa typo." : ""}
    - ${isCoding ? "WAJIB sertakan contoh kode dengan blok ```python atau bahasa terkait, beserta penjelasan alur logika eksekusinya." : ""}

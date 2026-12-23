@@ -9,27 +9,27 @@ export async function GET(request: Request) {
 
     const adminDb = createAdminClient();
 
-    // 1. Wali Kelas profile for Kelas 8
+    // 1. Wali Kelas profile
     const waliKelasProfile = {
       nama: "Ibu Siti Rahmawati, M.Pd.",
       nip: "19880415 201001 2 012",
-      mapel: "Matematika",
+      mapel: "Mata Pelajaran",
       email: "siti.rahmawati@sekolah.sch.id",
       telepon: "+62 812-3456-7890",
       foto: "/images/foto-guru.jpg",
-      bio: "Wali Kelas 8 & Guru Penggerak SMK Muhammadiyah 1. Berpengalaman 14 tahun mengajar Matematika berbasis penalaran kritis Sokratik.",
+      bio: "Wali Kelas & Guru Penggerak SMK Muhammadiyah 1. Berpengalaman mengajar berbasis penalaran kritis Sokratik.",
     };
 
-    // 2. Fetch single main "Kelas 8" from Supabase
+    // 2. Fetch active class from Supabase
     const { data: dbKelasList } = await adminDb
       .from("kelas")
       .select("id, nama_kelas, sekolah_id")
-      .eq("nama_kelas", "Kelas 8")
+      .neq("nama_kelas", "Kelas 8")
       .limit(1);
 
     const mainKelas = dbKelasList?.[0] || {
       id: "c1eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-      nama_kelas: "Kelas 8",
+      nama_kelas: "Kelas X",
       sekolah_id: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
     };
 
@@ -216,7 +216,7 @@ export async function GET(request: Request) {
         id: st.id,
         nama_lengkap: st.nama_lengkap,
         nisn: st.nisn || `0089${100000 + rankIdx}`,
-        kelas: "Kelas 8",
+        kelas: mainKelas.nama_kelas || "Kelas X",
         poin_absensi: poinAbsensi,
         poin_kuis: poinKuis,
         poin_game: poinGame,
@@ -239,10 +239,10 @@ export async function GET(request: Request) {
 
     const averageScoreOverall = totalAllScoreCount > 0 ? Math.round(totalAllScores / totalAllScoreCount) : 83;
 
-    // Single unified class object for "Kelas 8"
+    // Primary class summary
     const primaryClass = {
       id: mainKelas.id,
-      nama_kelas: "Kelas 8",
+      nama_kelas: mainKelas.nama_kelas || "Kelas X",
       sekolah: "SMK Muhammadiyah 1",
       wali_kelas: waliKelasProfile,
       total_siswa: detailedStudents.length,

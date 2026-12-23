@@ -887,7 +887,7 @@ export default function ExamRoomClient({
                   <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
                     {ujian.mapel}
                   </span>
-                  <span className="text-xs font-bold text-slate-400">{examLabel} • Kelas 8 SMP</span>
+                  <span className="text-xs font-bold text-slate-400">{examLabel} • CBT Sekolah</span>
                 </div>
                 <h1 className="text-sm sm:text-base font-black text-[#0F172A] line-clamp-1">
                   Tanda Terima: {ujian.judul}
@@ -1104,7 +1104,7 @@ export default function ExamRoomClient({
                   KKM: <strong className="text-slate-800">{ujian.passing_grade || 75}</strong>
                 </span>
                 <span>•</span>
-                <span className="text-slate-400">Kelas 8 SMP</span>
+                <span className="text-slate-400">CBT Sekolah</span>
               </div>
             </div>
           </div>

@@ -354,7 +354,9 @@ export default function GuruNotificationModal({
                   <div className="grid grid-cols-2 gap-2">
                     {[
                       { id: "all", label: "Semua Siswa" },
-                      { id: "Kelas 8", label: "Kelas 8 (Rombel)" },
+                      { id: "Kelas X", label: "Kelas X" },
+                      { id: "Kelas XI", label: "Kelas XI" },
+                      { id: "Kelas XII", label: "Kelas XII" },
                     ].map((t) => (
                       <button
                         key={t.id}
@@ -409,7 +411,7 @@ export default function GuruNotificationModal({
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Contoh: Pengingat Absensi Pagi Kelas 8"
+                    placeholder="Contoh: Pengingat Absensi Pagi Kelas X"
                     required
                     className="w-full px-3 py-1.5 bg-white border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-zinc-950 transition"
                   />

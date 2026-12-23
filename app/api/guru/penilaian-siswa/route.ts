@@ -20,13 +20,13 @@ export async function GET(req: Request) {
     const classes = (kelasData && kelasData.length > 0)
       ? kelasData.map((k: any) => ({
           id: k.id,
-          nama: k.nama_kelas || "Kelas 8",
+          nama: k.nama_kelas || "Kelas X",
           deskripsi: "Kurikulum Merdeka — SMK Muhammadiyah 1",
         }))
       : [
           {
             id: "c1eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-            nama: "Kelas 8",
+            nama: "Kelas X",
             deskripsi: "Kurikulum Merdeka — SMK Muhammadiyah 1",
           },
         ];
@@ -158,7 +158,7 @@ export async function GET(req: Request) {
         email: `${st.nama_lengkap?.toLowerCase().replace(/\s+/g, ".")}@sekolah.sch.id`,
         nisn: st.nisn || `0089${100000 + idx}`,
         kelasId: classes[0]?.id || "c1eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-        namaKelas: "Kelas 8",
+        namaKelas: "Kelas X",
         skorRataRata: avgScore,
         streakHari: st.streak || Math.max(2, 14 - idx),
         poinXP: st.poin || (850 - idx * 40),

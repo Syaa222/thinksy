@@ -114,16 +114,16 @@ export default function FloatingGuruSpeedDial() {
         setNotes([
           {
             id: "note-1",
-            title: "Remedial Bab 4 Kelas 8",
+            title: "Remedial Bab 4",
             category: "Evaluasi Siswa",
             content: "Siapkan 5 soal remedial pemfaktoran aljabar kuadrat untuk Ahmad Raihan dan Eko Prasetyo pada hari Rabu.",
             createdAt: new Date().toLocaleDateString("id-ID"),
           },
           {
             id: "note-2",
-            title: "Pengayaan Teorema Pythagoras Kelas 8",
+            title: "Pengayaan Materi Inti",
             category: "Materi",
-            content: "Gunakan model pembelajaran Problem Based Learning (PBL) untuk pembuktian luas kuadrat di kelas 8.",
+            content: "Gunakan model pembelajaran Problem Based Learning (PBL) untuk pendalaman konsep materi di kelas.",
             createdAt: new Date().toLocaleDateString("id-ID"),
           },
         ]);
@@ -969,7 +969,7 @@ export default function FloatingGuruSpeedDial() {
                     </div>
 
                     <div
-                      onClick={() => handleSendMessage("Berikan rekomendasi strategi mengajar interaktif dan rencana bimbingan remedial matematika untuk siswa SMP.")}
+                      onClick={() => handleSendMessage("Berikan rekomendasi strategi mengajar interaktif dan rencana bimbingan remedial untuk siswa.")}
                       className="p-3 bg-white border border-zinc-200 hover:border-zinc-950 hover:bg-zinc-50 transition-colors cursor-pointer space-y-1 group"
                     >
                       <div className="text-xs font-bold text-zinc-950 flex items-center gap-1.5">

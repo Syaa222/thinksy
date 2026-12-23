@@ -251,12 +251,12 @@ export default function CreateClassModal({
   onClose,
   onCreateClass,
 }: CreateClassModalProps) {
-  const [selectedPreset, setSelectedPreset] = useState<string>("Matematika");
-  const [className, setClassName] = useState<string>("Matematika (Kelas 8)");
-  const [section, setSection] = useState<string>("Kelas 8 • Fase D Kurikulum Merdeka");
-  const [room, setRoom] = useState<string>("Ruang RPL");
-  const [subject, setSubject] = useState<string>("Matematika");
-  const [classToken, setClassToken] = useState<string>("mtk8xpk");
+  const [selectedPreset, setSelectedPreset] = useState<string>("");
+  const [className, setClassName] = useState<string>("");
+  const [section, setSection] = useState<string>("Kurikulum Merdeka");
+  const [room, setRoom] = useState<string>("");
+  const [subject, setSubject] = useState<string>("");
+  const [classToken, setClassToken] = useState<string>(() => generateToken("kls", "10"));
   const [themeColor, setThemeColor] = useState<string>("#2563EB");
   const [bgGradient, setBgGradient] = useState<string>("from-blue-600 via-indigo-600 to-slate-950");
   const [isCopied, setIsCopied] = useState<boolean>(false);
@@ -331,7 +331,7 @@ export default function CreateClassModal({
 
   const handleSelectPreset = (preset: typeof MAPEL_PRESETS[0]) => {
     setSelectedPreset(preset.mapel);
-    setClassName(`${preset.mapel} (Kelas 8)`);
+    setClassName(`${preset.mapel}`);
     setSubject(preset.mapel);
     setRoom(preset.defaultRoom);
     setThemeColor(preset.color);
@@ -343,7 +343,7 @@ export default function CreateClassModal({
 
   const handleSelectRecommendation = (preset: typeof MAPEL_PRESETS[0]) => {
     handleSelectPreset(preset);
-    setSection("Kelas 8 • Fase D Kurikulum Merdeka");
+    setSection("Kurikulum Merdeka");
     setShowRecommendations(false);
   };
 
@@ -422,7 +422,7 @@ export default function CreateClassModal({
       id: safeId,
       name: cleanName,
       mapel: effectiveSubject,
-      section: section.trim() || "Kelas 8 • Fase D",
+      section: section.trim() || "Kurikulum Merdeka",
       room: room.trim() || "Ruang RPL",
       subjectCode: classToken.trim().toLowerCase(),
       themeColor,
@@ -622,7 +622,7 @@ export default function CreateClassModal({
                     type="text"
                     value={section}
                     onChange={(e) => setSection(e.target.value)}
-                    placeholder="Misal: Kelas 8 • Fase D"
+                    placeholder="Misal: Kelas X • Kurikulum Merdeka"
                     className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] transition"
                   />
                   <Layers className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -753,7 +753,7 @@ export default function CreateClassModal({
                   </h4>
 
                   <p className="text-[11px] text-white/90 font-medium mt-0.5 truncate">
-                    {section || "Kelas 8 • Fase D Kurikulum Merdeka"}
+                    {section || "Kurikulum Merdeka"}
                   </p>
                 </div>
 

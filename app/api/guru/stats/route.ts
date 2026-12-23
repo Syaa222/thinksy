@@ -136,7 +136,7 @@ export async function GET() {
           strugglingStudentsList.push({
             id,
             name: info.name,
-            class: "Kelas 8",
+            class: "Kelas X",
             score: avg,
             topic: "Pemfaktoran Persamaan Kuadrat & Aljabar",
             status: avg < 60 ? "Butuh Bimbingan Sokratik" : "Butuh Remedial",

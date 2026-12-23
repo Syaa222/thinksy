@@ -81,7 +81,7 @@ export async function GET(request: Request) {
         studentResults = matchedStudents.map((s) => ({
           id: s.id,
           name: s.nama_lengkap,
-          class: "Kelas 8",
+          class: "Kelas X",
           interest: "Matematika & Sains",
         }));
       }
@@ -146,7 +146,7 @@ export async function POST(request: Request) {
           chat_id: chatId,
           penulis_id: user.id,
           nama_penulis: namaPenulis,
-          kelas_penulis: "Kelas 8",
+          kelas_penulis: "Kelas X",
           konten: konten.trim(),
         })
         .select()
@@ -177,7 +177,7 @@ export async function POST(request: Request) {
           chat_id: chatId,
           penulis_id: user.id,
           nama_penulis: namaPenulis,
-          kelas_penulis: "Kelas 8",
+          kelas_penulis: "Kelas X",
           konten: konten.trim(),
           dibuat_pada: new Date().toISOString(),
         },
@@ -251,7 +251,7 @@ export async function POST(request: Request) {
         sekolah_id: sekolahId,
         penulis_id: user.id,
         nama_penulis: namaPenulis,
-        kelas_penulis: "Kelas 8",
+        kelas_penulis: "Kelas X",
         konten: konten.trim(),
         minat_kategori: minat_kategori || "Umum",
         jumlah_suka: 0,

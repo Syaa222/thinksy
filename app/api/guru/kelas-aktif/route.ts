@@ -126,7 +126,7 @@ export async function POST(request: Request) {
           nama_mapel: cleanName,
           kode_mapel: cleanKode,
           guru_pengampu: cleanGuru,
-          deskripsi: deskripsi || `Mata pelajaran ${cleanName} kurikulum merdeka kelas 8`,
+          deskripsi: deskripsi || `Mata pelajaran ${cleanName} kurikulum merdeka`,
           is_active: true,
           urutan: nextOrder,
           sekolah_id: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",

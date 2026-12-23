@@ -177,7 +177,7 @@ export default function DaftarSoalGuruPage() {
               Bank Soal & Review Gate
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Kelola daftar soal matematika kelas 8, tinjau draft hasil generator AI, dan terbitkan soal ke siswa.
+              Kelola daftar soal, tinjau draft hasil generator AI, dan terbitkan soal ke siswa.
             </p>
           </div>
 

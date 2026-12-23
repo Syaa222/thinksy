@@ -205,7 +205,7 @@ export default function ClassroomSidebar({
                   />
                   <span className="truncate">{t.todo}</span>
                 </div>
-                {typeof todoCount === "number" && todoCount > 0 ? (
+                {typeof todoCount === "number" && todoCount > 0 && (
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${
                       activeView === "todo"
@@ -214,10 +214,6 @@ export default function ClassroomSidebar({
                     }`}
                   >
                     {todoCount}
-                  </span>
-                ) : (
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-100 text-sky-700">
-                    Baru
                   </span>
                 )}
               </button>
@@ -308,7 +304,7 @@ export default function ClassroomSidebar({
                       <span
                         className={`px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${tagBg}`}
                       >
-                        {isIpa ? "Lab Sains" : "Fase D"}
+                        {isIpa ? "Lab Sains" : "Kurikulum Merdeka"}
                       </span>
                     </button>
                   );
