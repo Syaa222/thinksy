@@ -485,28 +485,22 @@ export default function AdminRuangUjianLivePanel({
                   {/* Top meta */}
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                        <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0B57D0] border border-blue-200 text-[10px] font-black">
-                          Kelas {tingkatToRoman(ex.tingkat || 10)}
-                        </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
-                          {ex.mapel}
-                        </span>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-base font-black text-slate-900">
+                          {ex.judul}
+                        </h3>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                             isOpen
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                               : "bg-rose-50 text-rose-700 border-rose-200"
                           }`}
                         >
-                          {isOpen ? "Aktif / Dibuka" : "Ditutup"}
+                          {isOpen ? "Aktif" : "Ditutup"}
                         </span>
                       </div>
-                      <h3 className="text-base font-black text-slate-900">
-                        {ex.judul}
-                      </h3>
                       <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                        {ex.totalSoal} Soal • {ex.durasi_menit} Menit • KKM {ex.passing_grade}
+                        {ex.mapel} • {ex.totalSoal} Soal • {ex.durasi_menit} Menit • KKM {ex.passing_grade}
                       </p>
                     </div>
 

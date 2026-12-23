@@ -648,22 +648,12 @@ export default function AdminUjianManagementView() {
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-[10px] font-black uppercase">
-                              {sub.kategori}
-                            </span>
-                            <span className="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[10px] font-black">
-                              Kelas {tingkatToRoman(sub.tingkat)}
-                            </span>
-                            <span className="px-2 py-0.5 rounded-lg bg-slate-200 text-slate-700 text-[10px] font-bold">
-                              {sub.mapel}
-                            </span>
-                            {sub.jurusan_labels.length > 0 && (
-                              <span className="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">
-                                {sub.jurusan_labels.join(", ")}
-                              </span>
-                            )}
-                          </div>
+                          <span className="text-[11px] font-bold text-slate-500">
+                            {sub.kategori} • {sub.mapel}
+                            {sub.jurusan_labels.length > 0
+                              ? ` • ${sub.jurusan_labels.join(", ")}`
+                              : ""}
+                          </span>
 
                           <span
                             className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${

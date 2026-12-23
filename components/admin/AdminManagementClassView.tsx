@@ -640,16 +640,16 @@ export default function AdminManagementClassView({
                           : undefined
                       }
                     >
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-black tracking-wide uppercase">
-                            Kelas {roman}
-                          </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-black/20 backdrop-blur-xs text-[10px] font-bold">
-                            {jurLabel}
-                          </span>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 className="text-lg font-black leading-tight truncate">
+                            {gc.name}
+                          </h3>
+                          <p className="text-xs text-white/85 font-medium truncate mt-0.5">
+                            {gc.teacherName || "Guru Pengampu"}
+                          </p>
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <span className="px-2 py-0.5 rounded-lg bg-white/20 font-mono text-[10px] font-bold">
                             {gc.subjectCode}
                           </span>
@@ -668,12 +668,6 @@ export default function AdminManagementClassView({
                           </button>
                         </div>
                       </div>
-                      <h3 className="text-lg font-black leading-tight truncate">
-                        {gc.name}
-                      </h3>
-                      <p className="text-xs text-white/85 font-medium truncate mt-0.5">
-                        {gc.teacherName || "Guru Pengampu"}
-                      </p>
                     </div>
 
                     <div className="p-4 space-y-3">
@@ -950,22 +944,12 @@ export default function AdminManagementClassView({
                       {/* Top Title & Student Count */}
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0B57D0] border border-blue-200">
-                              Kelas {tingkatToRoman(kls.tingkat)}
-                            </span>
-                            {kls.jurusan_kode && (
-                              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                                {kls.jurusan_kode}
-                              </span>
-                            )}
-                          </div>
-                          <h2 className="text-xl font-black text-slate-900 mt-1.5">
+                          <h2 className="text-xl font-black text-slate-900">
                             {kls.nama_kelas}
                           </h2>
                           {kls.jurusan_nama &&
                             kls.jurusan_nama !== kls.jurusan_kode && (
-                              <p className="text-[11px] text-slate-500 font-medium">
+                              <p className="text-[11px] text-slate-500 font-medium mt-0.5">
                                 {kls.jurusan_nama}
                               </p>
                             )}
