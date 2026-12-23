@@ -364,10 +364,22 @@ export async function getGuruRekapanData(options?: {
 
   const attendanceDates = Array.from(dateSet).sort((a, b) => a.localeCompare(b));
 
-  // 5. Quiz columns (`bab`) and completed sessions (`sesi`) — hanya tampil jika sudah ada Classes aktif buatan guru (tanpa legacy Kelas 8)
+  // 5. Quiz columns (`bab`) and completed sessions (`sesi`) — hanya tampil jika sudah ada Classes nyata buatan guru (tanpa legacy Kelas 8)
+  const LEGACY_KELAS8_BAB_IDS = new Set([
+    "b1eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+    "b2eebc99-9c0b-4ef8-bb6d-6bb9bd380a22",
+    "b3eebc99-9c0b-4ef8-bb6d-6bb9bd380a33",
+    "b4eebc99-9c0b-4ef8-bb6d-6bb9bd380a44",
+    "b5eebc99-9c0b-4ef8-bb6d-6bb9bd380a55",
+    "b6eebc99-9c0b-4ef8-bb6d-6bb9bd380a66",
+    "b7eebc99-9c0b-4ef8-bb6d-6bb9bd380a77",
+    "b8eebc99-9c0b-4ef8-bb6d-6bb9bd380a88",
+  ]);
   let babRows: any[] = [];
   try {
-    const activeGuruMapels = await getAllActiveMapelsFromDb();
+    const activeGuruMapels = (await getAllActiveMapelsFromDb()).filter((m) =>
+      Boolean(m.guruId)
+    );
     const activeMapelNames = new Set(
       activeGuruMapels
         .flatMap((m) => [m.mapel, m.name])
@@ -389,6 +401,8 @@ export async function getGuruRekapanData(options?: {
             )
           : babs
         ).filter((b) => {
+          if (LEGACY_KELAS8_BAB_IDS.has(String(b.id))) return false;
+          if (Number(b.kelas) === 8) return false;
           const mName = String(b.mapel || "").trim().toLowerCase();
           return mName && activeMapelNames.has(mName) && !isMapelHidden(b.mapel);
         });

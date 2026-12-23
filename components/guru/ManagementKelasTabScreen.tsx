@@ -514,104 +514,69 @@ export default function ManagementKelasTabScreen({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Real students state from Supabase / Mock database
-  const [studentsList, setStudentsList] = useState<any[]>(() => [
-    { id: "st-1", name: "Ahmad Raihan", nisn: "0081234567", kelas: "TKR", points: 620, hadir: true, online: true, foto: resolveStudentPhoto({ name: "Ahmad Raihan", nisn: "0081234567", foto: "/images/pasfoto-siswa-1.jpg" }) },
-    { id: "st-2", name: "Aisyah Putri Azzahra", nisn: "0081234568", kelas: "RPL", points: 580, hadir: true, online: true, foto: resolveStudentPhoto({ name: "Aisyah Putri Azzahra", nisn: "0081234568", foto: "/images/pasfoto-siswa-2.jpg" }) },
-    { id: "st-3", name: "Budi Santoso", nisn: "0081234569", kelas: "TSM", points: 540, hadir: true, online: false, foto: resolveStudentPhoto({ name: "Budi Santoso", nisn: "0081234569", foto: "/images/pasfoto-siswa-1.jpg" }) },
-    { id: "st-4", name: "Citra Dewi Lestari", nisn: "0081234570", kelas: "ANIMASI", points: 510, hadir: true, online: true, foto: resolveStudentPhoto({ name: "Citra Dewi Lestari", nisn: "0081234570", foto: "/images/pasfoto-siswa-2.jpg" }) },
-    { id: "st-5", name: "Dika Pratama", nisn: "0081234571", kelas: "DPIB", points: 490, hadir: true, online: false, foto: resolveStudentPhoto({ name: "Dika Pratama", nisn: "0081234571", foto: "/images/pasfoto-siswa-1.jpg" }) },
-    { id: "st-6", name: "Fathir Muhammad", nisn: "0081234572", kelas: "PBS", points: 475, hadir: true, online: true, foto: resolveStudentPhoto({ name: "Fathir Muhammad", nisn: "0081234572", foto: "/images/pasfoto-siswa-1.jpg" }) },
-    { id: "st-7", name: "Khadijah Nurul", nisn: "0081234573", kelas: "RPL", points: 460, hadir: true, online: false, foto: resolveStudentPhoto({ name: "Khadijah Nurul", nisn: "0081234573", foto: "/images/pasfoto-siswa-2.jpg" }) },
-    { id: "st-8", name: "Rizky Ramadhan", nisn: "0081234574", kelas: "TKR", points: 430, hadir: false, online: false, foto: resolveStudentPhoto({ name: "Rizky Ramadhan", nisn: "0081234574", foto: "/images/pasfoto-siswa-1.jpg" }) },
-  ]);
+  // Real members state per-mapel (selalu mulai dari 0 / clear sampai benar-benar ada yang join)
+  const [studentsList, setStudentsList] = useState<any[]>([]);
+  const [teachersList, setTeachersList] = useState<
+    { id: string; name: string; role: string }[]
+  >([]);
 
-  // Fetch real students from Supabase on mount & sync joined students + shared notes
+  // Fetch real teachers & joined students khusus untuk mapel yang sedang dibuka
   useEffect(() => {
-    async function loadRealData() {
+    let cancelled = false;
+    async function loadRealMapelMembers() {
+      const mId = currentSubject?.id || "";
+      const mCode = currentSubject?.subjectCode || "";
+      if (!mId && !mCode) {
+        setStudentsList([]);
+        setTeachersList([]);
+        return;
+      }
+
       try {
-        const res = await fetch("/api/guru/manajemen-kelas");
-        if (res.ok) {
+        const params = new URLSearchParams();
+        if (mId) params.set("mapelId", mId);
+        if (mCode) params.set("subjectCode", mCode);
+
+        const res = await fetch(`/api/guru/mapel-members?${params.toString()}`, {
+          cache: "no-store",
+        });
+        if (!cancelled && res.ok) {
           const json = await res.json();
-          const rawList = json.siswa || json.hasil_keseluruhan_siswa || json.kelas_utama?.siswa;
-          if (rawList && Array.isArray(rawList) && rawList.length > 0) {
-            const apiStudents = rawList.map((st: any, idx: number) => ({
-              id: st.id || `st-db-${idx}`,
-              name: st.nama_lengkap || "Siswa",
-              nisn: st.nisn || `00812345${idx}`,
-              kelas: st.kelas || "-",
-              points: st.total_poin || 450,
-              hadir: true,
-              online: idx % 2 === 0,
-              foto: resolveStudentPhoto({
-                id: st.id,
-                name: st.nama_lengkap,
-                nisn: st.nisn,
-                foto: st.foto || (idx % 2 === 0 ? "/images/pasfoto-siswa-1.jpg" : "/images/pasfoto-siswa-2.jpg"),
-              }),
-            }));
-
-            // Merge with local joined students
-            try {
-              const stored = localStorage.getItem("thinksy_joined_students");
-              if (stored) {
-                const parsed = JSON.parse(stored);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                  const resolvedJoined = parsed.map((s: any) => ({
-                    ...s,
-                    foto: resolveStudentPhoto(s),
-                  }));
-                  const existingNames = new Set(apiStudents.map((s: any) => s.name));
-                  const toAdd = resolvedJoined.filter((s: any) => !existingNames.has(s.name));
-                  setStudentsList([...toAdd, ...apiStudents]);
-                  return;
-                }
-              }
-            } catch { }
-
-            setStudentsList(apiStudents);
+          if (Array.isArray(json.teachers)) {
+            setTeachersList(json.teachers);
+          }
+          if (Array.isArray(json.students)) {
+            setStudentsList(
+              json.students.map((st: any) => ({
+                ...st,
+                points: Number(st.points || 0),
+                foto: resolveStudentPhoto(st),
+              }))
+            );
+          } else {
+            setStudentsList([]);
           }
         }
-      } catch (err) {
-        console.warn("Using default classroom student data:", err);
+      } catch {
+        if (!cancelled) {
+          setStudentsList([]);
+        }
       }
     }
-    loadRealData();
+    loadRealMapelMembers();
 
-    // Check localStorage for joined students
-    try {
-      const storedJoined = localStorage.getItem("thinksy_joined_students");
-      if (storedJoined) {
-        const parsed = JSON.parse(storedJoined);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setStudentsList((prev) => {
-            const existingNames = new Set(prev.map((s) => s.name));
-            const toAdd = parsed.filter((s: any) => !existingNames.has(s.name));
-            return [...toAdd, ...prev];
-          });
-        }
-      }
-    } catch { }
-
-    // Check localStorage for shared notes
-    try {
-      const storedNotes = localStorage.getItem("thinksy_shared_notes");
-      if (storedNotes) {
-        const parsedNotes = JSON.parse(storedNotes);
-        if (Array.isArray(parsedNotes) && parsedNotes.length > 0) {
-          setAnnouncements((prev) => {
-            const existingIds = new Set(prev.map((p) => p.id));
-            const toAdd = parsedNotes.filter((p: any) => !existingIds.has(p.id));
-            return [...toAdd, ...prev];
-          });
-        }
-      }
-    } catch { }
-
-    // Listen to real-time events from student actions
+    // Listen to real-time events from student actions (khusus mapel ini)
     const handleClassJoined = (e: any) => {
       const newStudent = e.detail?.student;
+      const joinedClassId = e.detail?.classId || e.detail?.mapelId;
       if (!newStudent) return;
+      if (
+        joinedClassId &&
+        currentSubject?.id &&
+        String(joinedClassId) !== String(currentSubject.id)
+      ) {
+        return;
+      }
       setStudentsList((prev) => {
         const exists = prev.some((s) => s.name === newStudent.name || s.id === newStudent.id);
         if (exists) return prev;
@@ -619,12 +584,12 @@ export default function ManagementKelasTabScreen({
           {
             id: newStudent.id || `st-${Date.now()}`,
             name: newStudent.name,
-            nisn: newStudent.nisn || "0089247182",
+            nisn: newStudent.nisn || "-",
             kelas: newStudent.kelas || "-",
-            points: newStudent.points || 450,
+            points: Number(newStudent.points || 0),
             hadir: true,
             online: true,
-            foto: newStudent.foto || "/images/pasfoto-siswa-1.jpg",
+            foto: resolveStudentPhoto(newStudent),
           },
           ...prev,
         ];
@@ -660,25 +625,6 @@ export default function ManagementKelasTabScreen({
       ) {
         handleStudentPhotoSync();
       }
-      if (e.key === "thinksy_joined_students" && e.newValue) {
-        try {
-          const parsed = JSON.parse(e.newValue);
-          if (Array.isArray(parsed)) {
-            setStudentsList((prev) => {
-              const existingMap = new Map(prev.map((s) => [s.name, s]));
-              parsed.forEach((p: any) => {
-                const existing = existingMap.get(p.name);
-                if (existing) {
-                  existingMap.set(p.name, { ...existing, foto: resolveStudentPhoto(p) });
-                } else {
-                  existingMap.set(p.name, { ...p, foto: resolveStudentPhoto(p) });
-                }
-              });
-              return Array.from(existingMap.values()).map((st) => ({ ...st, foto: resolveStudentPhoto(st) }));
-            });
-          }
-        } catch { }
-      }
       if (e.key === "thinksy_shared_notes" && e.newValue) {
         try {
           const parsed = JSON.parse(e.newValue);
@@ -701,6 +647,7 @@ export default function ManagementKelasTabScreen({
     window.addEventListener("storage", handleStorageChange);
 
     return () => {
+      cancelled = true;
       window.removeEventListener("thinksy_class_joined", handleClassJoined);
       window.removeEventListener("thinksy_note_shared", handleNoteShared);
       window.removeEventListener("thinksy_photo_change", handleStudentPhotoSync);
@@ -708,7 +655,7 @@ export default function ManagementKelasTabScreen({
       window.removeEventListener("thinksy_joined_students_updated", handleStudentPhotoSync);
       window.removeEventListener("storage", handleStorageChange);
     };
-  }, []);
+  }, [currentSubject?.id, currentSubject?.subjectCode]);
 
   // Fetch babs from Supabase & localStorage on mount
   useEffect(() => {
@@ -1993,7 +1940,7 @@ export default function ManagementKelasTabScreen({
                 title="Tambah Bab Baru ke Kelas Ini"
               >
                 <Plus className="w-4 h-4 text-white" />
-                <span>+ Tambah Bab</span>
+                <span>Tambah Bab</span>
               </button>
             </div>
 
@@ -2137,40 +2084,32 @@ export default function ManagementKelasTabScreen({
             </div>
 
             <div className="divide-y divide-slate-100">
-              {/* Teacher 1: syaa px (from screenshot 3) */}
-              <div className="py-3 flex items-center justify-between">
-                <div className="flex items-center gap-3.5">
-                  <div className="w-9 h-9 rounded-full bg-purple-700 text-white flex items-center justify-center font-bold text-sm">
-                    S
-                  </div>
-                  <span className="text-xs sm:text-sm font-semibold text-slate-800">
-                    syaa px
-                  </span>
-                </div>
-                <button className="p-1 text-slate-400 hover:text-slate-600">
-                  <MoreVertical className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Teacher 2: Guru Utama */}
-              <div className="py-3 flex items-center justify-between">
-                <div className="flex items-center gap-3.5">
-                  <div className="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
-                    S
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs sm:text-sm font-semibold text-slate-800">
-                      Ibu Siti Rahmawati, M.Pd.
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-medium">
-                      Wali Kelas & Guru Pengampu
-                    </span>
+              {(teachersList.length > 0
+                ? teachersList
+                : [
+                    {
+                      id: "owner",
+                      name: currentSubject.teacher?.name || "Guru Pengampu",
+                      role: "Guru Pengampu",
+                    },
+                  ]
+              ).map((teacher) => (
+                <div key={teacher.id} className="py-3 flex items-center justify-between">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
+                      {(teacher.name || "G").trim().charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-xs sm:text-sm font-semibold text-slate-800">
+                        {teacher.name}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-medium">
+                        {teacher.role || "Guru Pengampu"}
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <button className="p-1 text-slate-400 hover:text-slate-600">
-                  <MoreVertical className="w-4 h-4" />
-                </button>
-              </div>
+              ))}
             </div>
           </div>
 
@@ -2282,28 +2221,20 @@ export default function ManagementKelasTabScreen({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
-                  {studentsList.map((st, sIdx) => {
-                    const score1 = 80 + ((sIdx * 3) % 20);
-                    const score2 = 75 + ((sIdx * 4) % 22);
-                    const score3 = 85 + ((sIdx * 2) % 15);
-                    const score4 = 78 + ((sIdx * 5) % 20);
-                    const avg = Math.round((score1 + score2 + score3 + score4) / 4);
+                  {studentsList.map((st) => {
                     return (
                       <tr key={st.id} className="hover:bg-slate-50 transition">
                         <td className="py-3 px-4">
                           <div className="font-bold text-slate-900">{st.name}</div>
                           <div className="text-[10px] text-slate-400">NISN {st.nisn}</div>
                         </td>
-                        <td className="py-3 px-3 text-center font-bold text-slate-800">{score1}</td>
-                        <td className="py-3 px-3 text-center font-bold text-slate-800">{score2}</td>
-                        <td className="py-3 px-3 text-center font-bold text-slate-800">{score3}</td>
-                        <td className="py-3 px-3 text-center font-bold text-slate-800">{score4}</td>
+                        <td className="py-3 px-3 text-center font-semibold text-slate-400">-</td>
+                        <td className="py-3 px-3 text-center font-semibold text-slate-400">-</td>
+                        <td className="py-3 px-3 text-center font-semibold text-slate-400">-</td>
+                        <td className="py-3 px-3 text-center font-semibold text-slate-400">-</td>
                         <td className="py-3 px-4 text-center">
-                          <span
-                            className={`font-black text-xs px-2.5 py-1 rounded-full ${avg >= 75 ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
-                              }`}
-                          >
-                            {avg}
+                          <span className="font-bold text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
+                            Belum Ada Nilai
                           </span>
                         </td>
                       </tr>

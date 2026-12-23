@@ -2,7 +2,21 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 import { isMapelHidden } from "@/lib/mapel-lifecycle";
-import { getAllActiveMapelsFromDb } from "@/lib/guru-mapel-db";
+import {
+  getAllActiveMapelsFromDb,
+  getMapelsByTeacherFromDb,
+} from "@/lib/guru-mapel-db";
+
+const LEGACY_KELAS8_BAB_IDS = new Set([
+  "b1eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+  "b2eebc99-9c0b-4ef8-bb6d-6bb9bd380a22",
+  "b3eebc99-9c0b-4ef8-bb6d-6bb9bd380a33",
+  "b4eebc99-9c0b-4ef8-bb6d-6bb9bd380a44",
+  "b5eebc99-9c0b-4ef8-bb6d-6bb9bd380a55",
+  "b6eebc99-9c0b-4ef8-bb6d-6bb9bd380a66",
+  "b7eebc99-9c0b-4ef8-bb6d-6bb9bd380a77",
+  "b8eebc99-9c0b-4ef8-bb6d-6bb9bd380a88",
+]);
 
 export async function GET() {
   try {
@@ -223,12 +237,16 @@ export async function GET() {
       sesiUjianByStudentMap.set(su.siswa_id, arr);
     });
 
-    // 3b. Fetch daftar ujian & bab real dari database (hanya jika sudah ada Classes aktif buatan guru, tanpa data legacy Kelas 8)
+    // 3b. Fetch daftar ujian & bab real dari database (hanya dari Classes nyata buatan guru; kosong jika guru belum buat kelas/bab)
     const realUlanganList: Array<{ id: string; judul: string; mapel: string; tipe: string }> = [];
     const realUjianList: Array<{ id: string; judul: string; mapel: string; tipe: string }> = [];
     let effectiveBabs: Array<{ id: string; judul: string; mapel: string; urutan: number }> = [];
     try {
-      const activeGuruMapels = await getAllActiveMapelsFromDb();
+      const activeGuruMapels =
+        auth.profil.peran === "admin_sekolah"
+          ? (await getAllActiveMapelsFromDb()).filter((m) => Boolean(m.guruId))
+          : (await getMapelsByTeacherFromDb(auth.user.id)).activeClasses;
+
       const activeMapelNames = new Set(
         activeGuruMapels
           .flatMap((m) => [m.mapel, m.name])
@@ -245,6 +263,8 @@ export async function GET() {
         if (dbBabs && dbBabs.length > 0) {
           effectiveBabs = dbBabs
             .filter((b: any) => {
+              if (LEGACY_KELAS8_BAB_IDS.has(String(b.id))) return false;
+              if (Number(b.kelas) === 8) return false;
               const mName = String(b.mapel || "").trim().toLowerCase();
               return mName && activeMapelNames.has(mName) && !isMapelHidden(b.mapel);
             })
@@ -341,7 +361,7 @@ export async function GET() {
             tipe: "kuis_bab",
             kategori: "kuis",
             judul: `Kuis ${b.judul}`,
-            mapel: "Matematika",
+            mapel: b.mapel || "Mata Pelajaran",
             status: "selesai",
             isDone: true,
             skor: finalScore,
@@ -363,7 +383,7 @@ export async function GET() {
             tipe: "kuis_bab",
             kategori: "kuis",
             judul: `Kuis ${b.judul}`,
-            mapel: "Matematika",
+            mapel: b.mapel || "Mata Pelajaran",
             status: "belum_dikerjakan",
             isDone: false,
             skor: null,
