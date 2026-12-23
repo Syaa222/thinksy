@@ -339,9 +339,8 @@ export default function AdminManagementClassView({
   };
 
   const filteredClasses = useMemo(() => {
-    if (tingkatFilter === null) return [];
     return classes.filter((k) => {
-      if (Number(k.tingkat) !== tingkatFilter) {
+      if (tingkatFilter !== null && Number(k.tingkat) !== tingkatFilter) {
         return false;
       }
       if (jurusanFilter !== "all" && k.jurusan_id !== jurusanFilter) {
@@ -646,116 +645,8 @@ export default function AdminManagementClassView({
         /* ============================================================== */
         /* TAB 1: DAFTAR KELAS, WALI KELAS & JADWAL KBM (DIPISAH X/XI/XII)*/
         /* ============================================================== */
-        tingkatFilter === null ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {(
-              [
-                {
-                  tingkat: 10 as const,
-                  roman: "X",
-                  label: "Kelas X (Tingkat 10)",
-                  subtitle: "Fase E • Kelola rombel, wali kelas & jadwal",
-                  borderClass: "border-blue-200 hover:border-blue-400",
-                  bgClass: "bg-blue-50/70",
-                  badgeClass: "bg-blue-600 text-white",
-                  btnClass: "bg-blue-600 hover:bg-blue-700 text-white",
-                },
-                {
-                  tingkat: 11 as const,
-                  roman: "XI",
-                  label: "Kelas XI (Tingkat 11)",
-                  subtitle: "Fase F • Kelola rombel, wali kelas & jadwal",
-                  borderClass: "border-purple-200 hover:border-purple-400",
-                  bgClass: "bg-purple-50/70",
-                  badgeClass: "bg-purple-600 text-white",
-                  btnClass: "bg-purple-600 hover:bg-purple-700 text-white",
-                },
-                {
-                  tingkat: 12 as const,
-                  roman: "XII",
-                  label: "Kelas XII (Tingkat 12)",
-                  subtitle: "Fase F • Kelola rombel, wali kelas & jadwal",
-                  borderClass: "border-emerald-200 hover:border-emerald-400",
-                  bgClass: "bg-emerald-50/70",
-                  badgeClass: "bg-emerald-600 text-white",
-                  btnClass: "bg-emerald-600 hover:bg-emerald-700 text-white",
-                },
-              ]
-            ).map((t) => {
-              const tClasses = classes.filter(
-                (c) => Number(c.tingkat) === t.tingkat
-              );
-              const totalSiswa = tClasses.reduce(
-                (sum, c) => sum + Number(c.total_siswa || 0),
-                0
-              );
-              const waliFilled = tClasses.filter((c) =>
-                Boolean(c.wali_kelas_id)
-              ).length;
-
-              return (
-                <div
-                  key={t.tingkat}
-                  className={`rounded-3xl border bg-white overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between ${t.borderClass}`}
-                >
-                  <div className={`p-5 border-b border-slate-100 ${t.bgClass}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-black ${t.badgeClass}`}
-                      >
-                        Tingkat {t.roman}
-                      </span>
-                      <span className="text-[11px] font-bold text-slate-600">
-                        Wali Kelas: {waliFilled}/{tClasses.length}
-                      </span>
-                    </div>
-                    <h2 className="text-lg font-black text-slate-900 mt-3">
-                      {t.label}
-                    </h2>
-                    <p className="text-xs text-slate-600 font-medium">
-                      {t.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="p-5 space-y-4">
-                    <div className="grid grid-cols-2 gap-2.5 text-center">
-                      <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-                        <div className="text-lg font-black text-slate-900">
-                          {tClasses.length}
-                        </div>
-                        <div className="text-[11px] font-semibold text-slate-500">
-                          Total Rombel
-                        </div>
-                      </div>
-                      <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-                        <div className="text-lg font-black text-slate-900">
-                          {totalSiswa}
-                        </div>
-                        <div className="text-[11px] font-semibold text-slate-500">
-                          Siswa Aktif
-                        </div>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTingkatFilter(t.tingkat);
-                        setJurusanFilter("all");
-                      }}
-                      className={`w-full py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition shadow-xs cursor-pointer ${t.btnClass}`}
-                    >
-                      <span>Buka Kelas {t.roman}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
         <div className="space-y-5">
-          {/* Bar Kembali + Switcher Tingkat (X/XI/XII) & Filter Jurusan */}
+          {/* Bar Switcher Tingkat (Semua / X / XI / XII) & Filter Jurusan */}
           <div className="bg-white rounded-2xl p-4 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -764,10 +655,13 @@ export default function AdminManagementClassView({
                   setTingkatFilter(null);
                   setJurusanFilter("all");
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer"
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  tingkatFilter === null
+                    ? "bg-[#0B57D0] text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Semua Tingkat</span>
+                Semua Tingkat ({classes.length})
               </button>
 
               {TINGKAT_OPTIONS.map((tOpt) => {
@@ -813,7 +707,9 @@ export default function AdminManagementClassView({
           {filteredClasses.length === 0 ? (
             <div className="bg-white rounded-3xl border border-slate-200/80 p-10 text-center space-y-2">
               <p className="text-sm font-bold text-slate-700">
-                Tidak ada kelas di Tingkat {tingkatToRoman(tingkatFilter)} yang cocok dengan filter ini.
+                {tingkatFilter === null
+                  ? "Tidak ada kelas yang cocok dengan filter ini."
+                  : `Tidak ada kelas di Tingkat ${tingkatToRoman(tingkatFilter)} yang cocok dengan filter ini.`}
               </p>
               <button
                 type="button"
@@ -963,7 +859,6 @@ export default function AdminManagementClassView({
             </div>
           )}
         </div>
-        )
       )}
 
       {/* ================================================================== */}
