@@ -11,7 +11,6 @@ import {
   AlertCircle,
   BookOpen,
   ArrowRight,
-  ArrowLeft,
   RefreshCw,
   Plus,
   Settings2,
@@ -371,52 +370,9 @@ export default function AdminManagementClassView({
         </div>
       )}
 
-      {/* Header */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-200 text-[#0B57D0] flex items-center justify-center shrink-0">
-            <Layers className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight">
-              Management Class, Jurusan & Wali Kelas
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5 max-w-2xl">
-              Atur jurusan, tingkat kelas (<strong>X, XI, XII</strong>), dan
-              rombel paralel (mis. <strong>X TKR A, B, C</strong>) secara
-              dinamis, sekaligus tetapkan Wali Kelas dan jadwal KBM tiap kelas.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 self-start lg:self-center">
-          <button
-            type="button"
-            onClick={openCreateJurusanModal}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah Jurusan</span>
-          </button>
-          <button
-            type="button"
-            onClick={loadClassData}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${
-                loading ? "animate-spin text-blue-600" : ""
-              }`}
-            />
-            <span>Muat Ulang</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Sub-Tabs: Daftar Kelas vs Pengaturan Jurusan & Paralel */}
+      {/* Sub-Tabs: Daftar Kelas vs Pengaturan Jurusan & Paralel + Tombol Tambah Jurusan */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-2 border border-slate-200/80">
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setActiveTab("kelas")}
@@ -440,6 +396,14 @@ export default function AdminManagementClassView({
           >
             <Settings2 className="w-4 h-4" />
             <span>Pengaturan Jurusan & Kelas ({jurusanList.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={openCreateJurusanModal}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Tambah Jurusan</span>
           </button>
         </div>
 

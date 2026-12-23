@@ -197,46 +197,65 @@ export default function GuruUjianGridClient({
 
   return (
     <div className="space-y-5">
-      {/* 3 Tab Navigasi Ruang CBT Guru */}
-      <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl p-2 border border-slate-200/90 shadow-2xs">
-        <button
-          type="button"
-          onClick={() => setActiveTab("kiriman")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
-            activeTab === "kiriman"
-              ? "bg-purple-700 text-white shadow-2xs"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          <Send className="w-4 h-4" />
-          <span>Room Ujian X / XI / XII ({submissions.length})</span>
-        </button>
+      {/* 3 Tab Navigasi Ruang CBT Guru + Aksi Utama */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-2 border border-slate-200/90 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab("kiriman")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === "kiriman"
+                ? "bg-purple-700 text-white shadow-2xs"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <Send className="w-4 h-4" />
+            <span>Room Ujian X / XI / XII ({submissions.length})</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab("ulangan")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
-            activeTab === "ulangan"
-              ? "bg-[#0F172A] text-white shadow-2xs"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          <span>Ulangan Saya ({exams.length})</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("ulangan")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === "ulangan"
+                ? "bg-[#0F172A] text-white shadow-2xs"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <BookOpen className="w-4 h-4" />
+            <span>Ulangan Saya ({exams.length})</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab("pengawas")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
-            activeTab === "pengawas"
-              ? "bg-emerald-700 text-white shadow-2xs"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4" />
-          <span>Pengawas Ujian ({proctorDuties.length})</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("pengawas")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === "pengawas"
+                ? "bg-emerald-700 text-white shadow-2xs"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>Pengawas Ujian ({proctorDuties.length})</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/guru/ujian/create?tipe=ulangan"
+            className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Buat Ulangan</span>
+          </Link>
+          <Link
+            href="/guru/ujian/kirim-soal"
+            className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4 text-amber-300" />
+            <span>Generate & Kirim Soal Ujian</span>
+          </Link>
+        </div>
       </div>
 
       {/* ================================================================ */}

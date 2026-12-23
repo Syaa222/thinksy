@@ -395,17 +395,15 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
         {/* Filter Bar: Bulan + Tingkat Kelas (X/XI/XII) + 6+ Jurusan + Rombel + Pencarian & Export */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            {activeTab === "presensi" && (
-              <div className="flex items-center gap-2">
-                <label className="text-xs font-bold text-slate-600">Bulan:</label>
-                <input
-                  type="month"
-                  value={selectedMonth}
-                  onChange={(e) => handleMonthChange(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                />
-              </div>
-            )}
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-bold text-slate-600">Bulan:</label>
+              <input
+                type="month"
+                value={selectedMonth}
+                onChange={(e) => handleMonthChange(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+            </div>
 
             <div className="flex items-center gap-2">
               <label className="text-xs font-bold text-slate-600">Tingkat:</label>

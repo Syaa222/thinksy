@@ -1,14 +1,12 @@
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import Link from "next/link";
 import fs from "fs";
 import path from "path";
 import GuruLayout from "@/components/guru/GuruLayout";
 import GuruUjianGridClient from "@/components/guru/GuruUjianGridClient";
 import { getExamPackage } from "@/lib/exam-questions-store";
 import { isMapelHidden } from "@/lib/mapel-lifecycle";
-import { Plus, Sparkles } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -131,38 +129,6 @@ export default async function GuruDaftarUjianPage() {
   return (
     <GuruLayout activeView="ujian">
       <div className="space-y-6">
-        {/* Header Hero */}
-        <div className="saas-card rounded-3xl p-6 sm:p-8 bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <span className="text-xs font-black px-3.5 py-1.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 inline-block">
-              Manajemen Asesmen & Ujian Server-Timed
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
-              Ruang Kelola CBT, Ulangan & Pengawas
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              Buat <strong>Ulangan Harian</strong> untuk kelas Anda, <strong>Generate & Kirim Soal Ujian (X, XI, XII)</strong> ke Admin Sekolah untuk diacak dan dipublikasi, serta pantau jadwal <strong>Pengawas Ujian</strong> Anda.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <Link
-              href="/guru/ujian/create?tipe=ulangan"
-              className="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center gap-2 transition shadow-sm cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Buat Ulangan</span>
-            </Link>
-            <Link
-              href="/guru/ujian/kirim-soal"
-              className="px-4 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs flex items-center gap-2 transition shadow-sm cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>Generate & Kirim Soal Ujian</span>
-            </Link>
-          </div>
-        </div>
-
         {/* Exams Grid & 3-Room Tingkat (X, XI, XII) */}
         <Suspense fallback={null}>
           <GuruUjianGridClient initialExams={exams} />
