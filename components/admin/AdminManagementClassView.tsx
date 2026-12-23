@@ -57,13 +57,33 @@ interface AdminTeacherItem {
   email: string;
 }
 
+interface AdminGuruClassItem {
+  id: string;
+  dbId?: string;
+  name: string;
+  mapel: string;
+  section?: string;
+  room?: string;
+  subjectCode: string;
+  themeColor?: string;
+  bgGradient?: string;
+  teacherName?: string;
+  studentCount?: number;
+  tingkat?: 10 | 11 | 12;
+  jurusanKode?: string;
+  description?: string;
+}
+
 export default function AdminManagementClassView({
   onOpenScheduleForClass,
 }: {
   onOpenScheduleForClass: (kelasId: string) => void;
 }) {
-  const [activeTab, setActiveTab] = useState<"kelas" | "pengaturan">("kelas");
+  const [activeTab, setActiveTab] = useState<
+    "kelas" | "classes_guru" | "pengaturan"
+  >("kelas");
   const [classes, setClasses] = useState<AdminClassItem[]>([]);
+  const [guruClasses, setGuruClasses] = useState<AdminGuruClassItem[]>([]);
   const [jurusanList, setJurusanList] = useState<AdminJurusanItem[]>([]);
   const [teachers, setTeachers] = useState<AdminTeacherItem[]>([]);
   const [schedules, setSchedules] = useState<KbmScheduleRecord[]>([]);
@@ -107,13 +127,15 @@ export default function AdminManagementClassView({
     setLoading(true);
     setErrorMsg(null);
     try {
-      const [jadwalRes, jurusanRes] = await Promise.all([
+      const [jadwalRes, jurusanRes, guruClassRes] = await Promise.all([
         fetch("/api/admin/jadwal", { cache: "no-store" }),
         fetch("/api/admin/jurusan", { cache: "no-store" }),
+        fetch("/api/classroom/classes?scope=all", { cache: "no-store" }),
       ]);
-      const [jadwalData, jurusanData] = await Promise.all([
+      const [jadwalData, jurusanData, guruClassData] = await Promise.all([
         jadwalRes.json(),
         jurusanRes.json(),
+        guruClassRes.json().catch(() => ({ classes: [] })),
       ]);
       if (!jadwalRes.ok) {
         throw new Error(jadwalData.error || "Gagal memuat data kelas.");
@@ -123,6 +145,9 @@ export default function AdminManagementClassView({
       }
 
       setClasses(Array.isArray(jadwalData.classes) ? jadwalData.classes : []);
+      setGuruClasses(
+        Array.isArray(guruClassData?.classes) ? guruClassData.classes : []
+      );
       setTeachers(
         Array.isArray(jadwalData.teachers) ? jadwalData.teachers : []
       );
@@ -349,6 +374,28 @@ export default function AdminManagementClassView({
     });
   }, [classes, tingkatFilter, jurusanFilter]);
 
+  const filteredGuruClasses = useMemo(() => {
+    const selectedJurusanObj =
+      jurusanFilter !== "all"
+        ? jurusanList.find((j) => j.id === jurusanFilter)
+        : null;
+    const selectedJurKode = selectedJurusanObj?.kode?.toUpperCase() || "";
+
+    return guruClasses.filter((gc) => {
+      const gcTingkat = Number(gc.tingkat || 10);
+      if (tingkatFilter !== null && gcTingkat !== tingkatFilter) {
+        return false;
+      }
+      if (selectedJurKode) {
+        const gcJur = String(gc.jurusanKode || "SEMUA").toUpperCase();
+        if (gcJur !== "SEMUA" && gcJur !== selectedJurKode) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [guruClasses, tingkatFilter, jurusanFilter, jurusanList]);
+
   const previewClassNames = useMemo(() => {
     const cleanKode = formKode.trim().toUpperCase() || "DKV";
     const labels = generateParalelLabels(formJumlahParalel, formGayaParalel);
@@ -370,7 +417,7 @@ export default function AdminManagementClassView({
         </div>
       )}
 
-      {/* Sub-Tabs: Daftar Kelas vs Pengaturan Jurusan & Paralel + Tombol Tambah Jurusan */}
+      {/* Sub-Tabs: Daftar Kelas vs Classes Guru vs Pengaturan Jurusan & Kelas */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-2 border border-slate-200/80">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -387,6 +434,18 @@ export default function AdminManagementClassView({
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab("classes_guru")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === "classes_guru"
+                ? "bg-[#0F172A] text-white shadow-2xs"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <BookOpen className="w-4 h-4" />
+            <span>Classes Guru ({guruClasses.length})</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab("pengaturan")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === "pengaturan"
@@ -397,18 +456,10 @@ export default function AdminManagementClassView({
             <Settings2 className="w-4 h-4" />
             <span>Pengaturan Jurusan & Kelas ({jurusanList.length})</span>
           </button>
-          <button
-            type="button"
-            onClick={openCreateJurusanModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah Jurusan</span>
-          </button>
         </div>
 
         {activeTab === "pengaturan" && (
-          <div className="flex items-center gap-2 px-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 px-2 text-xs">
             <span className="text-slate-500 font-semibold">
               Format Paralel Otomatis:
             </span>
@@ -424,6 +475,14 @@ export default function AdminManagementClassView({
               <option value="alpha">Huruf (A, B, C)</option>
               <option value="numeric">Angka (1, 2, 3)</option>
             </select>
+            <button
+              type="button"
+              onClick={openCreateJurusanModal}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tambah Jurusan</span>
+            </button>
           </div>
         )}
       </div>
@@ -450,6 +509,148 @@ export default function AdminManagementClassView({
           <p className="text-xs font-bold text-slate-500">
             Memuat daftar jurusan, kelas, dan jadwal pengajar...
           </p>
+        </div>
+      ) : activeTab === "classes_guru" ? (
+        /* ============================================================== */
+        /* TAB 2: PEMANTAUAN CLASSES (MATA PELAJARAN BUATAN GURU)         */
+        /* ============================================================== */
+        <div className="space-y-5">
+          {/* Bar Switcher Tingkat (Semua / X / XI / XII) & Filter Jurusan */}
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setTingkatFilter(null);
+                  setJurusanFilter("all");
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  tingkatFilter === null
+                    ? "bg-[#0B57D0] text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                Semua Tingkat ({guruClasses.length})
+              </button>
+
+              {TINGKAT_OPTIONS.map((tOpt) => {
+                const count = guruClasses.filter(
+                  (c) => Number(c.tingkat || 10) === tOpt.value
+                ).length;
+                return (
+                  <button
+                    key={tOpt.value}
+                    type="button"
+                    onClick={() => setTingkatFilter(tOpt.value)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      tingkatFilter === tOpt.value
+                        ? "bg-[#0B57D0] text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    Kelas {tOpt.roman} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500">
+                Jurusan:
+              </span>
+              <select
+                value={jurusanFilter}
+                onChange={(e) => setJurusanFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
+              >
+                <option value="all">Semua Jurusan</option>
+                {jurusanList.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.kode} — {j.nama_lengkap || j.kode}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {filteredGuruClasses.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-10 text-center space-y-2">
+              <BookOpen className="w-8 h-8 text-slate-300 mx-auto" />
+              <p className="text-sm font-bold text-slate-700">
+                {tingkatFilter === null
+                  ? "Belum ada Classes (mata pelajaran) yang dibuat oleh guru."
+                  : `Belum ada Classes guru pada Kelas ${tingkatToRoman(tingkatFilter)}.`}
+              </p>
+              <p className="text-xs text-slate-500">
+                Setiap kelas mata pelajaran yang dibuat guru di Ruang Mengajar otomatis muncul di sini sesuai tingkat kelasnya.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              {filteredGuruClasses.map((gc) => {
+                const roman = tingkatToRoman(gc.tingkat || 10);
+                const jurLabel =
+                  !gc.jurusanKode || gc.jurusanKode === "SEMUA"
+                    ? "Semua Jurusan"
+                    : gc.jurusanKode;
+
+                return (
+                  <div
+                    key={gc.dbId || gc.id}
+                    className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between"
+                  >
+                    <div
+                      className={`p-5 bg-gradient-to-r ${
+                        gc.bgGradient || "from-blue-600 via-indigo-600 to-slate-900"
+                      } text-white`}
+                      style={
+                        gc.themeColor
+                          ? { backgroundColor: gc.themeColor }
+                          : undefined
+                      }
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-black tracking-wide uppercase">
+                            Kelas {roman}
+                          </span>
+                          <span className="px-2.5 py-0.5 rounded-full bg-black/20 backdrop-blur-xs text-[10px] font-bold">
+                            {jurLabel}
+                          </span>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-lg bg-white/20 font-mono text-[10px] font-bold">
+                          {gc.subjectCode}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-black leading-tight truncate">
+                        {gc.name}
+                      </h3>
+                      <p className="text-xs text-white/85 font-medium truncate mt-0.5">
+                        {gc.teacherName || "Guru Pengampu"}
+                      </p>
+                    </div>
+
+                    <div className="p-4 space-y-3">
+                      <div className="flex items-center justify-between text-xs text-slate-600">
+                        <span className="font-semibold">
+                          Ruang: <strong className="text-slate-800">{gc.room || "Ruang Kelas"}</strong>
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-[#0B57D0] font-bold text-[11px]">
+                          <Users className="w-3.5 h-3.5" />
+                          <span>{gc.studentCount ?? 0} Siswa</span>
+                        </span>
+                      </div>
+                      {gc.description && (
+                        <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
+                          {gc.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       ) : activeTab === "pengaturan" ? (
         /* ============================================================== */

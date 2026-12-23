@@ -10,6 +10,25 @@ export interface GuruMapelRecord extends SharedClassRecord {
   isArchived?: boolean;
   dueSoonDate?: string | null;
   isScheduled?: boolean;
+  tingkat?: 10 | 11 | 12;
+  jurusanKode?: string;
+}
+
+let guruMapelSchemaEnsured = false;
+
+export async function ensureGuruMapelTingkatColumns(): Promise<void> {
+  if (guruMapelSchemaEnsured) return;
+  try {
+    const pool = getDbPool();
+    await pool.query(`
+      ALTER TABLE public.kelas_aktif_mapel
+        ADD COLUMN IF NOT EXISTS tingkat INT DEFAULT 10,
+        ADD COLUMN IF NOT EXISTS jurusan_kode TEXT DEFAULT 'SEMUA';
+    `);
+    guruMapelSchemaEnsured = true;
+  } catch (err) {
+    console.warn("[GURU MAPEL DB] Gagal memastikan kolom tingkat/jurusan_kode:", err);
+  }
 }
 
 const DEFAULT_SEKOLAH_ID = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
@@ -51,6 +70,11 @@ export function mapDbRowToGuruMapel(row: any): GuruMapelRecord {
     ? String(row.resolved_guru_foto).trim()
     : "/images/foto-guru.jpg";
 
+  const rawTingkat = Number(row.tingkat);
+  const tingkat: 10 | 11 | 12 =
+    rawTingkat === 11 ? 11 : rawTingkat === 12 ? 12 : 10;
+  const jurusanKode = String(row.jurusan_kode || "SEMUA").trim().toUpperCase() || "SEMUA";
+
   return {
     id: canonicalId,
     dbId: String(row.id),
@@ -82,6 +106,8 @@ export function mapDbRowToGuruMapel(row: any): GuruMapelRecord {
     isArchived: Boolean(row.is_archived),
     dueSoonDate: row.due_soon_date ? String(row.due_soon_date) : null,
     isScheduled: Boolean(row.due_soon_date),
+    tingkat,
+    jurusanKode,
   };
 }
 
@@ -124,6 +150,7 @@ export async function getMapelsByTeacherFromDb(guruId: string): Promise<{
     return { activeClasses: [], archivedClasses: [], archivedClassIds: [], allClasses: [] };
   }
 
+  await ensureGuruMapelTingkatColumns();
   const pool = getDbPool();
   const { rows } = await pool.query(
     `SELECT
@@ -150,6 +177,7 @@ export async function getMapelsByTeacherFromDb(guruId: string): Promise<{
 }
 
 export async function getAllActiveMapelsFromDb(): Promise<GuruMapelRecord[]> {
+  await ensureGuruMapelTingkatColumns();
   const pool = getDbPool();
   const { rows } = await pool.query(
     `SELECT
@@ -206,6 +234,32 @@ export async function findMapelByCodeExactFromDb(code: string): Promise<GuruMape
   return mapDbRowToGuruMapel(rows[0]);
 }
 
+export async function listAllActiveGuruMapelsFromDb(options?: {
+  sekolahId?: string | null;
+  includeArchived?: boolean;
+}): Promise<GuruMapelRecord[]> {
+  await ensureGuruMapelTingkatColumns();
+  const pool = getDbPool();
+  const includeArchived = Boolean(options?.includeArchived);
+  const { rows } = await pool.query(
+    `SELECT
+       km.*,
+       COALESCE(NULLIF(TRIM(gp.nama_lengkap), ''), NULLIF(TRIM(km.guru_pengampu), ''), 'Guru Pengampu') AS resolved_guru_nama,
+       gp.foto_url AS resolved_guru_foto,
+       COALESCE(COUNT(am.id), 0)::int AS student_count
+     FROM public.kelas_aktif_mapel km
+     LEFT JOIN public.profil gp ON gp.id = km.guru_id
+     LEFT JOIN public.anggota_mapel am ON am.mapel_id = km.id
+     WHERE COALESCE(km.is_active, true) = true
+       ${includeArchived ? "" : "AND COALESCE(km.is_archived, false) = false"}
+       AND ($1::uuid IS NULL OR km.sekolah_id IS NULL OR km.sekolah_id = $1::uuid)
+     GROUP BY km.id, gp.nama_lengkap, gp.foto_url
+     ORDER BY km.tingkat ASC NULLS LAST, km.dibuat_pada DESC`,
+    [options?.sekolahId || null]
+  );
+  return rows.map(mapDbRowToGuruMapel);
+}
+
 export async function createOrUpdateGuruMapelInDb(params: {
   guruId: string;
   guruName: string;
@@ -213,8 +267,11 @@ export async function createOrUpdateGuruMapelInDb(params: {
   payload: Partial<SharedClassRecord> & {
     dueSoonDate?: string | null;
     clientKey?: string | null;
+    tingkat?: number | null;
+    jurusanKode?: string | null;
   };
 }): Promise<GuruMapelRecord> {
+  await ensureGuruMapelTingkatColumns();
   const { guruId, guruName, payload } = params;
   const pool = getDbPool();
   const sekolahId = params.sekolahId || (await getDefaultSekolahId());
@@ -272,6 +329,11 @@ export async function createOrUpdateGuruMapelInDb(params: {
     payload.description || `Mata pelajaran aktif berbasis AI Sokratik untuk materi ${mapelName}.`
   ).trim();
   const dueSoonDate = payload.dueSoonDate ? String(payload.dueSoonDate) : null;
+  const rawTingkat = Number(payload.tingkat);
+  const tingkat: 10 | 11 | 12 =
+    rawTingkat === 11 ? 11 : rawTingkat === 12 ? 12 : 10;
+  const jurusanKode =
+    String(payload.jurusanKode || "SEMUA").trim().toUpperCase() || "SEMUA";
 
   if (existingRow) {
     const { rows } = await pool.query(
@@ -290,6 +352,8 @@ export async function createOrUpdateGuruMapelInDb(params: {
          banner_illustration = $12,
          banner_photo_url = $13,
          due_soon_date = $14,
+         tingkat = $15,
+         jurusan_kode = $16,
          is_active = true,
          is_archived = false,
          diperbarui_pada = now()
@@ -310,6 +374,8 @@ export async function createOrUpdateGuruMapelInDb(params: {
         bannerIllustration,
         bannerPhotoUrl,
         dueSoonDate,
+        tingkat,
+        jurusanKode,
       ]
     );
     return mapDbRowToGuruMapel(rows[0]);
@@ -340,10 +406,12 @@ export async function createOrUpdateGuruMapelInDb(params: {
        banner_photo_url,
        due_soon_date,
        is_archived,
-       client_key
+       client_key,
+       tingkat,
+       jurusan_kode
      ) VALUES (
        $1::uuid, $2::uuid, $3, $4, $5, $6, true, $7, $8,
-       $9, $10, $11, $12, $13, $14, $15, $16, false, $17
+       $9, $10, $11, $12, $13, $14, $15, $16, false, $17, $18, $19
      )
      RETURNING *, 0::int AS student_count`,
     [
@@ -364,6 +432,8 @@ export async function createOrUpdateGuruMapelInDb(params: {
       bannerPhotoUrl,
       dueSoonDate,
       clientKey,
+      tingkat,
+      jurusanKode,
     ]
   );
 
@@ -539,21 +609,69 @@ export async function getStudentJoinedClassesFromDb(
 ): Promise<StudentClassSnapshot[]> {
   if (!siswaId) return [];
   try {
+    await ensureGuruMapelTingkatColumns();
     const pool = getDbPool();
+
+    // 1. Baca tingkat & jurusan siswa dari anggota_kelas -> kelas -> jurusan
+    let studentTingkat: number | null = null;
+    let studentJurusanKode = "";
+    try {
+      const { rows: rombelRows } = await pool.query(
+        `SELECT k.nama_kelas, k.tingkat, COALESCE(j.kode, '') AS jurusan_kode
+         FROM public.anggota_kelas ak
+         JOIN public.kelas k ON k.id = ak.kelas_id
+         LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
+         WHERE ak.siswa_id = $1::uuid
+         ORDER BY ak.dibuat_pada DESC
+         LIMIT 1`,
+        [siswaId]
+      );
+      if (rombelRows[0]) {
+        const namaKls = String(rombelRows[0].nama_kelas || "");
+        const tRaw = Number(rombelRows[0].tingkat);
+        if (tRaw === 10 || tRaw === 11 || tRaw === 12) {
+          studentTingkat = tRaw;
+        } else if (/^XII\b|^12\b/i.test(namaKls)) {
+          studentTingkat = 12;
+        } else if (/^XI\b|^11\b/i.test(namaKls)) {
+          studentTingkat = 11;
+        } else if (/^X\b|^10\b/i.test(namaKls)) {
+          studentTingkat = 10;
+        }
+        studentJurusanKode = String(rombelRows[0].jurusan_kode || "").trim().toUpperCase();
+        if (!studentJurusanKode && namaKls) {
+          const stripped = namaKls.replace(/^(X|XI|XII|10|11|12)\s+/i, "").trim();
+          studentJurusanKode = (stripped.split(/\s+/)[0] || "").toUpperCase();
+        }
+      }
+    } catch {}
+
+    // 2. Ambil gabungan mapel yang sudah di-join manual + mapel otomatis sesuai Tingkat & Jurusan siswa
     const { rows } = await pool.query(
-      `SELECT
+      `SELECT DISTINCT ON (km.id)
          km.*,
          COALESCE(NULLIF(TRIM(gp.nama_lengkap), ''), NULLIF(TRIM(km.guru_pengampu), ''), 'Guru Pengampu') AS resolved_guru_nama,
          gp.foto_url AS resolved_guru_foto,
          0::int AS student_count
-       FROM public.anggota_mapel am
-       JOIN public.kelas_aktif_mapel km ON km.id = am.mapel_id
+       FROM public.kelas_aktif_mapel km
        LEFT JOIN public.profil gp ON gp.id = km.guru_id
-       WHERE am.siswa_id = $1::uuid
-         AND COALESCE(km.is_active, true) = true
+       LEFT JOIN public.anggota_mapel am
+         ON am.mapel_id = km.id AND am.siswa_id = $1::uuid
+       WHERE COALESCE(km.is_active, true) = true
          AND COALESCE(km.is_archived, false) = false
-       ORDER BY am.dibuat_pada DESC`,
-      [siswaId]
+         AND (
+           am.id IS NOT NULL
+           OR (
+             $2::int IS NOT NULL
+             AND COALESCE(km.tingkat, 10) = $2::int
+             AND (
+               UPPER(COALESCE(NULLIF(TRIM(km.jurusan_kode), ''), 'SEMUA')) = 'SEMUA'
+               OR ($3::text <> '' AND UPPER(TRIM(COALESCE(km.jurusan_kode, ''))) = $3::text)
+             )
+           )
+         )
+       ORDER BY km.id, km.dibuat_pada DESC`,
+      [siswaId, studentTingkat, studentJurusanKode]
     );
     return rows.map((row) => mapelRecordToStudentSnapshot(mapDbRowToGuruMapel(row)));
   } catch (err) {

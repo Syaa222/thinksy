@@ -42,6 +42,8 @@ export interface NewClassData {
   studentCount: number;
   dueSoonDate?: string;
   isScheduled?: boolean;
+  tingkat?: 10 | 11 | 12;
+  jurusanKode?: string;
 }
 
 interface CreateClassModalProps {
@@ -253,10 +255,39 @@ export default function CreateClassModal({
 }: CreateClassModalProps) {
   const [selectedPreset, setSelectedPreset] = useState<string>("");
   const [className, setClassName] = useState<string>("");
+  const [selectedTingkat, setSelectedTingkat] = useState<10 | 11 | 12>(10);
+  const [selectedJurusan, setSelectedJurusan] = useState<string>("SEMUA");
+  const [jurusanOptions, setJurusanOptions] = useState<
+    { kode: string; nama_lengkap: string }[]
+  >([
+    { kode: "TKR", nama_lengkap: "Teknik Kendaraan Ringan" },
+    { kode: "TSM", nama_lengkap: "Teknik Sepeda Motor" },
+    { kode: "DPIB", nama_lengkap: "Desain Pemodelan & Informasi Bangunan" },
+    { kode: "RPL", nama_lengkap: "Rekayasa Perangkat Lunak" },
+    { kode: "ANIMASI", nama_lengkap: "Animasi" },
+    { kode: "PBS", nama_lengkap: "Perbankan Syariah" },
+  ]);
   const [section, setSection] = useState<string>("Kurikulum Merdeka");
   const [room, setRoom] = useState<string>("");
   const [subject, setSubject] = useState<string>("");
   const [classToken, setClassToken] = useState<string>(() => generateToken("kls", "10"));
+
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch("/api/admin/jurusan", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d?.jurusan) && d.jurusan.length > 0) {
+          setJurusanOptions(
+            d.jurusan.map((j: any) => ({
+              kode: String(j.kode),
+              nama_lengkap: String(j.nama_lengkap || j.kode),
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [isOpen]);
   const [themeColor, setThemeColor] = useState<string>("#2563EB");
   const [bgGradient, setBgGradient] = useState<string>("from-blue-600 via-indigo-600 to-slate-950");
   const [isCopied, setIsCopied] = useState<boolean>(false);
@@ -418,12 +449,21 @@ export default function CreateClassModal({
       ? bannerIllustration
       : resolveIllustrationType(bannerIllustration, cleanName);
 
+    const romanTingkat = selectedTingkat === 11 ? "XI" : selectedTingkat === 12 ? "XII" : "X";
+    const defaultSection =
+      selectedJurusan && selectedJurusan !== "SEMUA"
+        ? `Kelas ${romanTingkat} • ${selectedJurusan} • Kurikulum Merdeka`
+        : `Kelas ${romanTingkat} • Kurikulum Merdeka`;
+
     const newClass: NewClassData = {
       id: safeId,
       name: cleanName,
       mapel: effectiveSubject,
-      section: section.trim() || "Kurikulum Merdeka",
-      room: room.trim() || "Ruang RPL",
+      section:
+        section.trim() && section.trim() !== "Kurikulum Merdeka"
+          ? section.trim()
+          : defaultSection,
+      room: room.trim() || "Ruang Kelas",
       subjectCode: classToken.trim().toLowerCase(),
       themeColor,
       bgGradient,
@@ -433,6 +473,8 @@ export default function CreateClassModal({
       studentCount: 0,
       dueSoonDate: isScheduled ? dueSoonDate : undefined,
       isScheduled,
+      tingkat: selectedTingkat,
+      jurusanKode: selectedJurusan || "SEMUA",
     };
 
     setTimeout(() => {
@@ -609,6 +651,45 @@ export default function CreateClassModal({
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Tingkat Kelas (X / XI / XII) & Jurusan Terpisah */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Tingkat Kelas <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  value={selectedTingkat}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setSelectedTingkat(v === 11 ? 11 : v === 12 ? 12 : 10);
+                  }}
+                  className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] transition cursor-pointer"
+                >
+                  <option value={10}>Kelas X (Tingkat 10)</option>
+                  <option value={11}>Kelas XI (Tingkat 11)</option>
+                  <option value={12}>Kelas XII (Tingkat 12)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Jurusan Target <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  value={selectedJurusan}
+                  onChange={(e) => setSelectedJurusan(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] transition cursor-pointer"
+                >
+                  <option value="SEMUA">Semua Jurusan</option>
+                  {jurusanOptions.map((j) => (
+                    <option key={j.kode} value={j.kode}>
+                      {j.kode} — {j.nama_lengkap}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Bagian / Tingkat & Ruangan Grid */}
