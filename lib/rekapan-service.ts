@@ -396,6 +396,10 @@ export async function getGuruRekapanData(options?: {
         if (!s.bab_id || !visibleBabIds.has(s.bab_id) || s.skor_akhir === null || s.skor_akhir === undefined) {
           return;
         }
+        const selesaiDate = s.selesai_pada ? String(s.selesai_pada).slice(0, 10) : "";
+        if (selesaiDate && (selesaiDate < startDate || selesaiDate > endDate)) {
+          return;
+        }
         const score = Math.round(Number(s.skor_akhir));
         if (Number.isNaN(score)) return;
 
@@ -468,7 +472,7 @@ export async function getGuruRekapanData(options?: {
     try {
       const { data: suRows } = await adminDb
         .from("sesi_ujian")
-        .select("id, siswa_id, ujian_id, status, nilai_akhir")
+        .select("id, siswa_id, ujian_id, status, nilai_akhir, server_start_time, server_end_time")
         .in("siswa_id", studentIds)
         .eq("status", "selesai");
 
@@ -478,6 +482,10 @@ export async function getGuruRekapanData(options?: {
           su.nilai_akhir === null ||
           su.nilai_akhir === undefined
         ) {
+          return;
+        }
+        const examDate = String(su.server_end_time || su.server_start_time || "").slice(0, 10);
+        if (examDate && (examDate < startDate || examDate > endDate)) {
           return;
         }
         const score = Math.round(Number(su.nilai_akhir));
