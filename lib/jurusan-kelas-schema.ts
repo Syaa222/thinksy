@@ -50,21 +50,14 @@ export function ensureJurusanAndKelasSchema(): Promise<void> {
         for (const sek of sekolahRows) {
           const sekolahId = String(sek.id);
 
-          // 1. Seed 6 jurusan default jika sekolah belum memiliki jurusan sama sekali
-          const { rows: existingJurusanCount } = await pool.query<{ total: number }>(
-            `SELECT COUNT(*)::int AS total FROM public.jurusan WHERE sekolah_id = $1::uuid`,
-            [sekolahId]
-          );
-
-          if (Number(existingJurusanCount[0]?.total || 0) === 0) {
-            for (const item of DEFAULT_JURUSAN_SEED) {
-              await pool.query(
-                `INSERT INTO public.jurusan (sekolah_id, kode, nama_lengkap, urutan, aktif)
-                 VALUES ($1::uuid, $2, $3, $4, true)
-                 ON CONFLICT (sekolah_id, kode) DO NOTHING`,
-                [sekolahId, item.kode, item.nama_lengkap, item.urutan]
-              );
-            }
+          // 1. Pastikan 6 jurusan default (TKR, TSM, DPIB, RPL, ANIMASI, PBS) tersedia
+          for (const item of DEFAULT_JURUSAN_SEED) {
+            await pool.query(
+              `INSERT INTO public.jurusan (sekolah_id, kode, nama_lengkap, urutan, aktif)
+               VALUES ($1::uuid, $2, $3, $4, true)
+               ON CONFLICT (sekolah_id, kode) DO NOTHING`,
+              [sekolahId, item.kode, item.nama_lengkap, item.urutan]
+            );
           }
 
           const { rows: jurusanList } = await pool.query<{
@@ -155,15 +148,8 @@ export function ensureJurusanAndKelasSchema(): Promise<void> {
             }
           }
 
-          // 3. One-time seed tingkat X, XI, XII untuk sekolah yang belum memiliki kelas tingkat 11 & 12
-          const { rows: upperGradesCount } = await pool.query<{ total: number }>(
-            `SELECT COUNT(*)::int AS total
-             FROM public.kelas
-             WHERE sekolah_id = $1::uuid AND tingkat IN (11, 12)`,
-            [sekolahId]
-          );
-
-          if (Number(upperGradesCount[0]?.total || 0) === 0 && jurusanList.length > 0) {
+          // 3. Pastikan setiap jurusan aktif memiliki minimal 1 kelas di tiap tingkat (X, XI, XII)
+          if (jurusanList.length > 0) {
             for (const j of jurusanList) {
               for (const tingkat of [10, 11, 12] as const) {
                 const { rows: exists } = await pool.query(

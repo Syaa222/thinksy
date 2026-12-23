@@ -486,11 +486,27 @@ export default function GuruKelolaSiswaPage() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, [students]);
 
-  // Filter siswa berdasarkan tingkat kelas (X/XI/XII) dan jurusan secara terpisah
-  const filteredAvailableKelas = availableKelas.filter((kls) => {
-    if (selectedTingkatFilter === "semua") return true;
-    return parseTingkatFromNamaKelas(kls) === selectedTingkatFilter;
-  });
+  // Helper ekstrak nama jurusan murni tanpa tingkat (X/XI/XII) dan tanpa huruf paralel (A/B/C)
+  const extractJurusanOnly = (namaKelas: string) => {
+    const stripped = String(namaKelas || "")
+      .replace(/^(X|XI|XII|10|11|12)\s+/i, "")
+      .trim();
+    if (!stripped) return "";
+    return stripped.split(/\s+/)[0].toUpperCase();
+  };
+
+  // Daftar jurusan unik (tanpa prefix tingkat X/XI/XII)
+  const filteredAvailableJurusan = Array.from(
+    new Set(
+      availableKelas
+        .filter((kls) => {
+          if (selectedTingkatFilter === "semua") return true;
+          return parseTingkatFromNamaKelas(kls) === selectedTingkatFilter;
+        })
+        .map((kls) => extractJurusanOnly(kls))
+        .filter(Boolean)
+    )
+  ).sort((a, b) => a.localeCompare(b));
 
   const kelasFilteredStudents = students.filter((s) => {
     const studentClasses = s.kelasList && s.kelasList.length > 0 ? s.kelasList : [];
@@ -504,7 +520,9 @@ export default function GuruKelolaSiswaPage() {
     if (selectedKelasFilter === "__belum__") {
       return studentClasses.length === 0;
     }
-    return studentClasses.includes(selectedKelasFilter);
+    return studentClasses.some(
+      (k) => extractJurusanOnly(k) === selectedKelasFilter
+    );
   });
 
   const completedInKelas = kelasFilteredStudents.filter((s) => s.hasCompletedAny);
@@ -719,22 +737,12 @@ export default function GuruKelolaSiswaPage() {
               aria-label="Filter Jurusan Siswa"
               className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 cursor-pointer"
             >
-              <option value="semua">
-                {selectedTingkatFilter === "semua"
-                  ? "Semua Jurusan"
-                  : `Semua Jurusan Kelas ${tingkatToRoman(selectedTingkatFilter)}`}
-              </option>
-              {filteredAvailableKelas.map((kls) => {
-                const label =
-                  selectedTingkatFilter === "semua"
-                    ? kls
-                    : kls.replace(/^(X|XI|XII|10|11|12)\s+/i, "").trim() || kls;
-                return (
-                  <option key={kls} value={kls}>
-                    {label}
-                  </option>
-                );
-              })}
+              <option value="semua">Semua Jurusan</option>
+              {filteredAvailableJurusan.map((jur) => (
+                <option key={jur} value={jur}>
+                  {jur}
+                </option>
+              ))}
               <option value="__belum__">Belum Pilih Jurusan</option>
             </select>
 

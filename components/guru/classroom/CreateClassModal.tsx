@@ -512,7 +512,7 @@ export default function CreateClassModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-slate-800 animate-in zoom-in-95 duration-150 my-6"
+        className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-slate-800 animate-in zoom-in-95 duration-150 my-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
