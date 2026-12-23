@@ -2,18 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 import { isMapelHidden } from "@/lib/mapel-lifecycle";
-
-// Fallback definisi Bab jika query tabel `bab` gagal
-const CANONICAL_BABS = [
-  { id: "b1eebc99-9c0b-4ef8-bb6d-6bb9bd380a11", judul: "Bab 1: Pola Bilangan & Barisan Bilangan", mapel: "Matematika", urutan: 1 },
-  { id: "b2eebc99-9c0b-4ef8-bb6d-6bb9bd380a22", judul: "Bab 2: Bentuk Aljabar & PLSV/PTLSV", mapel: "Matematika", urutan: 2 },
-  { id: "b3eebc99-9c0b-4ef8-bb6d-6bb9bd380a33", judul: "Bab 3: Relasi & Fungsi", mapel: "Matematika", urutan: 3 },
-  { id: "b4eebc99-9c0b-4ef8-bb6d-6bb9bd380a44", judul: "Bab 4: Persamaan Garis Lurus (PGL)", mapel: "Matematika", urutan: 4 },
-  { id: "b5eebc99-9c0b-4ef8-bb6d-6bb9bd380a55", judul: "Bab 5: Sistem Persamaan Linear Dua Variabel (SPLDV)", mapel: "Matematika", urutan: 5 },
-  { id: "b6eebc99-9c0b-4ef8-bb6d-6bb9bd380a66", judul: "Bab 6: Teorema Pythagoras", mapel: "Matematika", urutan: 6 },
-  { id: "b7eebc99-9c0b-4ef8-bb6d-6bb9bd380a77", judul: "Bab 7: Bangun Ruang Sisi Datar (BRSD)", mapel: "Matematika", urutan: 7 },
-  { id: "b8eebc99-9c0b-4ef8-bb6d-6bb9bd380a88", judul: "Bab 8: Statistika & Peluang", mapel: "Matematika", urutan: 8 },
-];
+import { getAllActiveMapelsFromDb } from "@/lib/guru-mapel-db";
 
 export async function GET() {
   try {
@@ -234,26 +223,38 @@ export async function GET() {
       sesiUjianByStudentMap.set(su.siswa_id, arr);
     });
 
-    // 3b. Fetch daftar ujian & bab real dari database
+    // 3b. Fetch daftar ujian & bab real dari database (hanya jika sudah ada Classes aktif buatan guru, tanpa data legacy Kelas 8)
     const realUlanganList: Array<{ id: string; judul: string; mapel: string; tipe: string }> = [];
     const realUjianList: Array<{ id: string; judul: string; mapel: string; tipe: string }> = [];
-    let effectiveBabs = CANONICAL_BABS.filter((b) => !isMapelHidden(b.mapel));
+    let effectiveBabs: Array<{ id: string; judul: string; mapel: string; urutan: number }> = [];
     try {
-      const { data: dbBabs } = await adminDb
-        .from("bab")
-        .select("id, judul, mapel, urutan, kelas")
-        .ilike("mapel", "%matematika%")
-        .eq("kelas", 8)
-        .order("urutan", { ascending: true });
-      if (dbBabs && dbBabs.length > 0) {
-        effectiveBabs = dbBabs
-          .filter((b: any) => !isMapelHidden(b.mapel || "Matematika"))
-          .map((b: any, idx: number) => ({
-            id: b.id,
-            judul: b.judul,
-            mapel: b.mapel || "Matematika",
-            urutan: Number(b.urutan || idx + 1),
-          }));
+      const activeGuruMapels = await getAllActiveMapelsFromDb();
+      const activeMapelNames = new Set(
+        activeGuruMapels
+          .flatMap((m) => [m.mapel, m.name])
+          .filter(Boolean)
+          .map((s) => String(s).trim().toLowerCase())
+      );
+
+      if (activeMapelNames.size > 0) {
+        const { data: dbBabs } = await adminDb
+          .from("bab")
+          .select("id, judul, mapel, urutan, kelas")
+          .neq("kelas", 8)
+          .order("urutan", { ascending: true });
+        if (dbBabs && dbBabs.length > 0) {
+          effectiveBabs = dbBabs
+            .filter((b: any) => {
+              const mName = String(b.mapel || "").trim().toLowerCase();
+              return mName && activeMapelNames.has(mName) && !isMapelHidden(b.mapel);
+            })
+            .map((b: any, idx: number) => ({
+              id: b.id,
+              judul: b.judul,
+              mapel: b.mapel || "Mata Pelajaran",
+              urutan: Number(b.urutan || idx + 1),
+            }));
+        }
       }
     } catch {}
     const realStudentIdSet = new Set(rawStudents.map((r: any) => r.id));

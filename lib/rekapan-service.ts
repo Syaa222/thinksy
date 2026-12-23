@@ -9,6 +9,7 @@ import {
   tingkatToRoman,
 } from "@/lib/jurusan-kelas-utils";
 import { isMapelHidden } from "@/lib/mapel-lifecycle";
+import { getAllActiveMapelsFromDb } from "@/lib/guru-mapel-db";
 
 export type RekapanTabId = "presensi" | "kuis" | "ulangan" | "ujian";
 
@@ -363,21 +364,35 @@ export async function getGuruRekapanData(options?: {
 
   const attendanceDates = Array.from(dateSet).sort((a, b) => a.localeCompare(b));
 
-  // 5. Quiz columns (`bab`) and completed sessions (`sesi`)
+  // 5. Quiz columns (`bab`) and completed sessions (`sesi`) — hanya tampil jika sudah ada Classes aktif buatan guru (tanpa legacy Kelas 8)
   let babRows: any[] = [];
   try {
-    const { data: babs } = await adminDb
-      .from("bab")
-      .select("id, judul, urutan, mapel, sekolah_id")
-      .order("urutan", { ascending: true });
+    const activeGuruMapels = await getAllActiveMapelsFromDb();
+    const activeMapelNames = new Set(
+      activeGuruMapels
+        .flatMap((m) => [m.mapel, m.name])
+        .filter(Boolean)
+        .map((s) => String(s).trim().toLowerCase())
+    );
 
-    if (babs) {
-      babRows = (options?.sekolahId
-        ? babs.filter(
-            (b) => !b.sekolah_id || b.sekolah_id === options.sekolahId
-          )
-        : babs
-      ).filter((b) => !isMapelHidden(b.mapel || "Matematika"));
+    if (activeMapelNames.size > 0) {
+      const { data: babs } = await adminDb
+        .from("bab")
+        .select("id, judul, urutan, mapel, kelas, sekolah_id")
+        .neq("kelas", 8)
+        .order("urutan", { ascending: true });
+
+      if (babs) {
+        babRows = (options?.sekolahId
+          ? babs.filter(
+              (b) => !b.sekolah_id || b.sekolah_id === options.sekolahId
+            )
+          : babs
+        ).filter((b) => {
+          const mName = String(b.mapel || "").trim().toLowerCase();
+          return mName && activeMapelNames.has(mName) && !isMapelHidden(b.mapel);
+        });
+      }
     }
   } catch {}
 
