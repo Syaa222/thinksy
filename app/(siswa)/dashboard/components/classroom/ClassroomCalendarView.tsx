@@ -489,31 +489,6 @@ export default function ClassroomCalendarView({
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. TOP HEADER (Read-Only View untuk Siswa) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <button
-            type="button"
-            onClick={onBackToHome}
-            className="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 font-bold mb-1.5 transition cursor-pointer"
-          >
-            <span>← Kembali ke Home</span>
-          </button>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-heading">
-              Agenda Akademik
-            </h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-              <Lock className="w-3 h-3" />
-              <span>Dikelola Sekolah & Guru</span>
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Lihat jadwal mapel Tatap Muka / KBM (Senin–Jumat) kelas Anda serta agenda, tugas, dan ujian dari sekolah maupun guru. Klik tanggal untuk melihat rincian lengkap.
-          </p>
-        </div>
-      </div>
-
       {/* 2. PANDUAN & FILTER KATEGORI PENANDA WARNA */}
       <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2 font-bold text-slate-700">

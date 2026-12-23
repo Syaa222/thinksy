@@ -119,7 +119,7 @@ export interface TranslationDictionary {
 export const translations: Record<SettingsLanguage, TranslationDictionary> = {
   id: {
     home: "Home",
-    calendar: "Agenda Akademik",
+    calendar: "Calendar",
     todo: "Tugas & Ujian",
     todoSubtitle: "Kelola seluruh penugasan mandiri, materi terakhir, dan jadwal asesmen formatif.",
     studyRoom: "Ruang Belajar",

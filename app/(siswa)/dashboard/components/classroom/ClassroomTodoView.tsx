@@ -61,32 +61,15 @@ export default function ClassroomTodoView({
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <button
-            onClick={onBackToHome}
-            className="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 font-bold mb-1.5 transition cursor-pointer"
-          >
-            <span>{t.backToHome}</span>
-          </button>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
-            {t.assignmentsAndTasks}
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Kelola seluruh penugasan, materi terakhir, dan jadwal asesmen dari mapel yang Anda ikuti.
-          </p>
-        </div>
-
-        {/* Filter Pills & Shortcut Ruang Ujian */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/ujian"
-            className="px-3.5 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition"
-          >
-            Buka Ruang Ujian →
-          </Link>
-          <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-full text-xs font-semibold">
+      {/* Filter Pills & Shortcut Ruang Ujian */}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Link
+          href="/ujian"
+          className="px-3.5 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition"
+        >
+          Buka Ruang Ujian →
+        </Link>
+        <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-full text-xs font-semibold">
           <button
             onClick={() => setFilterTab("assigned")}
             className={`px-4 py-1.5 rounded-full transition cursor-pointer ${
@@ -107,7 +90,6 @@ export default function ClassroomTodoView({
           >
             {t.done} ({finishedExams.length})
           </button>
-          </div>
         </div>
       </div>
 
