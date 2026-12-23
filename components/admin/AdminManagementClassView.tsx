@@ -118,39 +118,60 @@ export default function AdminManagementClassView({
   const loadClassData = useCallback(async () => {
     setLoading(true);
     setErrorMsg(null);
+    const errors: string[] = [];
     try {
-      const [jadwalRes, jurusanRes, guruClassRes] = await Promise.all([
-        fetch("/api/admin/jadwal", { cache: "no-store" }),
-        fetch("/api/admin/jurusan", { cache: "no-store" }),
-        fetch("/api/classroom/classes?scope=all", { cache: "no-store" }),
-      ]);
-      const [jadwalData, jurusanData, guruClassData] = await Promise.all([
-        jadwalRes.json(),
-        jurusanRes.json(),
-        guruClassRes.json().catch(() => ({ classes: [] })),
-      ]);
-      if (!jadwalRes.ok) {
-        throw new Error(jadwalData.error || "Gagal memuat data kelas.");
-      }
-      if (!jurusanRes.ok) {
-        throw new Error(jurusanData.error || "Gagal memuat data jurusan.");
+      // Muat secara berurutan/independen agar tidak membanjiri batas koneksi pooler sekaligus
+      try {
+        const guruClassRes = await fetch("/api/classroom/classes?scope=all", {
+          cache: "no-store",
+        });
+        const guruClassData = await guruClassRes.json().catch(() => ({}));
+        if (guruClassRes.ok && Array.isArray(guruClassData?.classes)) {
+          setGuruClasses(
+            guruClassData.classes.filter((c: any) => Boolean(c.guruId || c.subjectCode))
+          );
+        }
+      } catch {}
+
+      try {
+        const jurusanRes = await fetch("/api/admin/jurusan", {
+          cache: "no-store",
+        });
+        const jurusanData = await jurusanRes.json().catch(() => ({}));
+        if (jurusanRes.ok) {
+          setJurusanList(
+            Array.isArray(jurusanData.jurusan) ? jurusanData.jurusan : []
+          );
+        } else if (jurusanData?.error) {
+          errors.push(jurusanData.error);
+        }
+      } catch (e: any) {
+        errors.push(e?.message || "Gagal memuat jurusan.");
       }
 
-      setClasses(Array.isArray(jadwalData.classes) ? jadwalData.classes : []);
-      setGuruClasses(
-        Array.isArray(guruClassData?.classes) ? guruClassData.classes : []
-      );
-      setTeachers(
-        Array.isArray(jadwalData.teachers) ? jadwalData.teachers : []
-      );
-      setSchedules(
-        Array.isArray(jadwalData.schedules) ? jadwalData.schedules : []
-      );
-      setJurusanList(
-        Array.isArray(jurusanData.jurusan) ? jurusanData.jurusan : []
-      );
-    } catch (err: any) {
-      setErrorMsg(err?.message || "Gagal memuat manajemen kelas & jurusan.");
+      try {
+        const jadwalRes = await fetch("/api/admin/jadwal", {
+          cache: "no-store",
+        });
+        const jadwalData = await jadwalRes.json().catch(() => ({}));
+        if (jadwalRes.ok) {
+          setClasses(Array.isArray(jadwalData.classes) ? jadwalData.classes : []);
+          setTeachers(
+            Array.isArray(jadwalData.teachers) ? jadwalData.teachers : []
+          );
+          setSchedules(
+            Array.isArray(jadwalData.schedules) ? jadwalData.schedules : []
+          );
+        } else if (jadwalData?.error) {
+          errors.push(jadwalData.error);
+        }
+      } catch (e: any) {
+        errors.push(e?.message || "Gagal memuat data kelas.");
+      }
+
+      if (errors.length > 0) {
+        setErrorMsg(errors[0]);
+      }
     } finally {
       setLoading(false);
     }

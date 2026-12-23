@@ -1,4 +1,5 @@
 import { getDbPool } from "@/lib/db";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { SharedClassRecord } from "@/lib/shared-classes";
 import type { StudentClassSnapshot } from "@/lib/student-enrollments";
 
@@ -184,39 +185,117 @@ export async function getMapelsByTeacherFromDb(guruId: string): Promise<{
 }
 
 export async function getAllActiveMapelsFromDb(): Promise<GuruMapelRecord[]> {
-  await ensureGuruMapelTingkatColumns();
-  const pool = getDbPool();
-  const { rows } = await pool.query(
-    `SELECT
-       km.*,
-       COALESCE(NULLIF(TRIM(gp.nama_lengkap), ''), NULLIF(TRIM(km.guru_pengampu), ''), 'Guru Pengampu') AS resolved_guru_nama,
-       gp.foto_url AS resolved_guru_foto,
-       COALESCE(COUNT(am.id), 0)::int AS student_count
-     FROM public.kelas_aktif_mapel km
-     LEFT JOIN public.profil gp ON gp.id = km.guru_id
-     LEFT JOIN public.anggota_mapel am ON am.mapel_id = km.id
-     WHERE COALESCE(km.is_active, true) = true
-       AND COALESCE(km.is_archived, false) = false
-     GROUP BY km.id, gp.nama_lengkap, gp.foto_url
-     ORDER BY km.urutan ASC NULLS LAST, km.dibuat_pada DESC`
-  );
-  return rows.map(mapDbRowToGuruMapel);
+  try {
+    await ensureGuruMapelTingkatColumns();
+    const pool = getDbPool();
+    const { rows } = await pool.query(
+      `SELECT
+         km.*,
+         COALESCE(NULLIF(TRIM(gp.nama_lengkap), ''), NULLIF(TRIM(km.guru_pengampu), ''), 'Guru Pengampu') AS resolved_guru_nama,
+         gp.foto_url AS resolved_guru_foto,
+         COALESCE(COUNT(am.id), 0)::int AS student_count
+       FROM public.kelas_aktif_mapel km
+       LEFT JOIN public.profil gp ON gp.id = km.guru_id
+       LEFT JOIN public.anggota_mapel am ON am.mapel_id = km.id
+       WHERE COALESCE(km.is_active, true) = true
+         AND COALESCE(km.is_archived, false) = false
+       GROUP BY km.id, gp.nama_lengkap, gp.foto_url
+       ORDER BY km.urutan ASC NULLS LAST, km.dibuat_pada DESC`
+    );
+    return rows.map(mapDbRowToGuruMapel);
+  } catch (pgErr) {
+    console.warn("[GURU MAPEL DB] PG fallback to Supabase REST for getAllActiveMapelsFromDb:", pgErr);
+    try {
+      const adminDb = createAdminClient();
+      const { data: rows } = await adminDb
+        .from("kelas_aktif_mapel")
+        .select("*")
+        .order("dibuat_pada", { ascending: false });
+
+      const activeRows = (rows || []).filter(
+        (r: any) => r.is_active !== false && r.is_archived !== true
+      );
+
+      const guruIds = Array.from(
+        new Set(activeRows.map((r: any) => r.guru_id).filter(Boolean))
+      );
+      const mapelIds = activeRows.map((r: any) => r.id).filter(Boolean);
+
+      const guruMap = new Map<string, { nama: string; foto: string | null }>();
+      if (guruIds.length > 0) {
+        const { data: gRows } = await adminDb
+          .from("profil")
+          .select("id, nama_lengkap, foto_url")
+          .in("id", guruIds);
+        (gRows || []).forEach((g: any) => {
+          guruMap.set(String(g.id), {
+            nama: String(g.nama_lengkap || "").trim(),
+            foto: g.foto_url || null,
+          });
+        });
+      }
+
+      const countMap = new Map<string, number>();
+      if (mapelIds.length > 0) {
+        const { data: amRows } = await adminDb
+          .from("anggota_mapel")
+          .select("mapel_id")
+          .in("mapel_id", mapelIds);
+        (amRows || []).forEach((a: any) => {
+          const mid = String(a.mapel_id);
+          countMap.set(mid, (countMap.get(mid) || 0) + 1);
+        });
+      }
+
+      return activeRows.map((r: any) => {
+        const g = r.guru_id ? guruMap.get(String(r.guru_id)) : null;
+        return mapDbRowToGuruMapel({
+          ...r,
+          resolved_guru_nama: g?.nama || r.guru_pengampu || "Guru Pengampu",
+          resolved_guru_foto: g?.foto || null,
+          student_count: countMap.get(String(r.id)) || 0,
+        });
+      });
+    } catch (restErr) {
+      console.error("[GURU MAPEL DB] REST fallback gagal:", restErr);
+      return [];
+    }
+  }
 }
 
 export async function getAllArchivedMapelsFromDb(): Promise<GuruMapelRecord[]> {
-  const pool = getDbPool();
-  const { rows } = await pool.query(
-    `SELECT
-       km.*,
-       COALESCE(NULLIF(TRIM(gp.nama_lengkap), ''), NULLIF(TRIM(km.guru_pengampu), ''), 'Guru Pengampu') AS resolved_guru_nama,
-       gp.foto_url AS resolved_guru_foto,
-       0::int AS student_count
-     FROM public.kelas_aktif_mapel km
-     LEFT JOIN public.profil gp ON gp.id = km.guru_id
-     WHERE COALESCE(km.is_archived, false) = true
-     ORDER BY km.diperbarui_pada DESC NULLS LAST`
-  );
-  return rows.map(mapDbRowToGuruMapel);
+  try {
+    const pool = getDbPool();
+    const { rows } = await pool.query(
+      `SELECT
+         km.*,
+         COALESCE(NULLIF(TRIM(gp.nama_lengkap), ''), NULLIF(TRIM(km.guru_pengampu), ''), 'Guru Pengampu') AS resolved_guru_nama,
+         gp.foto_url AS resolved_guru_foto,
+         0::int AS student_count
+       FROM public.kelas_aktif_mapel km
+       LEFT JOIN public.profil gp ON gp.id = km.guru_id
+       WHERE COALESCE(km.is_archived, false) = true
+       ORDER BY km.diperbarui_pada DESC NULLS LAST`
+    );
+    return rows.map(mapDbRowToGuruMapel);
+  } catch {
+    try {
+      const adminDb = createAdminClient();
+      const { data: rows } = await adminDb
+        .from("kelas_aktif_mapel")
+        .select("*")
+        .eq("is_archived", true);
+      return (rows || []).map((r: any) =>
+        mapDbRowToGuruMapel({
+          ...r,
+          resolved_guru_nama: r.guru_pengampu || "Guru Pengampu",
+          student_count: 0,
+        })
+      );
+    } catch {
+      return [];
+    }
+  }
 }
 
 export async function findMapelByCodeExactFromDb(code: string): Promise<GuruMapelRecord | null> {
