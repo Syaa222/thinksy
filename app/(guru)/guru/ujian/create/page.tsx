@@ -26,6 +26,7 @@ import {
   Zap,
 } from "lucide-react";
 import { generateChapterQuestions } from "@/lib/curriculum-quiz-engine";
+import { parseTingkatFromNamaKelas, tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 
 function GuruBuatUjianContent() {
   const router = useRouter();
@@ -35,6 +36,7 @@ function GuruBuatUjianContent() {
   const [mapel, setMapel] = useState("Matematika");
   const [teacherMapels, setTeacherMapels] = useState<string[]>([]);
   const [kelasList, setKelasList] = useState<Array<{ id: string; nama_kelas: string; tingkat: number }>>([]);
+  const [selectedTingkat, setSelectedTingkat] = useState<"semua" | 10 | 11 | 12>("semua");
   const [selectedKelasId, setSelectedKelasId] = useState<string>("");
   const [acakSoal, setAcakSoal] = useState(false);
   const [acakOpsi, setAcakOpsi] = useState(false);
@@ -392,24 +394,67 @@ function GuruBuatUjianContent() {
               </datalist>
             </div>
 
-            {/* Target Kelas */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-blue-600" />
-                <span>Target Kelas (Opsional):</span>
-              </label>
-              <select
-                value={selectedKelasId}
-                onChange={(e) => setSelectedKelasId(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-              >
-                <option value="">Semua Kelas di Sekolah</option>
-                {kelasList.map((k) => (
-                  <option key={k.id} value={k.id}>
-                    {k.nama_kelas}
+            {/* Tingkat Kelas & Jurusan / Rombel (Dipisah) */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Tingkat Kelas:</span>
+                </label>
+                <select
+                  value={String(selectedTingkat)}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setSelectedTingkat(
+                      v === "10" ? 10 : v === "11" ? 11 : v === "12" ? 12 : "semua"
+                    );
+                    setSelectedKelasId("");
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                >
+                  <option value="semua">Semua Tingkat</option>
+                  <option value="10">Kelas X</option>
+                  <option value="11">Kelas XI</option>
+                  <option value="12">Kelas XII</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Jurusan / Rombel:</span>
+                </label>
+                <select
+                  value={selectedKelasId}
+                  onChange={(e) => setSelectedKelasId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                >
+                  <option value="">
+                    {selectedTingkat === "semua"
+                      ? "Semua Jurusan"
+                      : `Semua Jurusan Kelas ${tingkatToRoman(selectedTingkat)}`}
                   </option>
-                ))}
-              </select>
+                  {kelasList
+                    .filter((k) =>
+                      selectedTingkat === "semua"
+                        ? true
+                        : Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)) ===
+                          selectedTingkat
+                    )
+                    .map((k) => {
+                      const label =
+                        selectedTingkat === "semua"
+                          ? k.nama_kelas
+                          : k.nama_kelas.replace(/^(X|XI|XII|10|11|12)\s+/i, "").trim() ||
+                            k.nama_kelas;
+                      return (
+                        <option key={k.id} value={k.id}>
+                          {label}
+                        </option>
+                      );
+                    })}
+                </select>
+              </div>
             </div>
 
             {/* Pilihan Cakupan / Bab */}

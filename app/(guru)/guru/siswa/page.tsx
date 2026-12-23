@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import GuruLayout from "@/components/guru/GuruLayout";
+import { parseTingkatFromNamaKelas, tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 import MarkdownRenderer from "@/components/materi/MarkdownRenderer";
 import Link from "next/link";
 import {
@@ -99,6 +100,7 @@ export default function GuruKelolaSiswaPage() {
   const [loading, setLoading] = useState(true);
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [availableKelas, setAvailableKelas] = useState<string[]>([]);
+  const [selectedTingkatFilter, setSelectedTingkatFilter] = useState<"semua" | 10 | 11 | 12>("semua");
   const [selectedKelasFilter, setSelectedKelasFilter] = useState<string>("semua");
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -484,10 +486,21 @@ export default function GuruKelolaSiswaPage() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, [students]);
 
-  // Filter siswa berdasarkan kelas lebih dulu agar statistik atas ikut sinkron dengan filter kelas
+  // Filter siswa berdasarkan tingkat kelas (X/XI/XII) dan jurusan secara terpisah
+  const filteredAvailableKelas = availableKelas.filter((kls) => {
+    if (selectedTingkatFilter === "semua") return true;
+    return parseTingkatFromNamaKelas(kls) === selectedTingkatFilter;
+  });
+
   const kelasFilteredStudents = students.filter((s) => {
-    if (selectedKelasFilter === "semua") return true;
     const studentClasses = s.kelasList && s.kelasList.length > 0 ? s.kelasList : [];
+    if (selectedTingkatFilter !== "semua") {
+      const matchTingkat = studentClasses.some(
+        (k) => parseTingkatFromNamaKelas(k) === selectedTingkatFilter
+      );
+      if (!matchTingkat) return false;
+    }
+    if (selectedKelasFilter === "semua") return true;
     if (selectedKelasFilter === "__belum__") {
       return studentClasses.length === 0;
     }
@@ -680,20 +693,48 @@ export default function GuruKelolaSiswaPage() {
             </button>
           </div>
 
-          {/* Filter Kelas & Search Bar */}
+          {/* Filter Tingkat Kelas, Jurusan & Search Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+            <select
+              value={String(selectedTingkatFilter)}
+              onChange={(e) => {
+                const v = e.target.value;
+                setSelectedTingkatFilter(
+                  v === "10" ? 10 : v === "11" ? 11 : v === "12" ? 12 : "semua"
+                );
+                setSelectedKelasFilter("semua");
+              }}
+              aria-label="Filter Tingkat Kelas"
+              className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 cursor-pointer"
+            >
+              <option value="semua">Semua Tingkat (X/XI/XII)</option>
+              <option value="10">Kelas X</option>
+              <option value="11">Kelas XI</option>
+              <option value="12">Kelas XII</option>
+            </select>
+
             <select
               value={selectedKelasFilter}
               onChange={(e) => setSelectedKelasFilter(e.target.value)}
               aria-label="Filter Jurusan Siswa"
               className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 cursor-pointer"
             >
-              <option value="semua">Semua Jurusan</option>
-              {availableKelas.map((kls) => (
-                <option key={kls} value={kls}>
-                  Jurusan {kls}
-                </option>
-              ))}
+              <option value="semua">
+                {selectedTingkatFilter === "semua"
+                  ? "Semua Jurusan"
+                  : `Semua Jurusan Kelas ${tingkatToRoman(selectedTingkatFilter)}`}
+              </option>
+              {filteredAvailableKelas.map((kls) => {
+                const label =
+                  selectedTingkatFilter === "semua"
+                    ? kls
+                    : kls.replace(/^(X|XI|XII|10|11|12)\s+/i, "").trim() || kls;
+                return (
+                  <option key={kls} value={kls}>
+                    {label}
+                  </option>
+                );
+              })}
               <option value="__belum__">Belum Pilih Jurusan</option>
             </select>
 
