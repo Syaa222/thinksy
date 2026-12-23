@@ -161,8 +161,12 @@ export default function AdminSidebar({
             {renderItem("management_class", "Management Class", Layers)}
             {renderItem("management_ruangan", "Management Ruangan", DoorOpen)}
             {renderItem("management_ujian", "Kelola Ujian & Soal", FileCheck2)}
-            {renderItem("pengaturan", "Pengaturan", Settings)}
           </div>
+        </div>
+
+        {/* SECTION 4: PENGATURAN (Terpisah & sejajar menjorok ke depan) */}
+        <div className="pt-2 border-t border-slate-100">
+          {renderItem("pengaturan", "Pengaturan", Settings)}
         </div>
       </div>
     </aside>

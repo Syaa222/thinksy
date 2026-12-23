@@ -25,6 +25,13 @@ export async function ensureGuruMapelTingkatColumns(): Promise<void> {
         ADD COLUMN IF NOT EXISTS tingkat INT DEFAULT 10,
         ADD COLUMN IF NOT EXISTS jurusan_kode TEXT DEFAULT 'SEMUA';
     `);
+    try {
+      await pool.query(`
+        ALTER TABLE public.kelas_aktif_mapel
+          DROP CONSTRAINT IF EXISTS kelas_aktif_mapel_nama_mapel_key;
+        DROP INDEX IF EXISTS public.kelas_aktif_mapel_nama_mapel_key;
+      `);
+    } catch {}
     guruMapelSchemaEnsured = true;
   } catch (err) {
     console.warn("[GURU MAPEL DB] Gagal memastikan kolom tingkat/jurusan_kode:", err);
@@ -386,8 +393,7 @@ export async function createOrUpdateGuruMapelInDb(params: {
   );
   const nextUrutan = Number(maxOrderRows[0]?.max_urutan || 0) + 1;
 
-  const { rows: insertedRows } = await pool.query(
-    `INSERT INTO public.kelas_aktif_mapel (
+  const insertSql = `INSERT INTO public.kelas_aktif_mapel (
        sekolah_id,
        guru_id,
        nama_mapel,
@@ -413,29 +419,49 @@ export async function createOrUpdateGuruMapelInDb(params: {
        $1::uuid, $2::uuid, $3, $4, $5, $6, true, $7, $8,
        $9, $10, $11, $12, $13, $14, $15, $16, false, $17, $18, $19
      )
-     RETURNING *, 0::int AS student_count`,
-    [
-      sekolahId,
-      guruId,
-      mapelName,
-      displayName,
-      code,
-      guruName,
-      description,
-      nextUrutan,
-      section,
-      room,
-      themeColor,
-      bgGradient,
-      bannerType,
-      bannerIllustration,
-      bannerPhotoUrl,
-      dueSoonDate,
-      clientKey,
-      tingkat,
-      jurusanKode,
-    ]
-  );
+     RETURNING *, 0::int AS student_count`;
+  const insertValues = [
+    sekolahId,
+    guruId,
+    mapelName,
+    displayName,
+    code,
+    guruName,
+    description,
+    nextUrutan,
+    section,
+    room,
+    themeColor,
+    bgGradient,
+    bannerType,
+    bannerIllustration,
+    bannerPhotoUrl,
+    dueSoonDate,
+    clientKey,
+    tingkat,
+    jurusanKode,
+  ];
+
+  let insertedRows: any[];
+  try {
+    const res = await pool.query(insertSql, insertValues);
+    insertedRows = res.rows;
+  } catch (err: any) {
+    if (
+      err?.code === "23505" &&
+      String(err?.constraint || err?.message || "").includes("nama_mapel")
+    ) {
+      await pool.query(`
+        ALTER TABLE public.kelas_aktif_mapel
+          DROP CONSTRAINT IF EXISTS kelas_aktif_mapel_nama_mapel_key;
+        DROP INDEX IF EXISTS public.kelas_aktif_mapel_nama_mapel_key;
+      `);
+      const retryRes = await pool.query(insertSql, insertValues);
+      insertedRows = retryRes.rows;
+    } else {
+      throw err;
+    }
+  }
 
   return mapDbRowToGuruMapel(insertedRows[0]);
 }
