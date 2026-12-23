@@ -108,15 +108,7 @@ export default function AdminManagementClassView({
     10, 11, 12,
   ]);
   const [formJumlahParalel, setFormJumlahParalel] = useState<number>(1);
-  const [formGayaParalel, setFormGayaParalel] = useState<"alpha" | "numeric">(
-    "alpha"
-  );
   const [submittingJurusan, setSubmittingJurusan] = useState(false);
-
-  // Gaya paralel default saat tombol "+ Tambah Kelas" di Pengaturan Jurusan diklik
-  const [quickParalelStyle, setQuickParalelStyle] = useState<
-    "alpha" | "numeric"
-  >("alpha");
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -211,7 +203,6 @@ export default function AdminManagementClassView({
     setFormNamaLengkap("");
     setFormTingkatList([10, 11, 12]);
     setFormJumlahParalel(1);
-    setFormGayaParalel("alpha");
     setIsJurusanModalOpen(true);
   };
 
@@ -257,7 +248,7 @@ export default function AdminManagementClassView({
             tingkat_list:
               formTingkatList.length > 0 ? formTingkatList : [10, 11, 12],
             jumlah_paralel: formJumlahParalel,
-            gaya_paralel: formGayaParalel,
+            gaya_paralel: "alpha",
           }),
         });
         const data = await res.json();
@@ -291,7 +282,7 @@ export default function AdminManagementClassView({
           jurusan_id: jurusanId,
           tingkat,
           jumlah_tambah: jumlahTambah,
-          gaya_paralel: quickParalelStyle,
+          gaya_paralel: "alpha",
         }),
       });
       const data = await res.json();
@@ -307,9 +298,9 @@ export default function AdminManagementClassView({
 
   const handleDeleteKelas = async (kelas: AdminClassItem) => {
     if (kelas.total_siswa > 0) {
-      setErrorMsg(
-        `Kelas ${kelas.nama_kelas} masih memiliki ${kelas.total_siswa} siswa aktif. Pindahkan siswa terlebih dahulu di menu Data Siswa.`
-      );
+      const msg = `Kelas ${kelas.nama_kelas} masih memiliki ${kelas.total_siswa} siswa aktif. Pindahkan siswa terlebih dahulu di menu Data Siswa.`;
+      setErrorMsg(msg);
+      showToast(msg);
       return;
     }
     const key = `del-k-${kelas.id}`;
@@ -324,7 +315,9 @@ export default function AdminManagementClassView({
       showToast(data.message || "Kelas dihapus.");
       await loadClassData();
     } catch (err: any) {
-      setErrorMsg(err?.message || "Gagal menghapus kelas.");
+      const msg = err?.message || "Gagal menghapus kelas.";
+      setErrorMsg(msg);
+      showToast(msg);
     } finally {
       setBusyActionKey(null);
     }
@@ -332,9 +325,9 @@ export default function AdminManagementClassView({
 
   const handleDeleteJurusan = async (j: AdminJurusanItem) => {
     if (j.total_siswa > 0) {
-      setErrorMsg(
-        `Jurusan ${j.kode} masih memiliki ${j.total_siswa} siswa terdaftar. Pindahkan siswa terlebih dahulu sebelum menghapus jurusan.`
-      );
+      const msg = `Jurusan ${j.kode} masih memiliki ${j.total_siswa} siswa terdaftar. Pindahkan siswa terlebih dahulu sebelum menghapus jurusan.`;
+      setErrorMsg(msg);
+      showToast(msg);
       return;
     }
     if (
@@ -398,7 +391,7 @@ export default function AdminManagementClassView({
 
   const previewClassNames = useMemo(() => {
     const cleanKode = formKode.trim().toUpperCase() || "DKV";
-    const labels = generateParalelLabels(formJumlahParalel, formGayaParalel);
+    const labels = generateParalelLabels(formJumlahParalel, "alpha");
     const list: string[] = [];
     for (const t of formTingkatList) {
       for (const p of labels) {
@@ -406,7 +399,7 @@ export default function AdminManagementClassView({
       }
     }
     return list;
-  }, [formKode, formTingkatList, formJumlahParalel, formGayaParalel]);
+  }, [formKode, formTingkatList, formJumlahParalel]);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
@@ -459,26 +452,11 @@ export default function AdminManagementClassView({
         </div>
 
         {activeTab === "pengaturan" && (
-          <div className="flex flex-wrap items-center gap-2 px-2 text-xs">
-            <span className="text-slate-500 font-semibold">
-              Format Paralel Otomatis:
-            </span>
-            <select
-              value={quickParalelStyle}
-              onChange={(e) =>
-                setQuickParalelStyle(
-                  e.target.value === "numeric" ? "numeric" : "alpha"
-                )
-              }
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
-            >
-              <option value="alpha">Huruf (A, B, C)</option>
-              <option value="numeric">Angka (1, 2, 3)</option>
-            </select>
+          <div className="flex flex-wrap items-center gap-2 px-1 text-xs">
             <button
               type="button"
               onClick={openCreateJurusanModal}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
             >
               <Plus className="w-4 h-4" />
               <span>Tambah Jurusan</span>
@@ -1120,45 +1098,24 @@ export default function AdminManagementClassView({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Jumlah Kelas per Tingkat
-                      </label>
-                      <select
-                        value={formJumlahParalel}
-                        onChange={(e) =>
-                          setFormJumlahParalel(Number(e.target.value))
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                      >
-                        <option value={1}>1 Kelas (Tunggal, tanpa A/B/C)</option>
-                        <option value={2}>2 Kelas Paralel</option>
-                        <option value={3}>3 Kelas Paralel</option>
-                        <option value={4}>4 Kelas Paralel</option>
-                        <option value={5}>5 Kelas Paralel</option>
-                        <option value={6}>6 Kelas Paralel</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Format Nama Paralel
-                      </label>
-                      <select
-                        value={formGayaParalel}
-                        disabled={formJumlahParalel === 1}
-                        onChange={(e) =>
-                          setFormGayaParalel(
-                            e.target.value === "numeric" ? "numeric" : "alpha"
-                          )
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
-                      >
-                        <option value="alpha">Huruf (A, B, C)</option>
-                        <option value="numeric">Angka (1, 2, 3)</option>
-                      </select>
-                    </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Jumlah Kelas per Tingkat (Otomatis A, B, C...)
+                    </label>
+                    <select
+                      value={formJumlahParalel}
+                      onChange={(e) =>
+                        setFormJumlahParalel(Number(e.target.value))
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                    >
+                      <option value={1}>1 Kelas (Tunggal, tanpa A/B/C)</option>
+                      <option value={2}>2 Kelas Paralel (A, B)</option>
+                      <option value={3}>3 Kelas Paralel (A, B, C)</option>
+                      <option value={4}>4 Kelas Paralel (A, B, C, D)</option>
+                      <option value={5}>5 Kelas Paralel (A–E)</option>
+                      <option value={6}>6 Kelas Paralel (A–F)</option>
+                    </select>
                   </div>
 
                   {/* Preview */}

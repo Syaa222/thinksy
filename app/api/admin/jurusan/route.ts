@@ -531,11 +531,21 @@ export async function DELETE(req: Request) {
         );
       }
 
+      // Bersihkan relasi opsional agar tidak terkena FK constraint saat menghapus kelas kosong
+      try {
+        await pool.query(`DELETE FROM public.jadwal_kbm WHERE kelas_id = $1::uuid`, [kelasId]);
+      } catch {}
+      try {
+        await pool.query(`UPDATE public.ujian SET kelas_id = NULL WHERE kelas_id = $1::uuid`, [kelasId]);
+      } catch {}
+
       const { rows: deleted } = await pool.query<{
         id: string;
         nama_kelas: string;
+        jurusan_id: string | null;
+        tingkat: number | null;
       }>(
-        `DELETE FROM public.kelas WHERE id = $1::uuid RETURNING id, nama_kelas`,
+        `DELETE FROM public.kelas WHERE id = $1::uuid RETURNING id, nama_kelas, jurusan_id, tingkat`,
         [kelasId]
       );
       if (deleted.length === 0) {
@@ -543,6 +553,32 @@ export async function DELETE(req: Request) {
           { error: "Kelas tidak ditemukan." },
           { status: 404 }
         );
+      }
+
+      // Jika tersisa tepat 1 kelas di jurusan & tingkat yang sama dengan label paralel (mis. "A"),
+      // rapikan kembali menjadi nama kelas tunggal (mis. "X TKR")
+      const del = deleted[0];
+      if (del.jurusan_id && del.tingkat) {
+        try {
+          const { rows: remaining } = await pool.query<{
+            id: string;
+            kode_paralel: string | null;
+            jurusan_kode: string;
+          }>(
+            `SELECT k.id, k.kode_paralel, j.kode AS jurusan_kode
+             FROM public.kelas k
+             JOIN public.jurusan j ON j.id = k.jurusan_id
+             WHERE k.jurusan_id = $1::uuid AND k.tingkat = $2`,
+            [del.jurusan_id, del.tingkat]
+          );
+          if (remaining.length === 1 && remaining[0].kode_paralel) {
+            const singleName = formatNamaKelas(del.tingkat, remaining[0].jurusan_kode, "");
+            await pool.query(
+              `UPDATE public.kelas SET kode_paralel = '', nama_kelas = $1 WHERE id = $2::uuid`,
+              [singleName, remaining[0].id]
+            );
+          }
+        } catch {}
       }
 
       return NextResponse.json({
@@ -568,6 +604,19 @@ export async function DELETE(req: Request) {
           { status: 409 }
         );
       }
+
+      try {
+        await pool.query(
+          `DELETE FROM public.jadwal_kbm WHERE kelas_id IN (SELECT id FROM public.kelas WHERE jurusan_id = $1::uuid)`,
+          [jurusanId]
+        );
+      } catch {}
+      try {
+        await pool.query(
+          `UPDATE public.ujian SET kelas_id = NULL WHERE kelas_id IN (SELECT id FROM public.kelas WHERE jurusan_id = $1::uuid)`,
+          [jurusanId]
+        );
+      } catch {}
 
       await pool.query(
         `DELETE FROM public.kelas WHERE jurusan_id = $1::uuid`,
