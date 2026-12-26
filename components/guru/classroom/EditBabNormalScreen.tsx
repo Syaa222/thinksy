@@ -104,6 +104,7 @@ interface EditBabNormalScreenProps {
   bab: EditingBabData;
   subjectName?: string;
   classNameTitle?: string;
+  initialTab?: "info" | "materi" | "features" | "quiz";
   onBack: () => void;
   onSaveSuccess: (updatedBab: EditingBabData) => void;
 }
@@ -112,11 +113,12 @@ export default function EditBabNormalScreen({
   bab,
   subjectName = "Mata Pelajaran",
   classNameTitle = "Kelas Pembelajaran",
+  initialTab = "info",
   onBack,
   onSaveSuccess,
 }: EditBabNormalScreenProps) {
   // Navigation Tab State: 'info' | 'materi' | 'features' | 'quiz'
-  const [activeTab, setActiveTab] = useState<"info" | "materi" | "features" | "quiz">("info");
+  const [activeTab, setActiveTab] = useState<"info" | "materi" | "features" | "quiz">(initialTab);
 
   // 1. INFO & DUE SOON STATE
   const [judul, setJudul] = useState(bab.judul || "");

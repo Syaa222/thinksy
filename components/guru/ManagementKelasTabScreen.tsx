@@ -748,11 +748,44 @@ export default function ManagementKelasTabScreen({
     };
   };
 
-  // Open Edit Bab Normal Screen
-  const handleOpenEditBab = (rawBab: ClassroomSubject["babs"][number]) => {
+  // Active three-dots dropdown menu key in Classwork (bab:<id> or mat:<babId>:<matId>)
+  const [openClassworkMenuKey, setOpenClassworkMenuKey] = useState<string | null>(null);
+  const [editBabInitialTab, setEditBabInitialTab] = useState<
+    "info" | "materi" | "features" | "quiz"
+  >("info");
+
+  // Tutup menu titik tiga saat klik di luar
+  useEffect(() => {
+    if (!openClassworkMenuKey) return;
+    const closeMenu = () => setOpenClassworkMenuKey(null);
+    window.addEventListener("click", closeMenu);
+    return () => window.removeEventListener("click", closeMenu);
+  }, [openClassworkMenuKey]);
+
+  // Open Edit Bab Normal Screen (bisa langsung lompat ke tab info / materi / features / quiz)
+  const handleOpenEditBab = (
+    rawBab: ClassroomSubject["babs"][number],
+    initialTab: "info" | "materi" | "features" | "quiz" = "info"
+  ) => {
     const data = getBabData(rawBab);
     const supabaseId = SUPABASE_BAB_MAP[rawBab.id] || (rawBab.id.length > 20 ? rawBab.id : undefined);
     const override = (babOverrides[rawBab.id] || (supabaseId ? babOverrides[supabaseId] : undefined)) as any;
+
+    // Pastikan modul materi dari daftar bab ikut terbawa ke editor jika belum ada di override
+    const fallbackModules =
+      !override?.modules && Array.isArray(rawBab.materials)
+        ? rawBab.materials
+            .filter((m) => m.type !== "quiz")
+            .map((m, idx) => ({
+              id: m.id,
+              judul: m.title.replace(/^Materi\s+\d+\s*:\s*/i, "").trim() || m.title,
+              urutan: idx + 1,
+              durasiMenit: 20,
+              konten_markdown: "",
+            }))
+        : override?.modules;
+
+    setEditBabInitialTab(initialTab);
     setEditingBab({
       id: rawBab.id,
       nomor: rawBab.nomor,
@@ -762,11 +795,84 @@ export default function ManagementKelasTabScreen({
       supabaseId,
       dueSoonDate: override?.dueSoonDate,
       isScheduled: override?.isScheduled,
-      modules: override?.modules,
+      modules: fallbackModules,
       features: override?.features,
       quiz: override?.quiz,
     });
     setIsEditBabNormalScreenOpen(true);
+  };
+
+  // Hapus Bab dari kelas aktif
+  const handleDeleteBab = (rawBab: ClassroomSubject["babs"][number]) => {
+    const data = getBabData(rawBab);
+    if (!window.confirm(`Hapus "${data.judul}" beserta seluruh materi & kuis di dalamnya?`)) {
+      return;
+    }
+    const classId = currentSubject.id;
+    setClassBabsMap((prev) => {
+      const currentList = prev[classId] || [];
+      const nextList = currentList.filter((b) => b.id !== rawBab.id);
+      try {
+        localStorage.setItem(`thinksy_class_babs_${classId}`, JSON.stringify(nextList));
+      } catch {}
+      return { ...prev, [classId]: nextList };
+    });
+    showToast(`Bab "${data.judul}" berhasil dihapus.`);
+  };
+
+  // Ganti judul cepat 1 item materi/kuis
+  const handleQuickRenameMaterial = (
+    rawBab: ClassroomSubject["babs"][number],
+    matId: string,
+    currentTitle: string
+  ) => {
+    const nextTitle = window.prompt("Ubah judul materi / tugas:", currentTitle);
+    if (!nextTitle || !nextTitle.trim() || nextTitle.trim() === currentTitle) return;
+    const classId = currentSubject.id;
+    setClassBabsMap((prev) => {
+      const currentList = prev[classId] || [];
+      const nextList = currentList.map((b) =>
+        b.id !== rawBab.id
+          ? b
+          : {
+              ...b,
+              materials: (b.materials || []).map((m) =>
+                m.id === matId ? { ...m, title: nextTitle.trim() } : m
+              ),
+            }
+      );
+      try {
+        localStorage.setItem(`thinksy_class_babs_${classId}`, JSON.stringify(nextList));
+      } catch {}
+      return { ...prev, [classId]: nextList };
+    });
+    showToast("Judul materi berhasil diperbarui.");
+  };
+
+  // Hapus 1 item materi/kuis dari Bab
+  const handleDeleteMaterial = (
+    rawBab: ClassroomSubject["babs"][number],
+    matId: string,
+    matTitle: string
+  ) => {
+    if (!window.confirm(`Hapus "${matTitle}" dari bab ini?`)) return;
+    const classId = currentSubject.id;
+    setClassBabsMap((prev) => {
+      const currentList = prev[classId] || [];
+      const nextList = currentList.map((b) =>
+        b.id !== rawBab.id
+          ? b
+          : {
+              ...b,
+              materials: (b.materials || []).filter((m) => m.id !== matId),
+            }
+      );
+      try {
+        localStorage.setItem(`thinksy_class_babs_${classId}`, JSON.stringify(nextList));
+      } catch {}
+      return { ...prev, [classId]: nextList };
+    });
+    showToast(`"${matTitle}" berhasil dihapus.`);
   };
 
   // Toggle Bab Status (Terbuka / Terkunci)
@@ -1251,6 +1357,7 @@ export default function ManagementKelasTabScreen({
         bab={editingBab}
         subjectName={currentSubject.name}
         classNameTitle={`${currentSubject.name} (${currentSubject.section})`}
+        initialTab={editBabInitialTab}
         onBack={() => setIsEditBabNormalScreenOpen(false)}
         onSaveSuccess={(updatedBab) => {
           setIsEditBabNormalScreenOpen(false);
@@ -1985,18 +2092,88 @@ export default function ManagementKelasTabScreen({
                           {bab.isOpen ? <Unlock className="w-3.5 h-3.5 text-emerald-600" /> : <Lock className="w-3.5 h-3.5 text-slate-400" />}
                           <span>{bab.isOpen ? "Terbuka" : "Terkunci"}</span>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditBab(rawBab)}
-                          className="px-3 py-1 rounded-full text-xs font-bold border border-blue-200 bg-blue-50 text-[#1967D2] hover:bg-blue-100 transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
-                          title="Edit Judul dan Deskripsi Bab ini"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                          <span>Edit Bab</span>
-                        </button>
-                        <button className="p-1 text-slate-400 hover:text-slate-700">
-                          <MoreVertical className="w-4 h-4" />
-                        </button>
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const key = `bab:${rawBab.id}`;
+                              setOpenClassworkMenuKey((prev) => (prev === key ? null : key));
+                            }}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                            title="Menu aksi bab"
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </button>
+
+                          {openClassworkMenuKey === `bab:${rawBab.id}` && (
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="absolute right-0 mt-1.5 w-52 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-30 text-xs font-semibold text-slate-700"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenClassworkMenuKey(null);
+                                  handleOpenEditBab(rawBab, "info");
+                                }}
+                                className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                              >
+                                <Edit3 className="w-3.5 h-3.5 text-blue-600" />
+                                <span>Edit Info &amp; Jadwal Bab</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenClassworkMenuKey(null);
+                                  handleOpenEditBab(rawBab, "materi");
+                                }}
+                                className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                              >
+                                <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>Kelola &amp; Edit Materi</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenClassworkMenuKey(null);
+                                  handleOpenEditBab(rawBab, "quiz");
+                                }}
+                                className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                              >
+                                <CheckSquare className="w-3.5 h-3.5 text-amber-600" />
+                                <span>Kelola Soal Kuis Bab</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenClassworkMenuKey(null);
+                                  handleToggleBabStatus(rawBab);
+                                }}
+                                className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                              >
+                                {bab.isOpen ? (
+                                  <Lock className="w-3.5 h-3.5 text-slate-500" />
+                                ) : (
+                                  <Unlock className="w-3.5 h-3.5 text-emerald-600" />
+                                )}
+                                <span>{bab.isOpen ? "Kunci Akses Bab" : "Buka Akses Bab"}</span>
+                              </button>
+                              <div className="my-1 border-t border-slate-100" />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenClassworkMenuKey(null);
+                                  handleDeleteBab(rawBab);
+                                }}
+                                className="w-full px-3.5 py-2 text-left text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Hapus Bab</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -2007,10 +2184,16 @@ export default function ManagementKelasTabScreen({
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        {bab.materials.map((mat) => (
+                        {bab.materials.map((mat) => {
+                          const matMenuKey = `mat:${rawBab.id}:${mat.id}`;
+                          const isQuiz = mat.type === "quiz";
+                          return (
                           <div
                             key={mat.id}
-                            className="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-xs transition flex items-center justify-between gap-4 cursor-pointer group"
+                            onClick={() =>
+                              handleOpenEditBab(rawBab, isQuiz ? "quiz" : "materi")
+                            }
+                            className="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-xs hover:border-blue-200 transition flex items-center justify-between gap-4 cursor-pointer group"
                           >
                             <div className="flex items-center gap-3.5">
                               <div
@@ -2045,12 +2228,80 @@ export default function ManagementKelasTabScreen({
                                   {mat.points} Poin
                                 </span>
                               )}
-                              <button className="p-1 text-slate-400 hover:text-slate-700">
-                                <MoreVertical className="w-4 h-4" />
-                              </button>
+                              <div className="relative">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setOpenClassworkMenuKey((prev) =>
+                                      prev === matMenuKey ? null : matMenuKey
+                                    );
+                                  }}
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                                  title="Menu aksi materi"
+                                >
+                                  <MoreVertical className="w-4 h-4" />
+                                </button>
+
+                                {openClassworkMenuKey === matMenuKey && (
+                                  <div
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="absolute right-0 mt-1.5 w-48 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-30 text-xs font-semibold text-slate-700"
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenClassworkMenuKey(null);
+                                        handleOpenEditBab(
+                                          rawBab,
+                                          isQuiz ? "quiz" : "materi"
+                                        );
+                                      }}
+                                      className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                    >
+                                      <Edit3 className="w-3.5 h-3.5 text-blue-600" />
+                                      <span>
+                                        {isQuiz ? "Edit Soal Kuis" : "Edit Isi Materi"}
+                                      </span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenClassworkMenuKey(null);
+                                        handleQuickRenameMaterial(
+                                          rawBab,
+                                          mat.id,
+                                          mat.title
+                                        );
+                                      }}
+                                      className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                    >
+                                      <FileText className="w-3.5 h-3.5 text-slate-500" />
+                                      <span>Ganti Judul</span>
+                                    </button>
+                                    <div className="my-1 border-t border-slate-100" />
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenClassworkMenuKey(null);
+                                        handleDeleteMaterial(
+                                          rawBab,
+                                          mat.id,
+                                          mat.title
+                                        );
+                                      }}
+                                      className="w-full px-3.5 py-2 text-left text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                      <span>Hapus</span>
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </div>
