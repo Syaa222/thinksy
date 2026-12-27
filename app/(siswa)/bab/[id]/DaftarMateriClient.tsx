@@ -1120,15 +1120,14 @@ export default function DaftarMateriClient({
         {/* VIEW A: MODE DOKUMEN PDF LENGKAP (CONTINUOUS TEXTBOOK READING VIEW) */}
         {/* ------------------------------------------------------------------- */}
         {viewMode === "pdf" && (
-          <div id="materi-reader-content" className="w-full space-y-8" onMouseUp={handleMouseUp}>
-              {/* E-Book Document Cover Header */}
-              <div
-                className={`p-5 sm:p-6 rounded-xl relative overflow-hidden transition-all ${paperClasses}`}
-              >
+          <div id="materi-reader-content" className="max-w-4xl mx-auto w-full space-y-6" onMouseUp={handleMouseUp}>
+              {/* 1 Lembar Jurnal Artikel Panjang Scroll Utuh (Cover + A -> B -> C -> D) */}
+              <div className={`rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden relative transition-all ${paperClasses}`}>
                 {/* Visual Top Architectural Bar */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-blue-600/80" />
+                <div className="h-1 w-full bg-blue-600/85" />
 
-                <div className="space-y-3">
+                {/* Cover Header Artikel */}
+                <div className="px-6 sm:px-10 pt-7 pb-6 border-b border-slate-100 dark:border-slate-800 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-blue-50 text-blue-700 border border-blue-200/60 dark:bg-blue-900/40 dark:text-blue-200">
                       <GraduationCap className="w-3.5 h-3.5 text-blue-600" />
@@ -1142,122 +1141,114 @@ export default function DaftarMateriClient({
                     </span>
                   </div>
 
-                  <h1 className="text-xl sm:text-2xl font-semibold tracking-tight leading-snug text-slate-900 dark:text-white font-heading">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-snug text-slate-900 dark:text-white font-heading">
                     {effectiveJudulBab}
                   </h1>
 
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
                     {effectiveDeskripsiBab ||
-                      "Buku teks modul ajar komprehensif memuat apersepsi kontekstual, konsep materi terperinci, formulasi ilmiah/matematis, contoh soal bertahap, dan rangkuman intisari."}
+                      "Modul bacaan artikel utuh memuat konsep inti, contoh pembahasan, dan latihan pemahaman."}
                   </p>
                 </div>
-              </div>
 
-              {/* Continuous Single-Sheet Article (A -> B -> C -> D dalam 1 lembar bacaan scroll) */}
-              <div className={`rounded-2xl overflow-hidden divide-y divide-slate-200/80 dark:divide-slate-800 transition-all ${paperClasses}`}>
-                {effectiveListMateri.map((mod, idx) => (
-                  <article
-                    key={mod.id}
-                    id={`subbab-${idx + 1}`}
-                    className="p-6 sm:p-8 relative transition-all scroll-mt-24"
-                  >
-                    {/* Section Header */}
-                    <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3 mb-4">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                          {idx + 1}
-                        </span>
-                        <div>
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                            Sub-Bab {idx + 1} dari {effectiveListMateri.length}
-                          </div>
-                          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
-                            {mod.judul}
+                {/* Isi Artikel Sederet Scroll (A -> B -> C -> D) */}
+                <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  {effectiveListMateri.map((mod, idx) => (
+                    <article
+                      key={mod.id}
+                      id={`subbab-${idx + 1}`}
+                      className="px-6 sm:px-10 py-7 relative transition-all scroll-mt-24"
+                    >
+                      {/* Section Header Ringkas */}
+                      <div className="flex items-center justify-between gap-3 mb-4">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                            {String.fromCharCode(65 + idx)}
+                          </span>
+                          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                            {mod.judul.replace(/^Materi\s+\d+\s*:\s*/i, "")}
                           </h2>
                         </div>
+
+                        {isAiEnabled && (
+                          <button
+                            onClick={() => handleAskAi(`Tolong bantu jelaskan materi ini dengan bahasa sederhana: ${mod.judul}`)}
+                            className="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 text-[11px] font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 transition cursor-pointer border border-slate-200/70 shrink-0"
+                            title="Tanya Tutor AI tentang bagian ini"
+                          >
+                            <Sparkles className="w-3 h-3 text-blue-500" />
+                            <span className="hidden sm:inline">Tanya AI</span>
+                          </button>
+                        )}
                       </div>
 
-                      {isAiEnabled && (
-                        <button
-                          onClick={() => handleAskAi(`Tolong bantu jelaskan materi ini dengan bahasa sederhana: ${mod.judul}`)}
-                          className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 transition cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
-                          title="Tanya Tutor AI tentang materi ini"
-                        >
-                          <Sparkles className="w-3.5 h-3.5 text-blue-500" />
-                          <span>Tanya Tutor AI</span>
-                        </button>
-                      )}
-                    </div>
+                      {/* Markdown Body with LaTeX & Custom Styling */}
+                      <div className={`prose max-w-none ${fontSizeClass} dark:prose-invert`}>
+                        <MarkdownRenderer
+                          content={
+                            mod.konten_markdown ||
+                            `Materi sedang disiapkan untuk ditampilkan.`
+                          }
+                        />
+                      </div>
 
-                    {/* Markdown Body with LaTeX & Custom Styling */}
-                    <div className={`prose max-w-none ${fontSizeClass} dark:prose-invert`}>
-                      <MarkdownRenderer
-                        content={
-                          mod.konten_markdown ||
-                          `### ${mod.judul}\n\nMateri sedang disiapkan untuk ditampilkan.`
+                      {/* Kuis Kreatif Terpandu Sub-Bab */}
+                      <SubBabCreativeQuiz
+                        babId={babId}
+                        babUrutan={urutanBab}
+                        babJudul={effectiveJudulBab}
+                        subBabId={mod.id}
+                        subBabUrutan={idx + 1}
+                        subBabJudul={mod.judul}
+                        studentId={studentId}
+                        isCompleted={readMateriIds.has(String(mod.id)) || readMateriIds.has(mod.id)}
+                        initialSelectedIdx={
+                          subBabAnswersMap[String(mod.id)]?.selectedIdx ?? null
                         }
+                        markedManually={Boolean(
+                          subBabAnswersMap[String(mod.id)]?.markedManually
+                        )}
+                        onComplete={(selIdx) => handleMarkComplete(mod.id, selIdx)}
+                        onAskAiHint={(prompt) => {
+                          setAiPrompt(prompt);
+                          setIsAiOpen(true);
+                        }}
                       />
-                    </div>
 
-                    {/* Kuis Kreatif Terpandu Sub-Bab (Siswa Dipandu Mengerjakan Soal Langkah demi Langkah) */}
-                    <SubBabCreativeQuiz
-                      babId={babId}
-                      babUrutan={urutanBab}
-                      babJudul={effectiveJudulBab}
-                      subBabId={mod.id}
-                      subBabUrutan={idx + 1}
-                      subBabJudul={mod.judul}
-                      studentId={studentId}
-                      isCompleted={readMateriIds.has(String(mod.id)) || readMateriIds.has(mod.id)}
-                      initialSelectedIdx={
-                        subBabAnswersMap[String(mod.id)]?.selectedIdx ?? null
-                      }
-                      markedManually={Boolean(
-                        subBabAnswersMap[String(mod.id)]?.markedManually
-                      )}
-                      onComplete={(selIdx) => handleMarkComplete(mod.id, selIdx)}
-                      onAskAiHint={(prompt) => {
-                        setAiPrompt(prompt);
-                        setIsAiOpen(true);
-                      }}
-                    />
-
-                    {/* Section Footer */}
-                    <div className="mt-6 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-                      <div className="flex items-center gap-3">
-                        <span className="font-medium text-slate-500">Sub-Bab {idx + 1} dari {effectiveListMateri.length}</span>
+                      {/* Footer Ringkas */}
+                      <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/70 flex items-center justify-between gap-3 text-xs text-slate-400">
                         {readMateriIds.has(String(mod.id)) || readMateriIds.has(mod.id) ? (
-                          <span className="inline-flex items-center gap-1.5 py-1 px-3 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 font-semibold text-xs border border-emerald-200/60">
+                          <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-semibold text-xs">
                             <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Sub-Bab Selesai Dipahami</span>
+                            <span>Bagian {String.fromCharCode(65 + idx)} selesai dibaca</span>
                           </span>
                         ) : (
                           <button
                             type="button"
                             onClick={() => handleMarkComplete(mod.id)}
                             disabled={markingMateriId === String(mod.id)}
-                            className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition shadow-2xs cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs transition cursor-pointer disabled:opacity-50"
                           >
                             {markingMateriId === String(mod.id) ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
                             ) : (
                               <Check className="w-3.5 h-3.5" />
                             )}
-                            <span>Tandai Sub-Bab Selesai</span>
+                            <span>Tandai selesai dibaca</span>
                           </button>
                         )}
-                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                        className="hover:text-blue-600 transition flex items-center gap-1 font-medium text-slate-500 cursor-pointer"
-                      >
-                        <span>Kembali ke Atas ↑</span>
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                        <button
+                          type="button"
+                          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                          className="hover:text-blue-600 transition font-medium text-slate-400 cursor-pointer"
+                        >
+                          Ke Atas ↑
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
 
               {/* Bottom Call to Action Card: Kuis Keseluruhan Bab (Mencakup 3 Sub-Bab) */}
