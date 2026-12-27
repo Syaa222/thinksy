@@ -351,7 +351,10 @@ export default function RuangBelajarSubjectChaptersView({
 
   // Filter chapters by subject & merge live Supabase babs + localStorage overrides
   const subjectChapters = useMemo(() => {
-    const subjLower = (selectedSubject || "").toLowerCase().trim();
+    const subjLower = (selectedSubject || "")
+      .replace(/\s*\([^)]*\)\s*/g, "")
+      .toLowerCase()
+      .trim();
     const subjBase = subjLower.split(/\s+/)[0] || subjLower;
 
     // 1. Gabungkan bab dari live Supabase fetch + SSR chapters yang cocok dengan mapel ini

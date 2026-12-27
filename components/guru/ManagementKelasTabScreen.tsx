@@ -724,35 +724,111 @@ export default function ManagementKelasTabScreen({
         }
       } catch { }
 
-      // 2. Fetch official data from Supabase API
+      // 2. Fetch official babs + materi + soal dari Supabase untuk mapel yang sedang dibuka
+      const targetSubjectObj = allSubjects.find((s) => s.id === selectedSubjectId) || allSubjects[0];
+      const mapelParam = targetSubjectObj?.name || "";
+      if (!mapelParam) return;
+
       try {
-        const res = await fetch("/api/guru/bab?mapel=Matematika&kelas=8");
+        const res = await fetch(`/api/guru/bab?mapel=${encodeURIComponent(mapelParam)}`);
         if (res.ok) {
           const json = await res.json();
-          if (json.babs && Array.isArray(json.babs)) {
-            const remoteOverrides: Record<string, { judul: string; deskripsi: string; isOpen?: boolean }> = {};
-            json.babs.forEach((b: any) => {
-              remoteOverrides[b.id] = {
-                judul: b.judul,
-                deskripsi: b.deskripsi || "",
-              };
-              const localKey = `mat-bab-${b.urutan}`;
-              remoteOverrides[localKey] = {
-                judul: b.judul,
-                deskripsi: b.deskripsi || "",
+          if (json.babs && Array.isArray(json.babs) && json.babs.length > 0) {
+            const dbBabsForClass: ClassroomSubject["babs"] = json.babs.map((b: any, idx: number) => {
+              const materiList = Array.isArray(b.materi) ? b.materi : [];
+              const soalList = Array.isArray(b.soal) ? b.soal : [];
+              const materials: ClassroomSubject["babs"][number]["materials"] = [
+                ...materiList.map((m: any, mIdx: number) => ({
+                  id: String(m.id || `m-${b.id}-${mIdx + 1}`),
+                  title: String(m.judul || `Materi ${mIdx + 1}`),
+                  type: "material" as const,
+                  postedDate: `Semester ${b.semester || 1}`,
+                })),
+                {
+                  id: `q-${b.id}-1`,
+                  title: `Kuis Pemahaman: ${b.judul} (${soalList.length} Soal)`,
+                  type: "quiz" as const,
+                  postedDate: `Semester ${b.semester || 1}`,
+                  points: 100,
+                },
+              ];
+              return {
+                id: String(b.id),
+                nomor: Number(b.urutan) || idx + 1,
+                judul: String(b.judul),
+                deskripsi: String(b.deskripsi || ""),
+                materiCount: materiList.length,
+                kuisCount: soalList.length > 0 ? 1 : 0,
+                tugasCount: 0,
+                isOpen: true,
+                materials,
               };
             });
 
-            setBabOverrides((prev) => {
-              const merged = { ...prev };
-              Object.entries(remoteOverrides).forEach(([k, v]) => {
-                merged[k] = {
-                  ...v,
-                  isOpen: prev[k]?.isOpen !== undefined ? prev[k].isOpen : true,
+            if (targetSubjectObj?.id) {
+              setClassBabsMap((prev) => {
+                const existing = prev[targetSubjectObj.id] || [];
+                const dbIds = new Set(dbBabsForClass.map((d) => d.id));
+                const dbTitles = new Set(dbBabsForClass.map((d) => d.judul.trim().toLowerCase()));
+                const extraLocal = existing.filter(
+                  (e) => !dbIds.has(e.id) && !dbTitles.has(e.judul.trim().toLowerCase())
+                );
+                return {
+                  ...prev,
+                  [targetSubjectObj.id]: [...dbBabsForClass, ...extraLocal],
                 };
               });
-              return merged;
+            }
+
+            const remoteOverrides: Record<string, any> = {};
+            json.babs.forEach((b: any) => {
+              const materiList = Array.isArray(b.materi) ? b.materi : [];
+              const soalList = Array.isArray(b.soal) ? b.soal : [];
+              remoteOverrides[b.id] = {
+                judul: b.judul,
+                deskripsi: b.deskripsi || "",
+                supabaseId: b.id,
+                isOpen: true,
+                modules: materiList.map((m: any, idx: number) => ({
+                  id: String(m.id || `${b.id}-mod-${idx + 1}`),
+                  urutan: Number(m.urutan) || idx + 1,
+                  judul: String(m.judul || `Bagian ${idx + 1}`),
+                  durasiMenit: 15,
+                  konten_markdown: String(m.konten_markdown || ""),
+                  isOpen: true,
+                  isKesimpulan: String(m.judul || "").toLowerCase().includes("kesimpulan"),
+                })),
+                quiz:
+                  soalList.length > 0
+                    ? {
+                        isOpen: true,
+                        isScheduledWithBab: false,
+                        passingGrade: 75,
+                        durationMinutes: 25,
+                        shuffleQuestions: false,
+                        aiQuizMode: "hint_only",
+                        aiQuizTokenLimit: 2,
+                        questions: soalList.map((s: any) => ({
+                          id: String(s.id),
+                          tipe: s.tipe_soal === "esai" ? "esai" : "pilihan_ganda",
+                          pertanyaan: String(s.pertanyaan || ""),
+                          opsi: Array.isArray(s.opsi_soal)
+                            ? s.opsi_soal.map((o: any) => String(o.teks_opsi || ""))
+                            : ["", "", "", ""],
+                          kunciJawaban: String(s.kunci_jawaban || "A"),
+                          bobot: Number(s.poin) || 20,
+                          petunjuk: String(s.pembahasan || ""),
+                          pembahasan: String(s.pembahasan || ""),
+                        })),
+                      }
+                    : undefined,
+              };
             });
+
+            setBabOverrides((prev) => ({
+              ...prev,
+              ...remoteOverrides,
+            }));
           }
         }
       } catch (err) {
@@ -787,7 +863,8 @@ export default function ManagementKelasTabScreen({
 
     window.addEventListener("thinksy_bab_updated", handleBabUpdated);
     return () => window.removeEventListener("thinksy_bab_updated", handleBabUpdated);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSubjectId, customClasses?.length]);
 
   // Helper get active Bab data with overrides applied
   const getBabData = (bab: ClassroomSubject["babs"][number]): ClassroomSubject["babs"][number] => {

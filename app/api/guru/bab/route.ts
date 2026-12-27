@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getDbPool } from "@/lib/db";
 import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 
 const UUID_REGEX =
@@ -19,7 +20,8 @@ export async function GET(req: Request) {
     if (auth.response) return auth.response;
 
     const { searchParams } = new URL(req.url);
-    const mapel = (searchParams.get("mapel") || "").trim();
+    const rawMapel = (searchParams.get("mapel") || "").trim();
+    const mapel = rawMapel.replace(/\s*\([^)]*\)\s*/g, "").trim() || rawMapel;
     const kelasParam = searchParams.get("kelas");
 
     const adminDb = createAdminClient();
@@ -39,6 +41,20 @@ export async function GET(req: Request) {
           judul,
           konten_markdown,
           urutan
+        ),
+        soal (
+          id,
+          pertanyaan,
+          tipe_soal,
+          kunci_jawaban,
+          pembahasan,
+          poin,
+          opsi_soal (
+            id,
+            teks_opsi,
+            benar,
+            urutan
+          )
         )
       `
       )
@@ -55,21 +71,95 @@ export async function GET(req: Request) {
 
     const { data: babs, error } = await query;
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    if (!error && Array.isArray(babs) && babs.length > 0) {
+      const sorted = babs.map((b: any) => ({
+        ...b,
+        materi: Array.isArray(b.materi)
+          ? [...b.materi].sort((a, c) => (a.urutan || 0) - (c.urutan || 0))
+          : [],
+        soal: Array.isArray(b.soal) ? b.soal : [],
+      }));
+
+      return NextResponse.json({
+        success: true,
+        babs: sorted,
+      });
     }
 
-    const sorted = (babs || []).map((b: any) => ({
-      ...b,
-      materi: Array.isArray(b.materi)
-        ? [...b.materi].sort((a, c) => (a.urutan || 0) - (c.urutan || 0))
-        : [],
-    }));
+    // Fallback ke direct Postgres jika RLS menyembunyikan baris dari anon client
+    try {
+      const pool = getDbPool();
+      const params: any[] = [];
+      let sql = `SELECT id, judul, deskripsi, urutan, mapel, kelas, semester FROM public.bab WHERE COALESCE(kelas, 10) <> 8`;
+      if (mapel) {
+        params.push(`%${mapel}%`);
+        sql += ` AND mapel ILIKE $${params.length}`;
+      }
+      if (kelasParam) {
+        params.push(parseTingkatToNumber(kelasParam));
+        sql += ` AND kelas = $${params.length}`;
+      }
+      sql += ` ORDER BY urutan ASC`;
+      const babRes = await pool.query(sql, params);
+      const babRows = babRes.rows || [];
+      if (babRows.length === 0) {
+        return NextResponse.json({ success: true, babs: [] });
+      }
+      const babIds = babRows.map((r: any) => r.id);
+      const matRes = await pool.query(
+        `SELECT id, bab_id, judul, konten_markdown, urutan FROM public.materi WHERE bab_id = ANY($1::uuid[]) ORDER BY urutan ASC`,
+        [babIds]
+      );
+      const soalRes = await pool.query(
+        `SELECT id, bab_id, pertanyaan, tipe_soal, kunci_jawaban, pembahasan, poin FROM public.soal WHERE bab_id = ANY($1::uuid[])`,
+        [babIds]
+      );
+      const soalIds = (soalRes.rows || []).map((s: any) => s.id);
+      const opsiRes =
+        soalIds.length > 0
+          ? await pool.query(
+              `SELECT id, soal_id, teks_opsi, benar, urutan FROM public.opsi_soal WHERE soal_id = ANY($1::uuid[]) ORDER BY urutan ASC`,
+              [soalIds]
+            )
+          : { rows: [] };
 
-    return NextResponse.json({
-      success: true,
-      babs: sorted,
-    });
+      const opsiBySoal = new Map<string, any[]>();
+      (opsiRes.rows || []).forEach((o: any) => {
+        const arr = opsiBySoal.get(String(o.soal_id)) || [];
+        arr.push(o);
+        opsiBySoal.set(String(o.soal_id), arr);
+      });
+
+      const matByBab = new Map<string, any[]>();
+      (matRes.rows || []).forEach((m: any) => {
+        const arr = matByBab.get(String(m.bab_id)) || [];
+        arr.push(m);
+        matByBab.set(String(m.bab_id), arr);
+      });
+
+      const soalByBab = new Map<string, any[]>();
+      (soalRes.rows || []).forEach((s: any) => {
+        const arr = soalByBab.get(String(s.bab_id)) || [];
+        arr.push({ ...s, opsi_soal: opsiBySoal.get(String(s.id)) || [] });
+        soalByBab.set(String(s.bab_id), arr);
+      });
+
+      const enriched = babRows.map((b: any) => ({
+        ...b,
+        materi: matByBab.get(String(b.id)) || [],
+        soal: soalByBab.get(String(b.id)) || [],
+      }));
+
+      return NextResponse.json({
+        success: true,
+        babs: enriched,
+      });
+    } catch (pgErr: any) {
+      if (error) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+      return NextResponse.json({ success: true, babs: [] });
+    }
   } catch (error: any) {
     console.error("[GET BAB EXCEPTION]", error);
     return NextResponse.json(
