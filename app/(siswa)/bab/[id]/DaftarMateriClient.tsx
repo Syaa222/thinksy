@@ -33,11 +33,20 @@ import {
   Lightbulb,
   User,
   Underline,
+  Bold,
 } from "lucide-react";
 import Link from "next/link";
 import DigitalJournalReader from "@/components/journal/DigitalJournalReader";
 import MarkdownRenderer from "@/components/materi/MarkdownRenderer";
 import SubBabCreativeQuiz from "@/components/materi/SubBabCreativeQuiz";
+import {
+  applyStoredTextMarksToDom,
+  clearMarkSpansInDom,
+  loadStoredTextMarks,
+  saveStoredTextMarks,
+  type StoredTextMark,
+  type TextMarkKind,
+} from "@/lib/student-text-marks";
 
 export interface MateriItem {
   id: string;
@@ -361,7 +370,103 @@ export default function DaftarMateriClient({
   const [newNoteTitle, setNewNoteTitle] = useState("");
   const [newNoteContent, setNewNoteContent] = useState("");
 
-  // Underline Feature State (Menggantikan tema, Aa, dan catatan)
+  // Penanda Teks Siswa (Stabilo Merah/Kuning/Hijau, Bold, Garis Bawah — tersimpan permanen & bisa dihapus)
+  const [textMarks, setTextMarks] = useState<StoredTextMark[]>([]);
+  const textMarksStorageKey = `thinksy_text_marks_${studentId || "guest"}_${babId}`;
+
+  const handleRemoveTextMark = (markId: string) => {
+    setTextMarks((prev) => {
+      const next = prev.filter((m) => m.id !== markId);
+      saveStoredTextMarks(textMarksStorageKey, next);
+      return next;
+    });
+    showToast("Tanda teks dihapus.");
+  };
+
+  const handleClearAllTextMarks = () => {
+    setTextMarks([]);
+    saveStoredTextMarks(textMarksStorageKey, []);
+    const container = document.querySelector("#materi-reader-content") as HTMLElement | null;
+    clearMarkSpansInDom(container);
+    showToast("Semua stabilo, bold, dan garis bawah dihapus.");
+  };
+
+  const handleApplyTextMark = (kind: TextMarkKind) => {
+    const selection = window.getSelection();
+    const rawText = (
+      selection && !selection.isCollapsed
+        ? selection.toString()
+        : savedRangeRef.current
+        ? savedRangeRef.current.toString()
+        : selectedText
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (rawText.length < 2) {
+      showToast("Blok minimal 2 huruf pada bacaan terlebih dahulu.");
+      return;
+    }
+
+    const newMark: StoredTextMark = {
+      id: `mk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      text: rawText,
+      kind,
+    };
+
+    setTextMarks((prev) => {
+      // Hindari duplikat exact teks + jenis, atau ganti warna stabilo jika teks sama
+      const filtered = prev.filter(
+        (m) => m.text.trim().toLowerCase() !== rawText.toLowerCase()
+      );
+      const next = [...filtered, newMark];
+      saveStoredTextMarks(textMarksStorageKey, next);
+      return next;
+    });
+
+    if (selection) selection.removeAllRanges();
+    savedRangeRef.current = null;
+    setSelectedText("");
+    setSelectionPosition(null);
+
+    const labelMap: Record<TextMarkKind, string> = {
+      "highlight-red": "Stabilo Merah",
+      "highlight-yellow": "Stabilo Kuning",
+      "highlight-green": "Stabilo Hijau",
+      bold: "Bold (Tebal)",
+      underline: "Garis Bawah",
+    };
+    showToast(`${labelMap[kind]} tersimpan! Klik teks bertanda untuk menghapus.`);
+  };
+
+  // Load saved text marks saat bab dibuka
+  useEffect(() => {
+    const loaded = loadStoredTextMarks(
+      textMarksStorageKey,
+      `thinksy_underlines_${babId}`
+    );
+    setTextMarks(loaded);
+  }, [textMarksStorageKey, babId]);
+
+  // Terapkan ulang textMarks ke DOM setiap kali textMarks / viewMode / materi berubah
+  useEffect(() => {
+    const applyMarks = () => {
+      const container = document.querySelector(
+        "#materi-reader-content"
+      ) as HTMLElement | null;
+      if (!container) return;
+      applyStoredTextMarksToDom(container, textMarks, handleRemoveTextMark);
+    };
+    const t1 = setTimeout(applyMarks, 80);
+    const t2 = setTimeout(applyMarks, 350);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [textMarks, effectiveListMateri, viewMode]);
+
+  // Underline Feature State (kompatibilitas)
   const [isUnderlineMode, setIsUnderlineMode] = useState(false);
   const [underlinesCount, setUnderlinesCount] = useState(0);
   const savedRangeRef = useRef<Range | null>(null);
@@ -955,40 +1060,34 @@ export default function DaftarMateriClient({
 
           {/* Right: Quick Controls (Theme, Font, Notes, Print, AI, Profile) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* FITUR TUNGGAL: GARIS BAWAHI TEKS (Menggantikan Theme Selector, Aa Font, dan Catatan) */}
-            <button
-              type="button"
-              onMouseDown={(e) => {
-                e.preventDefault();
-              }}
-              onClick={handleApplyUnderline}
-              className={`h-9 px-3 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
-                isUnderlineMode
-                  ? "bg-blue-600 border-blue-600 text-white shadow-sm ring-2 ring-blue-500/20"
-                  : readingTheme === "dark"
-                  ? "bg-slate-800 border-slate-700 hover:bg-slate-700 text-slate-200"
-                  : "bg-white border-slate-200 hover:bg-slate-50 text-slate-700 shadow-2xs"
-              }`}
-              title={
-                isUnderlineMode
-                  ? "Mode Garis Bawahi Aktif (Klik untuk matikan mode, atau klik teks bergaris bawah untuk menghapusnya)"
-                  : "Garis Bawahi Teks (Sorot teks materi lalu klik untuk menggarisbawahi)"
-              }
-            >
-              <Underline className={`w-4 h-4 shrink-0 ${isUnderlineMode ? "text-white" : "text-blue-600 dark:text-blue-400"}`} />
-              <span>Garis Bawahi</span>
-              {underlinesCount > 0 && (
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    isUnderlineMode
-                      ? "bg-white text-blue-700"
-                      : "bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200"
-                  }`}
-                >
-                  {underlinesCount}
+            {/* Indikator Tanda Teks Siswa (Stabilo Merah/Kuning/Hijau, Bold, Garis Bawah) */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div
+                className={`h-9 px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap ${
+                  readingTheme === "dark"
+                    ? "bg-slate-800 border-slate-700 text-slate-200"
+                    : "bg-white border-slate-200 text-slate-700 shadow-2xs"
+                }`}
+                title="Blok teks di artikel untuk memberi Stabilo (Merah/Kuning/Hijau), Bold, atau Garis Bawah. Klik teks bertanda untuk menghapus."
+              >
+                <Highlighter className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span className="hidden md:inline">Tanda Teks</span>
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700">
+                  {textMarks.length}
                 </span>
+              </div>
+              {textMarks.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearAllTextMarks}
+                  className="h-9 px-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1 transition cursor-pointer shrink-0"
+                  title="Hapus semua stabilo, bold, dan garis bawah di bab ini"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span className="hidden xl:inline">Hapus Semua</span>
+                </button>
               )}
-            </button>
+            </div>
 
             {/* Print / Save PDF Button */}
             <button
@@ -1062,13 +1161,13 @@ export default function DaftarMateriClient({
                 </div>
               </div>
 
-              {/* Continuous Long-Form Modules */}
-              <div className="space-y-8">
+              {/* Continuous Single-Sheet Article (A -> B -> C -> D dalam 1 lembar bacaan scroll) */}
+              <div className={`rounded-2xl overflow-hidden divide-y divide-slate-200/80 dark:divide-slate-800 transition-all ${paperClasses}`}>
                 {effectiveListMateri.map((mod, idx) => (
                   <article
                     key={mod.id}
                     id={`subbab-${idx + 1}`}
-                    className={`p-5 sm:p-6 rounded-xl relative transition-all scroll-mt-24 ${paperClasses}`}
+                    className="p-6 sm:p-8 relative transition-all scroll-mt-24"
                   >
                     {/* Section Header */}
                     <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3 mb-4">
@@ -1410,7 +1509,7 @@ export default function DaftarMateriClient({
             e.stopPropagation();
           }}
         >
-          {/* Stabilo Colors */}
+          {/* Stabilo 3 Warna: Merah, Kuning, Hijau */}
           <div className="flex items-center gap-1.5 pr-1.5 sm:pr-2 border-r border-slate-700/80">
             <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider hidden md:inline mr-0.5">
               Stabilo:
@@ -1424,9 +1523,23 @@ export default function DaftarMateriClient({
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                handleApplyHighlight("yellow");
+                handleApplyTextMark("highlight-red");
               }}
-              className="w-5 h-5 rounded-md bg-yellow-400 hover:scale-120 active:scale-95 transition shadow-xs cursor-pointer border border-yellow-300/40"
+              className="w-5 h-5 rounded-md bg-rose-400 hover:scale-115 active:scale-95 transition shadow-xs cursor-pointer border border-rose-300/50"
+              title="Stabilo Merah"
+            />
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleApplyTextMark("highlight-yellow");
+              }}
+              className="w-5 h-5 rounded-md bg-amber-300 hover:scale-115 active:scale-95 transition shadow-xs cursor-pointer border border-amber-200/50"
               title="Stabilo Kuning"
             />
             <button
@@ -1438,40 +1551,31 @@ export default function DaftarMateriClient({
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                handleApplyHighlight("green");
+                handleApplyTextMark("highlight-green");
               }}
-              className="w-5 h-5 rounded-md bg-emerald-400 hover:scale-120 active:scale-95 transition shadow-xs cursor-pointer border border-emerald-300/40"
+              className="w-5 h-5 rounded-md bg-emerald-400 hover:scale-115 active:scale-95 transition shadow-xs cursor-pointer border border-emerald-300/50"
               title="Stabilo Hijau"
             />
-            <button
-              type="button"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                handleApplyHighlight("pink");
-              }}
-              className="w-5 h-5 rounded-md bg-pink-400 hover:scale-120 active:scale-95 transition shadow-xs cursor-pointer border border-pink-300/40"
-              title="Stabilo Pink"
-            />
-            <button
-              type="button"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                handleApplyHighlight("blue");
-              }}
-              className="w-5 h-5 rounded-md bg-sky-400 hover:scale-120 active:scale-95 transition shadow-xs cursor-pointer border border-sky-300/40"
-              title="Stabilo Biru"
-            />
           </div>
+
+          {/* Bold */}
+          <button
+            type="button"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleApplyTextMark("bold");
+            }}
+            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1 transition cursor-pointer shadow-xs active:scale-95"
+            title="Tebalkan (Bold) teks yang diblok"
+          >
+            <Bold className="w-3.5 h-3.5 text-amber-300" />
+            <span className="hidden sm:inline">Bold</span>
+          </button>
 
           {/* Garis Bawahi */}
           <button
@@ -1483,10 +1587,10 @@ export default function DaftarMateriClient({
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              handleApplyUnderline();
+              handleApplyTextMark("underline");
             }}
-            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs active:scale-95"
-            title="Garis bawahi tulisan yang sedang diblok dan simpan otomatis"
+            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1 transition cursor-pointer shadow-xs active:scale-95"
+            title="Garis bawahi teks yang diblok"
           >
             <Underline className="w-3.5 h-3.5 text-blue-400" />
             <span className="hidden sm:inline">Garis Bawah</span>

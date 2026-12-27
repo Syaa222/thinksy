@@ -137,6 +137,8 @@ export default function EditBabNormalScreen({
   const [generatingMiniModuleId, setGeneratingMiniModuleId] = useState<string | null>(null);
   const [previewHintOpen, setPreviewHintOpen] = useState<Record<string, boolean>>({});
   const [previewSelectedOpt, setPreviewSelectedOpt] = useState<Record<string, string>>({});
+  const [previewReaderTab, setPreviewReaderTab] = useState<"modul" | "jurnal" | "silabus">("modul");
+  const [previewJournalPage, setPreviewJournalPage] = useState<number>(0);
 
   // 1. INFO & DUE SOON STATE
   const [judul, setJudul] = useState(bab.judul || "");
@@ -1309,171 +1311,370 @@ export default function EditBabNormalScreen({
               </div>
             ) : materiViewMode === "preview" ? (
               /* ============================================================ */
-              /* MODE PRATINJAU TAMPILAN SISWA (1 BAB UTUH A -> B -> C -> D)  */
+              /* MODE PRATINJAU TAMPILAN SISWA: 1 LEMBAR ARTIKEL FULL SCROLL  */
+              /* + TAB BUTTON NAVIGASI LOMPAT CEPAT (A, B, C, D, KUIS)        */
               /* ============================================================ */
-              <div className="max-w-3xl mx-auto space-y-6 py-2">
-                {/* Banner Header Bab seperti di Dashboard Siswa */}
-                <div className="rounded-3xl bg-gradient-to-br from-[#0B57D0] via-blue-700 to-indigo-900 text-white p-6 sm:p-7 space-y-2 shadow-sm">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>Pratinjau Tampilan Dashboard Siswa</span>
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                    Bab {nomor}: {judul || bab.judul}
-                  </h2>
-                  {deskripsi && (
-                    <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
-                      {deskripsi}
-                    </p>
-                  )}
-                </div>
+              (() => {
+                const rawBabTitle = (judul || bab.judul || "").trim();
+                const displayBabTitle = /^bab\s+\d+/i.test(rawBabTitle)
+                  ? rawBabTitle
+                  : `Bab ${nomor}: ${rawBabTitle}`;
 
-                {/* Urutan Bacaan Tema A, B, C, ... Kesimpulan */}
-                {modules.map((m, idx) => {
-                  const mq = m.miniQuiz;
-                  const chosen = previewSelectedOpt[m.id] || "";
-                  const hintVisible = Boolean(previewHintOpen[m.id]);
+                const formatCleanSubTitle = (rawTitle: string, idx: number) => {
+                  const stripped = String(rawTitle || "")
+                    .replace(/^Materi\s+\d+\s*:\s*/i, "")
+                    .trim();
+                  const letter = String.fromCharCode(65 + idx);
+                  if (/^[A-Z]\.\s+/.test(stripped)) return stripped;
+                  return `${letter}. ${stripped || `Tema ${letter}`}`;
+                };
 
-                  return (
-                    <div
-                      key={m.id}
-                      className={`rounded-3xl border p-5 sm:p-6 space-y-4 ${
-                        m.isKesimpulan
-                          ? "bg-emerald-50/50 border-emerald-200"
-                          : "bg-white border-slate-200/90 shadow-2xs"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
-                              m.isKesimpulan
-                                ? "bg-emerald-600 text-white"
-                                : "bg-blue-50 text-[#0B57D0] border border-blue-200"
-                            }`}
-                          >
-                            {String.fromCharCode(65 + idx)}
-                          </span>
-                          <h3 className="text-base font-extrabold text-slate-900">
-                            {m.judul}
-                          </h3>
-                        </div>
-                        {m.isKesimpulan && (
-                          <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">
-                            Kesimpulan Bab
-                          </span>
-                        )}
+                const stripLeadingDupHeading = (md: string, titleText: string) => {
+                  const lines = (md || "").split("\n");
+                  if (lines.length === 0) return md;
+                  const firstClean = lines[0].replace(/^#+\s*/, "").trim().toLowerCase();
+                  if (
+                    firstClean &&
+                    (firstClean === titleText.toLowerCase() ||
+                      firstClean.includes(titleText.replace(/^[A-Z]\.\s*/, "").toLowerCase()))
+                  ) {
+                    return lines.slice(1).join("\n").trim();
+                  }
+                  return md;
+                };
+
+                const scrollToSection = (elId: string) => {
+                  const el = document.getElementById(elId);
+                  if (el) {
+                    el.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                };
+
+                return (
+                  <div className="space-y-4">
+                    {/* HEADER BAR PRATINJAU 1:1 HALAMAN SISWA (3 TAB: Modul Digital | Jurnal Belajar | Silabus Bab) */}
+                    <div className="sticky top-2 z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 p-2 shadow-xs flex flex-wrap items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewReaderTab("modul")}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                            previewReaderTab === "modul"
+                              ? "bg-[#0B57D0] text-white shadow-2xs"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Modul Digital</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewReaderTab("jurnal")}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                            previewReaderTab === "jurnal"
+                              ? "bg-[#0B57D0] text-white shadow-2xs"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span>Jurnal Belajar</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewReaderTab("silabus")}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                            previewReaderTab === "silabus"
+                              ? "bg-[#0B57D0] text-white shadow-2xs"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          <List className="w-3.5 h-3.5" />
+                          <span>Silabus Bab</span>
+                        </button>
                       </div>
 
-                      {/* Isi Bacaan Ter-render */}
-                      <div className="text-sm text-slate-700 leading-relaxed">
-                        {m.konten_markdown?.trim() ? (
-                          <MarkdownRenderer content={m.konten_markdown} />
-                        ) : (
-                          <p className="text-xs italic text-slate-400">
-                            (Belum ada isi bacaan pada tema ini — beralih ke &quot;Edit Semua&quot; untuk menulis.)
-                          </p>
-                        )}
+                      {/* Info fitur penanda teks siswa yang aktif */}
+                      <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 px-2">
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" />
+                          <span className="ml-0.5">Stabilo • Bold • Garis Bawah aktif di siswa</span>
+                        </span>
                       </div>
+                    </div>
 
-                      {/* 1 Kuis Simpel + Petunjuk untuk Tema Ini */}
-                      {!m.isKesimpulan && mq && mq.pertanyaan?.trim() && (
-                        <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-black text-[#0B57D0] flex items-center gap-1.5">
-                              <Award className="w-4 h-4" />
-                              <span>Latihan Mini Tema Ini</span>
+                    {/* TAB 1: MODUL DIGITAL — 1 LEMBAR ARTIKEL BACAAN UTUH FULL-SCROLL (A -> B -> C -> D -> KUIS) */}
+                    {previewReaderTab === "modul" && (
+                      <article className="w-full bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
+                        {/* Header Artikel Bab */}
+                        <header className="px-6 sm:px-10 py-7 sm:py-8 bg-gradient-to-r from-[#0B57D0] via-blue-700 to-indigo-800 text-white space-y-2.5">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-blue-100">
+                            <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-white">
+                              {subjectName}
                             </span>
-                            {mq.petunjuk?.trim() && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setPreviewHintOpen((prev) => ({
-                                    ...prev,
-                                    [m.id]: !prev[m.id],
-                                  }))
-                                }
-                                className="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer"
-                              >
-                                <Lightbulb className="w-3.5 h-3.5" />
-                                <span>{hintVisible ? "Sembunyikan Petunjuk" : "Lihat Petunjuk"}</span>
-                              </button>
-                            )}
+                            <span>•</span>
+                            <span>{modules.length} Bagian Materi</span>
+                            <span>•</span>
+                            <span>{quizSettings.questions.length} Soal Kuis Bab</span>
                           </div>
-
-                          <div className="text-xs sm:text-sm font-bold text-slate-900">
-                            <MarkdownRenderer content={mq.pertanyaan} isCompact />
-                          </div>
-
-                          {hintVisible && mq.petunjuk?.trim() && (
-                            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                              <strong>💡 Petunjuk:</strong> {mq.petunjuk}
-                            </div>
+                          <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+                            {displayBabTitle}
+                          </h1>
+                          {deskripsi && (
+                            <p className="text-xs sm:text-sm text-blue-100/95 leading-relaxed max-w-4xl">
+                              {deskripsi}
+                            </p>
                           )}
+                        </header>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {["A", "B", "C", "D"].map((lt, oIdx) => {
-                              const optText = mq.opsi?.[oIdx] || "";
-                              if (!optText.trim()) return null;
-                              const isPicked = chosen === lt;
-                              const isRight = mq.kunciJawaban.toUpperCase() === lt;
-                              return (
-                                <button
-                                  key={lt}
-                                  type="button"
-                                  onClick={() =>
-                                    setPreviewSelectedOpt((prev) => ({
-                                      ...prev,
-                                      [m.id]: lt,
-                                    }))
-                                  }
-                                  className={`p-2.5 rounded-xl border text-left text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${
-                                    isPicked
-                                      ? isRight
-                                        ? "bg-emerald-50 border-emerald-400 text-emerald-900"
-                                        : "bg-rose-50 border-rose-400 text-rose-900"
-                                      : "bg-white border-slate-200 hover:border-blue-300 text-slate-700"
+                        {/* Isi Artikel Mengalir A, B, C, D dalam 1 Lembar Scroll */}
+                        <div className="px-6 sm:px-10 py-8 divide-y divide-slate-200/80">
+                          {modules.map((m, idx) => {
+                            const cleanTitle = formatCleanSubTitle(m.judul, idx);
+                            const bodyMd = stripLeadingDupHeading(
+                              m.konten_markdown || "",
+                              cleanTitle
+                            );
+                            const mq = m.miniQuiz;
+                            const chosen = previewSelectedOpt[m.id] || "";
+                            const hintVisible = Boolean(previewHintOpen[m.id]);
+
+                            return (
+                              <section
+                                key={m.id}
+                                id={`preview-sec-${m.id}`}
+                                className={`${idx === 0 ? "pb-8" : "py-8"} scroll-mt-20 space-y-4`}
+                              >
+                                <div className="flex items-center justify-between gap-3">
+                                  <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                                    {cleanTitle}
+                                  </h2>
+                                  {m.isKesimpulan && (
+                                    <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold shrink-0">
+                                      Kesimpulan Bab
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div
+                                  className={`text-sm sm:text-[15px] text-slate-700 leading-7 ${
+                                    m.isKesimpulan
+                                      ? "p-5 rounded-2xl bg-emerald-50/50 border border-emerald-200/80"
+                                      : ""
                                   }`}
                                 >
-                                  <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-[10px] font-black shrink-0">
-                                    {lt}
-                                  </span>
-                                  <span className="flex-1">{optText}</span>
-                                </button>
-                              );
-                            })}
+                                  {bodyMd.trim() ? (
+                                    <MarkdownRenderer content={bodyMd} />
+                                  ) : (
+                                    <p className="text-xs italic text-slate-400">
+                                      (Belum ada isi bacaan pada bagian ini — klik &quot;Edit Semua&quot; di atas untuk mengisi.)
+                                    </p>
+                                  )}
+                                </div>
+
+                                {/* 1 Kuis Simpel + Petunjuk langsung di akhir bagian A / B / C */}
+                                {!m.isKesimpulan && mq && mq.pertanyaan?.trim() && (
+                                  <div className="mt-5 p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="text-xs font-black text-[#0B57D0] flex items-center gap-1.5">
+                                        <Award className="w-4 h-4" />
+                                        <span>Latihan Cepat: {cleanTitle}</span>
+                                      </span>
+                                      {mq.petunjuk?.trim() && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setPreviewHintOpen((prev) => ({
+                                              ...prev,
+                                              [m.id]: !prev[m.id],
+                                            }))
+                                          }
+                                          className="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer"
+                                        >
+                                          <Lightbulb className="w-3.5 h-3.5" />
+                                          <span>
+                                            {hintVisible ? "Sembunyikan Petunjuk" : "Lihat Petunjuk"}
+                                          </span>
+                                        </button>
+                                      )}
+                                    </div>
+
+                                    <div className="text-sm font-bold text-slate-900">
+                                      <MarkdownRenderer content={mq.pertanyaan} isCompact />
+                                    </div>
+
+                                    {hintVisible && mq.petunjuk?.trim() && (
+                                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+                                        <strong>💡 Petunjuk:</strong> {mq.petunjuk}
+                                      </div>
+                                    )}
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                      {["A", "B", "C", "D"].map((lt, oIdx) => {
+                                        const optText = mq.opsi?.[oIdx] || "";
+                                        if (!optText.trim()) return null;
+                                        const isPicked = chosen === lt;
+                                        const isRight = mq.kunciJawaban.toUpperCase() === lt;
+                                        return (
+                                          <button
+                                            key={lt}
+                                            type="button"
+                                            onClick={() =>
+                                              setPreviewSelectedOpt((prev) => ({
+                                                ...prev,
+                                                [m.id]: lt,
+                                              }))
+                                            }
+                                            className={`p-3 rounded-xl border text-left text-xs font-semibold flex items-center gap-2.5 transition cursor-pointer ${
+                                              isPicked
+                                                ? isRight
+                                                  ? "bg-emerald-50 border-emerald-400 text-emerald-900"
+                                                  : "bg-rose-50 border-rose-400 text-rose-900"
+                                                : "bg-white border-slate-200 hover:border-blue-300 text-slate-700"
+                                            }`}
+                                          >
+                                            <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-[10px] font-black shrink-0">
+                                              {lt}
+                                            </span>
+                                            <span className="flex-1">{optText}</span>
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                )}
+                              </section>
+                            );
+                          })}
+
+                          {/* Bagian Paling Akhir Artikel: Kuis 1 Bab Gabungan A+B+C */}
+                          <section id="preview-sec-quiz-bab" className="pt-8 scroll-mt-20">
+                            <div className="rounded-2xl bg-amber-50/80 border border-amber-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2 text-amber-950 font-black text-base">
+                                  <Award className="w-5 h-5 text-amber-600" />
+                                  <span>Kuis 1 Bab — {displayBabTitle}</span>
+                                </div>
+                                <p className="text-xs text-amber-900/90">
+                                  Evaluasi gabungan seluruh bagian ({quizSettings.questions.length} Soal • KKM {quizSettings.passingGrade}) •{" "}
+                                  {quizSettings.aiQuizMode === "disabled"
+                                    ? "Tanpa AI Tutor"
+                                    : quizSettings.aiQuizMode === "unlimited"
+                                    ? "AI Tutor Sokratik Bebas"
+                                    : `AI Tutor Sokratik Dibatasi (${quizSettings.aiQuizTokenLimit}× petunjuk)`}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab("quiz")}
+                                className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer shrink-0"
+                              >
+                                Edit Soal Kuis 1 Bab →
+                              </button>
+                            </div>
+                          </section>
+                        </div>
+                      </article>
+                    )}
+
+                    {/* TAB 2: JURNAL BELAJAR (Halaman per Halaman) */}
+                    {previewReaderTab === "jurnal" && (() => {
+                      const safeIdx = Math.min(previewJournalPage, Math.max(0, modules.length - 1));
+                      const curMod = modules[safeIdx];
+                      if (!curMod) return null;
+                      const cleanTitle = formatCleanSubTitle(curMod.judul, safeIdx);
+                      const bodyMd = stripLeadingDupHeading(curMod.konten_markdown || "", cleanTitle);
+                      return (
+                        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-6 sm:p-10 space-y-6">
+                          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                            <div>
+                              <span className="text-[11px] font-bold text-amber-700 uppercase">
+                                Jurnal Halaman {safeIdx + 1} dari {modules.length}
+                              </span>
+                              <h2 className="text-xl font-black text-slate-900 mt-0.5">
+                                {cleanTitle}
+                              </h2>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={safeIdx === 0}
+                                onClick={() => setPreviewJournalPage(Math.max(0, safeIdx - 1))}
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                              >
+                                ← Sebelumnya
+                              </button>
+                              <button
+                                type="button"
+                                disabled={safeIdx >= modules.length - 1}
+                                onClick={() => setPreviewJournalPage(Math.min(modules.length - 1, safeIdx + 1))}
+                                className="px-3 py-1.5 rounded-xl bg-[#0B57D0] text-white text-xs font-bold hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
+                              >
+                                Berikutnya →
+                              </button>
+                            </div>
+                          </div>
+                          <div className="text-sm sm:text-[15px] text-slate-700 leading-7 min-h-[260px]">
+                            {bodyMd.trim() ? (
+                              <MarkdownRenderer content={bodyMd} />
+                            ) : (
+                              <p className="text-xs italic text-slate-400">Belum ada isi bacaan pada halaman ini.</p>
+                            )}
                           </div>
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
+                      );
+                    })()}
 
-                {/* Penutup: Kartu Kuis 1 Bab */}
-                <div className="rounded-3xl bg-amber-50/80 border border-amber-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-amber-900 font-black text-base">
-                      <Award className="w-5 h-5 text-amber-600" />
-                      <span>Kuis 1 Bab: {judul || bab.judul}</span>
-                    </div>
-                    <p className="text-xs text-amber-800">
-                      {quizSettings.questions.length} Soal Gabungan • KKM {quizSettings.passingGrade} •{" "}
-                      {quizSettings.aiQuizMode === "disabled"
-                        ? "Tanpa AI Tutor"
-                        : quizSettings.aiQuizMode === "unlimited"
-                        ? "AI Sokratik Bebas"
-                        : `AI Sokratik Dibatasi (${quizSettings.aiQuizTokenLimit}× hint)`}
-                    </p>
+                    {/* TAB 3: SILABUS BAB (Daftar Isi Ringkas — Klik Lompat ke Bagian di Modul Digital) */}
+                    {previewReaderTab === "silabus" && (
+                      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 space-y-4">
+                        <div className="pb-3 border-b border-slate-100">
+                          <h2 className="text-lg font-black text-slate-900">
+                            Silabus &amp; Daftar Isi — {displayBabTitle}
+                          </h2>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            Klik salah satu bagian untuk langsung membuka di Modul Digital.
+                          </p>
+                        </div>
+                        <div className="divide-y divide-slate-100">
+                          {modules.map((m, idx) => {
+                            const cleanTitle = formatCleanSubTitle(m.judul, idx);
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => {
+                                  setPreviewReaderTab("modul");
+                                  setTimeout(() => scrollToSection(`preview-sec-${m.id}`), 80);
+                                }}
+                                className="w-full py-3.5 px-3 hover:bg-slate-50 rounded-xl flex items-center justify-between gap-3 text-left transition cursor-pointer"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <span className="w-7 h-7 rounded-lg bg-blue-50 text-[#0B57D0] font-black text-xs flex items-center justify-center shrink-0">
+                                    {String.fromCharCode(65 + idx)}
+                                  </span>
+                                  <div>
+                                    <div className="text-sm font-bold text-slate-900">{cleanTitle}</div>
+                                    <div className="text-[11px] text-slate-500">
+                                      {m.isKesimpulan
+                                        ? "Kesimpulan & Rangkuman Bab"
+                                        : m.miniQuiz?.pertanyaan
+                                        ? "Bacaan Materi + 1 Latihan Mini & Petunjuk"
+                                        : "Bacaan Materi"}
+                                    </div>
+                                  </div>
+                                </div>
+                                <span className="text-xs font-bold text-[#0B57D0]">Buka →</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("quiz")}
-                    className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer shrink-0"
-                  >
-                    Kelola Soal Kuis 1 Bab →
-                  </button>
-                </div>
-              </div>
+                );
+              })()
             ) : (
               /* ============================================================ */
               /* MODE EDIT LANGSUNG SEMUA TEMA (INLINE DI 1 HALAMAN)          */
