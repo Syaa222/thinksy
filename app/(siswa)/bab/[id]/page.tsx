@@ -62,10 +62,10 @@ export default async function DetailBabPage({
 
   const isIpaTarget = id.startsWith("ipa-") || Boolean(IPA_BABS[id]);
 
-  // 1. Ambil data bab dari Supabase jika bukan IPA virtual bab
+  // 1. Ambil data bab dari Supabase menggunakan adminSupabase agar semua bab guru terbaca
   let babData: any = null;
   if (!isIpaTarget) {
-    const { data } = await supabase
+    const { data } = await adminSupabase
       .from("bab")
       .select(
         `
@@ -86,37 +86,6 @@ export default async function DetailBabPage({
       .eq("id", id)
       .maybeSingle();
     babData = data;
-  }
-
-  // Jika bab yang diakses adalah materi sisa kurikulum lama non-fase D,
-  // otomatis redirect ke Bab 1 Matematika Kelas 8 resmi
-  const mapelLower = (babData?.mapel || "").toLowerCase();
-  const judulLower = (babData?.judul || "").toLowerCase();
-  const isOtherSubject =
-    !isIpaTarget &&
-    (mapelLower.includes("indonesia") ||
-      mapelLower.includes("inggris") ||
-      mapelLower.includes("ips") ||
-      mapelLower.includes("seni") ||
-      mapelLower.includes("pjok") ||
-      judulLower.includes("observasi") ||
-      judulLower.includes("puisi") ||
-      judulLower.includes("surat") ||
-      judulLower.includes("pidato") ||
-      judulLower.includes("iklan"));
-
-  if (isOtherSubject) {
-    const { data: mathBab } = await supabase
-      .from("bab")
-      .select("id")
-      .ilike("mapel", "%matematika%")
-      .order("urutan", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    if (mathBab?.id && mathBab.id !== id) {
-      redirect(`/bab/${mathBab.id}`);
-    }
   }
 
   // Selesaikan data bab

@@ -444,7 +444,60 @@ export default function ManagementKelasTabScreen({
     } catch { }
 
     setIsCreateBabModalOpen(false);
-    showToast(`Bab "${newBabJudul.trim()}" berhasil dibuat dan dipublikasikan!`);
+    showToast(`Bab "${newBabJudul.trim()}" berhasil dibuat! Menyinkronkan ke siswa...`);
+
+    // 5. Simpan permanen ke Supabase (bab + materi) dan kirim notifikasi ke seluruh akun siswa
+    fetch("/api/guru/bab", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: newBabId,
+        judul: newBabJudul.trim(),
+        deskripsi: newBabDeskripsi.trim() || `Modul pembelajaran bab ${newBabNomor}.`,
+        urutan: newBabNomor,
+        mapel: targetSubject?.name || "Matematika Umum",
+        kelas: targetSubject?.section || "X",
+        modules: detailedModules.map((m) => ({
+          judul: m.judul,
+          konten_markdown: m.konten_markdown,
+          urutan: m.urutan,
+        })),
+        notifyStudents: true,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data?.supabaseId) {
+          const sbId = String(data.supabaseId);
+          setClassBabsMap((prev) => {
+            const list = prev[targetId] || [];
+            const nextList = list.map((b) =>
+              b.id === newBabId ? { ...b, id: sbId } : b
+            );
+            try {
+              localStorage.setItem(`thinksy_class_babs_${targetId}`, JSON.stringify(nextList));
+            } catch {}
+            return { ...prev, [targetId]: nextList };
+          });
+          try {
+            const raw = localStorage.getItem("thinksy_custom_babs") || "{}";
+            const parsed = JSON.parse(raw);
+            if (parsed[newBabId]) {
+              parsed[newBabId].supabaseId = sbId;
+              parsed[sbId] = { ...parsed[newBabId], supabaseId: sbId };
+              localStorage.setItem("thinksy_custom_babs", JSON.stringify(parsed));
+            }
+          } catch {}
+          showToast(
+            data.notifiedCount > 0
+              ? `Bab "${newBabJudul.trim()}" tersimpan & notifikasi terkirim ke ${data.notifiedCount} siswa!`
+              : `Bab "${newBabJudul.trim()}" tersimpan ke database siswa!`
+          );
+        }
+      })
+      .catch((err) => {
+        console.warn("[SYNC NEW BAB TO SUPABASE ERROR]", err);
+      });
   };
 
   // Class Code dropdown & edit state

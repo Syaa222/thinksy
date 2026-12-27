@@ -102,6 +102,39 @@ export default function RuangBelajarSubjectChaptersView({
 
   // Revision counter for immediate real-time re-renders when a new bab is created or updated
   const [babsRevision, setBabsRevision] = useState<number>(0);
+  const [dbSubjectBabs, setDbSubjectBabs] = useState<ChapterItem[]>([]);
+
+  // Fetch live babs from Supabase for this subject so all students see teacher-created babs immediately
+  useEffect(() => {
+    let active = true;
+    const mapelQuery = encodeURIComponent(selectedSubject || "");
+    fetch(`/api/guru/bab?mapel=${mapelQuery}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.babs || !Array.isArray(data.babs)) return;
+        const mapped: ChapterItem[] = data.babs.map((b: any, idx: number) => ({
+          id: String(b.id),
+          urutan: Number(b.urutan) || idx + 1,
+          judul: String(b.judul || `Bab ${idx + 1}`),
+          deskripsi: String(b.deskripsi || ""),
+          semester: Number(b.semester) || 1,
+          mapel: String(b.mapel || selectedSubject),
+          progress: 0,
+          materi: Array.isArray(b.materi)
+            ? b.materi.map((m: any, mIdx: number) => ({
+                id: String(m.id || `m-${b.id}-${mIdx + 1}`),
+                judul: String(m.judul || `Materi ${mIdx + 1}`),
+                urutan: Number(m.urutan) || mIdx + 1,
+              }))
+            : [],
+        }));
+        setDbSubjectBabs(mapped);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [selectedSubject, babsRevision]);
 
   // Sync custom babs from localStorage (thinksy_custom_babs)
   const [customBabs, setCustomBabs] = useState<Record<string, any>>(() => {
@@ -316,175 +349,100 @@ export default function RuangBelajarSubjectChaptersView({
     }
   };
 
-  // Filter chapters by subject (Matematika & IPA Kelas 8) & sync overrides
+  // Filter chapters by subject & merge live Supabase babs + localStorage overrides
   const subjectChapters = useMemo(() => {
-    // 1. Cek apakah ada bab kustom yang disimpan untuk classId spesifik ini
+    const subjLower = (selectedSubject || "").toLowerCase().trim();
+    const subjBase = subjLower.split(/\s+/)[0] || subjLower;
+
+    // 1. Gabungkan bab dari live Supabase fetch + SSR chapters yang cocok dengan mapel ini
+    const ssrMatched = (chapters || []).filter((c) => {
+      const mLower = (c.mapel || "").toLowerCase().trim();
+      if (!mLower || !subjLower) return false;
+      return (
+        mLower === subjLower ||
+        mLower.includes(subjLower) ||
+        subjLower.includes(mLower) ||
+        (subjBase.length >= 4 && mLower.includes(subjBase))
+      );
+    });
+
+    const mergedById = new Map<string, any>();
+    [...ssrMatched, ...dbSubjectBabs].forEach((b) => {
+      mergedById.set(String(b.id), b);
+    });
+
+    // 2. Cek juga bab di localStorage (jika di browser yang sama) dan gabungkan tanpa duplikat
     if (selectedClassId && typeof window !== "undefined") {
       try {
         const stored = localStorage.getItem(`thinksy_class_babs_${selectedClassId}`);
         if (stored) {
           const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) {
-            if (parsed.length > 0) {
-              return parsed.map((b: any, idx: number) => {
-                const override = customBabs[b.id] || {};
-                const customModules = override.modules || b.modules;
-                const materi =
-                  Array.isArray(customModules) && customModules.length > 0
-                    ? customModules.map((m: any, mIdx: number) => ({
-                        id: m.id || `m-${b.id}-${mIdx + 1}`,
-                        judul: m.judul || `Materi ${mIdx + 1}`,
-                        urutan: m.urutan || mIdx + 1,
-                      }))
-                    : (b.materials || []).map((m: any, mIdx: number) => ({
-                        id: m.id || `m-${b.id}-${mIdx + 1}`,
-                        judul: m.title || `Materi ${mIdx + 1}`,
-                        urutan: mIdx + 1,
-                      }));
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            parsed.forEach((b: any, idx: number) => {
+              const override = customBabs[b.id] || {};
+              const realId = String(override.supabaseId || b.id);
+              if (mergedById.has(realId)) return;
+              const normTitle = String(override.judul || b.judul || "").trim().toLowerCase();
+              const alreadyHasTitle = Array.from(mergedById.values()).some(
+                (ex) => String(ex.judul || "").trim().toLowerCase() === normTitle
+              );
+              if (alreadyHasTitle) return;
 
-                return {
-                  id: b.id,
-                  urutan: b.nomor || idx + 1,
-                  judul: override.judul || b.judul,
-                  deskripsi: override.deskripsi || b.deskripsi || "",
-                  semester: 1,
-                  mapel: selectedSubject,
-                  progress: 0,
-                  isOpen: override.isOpen !== undefined ? override.isOpen : b.isOpen !== false,
-                  materi:
-                    materi.length > 0
-                      ? materi
-                      : [
-                          { id: `m-${b.id}-1`, judul: "1. Pengenalan Materi", urutan: 1 },
-                          { id: `m-${b.id}-2`, judul: "2. Pendalaman Konsep", urutan: 2 },
-                        ],
-                };
+              const customModules = override.modules || b.modules;
+              const materi =
+                Array.isArray(customModules) && customModules.length > 0
+                  ? customModules.map((m: any, mIdx: number) => ({
+                      id: m.id || `m-${realId}-${mIdx + 1}`,
+                      judul: m.judul || `Materi ${mIdx + 1}`,
+                      urutan: m.urutan || mIdx + 1,
+                    }))
+                  : (b.materials || []).map((m: any, mIdx: number) => ({
+                      id: m.id || `m-${realId}-${mIdx + 1}`,
+                      judul: m.title || `Materi ${mIdx + 1}`,
+                      urutan: mIdx + 1,
+                    }));
+
+              mergedById.set(realId, {
+                id: realId,
+                urutan: b.nomor || idx + 1,
+                judul: override.judul || b.judul,
+                deskripsi: override.deskripsi || b.deskripsi || "",
+                semester: 1,
+                mapel: selectedSubject,
+                progress: 0,
+                isOpen: override.isOpen !== undefined ? override.isOpen : b.isOpen !== false,
+                materi:
+                  materi.length > 0
+                    ? materi
+                    : [
+                        { id: `m-${realId}-1`, judul: "1. Pengenalan Materi", urutan: 1 },
+                      ],
               });
-            } else {
-              // Jika daftar bab kelas kustom kosong, return []
-              return [];
-            }
+            });
           }
         }
       } catch {}
     }
 
-    // 2. Cek apakah ini kelas kustom baru (bukan kelas bawaan mat-8 atau ipa-8)
-    const isDefaultClass =
-      selectedClassId === "mat-8" ||
-      selectedClassId === "ipa-8" ||
-      selectedClassId === "class_matematika" ||
-      selectedClassId === "class_ipa" ||
-      (!selectedClassId &&
-        (selectedSubject.toLowerCase() === "matematika" ||
-          selectedSubject.toLowerCase().includes("ipa")));
+    const combined = Array.from(mergedById.values()).sort(
+      (a, b) => (a.urutan || 0) - (b.urutan || 0)
+    );
 
-    if (selectedClassId && !isDefaultClass) {
-      // Kelas baru yang belum memiliki bab dari guru -> tampilkan 0 bab
-      return [];
+    if (combined.length > 0) {
+      return combined.map((c) => {
+        const override = customBabs[c.id];
+        if (!override) return c;
+        return {
+          ...c,
+          judul: override.judul || c.judul,
+          deskripsi: override.deskripsi || c.deskripsi,
+          isOpen: override.isOpen !== undefined ? override.isOpen : c.isOpen,
+        };
+      });
     }
 
-    const isIpa = selectedSubject.toLowerCase().includes("ipa");
-
-    if (isIpa) {
-      const ipaList = chapters.filter((c) => (c.mapel || "").toLowerCase().includes("ipa"));
-      if (ipaList.length > 0) {
-        return ipaList;
-      }
-      // Bab IPA Kurikulum Merdeka Fase D Kelas 8 default terstruktur
-      const ipaBabs: ChapterItem[] = [
-        {
-          id: "ipa-bab-1",
-          urutan: 1,
-          judul: "Bab 1: Pengenalan Sel & Mikroskop",
-          deskripsi: "Struktur sel hewan dan tumbuhan, penggunaan mikroskop cahaya, dan hierarki organisasi kehidupan.",
-          semester: 1,
-          mapel: "IPA",
-          progress: 0,
-          materi: [
-            { id: "m-2011", judul: "Pengenalan Sel & Teori Sel", urutan: 1 },
-            { id: "m-2012", judul: "Struktur Sel Hewan & Tumbuhan", urutan: 2 },
-            { id: "m-2013", judul: "Penggunaan Mikroskop Laboratorium", urutan: 3 },
-          ],
-        },
-        {
-          id: "ipa-bab-2",
-          urutan: 2,
-          judul: "Bab 2: Struktur dan Fungsi Tubuh Manusia",
-          deskripsi: "Sistem pencernaan, sistem peredaran darah, pernapasan, dan ekskresi pada manusia serta nutrisi seimbang.",
-          semester: 1,
-          mapel: "IPA",
-          progress: 0,
-          materi: [
-            { id: "m-2021", judul: "Nutrisi dan Sistem Pencernaan", urutan: 1 },
-            { id: "m-2022", judul: "Sistem Peredaran Darah Manusia", urutan: 2 },
-            { id: "m-2023", judul: "Sistem Pernapasan & Ekskresi", urutan: 3 },
-          ],
-        },
-        {
-          id: "ipa-bab-3",
-          urutan: 3,
-          judul: "Bab 3: Usaha, Energi, dan Pesawat Sederhana",
-          deskripsi: "Konsep usaha fisik, transformasi energi mekanik, kinetik, potensial, serta tuas, bidang miring, dan katrol.",
-          semester: 1,
-          mapel: "IPA",
-          progress: 0,
-          materi: [
-            { id: "m-2031", judul: "Konsep Usaha dan Daya", urutan: 1 },
-            { id: "m-2032", judul: "Bentuk & Transformasi Energi", urutan: 2 },
-            { id: "m-2033", judul: "Pesawat Sederhana di Sekitar Kita", urutan: 3 },
-          ],
-        },
-        {
-          id: "ipa-bab-4",
-          urutan: 4,
-          judul: "Bab 4: Getaran, Gelombang, dan Cahaya",
-          deskripsi: "Konsep frekuensi, periode getaran, perambatan gelombang bunyi, serta sifat-sifat pembiasan dan cermin optik.",
-          semester: 2,
-          mapel: "IPA",
-          progress: 0,
-          materi: [
-            { id: "m-2041", judul: "Getaran dan Frekuensi Gelombang", urutan: 1 },
-            { id: "m-2042", judul: "Gelombang Bunyi dan Resonansi", urutan: 2 },
-            { id: "m-2043", judul: "Sifat Cahaya dan Alat Optik", urutan: 3 },
-          ],
-        },
-        {
-          id: "ipa-bab-5",
-          urutan: 5,
-          judul: "Bab 5: Unsur, Senyawa, dan Struktur Bumi",
-          deskripsi: "Klasifikasi materi, tabel periodik, pemisahan campuran, serta lapisan litosfer, hidrosfer, dan tata surya.",
-          semester: 2,
-          mapel: "IPA",
-          progress: 0,
-          materi: [
-            { id: "m-2051", judul: "Unsur, Senyawa, dan Campuran", urutan: 1 },
-            { id: "m-2052", judul: "Metode Pemisahan Campuran Fisika & Kimia", urutan: 2 },
-            { id: "m-2053", judul: "Struktur Bumi dan Gunung Berapi", urutan: 3 },
-          ],
-        },
-      ];
-      return ipaBabs;
-    }
-
-    const list = chapters.filter((c) => {
-      const mapelLower = (c.mapel || "").toLowerCase();
-      return mapelLower.includes("matematika") || mapelLower.includes("math") || !c.mapel;
-    });
-
-    const baseList = list.length > 0 ? list : chapters;
-
-    return baseList.map((c) => {
-      const key = `mat-bab-${c.urutan}`;
-      const override = customBabs[c.id] || customBabs[key];
-      if (!override) return c;
-      return {
-        ...c,
-        judul: override.judul || c.judul,
-        deskripsi: override.deskripsi || c.deskripsi,
-      };
-    });
-  }, [chapters, customBabs, selectedSubject, selectedClassId, babsRevision]);
+    return [];
+  }, [chapters, dbSubjectBabs, customBabs, selectedSubject, selectedClassId, babsRevision]);
 
   // Filter by semester
   const semesterChapters = useMemo(() => {

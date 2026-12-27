@@ -1,51 +1,74 @@
 import { NextResponse } from "next/server";
-import { getDbPool } from "@/lib/db";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function parseTingkatToNumber(raw: unknown): number {
+  if (typeof raw === "number" && [10, 11, 12].includes(raw)) return raw;
+  const s = String(raw || "").toUpperCase();
+  if (s.includes("XII") || s.includes("12")) return 12;
+  if (s.includes("XI") || s.includes("11")) return 11;
+  return 10;
+}
+
 export async function GET(req: Request) {
   try {
-    const auth = await requireApiAuth(STAFF_ROLES);
+    const auth = await requireApiAuth();
     if (auth.response) return auth.response;
 
     const { searchParams } = new URL(req.url);
-    const mapel = searchParams.get("mapel") || "";
+    const mapel = (searchParams.get("mapel") || "").trim();
     const kelasParam = searchParams.get("kelas");
-    const kelas = kelasParam ? Number(kelasParam) : 10;
 
-    // 1. Try direct PostgreSQL pool query first
-    try {
-      const pool = getDbPool();
-      const res = await pool.query(
-        "SELECT id, judul, deskripsi, urutan, mapel, kelas, semester FROM bab WHERE mapel = $1 AND kelas = $2 ORDER BY urutan ASC",
-        [mapel, kelas]
-      );
-      if (res.rows && res.rows.length > 0) {
-        return NextResponse.json({
-          success: true,
-          babs: res.rows,
-        });
-      }
-    } catch (pgErr) {
-      console.warn("[GET BAB PG FALLBACK]", pgErr);
+    const adminDb = createAdminClient();
+    let query = adminDb
+      .from("bab")
+      .select(
+        `
+        id,
+        judul,
+        deskripsi,
+        urutan,
+        mapel,
+        kelas,
+        semester,
+        materi (
+          id,
+          judul,
+          konten_markdown,
+          urutan
+        )
+      `
+      )
+      .neq("kelas", 8)
+      .order("urutan", { ascending: true });
+
+    if (mapel) {
+      query = query.ilike("mapel", `%${mapel}%`);
+    }
+    if (kelasParam) {
+      const k = parseTingkatToNumber(kelasParam);
+      query = query.eq("kelas", k);
     }
 
-    // 2. Fallback to Supabase client
-    const adminDb = createAdminClient();
-    const { data: babs, error } = await adminDb
-      .from("bab")
-      .select("id, judul, deskripsi, urutan, mapel, kelas, semester")
-      .eq("mapel", mapel)
-      .eq("kelas", kelas)
-      .order("urutan", { ascending: true });
+    const { data: babs, error } = await query;
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    const sorted = (babs || []).map((b: any) => ({
+      ...b,
+      materi: Array.isArray(b.materi)
+        ? [...b.materi].sort((a, c) => (a.urutan || 0) - (c.urutan || 0))
+        : [],
+    }));
+
     return NextResponse.json({
       success: true,
-      babs: (babs || []).filter((b: any) => Number(b.kelas) !== 8),
+      babs: sorted,
     });
   } catch (error: any) {
     console.error("[GET BAB EXCEPTION]", error);
@@ -56,102 +79,224 @@ export async function GET(req: Request) {
   }
 }
 
-export async function PUT(req: Request) {
+async function handleUpsertBab(req: Request) {
   try {
     const auth = await requireApiAuth(STAFF_ROLES);
     if (auth.response) return auth.response;
 
     const body = await req.json();
-    const { id, judul, deskripsi, urutan } = body;
+    const {
+      id,
+      supabaseId,
+      judul,
+      deskripsi,
+      urutan,
+      mapel,
+      kelas,
+      semester,
+      modules,
+      notifyStudents = true,
+      teacherName,
+    } = body;
 
-    if (!id || !judul) {
+    if (!judul || !String(judul).trim()) {
       return NextResponse.json(
-        { error: "ID dan Judul Bab wajib diisi." },
+        { error: "Judul Bab wajib diisi." },
         { status: 400 }
       );
     }
 
-    // 1. Primary: Direct PostgreSQL pool update with superuser privileges
-    try {
-      const pool = getDbPool();
+    const adminDb = createAdminClient();
+    const cleanJudul = String(judul).trim();
+    const cleanDeskripsi =
+      deskripsi !== undefined ? String(deskripsi || "").trim() : "";
+    const cleanUrutan = Number(urutan) || 1;
+    const cleanMapel = String(mapel || "Matematika Umum").trim();
+    const cleanKelas = parseTingkatToNumber(kelas);
+    const cleanSemester = Number(semester) || 1;
 
-      // If id is UUID, update by id directly
-      const updateQuery = `
-        UPDATE bab 
-        SET judul = $1, 
-            deskripsi = CASE WHEN $2::text IS NOT NULL THEN $2 ELSE deskripsi END,
-            urutan = CASE WHEN $3::int IS NOT NULL THEN $3 ELSE urutan END
-        WHERE id = $4
-        RETURNING id, judul, deskripsi, urutan, mapel, kelas, semester
-      `;
-      let res = await pool.query(updateQuery, [
-        judul.trim(),
-        deskripsi !== undefined ? deskripsi.trim() : null,
-        urutan !== undefined ? Number(urutan) : null,
-        id,
-      ]);
+    const candidateUuid = [supabaseId, id].find(
+      (v) => typeof v === "string" && UUID_REGEX.test(v)
+    );
 
-      // If not updated by UUID, check if id is a local string like 'mat-bab-1'
-      if (res.rows.length === 0 && urutan) {
-        const fallbackQuery = `
-          UPDATE bab 
-          SET judul = $1, 
-              deskripsi = CASE WHEN $2::text IS NOT NULL THEN $2 ELSE deskripsi END
-          WHERE mapel = 'Matematika' AND kelas = 8 AND urutan = $3
-          RETURNING id, judul, deskripsi, urutan, mapel, kelas, semester
-        `;
-        res = await pool.query(fallbackQuery, [
-          judul.trim(),
-          deskripsi !== undefined ? deskripsi.trim() : null,
-          Number(urutan),
-        ]);
+    let savedBab: any = null;
+    let isNewBab = false;
+
+    // 1. Update jika UUID sudah ada di DB
+    if (candidateUuid) {
+      const { data: updated, error: updErr } = await adminDb
+        .from("bab")
+        .update({
+          judul: cleanJudul,
+          deskripsi: cleanDeskripsi,
+          urutan: cleanUrutan,
+          mapel: cleanMapel,
+          kelas: cleanKelas,
+          semester: cleanSemester,
+        })
+        .eq("id", candidateUuid)
+        .select("id, judul, deskripsi, urutan, mapel, kelas, semester")
+        .maybeSingle();
+
+      if (!updErr && updated) {
+        savedBab = updated;
       }
-
-      if (res.rows.length > 0) {
-        return NextResponse.json({
-          success: true,
-          message: `Bab "${judul}" berhasil diperbarui di Supabase!`,
-          bab: res.rows[0],
-        });
-      }
-    } catch (pgErr) {
-      console.warn("[PUT BAB PG FALLBACK]", pgErr);
     }
 
-    // 2. Fallback to Supabase client
-    const adminDb = createAdminClient();
-    const updatePayload: Record<string, any> = {
-      judul: judul.trim(),
-    };
-    if (deskripsi !== undefined) updatePayload.deskripsi = deskripsi.trim();
-    if (urutan !== undefined) updatePayload.urutan = Number(urutan);
+    // 2. Jika belum ada di DB (atau bab baru), cek apakah sudah ada bab dengan mapel+kelas+urutan sama, kalau belum INSERT baru
+    if (!savedBab) {
+      const { data: existingMatch } = await adminDb
+        .from("bab")
+        .select("id, judul, deskripsi, urutan, mapel, kelas, semester")
+        .ilike("mapel", cleanMapel)
+        .eq("kelas", cleanKelas)
+        .eq("urutan", cleanUrutan)
+        .limit(1)
+        .maybeSingle();
 
-    const { data: updatedBab, error } = await adminDb
-      .from("bab")
-      .update(updatePayload)
-      .eq("id", id)
-      .select();
+      if (existingMatch && !isNewBab && candidateUuid) {
+        const { data: upd2 } = await adminDb
+          .from("bab")
+          .update({
+            judul: cleanJudul,
+            deskripsi: cleanDeskripsi,
+          })
+          .eq("id", existingMatch.id)
+          .select("id, judul, deskripsi, urutan, mapel, kelas, semester")
+          .maybeSingle();
+        savedBab = upd2 || existingMatch;
+      } else {
+        const { data: inserted, error: insErr } = await adminDb
+          .from("bab")
+          .insert({
+            judul: cleanJudul,
+            deskripsi: cleanDeskripsi,
+            urutan: cleanUrutan,
+            mapel: cleanMapel,
+            kelas: cleanKelas,
+            semester: cleanSemester,
+          })
+          .select("id, judul, deskripsi, urutan, mapel, kelas, semester")
+          .single();
 
-    if (error) {
-      console.error("[UPDATE BAB ERROR]", error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+        if (insErr || !inserted) {
+          console.error("[INSERT BAB ERROR]", insErr);
+          return NextResponse.json(
+            { error: insErr?.message || "Gagal menyimpan bab ke database." },
+            { status: 500 }
+          );
+        }
+        savedBab = inserted;
+        isNewBab = true;
+      }
+    }
+
+    // 3. Sinkronkan sub-materi (tabel `materi`) jika dikirim
+    const validModules = Array.isArray(modules)
+      ? modules.filter((m: any) => m && String(m.judul || "").trim())
+      : [];
+
+    if (savedBab?.id && validModules.length > 0) {
+      try {
+        await adminDb.from("materi").delete().eq("bab_id", savedBab.id);
+        const materiRows = validModules.map((m: any, idx: number) => ({
+          bab_id: savedBab.id,
+          judul: String(m.judul).trim(),
+          konten_markdown: String(
+            m.konten_markdown || m.kontenMarkdown || ""
+          ).trim(),
+          urutan: Number(m.urutan) || idx + 1,
+        }));
+        const { error: matErr } = await adminDb
+          .from("materi")
+          .insert(materiRows);
+        if (matErr) {
+          console.warn("[SYNC MATERI WARNING]", matErr.message);
+        }
+      } catch (matEx) {
+        console.warn("[SYNC MATERI EXCEPTION]", matEx);
+      }
+    }
+
+    // 4. Kirim notifikasi ke seluruh akun siswa (tabel `notifikasi`)
+    let notifiedCount = 0;
+    if (notifyStudents && savedBab?.id) {
+      try {
+        const { data: teacherProfil } = await adminDb
+          .from("profil")
+          .select("nama_lengkap, sekolah_id")
+          .eq("id", auth.user.id)
+          .maybeSingle();
+
+        const senderName =
+          teacherName || teacherProfil?.nama_lengkap || "Guru Pengajar";
+
+        let studentQuery = adminDb
+          .from("profil")
+          .select("id")
+          .eq("peran", "siswa");
+        if (teacherProfil?.sekolah_id) {
+          studentQuery = studentQuery.eq(
+            "sekolah_id",
+            teacherProfil.sekolah_id
+          );
+        }
+        const { data: students } = await studentQuery;
+
+        if (students && students.length > 0) {
+          const notifTitle = isNewBab
+            ? `Materi Baru (${cleanMapel}): ${cleanJudul}`
+            : `Pembaruan Materi (${cleanMapel}): ${cleanJudul}`;
+          const notifDesc = `${senderName} telah mempublikasikan materi "${cleanJudul}" (${
+            validModules.length > 0 ? `${validModules.length} bagian` : "siap dipelajari"
+          }). Klik untuk membuka bacaan.`;
+
+          const notifRows = students.map((st: any) => ({
+            user_id: st.id,
+            judul: notifTitle,
+            pesan: notifDesc,
+            tipe: "info",
+            dibaca: false,
+            link_url: `/bab/${savedBab.id}`,
+          }));
+
+          const { error: notifErr } = await adminDb
+            .from("notifikasi")
+            .insert(notifRows);
+          if (!notifErr) {
+            notifiedCount = notifRows.length;
+          } else {
+            console.warn("[BAB NOTIF INSERT WARNING]", notifErr.message);
+          }
+        }
+      } catch (notifEx) {
+        console.warn("[BAB NOTIF EXCEPTION]", notifEx);
+      }
     }
 
     return NextResponse.json({
       success: true,
-      message: `Bab "${judul}" berhasil diperbarui di Supabase!`,
-      bab: updatedBab?.[0] || { id, judul, deskripsi, urutan },
+      isNew: isNewBab,
+      supabaseId: savedBab.id,
+      notifiedCount,
+      message: `Bab "${cleanJudul}" berhasil disimpan ke database${
+        notifiedCount > 0 ? ` dan dikirim notifikasi ke ${notifiedCount} siswa` : ""
+      }!`,
+      bab: savedBab,
     });
   } catch (error: any) {
-    console.error("[PUT BAB EXCEPTION]", error);
+    console.error("[UPSERT BAB EXCEPTION]", error);
     return NextResponse.json(
-      { error: error.message || "Gagal memperbarui bab di Supabase." },
+      { error: error.message || "Gagal menyimpan bab ke database." },
       { status: 500 }
     );
   }
 }
 
-// POST can also be used as fallback for environments where PUT is restricted
+export async function PUT(req: Request) {
+  return handleUpsertBab(req);
+}
+
 export async function POST(req: Request) {
-  return PUT(req);
+  return handleUpsertBab(req);
 }

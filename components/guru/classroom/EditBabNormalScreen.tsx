@@ -450,25 +450,40 @@ export default function EditBabNormalScreen({
     };
 
     try {
-      // 1. Simpan ke database Supabase (PUT /api/guru/bab) jika ada id
-      if (bab.supabaseId || (bab.id && bab.id.length > 20)) {
-        try {
-          await fetch("/api/guru/bab", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              id: bab.supabaseId || bab.id,
-              judul: judul.trim(),
-              deskripsi: deskripsi.trim(),
-              urutan: nomor,
-            }),
-          });
-        } catch (supabaseErr) {
-          console.warn("[Save Bab Supabase Error]:", supabaseErr);
+      // 1. Selalu simpan ke database Supabase (PUT /api/guru/bab) + sinkron materi + kirim notif ke siswa
+      let resolvedSupabaseId = bab.supabaseId;
+      try {
+        const res = await fetch("/api/guru/bab", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: bab.supabaseId || bab.id,
+            supabaseId: bab.supabaseId,
+            judul: judul.trim(),
+            deskripsi: deskripsi.trim(),
+            urutan: nomor,
+            mapel: subjectName || "Matematika Umum",
+            kelas: classNameTitle || "X",
+            modules: modules.map((m, idx) => ({
+              judul: m.judul,
+              konten_markdown: m.konten_markdown || "",
+              urutan: m.urutan || idx + 1,
+            })),
+            notifyStudents: true,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.supabaseId) {
+            resolvedSupabaseId = data.supabaseId;
+            updatedData.supabaseId = data.supabaseId;
+          }
         }
+      } catch (supabaseErr) {
+        console.warn("[Save Bab Supabase Error]:", supabaseErr);
       }
 
-      // 2. Simpan ke localStorage dengan format lengkap
+      // 2. Simpan ke localStorage dengan format lengkap (termasuk supabaseId)
       saveBabDueSoonSettings(bab.id, {
         judul: judul.trim(),
         deskripsi: deskripsi.trim(),
@@ -476,11 +491,25 @@ export default function EditBabNormalScreen({
         dueSoonDate,
         isScheduled,
         isOpen,
-        supabaseId: bab.supabaseId,
+        supabaseId: resolvedSupabaseId,
         modules,
         features,
         quiz: quizSettings,
       });
+      if (resolvedSupabaseId && resolvedSupabaseId !== bab.id) {
+        saveBabDueSoonSettings(resolvedSupabaseId, {
+          judul: judul.trim(),
+          deskripsi: deskripsi.trim(),
+          nomor,
+          dueSoonDate,
+          isScheduled,
+          isOpen,
+          supabaseId: resolvedSupabaseId,
+          modules,
+          features,
+          quiz: quizSettings,
+        });
+      }
 
       // 3. Beri feedback dan panggil onSaveSuccess
       setSaveSuccessToast(true);

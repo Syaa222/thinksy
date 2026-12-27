@@ -408,8 +408,8 @@ export default async function SiswaDashboardPage() {
     }
   }
 
-  // 3. Fetch List of Chapters (Bab) with Semester and Compute Real Progress
-  const { data: rawListBab } = await supabase
+  // 3. Fetch List of Chapters (Bab) dari Supabase (semua mapel aktif SMK X/XI/XII, kecualikan sisa Kelas 8)
+  const { data: rawListBab } = await adminSupabase
     .from("bab")
     .select(
       `
@@ -427,31 +427,10 @@ export default async function SiswaDashboardPage() {
       )
     `
     )
+    .neq("kelas", 8)
     .order("urutan", { ascending: true });
 
-  // Filter strictly for Matematika SMP Kelas 8 Fase D per Modul Kerja
-  const listBab = (rawListBab || []).filter((b: any) => {
-    const mapelLower = (b.mapel || "").toLowerCase();
-    const judulLower = (b.judul || "").toLowerCase();
-    const isExplicitMath = mapelLower.includes("matematika") || mapelLower.includes("mtk") || !b.mapel;
-    const isOtherSubject =
-      mapelLower.includes("indonesia") ||
-      mapelLower.includes("inggris") ||
-      mapelLower.includes("ipa") ||
-      mapelLower.includes("ips") ||
-      mapelLower.includes("seni") ||
-      mapelLower.includes("pjok") ||
-      mapelLower.includes("agama") ||
-      mapelLower.includes("pancasila") ||
-      mapelLower.includes("informatika") ||
-      judulLower.includes("observasi") ||
-      judulLower.includes("puisi") ||
-      judulLower.includes("surat") ||
-      judulLower.includes("pidato") ||
-      judulLower.includes("iklan");
-    const isKelas8 = !b.kelas || Number(b.kelas) === 8;
-    return isExplicitMath && !isOtherSubject && isKelas8;
-  });
+  const listBab = (rawListBab || []).filter((b: any) => Number(b.kelas) !== 8);
 
   // Fetch all questions per chapter to compute accurate per-chapter progress
   let chaptersWithProgress: Array<{
