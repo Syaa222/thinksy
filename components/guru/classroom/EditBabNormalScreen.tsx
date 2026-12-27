@@ -44,6 +44,14 @@ import SubMateriNormalEditorScreen from "./SubMateriNormalEditorScreen";
 import QuestionNormalEditorScreen from "./QuestionNormalEditorScreen";
 import MarkdownRenderer from "@/components/materi/MarkdownRenderer";
 import { ScheduleToCalendarButton } from "./ScheduleToCalendarModal";
+import MathSymbolToolbar from "./MathSymbolToolbar";
+
+export interface BabMiniQuiz {
+  pertanyaan: string;
+  opsi: string[];
+  kunciJawaban: string;
+  petunjuk: string;
+}
 
 export interface BabSubMateri {
   id: string;
@@ -54,6 +62,8 @@ export interface BabSubMateri {
   videoUrl?: string;
   dokumenUrl?: string;
   isOpen: boolean;
+  isKesimpulan?: boolean;
+  miniQuiz?: BabMiniQuiz | null;
 }
 
 export interface BabFeatureSettings {
@@ -73,6 +83,7 @@ export interface BabQuizQuestion {
   kunciJawaban: string;
   bobot: number;
   pembahasan?: string;
+  petunjuk?: string;
 }
 
 export interface BabQuizSettings {
@@ -119,6 +130,8 @@ export default function EditBabNormalScreen({
 }: EditBabNormalScreenProps) {
   // Navigation Tab State: 'info' | 'materi' | 'features' | 'quiz'
   const [activeTab, setActiveTab] = useState<"info" | "materi" | "features" | "quiz">(initialTab);
+  const [isGeneratingBabQuiz, setIsGeneratingBabQuiz] = useState(false);
+  const [activeQuizQuestionId, setActiveQuizQuestionId] = useState<string | null>(null);
 
   // 1. INFO & DUE SOON STATE
   const [judul, setJudul] = useState(bab.judul || "");
@@ -1531,23 +1544,23 @@ export default function EditBabNormalScreen({
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {activeTab === "quiz" && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          {/* Panel Parameter Kuis Bab */}
+          {/* Panel Parameter Kuis Bab (Bersih — tanpa Durasi & tanpa Acak Soal) */}
           <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <Award className="w-5 h-5 text-amber-600" />
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">
-                    Pengaturan Utama Kuis Bab
+                    Pengaturan Kuis 1 Bab (Gabungan Materi A, B, C...)
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    Konfigurasi kuis pemahaman materi, KKM, durasi waktu, serta batasan token AI saat kuis.
+                    Atur status akses, KKM, dan batasan AI Tutor Sokratik saat siswa mengerjakan kuis akhir bab.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 mb-1.5 block">
                   Status Kuis Bab
@@ -1557,7 +1570,7 @@ export default function EditBabNormalScreen({
                   onChange={(e) =>
                     setQuizSettings({ ...quizSettings, isOpen: e.target.value === "open" })
                   }
-                  className="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 bg-white"
+                  className="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 bg-white cursor-pointer"
                 >
                   <option value="open">✓ Buka Langsung untuk Siswa</option>
                   <option value="locked">🔒 Terkunci Sementara</option>
@@ -1582,74 +1595,31 @@ export default function EditBabNormalScreen({
                   className="w-full text-xs font-bold px-3 py-2.5 rounded-xl border border-slate-200 text-center"
                 />
               </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-700 mb-1.5 block">
-                  Durasi Pengerjaan
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={180}
-                  value={quizSettings.durationMinutes}
-                  onChange={(e) =>
-                    setQuizSettings({
-                      ...quizSettings,
-                      durationMinutes: parseInt(e.target.value, 10) || 30,
-                    })
-                  }
-                  placeholder="30 Menit"
-                  className="w-full text-xs font-bold px-3 py-2.5 rounded-xl border border-slate-200 text-center"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-700 mb-1.5 block">
-                  Acak Urutan Soal
-                </label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setQuizSettings({
-                      ...quizSettings,
-                      shuffleQuestions: !quizSettings.shuffleQuestions,
-                    })
-                  }
-                  className={`w-full py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-2 ${
-                    quizSettings.shuffleQuestions
-                      ? "bg-blue-50 text-blue-700 border-blue-300"
-                      : "bg-slate-50 text-slate-600 border-slate-200"
-                  }`}
-                >
-                  <Shuffle className="w-3.5 h-3.5" />
-                  <span>{quizSettings.shuffleQuestions ? "Ya (Acak Soal)" : "Tidak"}</span>
-                </button>
-              </div>
             </div>
 
-            {/* Aturan Khusus AI Tutor saat Kuis Berlangsung (Fitur Utama yang diminta) */}
+            {/* Aturan Khusus AI Tutor Sokratik saat Kuis Berlangsung */}
             <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
                 <Bot className="w-4 h-4 text-amber-700" />
-                <span>Pengaturan Khusus AI Tutor Saat Kuis Berlangsung:</span>
+                <span>AI Tutor Sokratik Saat Kuis 1 Bab Berlangsung:</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {[
                   {
                     id: "disabled",
-                    title: "Tanpa AI Tutor (Ujian Murni)",
-                    desc: "Siswa sama sekali tidak dapat memanggil AI saat kuis berlangsung.",
+                    title: "Tanpa AI Tutor",
+                    desc: "Siswa tidak dapat memanggil AI saat kuis berlangsung.",
                   },
                   {
                     id: "hint_only",
                     title: "AI Dibatasi (Rekomendasi)",
-                    desc: "AI hanya memberi 1-2 hint logika, dilarang keras membocorkan jawaban.",
+                    desc: "AI hanya memberi petunjuk logika, tidak membocorkan jawaban.",
                   },
                   {
                     id: "unlimited",
                     title: "AI Bebas (Latihan Terbuka)",
-                    desc: "AI Tutor bebas mendampingi selama pengerjaan kuis latihan.",
+                    desc: "AI Tutor bebas mendampingi selama pengerjaan kuis.",
                   },
                 ].map((opt) => {
                   const isSelected = quizSettings.aiQuizMode === opt.id;
@@ -1675,7 +1645,7 @@ export default function EditBabNormalScreen({
 
               {quizSettings.aiQuizMode === "hint_only" && (
                 <div className="flex items-center gap-3 pt-1 text-xs">
-                  <span className="font-bold text-amber-900">Batas Token / Pertanyaan Kuis:</span>
+                  <span className="font-bold text-amber-900">Batas Kesempatan Bertanya AI:</span>
                   <input
                     type="number"
                     min={1}
@@ -1689,145 +1659,344 @@ export default function EditBabNormalScreen({
                     }
                     className="w-16 px-2 py-1 text-xs font-bold text-center rounded-lg bg-white border border-amber-300"
                   />
-                  <span className="text-[11px] text-amber-800">kali kesempatan bertanya per kuis</span>
+                  <span className="text-[11px] text-amber-800">kali per kuis</span>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Panel Daftar Butir Soal Kuis Bab */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          {/* Panel Input Soal Kuis 1 Bab (Langsung Inline di 1 Halaman + Generate AI + Simbol Matematika) */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Award className="w-5 h-5 text-amber-600" />
-                  <span>Daftar Butir Soal Kuis ({quizSettings.questions.length} Butir Soal)</span>
+                  <span>Soal Kuis 1 Bab ({quizSettings.questions.length} Soal)</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Total skor kumulatif:{" "}
-                  <strong>
-                    {quizSettings.questions.reduce((sum, q) => sum + (q.bobot || 20), 0)} Poin
-                  </strong>
+                  Ketik soal langsung di bawah ini atau buat otomatis dengan AI dari gabungan materi A, B, C lalu edit seperlunya.
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={handleOpenAddQuestion}
-                className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs flex items-center gap-2 transition cursor-pointer self-start sm:self-auto"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Tambah Butir Soal Baru</span>
-              </button>
-            </div>
-
-            {quizSettings.questions.length === 0 ? (
-              <div className="py-12 text-center text-slate-500 space-y-3">
-                <p className="text-xs font-medium">Belum ada butir soal dalam kuis bab ini.</p>
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleOpenAddQuestion}
-                  className="px-4 py-2 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold border border-amber-200 transition cursor-pointer"
+                  disabled={isGeneratingBabQuiz}
+                  onClick={async () => {
+                    setIsGeneratingBabQuiz(true);
+                    try {
+                      const combinedMateri = modules
+                        .map((m, i) => `${String.fromCharCode(65 + i)}. ${m.judul}\n${m.konten_markdown || ""}`)
+                        .join("\n\n")
+                        .slice(0, 4500);
+                      const res = await fetch("/api/guru/generate-soal", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          topik: judul || bab.judul || "Kuis Bab",
+                          mapel: subjectName || "Matematika",
+                          tipeSoal: "pilihan_ganda",
+                          mode: "soal",
+                          jumlah: 5,
+                          materiContext: combinedMateri,
+                          instruksiTambahan:
+                            "Buat 5 soal pilihan ganda gabungan dari seluruh tema materi di bab ini beserta petunjuk singkat di kolom pembahasan.",
+                        }),
+                      });
+                      const data = await res.json();
+                      const rawList: any[] = Array.isArray(data?.soal)
+                        ? data.soal
+                        : data?.draft
+                        ? [data.draft]
+                        : [];
+                      if (rawList.length > 0) {
+                        const generated: BabQuizQuestion[] = rawList.map((item, idx) => {
+                          const rawOpts: any[] = Array.isArray(item.opsi)
+                            ? item.opsi
+                            : Array.isArray(item.opsiSoal)
+                            ? item.opsiSoal
+                            : [];
+                          const letters = ["A", "B", "C", "D"];
+                          const opsiClean = letters.map((lt, oIdx) => {
+                            const found = rawOpts[oIdx];
+                            const txt =
+                              typeof found === "string"
+                                ? found
+                                : String(found?.teks || found?.teksOpsi || "");
+                            return txt.replace(/^[A-D]\.\s*/i, "").trim();
+                          });
+                          const correctIdx = rawOpts.findIndex((o) => Boolean(o?.benar));
+                          const kunci =
+                            correctIdx >= 0
+                              ? letters[correctIdx]
+                              : String(item.kunciJawaban || "A").trim().toUpperCase().charAt(0) || "A";
+                          return {
+                            id: `q-ai-${Date.now()}-${idx}`,
+                            tipe: "pilihan_ganda",
+                            pertanyaan: String(item.pertanyaan || "").trim(),
+                            opsi: opsiClean,
+                            kunciJawaban: kunci,
+                            bobot: 20,
+                            petunjuk: String(item.pembahasan || "").slice(0, 180),
+                            pembahasan: String(item.pembahasan || ""),
+                          };
+                        });
+                        setQuizSettings((prev) => ({
+                          ...prev,
+                          questions: [...prev.questions, ...generated],
+                        }));
+                        setActiveQuizQuestionId(generated[0]?.id || null);
+                      }
+                    } catch {
+                    } finally {
+                      setIsGeneratingBabQuiz(false);
+                    }
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                 >
-                  + Buat Soal Pertama
+                  {isGeneratingBabQuiz ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  )}
+                  <span>{isGeneratingBabQuiz ? "Membuat Soal AI..." : "Generate 5 Soal AI"}</span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newQ: BabQuizQuestion = {
+                      id: `q-${Date.now()}`,
+                      tipe: "pilihan_ganda",
+                      pertanyaan: "",
+                      opsi: ["", "", "", ""],
+                      kunciJawaban: "A",
+                      bobot: 20,
+                      petunjuk: "",
+                      pembahasan: "",
+                    };
+                    setQuizSettings((prev) => ({
+                      ...prev,
+                      questions: [...prev.questions, newQ],
+                    }));
+                    setActiveQuizQuestionId(newQ.id);
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah Soal</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Toolbar Simbol & Istilah Matematika (klik langsung sisipkan ke soal aktif) */}
+            <MathSymbolToolbar
+              onInsert={(sym) => {
+                const targetId =
+                  activeQuizQuestionId ||
+                  quizSettings.questions[quizSettings.questions.length - 1]?.id;
+                if (!targetId) return;
+                setQuizSettings((prev) => ({
+                  ...prev,
+                  questions: prev.questions.map((q) =>
+                    q.id === targetId
+                      ? { ...q, pertanyaan: `${q.pertanyaan || ""}${sym}` }
+                      : q
+                  ),
+                }));
+              }}
+            />
+
+            {quizSettings.questions.length === 0 ? (
+              <div className="py-10 text-center text-slate-500 space-y-2 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+                <p className="text-xs font-semibold text-slate-600">
+                  Belum ada soal di Kuis 1 Bab ini.
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  Klik <strong>+ Tambah Soal</strong> untuk mengetik manual, atau <strong>Generate 5 Soal AI</strong> untuk membuat otomatis lalu edit.
+                </p>
               </div>
             ) : (
               <div className="space-y-4">
-                {quizSettings.questions.map((q, qIdx) => (
-                  <div
-                    key={q.id}
-                    className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-amber-300 transition-all space-y-3 shadow-2xs"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-900 flex items-center justify-center font-black text-xs">
-                          {qIdx + 1}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 uppercase">
-                          {q.tipe === "pilihan_ganda" ? "Pilihan Ganda" : "Esai"}
-                        </span>
-                        <span className="text-xs font-semibold text-slate-500">
-                          Bobot: {q.bobot} Poin
-                        </span>
-                      </div>
+                {quizSettings.questions.map((q, qIdx) => {
+                  const letters = ["A", "B", "C", "D"];
+                  const opts =
+                    Array.isArray(q.opsi) && q.opsi.length >= 4
+                      ? q.opsi
+                      : ["", "", "", ""];
 
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingQuestion(q);
-                            setSubScreenMode("edit_question");
-                          }}
-                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 text-xs font-bold transition flex items-center gap-1"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                          <span>Edit</span>
-                        </button>
+                  return (
+                    <div
+                      key={q.id}
+                      onClick={() => setActiveQuizQuestionId(q.id)}
+                      className={`p-4 rounded-2xl border transition space-y-3 ${
+                        activeQuizQuestionId === q.id
+                          ? "border-blue-300 bg-blue-50/20"
+                          : "border-slate-200 bg-slate-50/40"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-900 flex items-center justify-center font-black text-xs">
+                            {qIdx + 1}
+                          </span>
+                          <select
+                            value={q.tipe}
+                            onChange={(e) => {
+                              const nextType =
+                                e.target.value === "esai" ? "esai" : "pilihan_ganda";
+                              setQuizSettings((prev) => ({
+                                ...prev,
+                                questions: prev.questions.map((item) =>
+                                  item.id === q.id ? { ...item, tipe: nextType } : item
+                                ),
+                              }));
+                            }}
+                            className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer"
+                          >
+                            <option value="pilihan_ganda">Pilihan Ganda</option>
+                            <option value="esai">Esai Singkat</option>
+                          </select>
+                        </div>
+
                         <button
                           type="button"
                           onClick={() => handleDeleteQuestion(q.id)}
-                          className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg transition"
-                          title="Hapus Soal"
+                          className="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg flex items-center gap-1 transition cursor-pointer"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Hapus</span>
                         </button>
                       </div>
-                    </div>
 
-                    {/* Pertanyaan */}
-                    <div className="text-xs font-semibold text-slate-800 leading-relaxed font-sans">
-                      <MarkdownRenderer content={q.pertanyaan} isCompact />
-                    </div>
+                      {/* Pertanyaan */}
+                      <textarea
+                        rows={2}
+                        placeholder={`Ketik pertanyaan Soal #${qIdx + 1}... (klik tombol Simbol Matematika di atas untuk sisipkan rumus)`}
+                        value={q.pertanyaan}
+                        onFocus={() => setActiveQuizQuestionId(q.id)}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setQuizSettings((prev) => ({
+                            ...prev,
+                            questions: prev.questions.map((item) =>
+                              item.id === q.id ? { ...item, pertanyaan: val } : item
+                            ),
+                          }));
+                        }}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500"
+                      />
 
-                    {/* Opsi Jawaban Jika Pilihan Ganda */}
-                    {q.tipe === "pilihan_ganda" && q.opsi && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                        {q.opsi.map((op, opIdx) => {
-                          const optionLetter = ["A", "B", "C", "D"][opIdx] || "A";
-                          const isKey = q.kunciJawaban.toUpperCase().includes(optionLetter);
-                          return (
-                            <div
-                              key={opIdx}
-                              className={`p-2.5 rounded-xl border text-xs flex items-center gap-2 ${
-                                isKey
-                                  ? "bg-emerald-50 border-emerald-300 text-emerald-900 font-bold"
-                                  : "bg-slate-50/80 border-slate-200 text-slate-700 font-medium"
-                              }`}
-                            >
-                              {isKey ? (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                              ) : (
-                                <span className="w-4 h-4 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-bold shrink-0">
-                                  {optionLetter}
+                      {/* Pilihan Ganda 2x2 atau Kunci Esai */}
+                      {q.tipe === "pilihan_ganda" ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {letters.map((letter, oIdx) => {
+                            const isKey =
+                              (q.kunciJawaban || "A").toUpperCase().trim().charAt(0) ===
+                              letter;
+                            const cleanOpt = String(opts[oIdx] || "").replace(
+                              /^[A-D]\.\s*/i,
+                              ""
+                            );
+                            return (
+                              <div
+                                key={letter}
+                                className={`flex items-center gap-2 px-3 py-2 rounded-xl border transition ${
+                                  isKey
+                                    ? "bg-emerald-50 border-emerald-300"
+                                    : "bg-white border-slate-200"
+                                }`}
+                              >
+                                <input
+                                  type="radio"
+                                  name={`bab-quiz-key-${q.id}`}
+                                  checked={isKey}
+                                  onChange={() => {
+                                    setQuizSettings((prev) => ({
+                                      ...prev,
+                                      questions: prev.questions.map((item) =>
+                                        item.id === q.id
+                                          ? { ...item, kunciJawaban: letter }
+                                          : item
+                                      ),
+                                    }));
+                                  }}
+                                  title={`Jadikan ${letter} sebagai kunci jawaban benar`}
+                                  className="cursor-pointer accent-emerald-600"
+                                />
+                                <span className="text-xs font-black text-slate-600 w-4">
+                                  {letter}.
                                 </span>
-                              )}
-                              <div className="flex-1 min-w-0">
-                                <MarkdownRenderer content={op} isCompact />
+                                <input
+                                  type="text"
+                                  placeholder={`Pilihan ${letter}...`}
+                                  value={cleanOpt}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setQuizSettings((prev) => ({
+                                      ...prev,
+                                      questions: prev.questions.map((item) => {
+                                        if (item.id !== q.id) return item;
+                                        const nextOpts = [
+                                          ...(item.opsi && item.opsi.length >= 4
+                                            ? item.opsi
+                                            : ["", "", "", ""]),
+                                        ];
+                                        nextOpts[oIdx] = val;
+                                        return { ...item, opsi: nextOpts };
+                                      }),
+                                    }));
+                                  }}
+                                  className="flex-1 text-xs font-medium bg-transparent focus:outline-none text-slate-800"
+                                />
                               </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <input
+                          type="text"
+                          placeholder="Ketik pedoman kunci jawaban esai..."
+                          value={q.kunciJawaban}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setQuizSettings((prev) => ({
+                              ...prev,
+                              questions: prev.questions.map((item) =>
+                                item.id === q.id ? { ...item, kunciJawaban: val } : item
+                              ),
+                            }));
+                          }}
+                          className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-500"
+                        />
+                      )}
 
-                    {/* Kunci Jawaban Esai */}
-                    {q.tipe === "esai" && (
-                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
-                        <strong className="text-emerald-700 block mb-1">Kunci Pedoman: </strong>
-                        <MarkdownRenderer content={q.kunciJawaban} isCompact />
+                      {/* Petunjuk / Hint Sokratik */}
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                        <span className="text-xs font-bold text-amber-800 shrink-0">
+                          💡 Petunjuk:
+                        </span>
+                        <input
+                          type="text"
+                          placeholder="Tulis petunjuk / hint singkat untuk membantu siswa (tanpa membocorkan jawaban)..."
+                          value={q.petunjuk || q.pembahasan || ""}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setQuizSettings((prev) => ({
+                              ...prev,
+                              questions: prev.questions.map((item) =>
+                                item.id === q.id
+                                  ? { ...item, petunjuk: val, pembahasan: val }
+                                  : item
+                              ),
+                            }));
+                          }}
+                          className="flex-1 text-xs font-medium bg-transparent focus:outline-none text-amber-950 placeholder:text-amber-700/60"
+                        />
                       </div>
-                    )}
-
-                    {/* Pembahasan */}
-                    {q.pembahasan && (
-                      <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-200 text-[11px] text-blue-900">
-                        <strong className="block mb-1">💡 Pembahasan Soal: </strong>
-                        <MarkdownRenderer content={q.pembahasan} isCompact />
-                      </div>
-                    )}
-                  </div>
-                ))}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

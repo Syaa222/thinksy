@@ -39,7 +39,8 @@ import {
   Sliders,
 } from "lucide-react";
 import MarkdownRenderer from "@/components/materi/MarkdownRenderer";
-import type { BabSubMateri } from "./EditBabNormalScreen";
+import type { BabMiniQuiz, BabSubMateri } from "./EditBabNormalScreen";
+import MathSymbolToolbar from "./MathSymbolToolbar";
 
 interface SubMateriNormalEditorScreenProps {
   module: BabSubMateri;
@@ -424,6 +425,9 @@ export default function SubMateriNormalEditorScreen({
   );
   const [videoUrl, setVideoUrl] = useState<string>(module.videoUrl || "");
   const [isOpen, setIsOpen] = useState<boolean>(module.isOpen !== false);
+  const [isKesimpulan, setIsKesimpulan] = useState<boolean>(Boolean(module.isKesimpulan));
+  const [miniQuiz, setMiniQuiz] = useState<BabMiniQuiz | null>(module.miniQuiz || null);
+  const [isGeneratingMiniQuiz, setIsGeneratingMiniQuiz] = useState(false);
 
   // UI state
   const [activeMobileView, setActiveMobileView] = useState<"editor" | "preview">("editor");
@@ -725,6 +729,8 @@ export default function SubMateriNormalEditorScreen({
       konten_markdown: kontenMarkdown,
       videoUrl: videoUrl.trim() || undefined,
       isOpen,
+      isKesimpulan,
+      miniQuiz: isKesimpulan ? null : miniQuiz,
     };
 
     onSave(updatedModule);
@@ -1421,6 +1427,205 @@ export default function SubMateriNormalEditorScreen({
                   {stats.lines} baris
                 </div>
               </div>
+            </div>
+
+            {/* Card 3: 1 Kuis Simpel & Petunjuk Per Tema (A, B, C...) atau Penanda Kesimpulan (D) */}
+            <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    1 Kuis Simpel &amp; Petunjuk Tema Ini
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Siswa akan melihat 1 latihan cepat + petunjuk tepat setelah membaca materi ini.
+                  </p>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={isKesimpulan}
+                    onChange={(e) => {
+                      setIsKesimpulan(e.target.checked);
+                      markDirty();
+                    }}
+                    className="rounded cursor-pointer"
+                  />
+                  <span>Tandai sebagai Kesimpulan Bab</span>
+                </label>
+              </div>
+
+              {isKesimpulan ? (
+                <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900">
+                  <strong>Tema Penutup (Kesimpulan):</strong> Tema ini akan ditampilkan sebagai rangkuman dari seluruh tema sebelumnya, lalu mengarahkan siswa ke <strong>Kuis 1 Bab</strong>.
+                </div>
+              ) : !miniQuiz ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMiniQuiz({
+                        pertanyaan: "",
+                        opsi: ["", "", "", ""],
+                        kunciJawaban: "A",
+                        petunjuk: "",
+                      });
+                      markDirty();
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold transition cursor-pointer"
+                  >
+                    + Tambah 1 Kuis Manual
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isGeneratingMiniQuiz}
+                    onClick={async () => {
+                      setIsGeneratingMiniQuiz(true);
+                      try {
+                        const res = await fetch("/api/guru/generate-soal", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            topik: judul || babJudul || "Latihan Tema",
+                            mapel: subjectName || "Matematika",
+                            tipeSoal: "pilihan_ganda",
+                            mode: "soal",
+                            jumlah: 1,
+                            materiContext: kontenMarkdown.slice(0, 3000),
+                            instruksiTambahan:
+                              "Buat 1 soal pilihan ganda singkat dan jelas untuk latihan pemahaman tema ini beserta petunjuk singkat.",
+                          }),
+                        });
+                        const data = await res.json();
+                        const item = Array.isArray(data?.soal) ? data.soal[0] : data?.draft;
+                        if (item) {
+                          const rawOpts: any[] = Array.isArray(item.opsi)
+                            ? item.opsi
+                            : Array.isArray(item.opsiSoal)
+                            ? item.opsiSoal
+                            : [];
+                          const letters = ["A", "B", "C", "D"];
+                          const opsiClean = letters.map((_, oIdx) => {
+                            const f = rawOpts[oIdx];
+                            const t = typeof f === "string" ? f : String(f?.teks || f?.teksOpsi || "");
+                            return t.replace(/^[A-D]\.\s*/i, "").trim();
+                          });
+                          const cIdx = rawOpts.findIndex((o) => Boolean(o?.benar));
+                          setMiniQuiz({
+                            pertanyaan: String(item.pertanyaan || "").trim(),
+                            opsi: opsiClean,
+                            kunciJawaban:
+                              cIdx >= 0
+                                ? letters[cIdx]
+                                : String(item.kunciJawaban || "A").trim().toUpperCase().charAt(0) || "A",
+                            petunjuk: String(item.pembahasan || "").slice(0, 180),
+                          });
+                          markDirty();
+                        }
+                      } catch {
+                      } finally {
+                        setIsGeneratingMiniQuiz(false);
+                      }
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                  >
+                    {isGeneratingMiniQuiz ? "Membuat Kuis AI..." : "✨ Generate 1 Kuis AI"}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <MathSymbolToolbar
+                    compact
+                    onInsert={(sym) => {
+                      setMiniQuiz((prev) =>
+                        prev ? { ...prev, pertanyaan: `${prev.pertanyaan}${sym}` } : prev
+                      );
+                      markDirty();
+                    }}
+                  />
+
+                  <textarea
+                    rows={2}
+                    placeholder="Ketik pertanyaan kuis singkat untuk tema ini..."
+                    value={miniQuiz.pertanyaan}
+                    onChange={(e) => {
+                      setMiniQuiz({ ...miniQuiz, pertanyaan: e.target.value });
+                      markDirty();
+                    }}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-blue-500"
+                  />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {["A", "B", "C", "D"].map((letter, idx) => {
+                      const isKey = miniQuiz.kunciJawaban.toUpperCase() === letter;
+                      return (
+                        <div
+                          key={letter}
+                          className={`flex items-center gap-2 px-3 py-2 rounded-xl border ${
+                            isKey
+                              ? "bg-emerald-50 border-emerald-300"
+                              : "bg-white border-slate-200"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="mini-quiz-key"
+                            checked={isKey}
+                            onChange={() => {
+                              setMiniQuiz({ ...miniQuiz, kunciJawaban: letter });
+                              markDirty();
+                            }}
+                            className="cursor-pointer accent-emerald-600"
+                          />
+                          <span className="text-xs font-black text-slate-600 w-4">
+                            {letter}.
+                          </span>
+                          <input
+                            type="text"
+                            placeholder={`Pilihan ${letter}...`}
+                            value={miniQuiz.opsi[idx] || ""}
+                            onChange={(e) => {
+                              const nextOpts = [...miniQuiz.opsi];
+                              nextOpts[idx] = e.target.value;
+                              setMiniQuiz({ ...miniQuiz, opsi: nextOpts });
+                              markDirty();
+                            }}
+                            className="flex-1 text-xs font-medium bg-transparent focus:outline-none"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                    <span className="text-xs font-bold text-amber-800 shrink-0">
+                      💡 Petunjuk:
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Tulis petunjuk / hint singkat untuk membantu siswa..."
+                      value={miniQuiz.petunjuk}
+                      onChange={(e) => {
+                        setMiniQuiz({ ...miniQuiz, petunjuk: e.target.value });
+                        markDirty();
+                      }}
+                      className="flex-1 text-xs font-medium bg-transparent focus:outline-none text-amber-950"
+                    />
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMiniQuiz(null);
+                        markDirty();
+                      }}
+                      className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
+                    >
+                      Hapus Kuis Mini Tema Ini
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
