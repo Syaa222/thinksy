@@ -132,6 +132,11 @@ export default function EditBabNormalScreen({
   const [activeTab, setActiveTab] = useState<"info" | "materi" | "features" | "quiz">(initialTab);
   const [isGeneratingBabQuiz, setIsGeneratingBabQuiz] = useState(false);
   const [activeQuizQuestionId, setActiveQuizQuestionId] = useState<string | null>(null);
+  const [materiViewMode, setMateriViewMode] = useState<"edit" | "preview">("edit");
+  const [collapsedModuleIds, setCollapsedModuleIds] = useState<Record<string, boolean>>({});
+  const [generatingMiniModuleId, setGeneratingMiniModuleId] = useState<string | null>(null);
+  const [previewHintOpen, setPreviewHintOpen] = useState<Record<string, boolean>>({});
+  const [previewSelectedOpt, setPreviewSelectedOpt] = useState<Record<string, string>>({});
 
   // 1. INFO & DUE SOON STATE
   const [judul, setJudul] = useState(bab.judul || "");
@@ -1212,150 +1217,676 @@ export default function EditBabNormalScreen({
       {activeTab === "materi" && (
         <div className="space-y-6 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-[#1967D2]" />
-                  <span>Daftar Sub-Materi & Modul Bacaan ({modules.length})</span>
+                  <span>Isi Materi Bab &amp; Pratinjau Siswa ({modules.length} Tema)</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Kelola modul bacaan siswa, rumus matematika, durasi belajar, serta status akses per sub-materi.
+                  Edit seluruh tema (A, B, C, Kesimpulan) langsung di 1 halaman, lalu cek tampilannya di mode <strong>Pratinjau Siswa</strong>.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
+                {/* Toggle Mode: Edit Semua vs Pratinjau Siswa */}
+                <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => setMateriViewMode("edit")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                      materiViewMode === "edit"
+                        ? "bg-white text-[#0B57D0] shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Edit Semua</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMateriViewMode("preview")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                      materiViewMode === "preview"
+                        ? "bg-[#0B57D0] text-white shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Pratinjau Siswa</span>
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => {
                     setAiChapterTopic(bab.judul || "");
                     setIsAiChapterModalOpen(true);
                   }}
-                  className="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold shadow-xs flex items-center gap-2 transition cursor-pointer self-start sm:self-auto"
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
-                  <span>Generate 3 Sub-Materi (AI)</span>
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  <span>Generate AI</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={handleOpenAddModule}
-                  className="px-4 py-2.5 rounded-xl bg-[#1967D2] hover:bg-blue-700 text-white text-xs font-bold shadow-xs flex items-center gap-2 transition cursor-pointer self-start sm:self-auto"
+                  onClick={() => {
+                    const nextNum = modules.length + 1;
+                    const letter = String.fromCharCode(64 + Math.min(nextNum, 26));
+                    const newMod: BabSubMateri = {
+                      id: `mod-${Date.now()}`,
+                      urutan: nextNum,
+                      judul: `${letter}. Tema Baru`,
+                      durasiMenit: 15,
+                      konten_markdown: "",
+                      isOpen: true,
+                      isKesimpulan: false,
+                      miniQuiz: null,
+                    };
+                    setModules((prev) => [...prev, newMod]);
+                    setMateriViewMode("edit");
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-[#1967D2] hover:bg-blue-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Tambah Sub-Materi Baru</span>
+                  <span>Tambah Tema</span>
                 </button>
               </div>
             </div>
 
-            {/* List Materi */}
             {modules.length === 0 ? (
               <div className="py-12 text-center text-slate-500 space-y-4 max-w-md mx-auto">
                 <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 mx-auto flex items-center justify-center">
                   <Sparkles className="w-6 h-6 text-purple-600" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-bold text-slate-800">Belum ada modul materi dalam bab ini</p>
+                  <p className="text-sm font-bold text-slate-800">Belum ada tema materi dalam bab ini</p>
                   <p className="text-xs text-slate-500">
-                    Susun materi pembelajaran secara otomatis dengan Thinksy AI atau buat modul secara manual.
+                    Susun materi pembelajaran secara otomatis dengan Thinksy AI atau klik <strong>+ Tambah Tema</strong>.
                   </p>
                 </div>
-                <div className="flex items-center justify-center gap-2 pt-1">
+              </div>
+            ) : materiViewMode === "preview" ? (
+              /* ============================================================ */
+              /* MODE PRATINJAU TAMPILAN SISWA (1 BAB UTUH A -> B -> C -> D)  */
+              /* ============================================================ */
+              <div className="max-w-3xl mx-auto space-y-6 py-2">
+                {/* Banner Header Bab seperti di Dashboard Siswa */}
+                <div className="rounded-3xl bg-gradient-to-br from-[#0B57D0] via-blue-700 to-indigo-900 text-white p-6 sm:p-7 space-y-2 shadow-sm">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Pratinjau Tampilan Dashboard Siswa</span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                    Bab {nomor}: {judul || bab.judul}
+                  </h2>
+                  {deskripsi && (
+                    <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
+                      {deskripsi}
+                    </p>
+                  )}
+                </div>
+
+                {/* Urutan Bacaan Tema A, B, C, ... Kesimpulan */}
+                {modules.map((m, idx) => {
+                  const mq = m.miniQuiz;
+                  const chosen = previewSelectedOpt[m.id] || "";
+                  const hintVisible = Boolean(previewHintOpen[m.id]);
+
+                  return (
+                    <div
+                      key={m.id}
+                      className={`rounded-3xl border p-5 sm:p-6 space-y-4 ${
+                        m.isKesimpulan
+                          ? "bg-emerald-50/50 border-emerald-200"
+                          : "bg-white border-slate-200/90 shadow-2xs"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
+                              m.isKesimpulan
+                                ? "bg-emerald-600 text-white"
+                                : "bg-blue-50 text-[#0B57D0] border border-blue-200"
+                            }`}
+                          >
+                            {String.fromCharCode(65 + idx)}
+                          </span>
+                          <h3 className="text-base font-extrabold text-slate-900">
+                            {m.judul}
+                          </h3>
+                        </div>
+                        {m.isKesimpulan && (
+                          <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">
+                            Kesimpulan Bab
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Isi Bacaan Ter-render */}
+                      <div className="text-sm text-slate-700 leading-relaxed">
+                        {m.konten_markdown?.trim() ? (
+                          <MarkdownRenderer content={m.konten_markdown} />
+                        ) : (
+                          <p className="text-xs italic text-slate-400">
+                            (Belum ada isi bacaan pada tema ini — beralih ke &quot;Edit Semua&quot; untuk menulis.)
+                          </p>
+                        )}
+                      </div>
+
+                      {/* 1 Kuis Simpel + Petunjuk untuk Tema Ini */}
+                      {!m.isKesimpulan && mq && mq.pertanyaan?.trim() && (
+                        <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-black text-[#0B57D0] flex items-center gap-1.5">
+                              <Award className="w-4 h-4" />
+                              <span>Latihan Mini Tema Ini</span>
+                            </span>
+                            {mq.petunjuk?.trim() && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPreviewHintOpen((prev) => ({
+                                    ...prev,
+                                    [m.id]: !prev[m.id],
+                                  }))
+                                }
+                                className="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer"
+                              >
+                                <Lightbulb className="w-3.5 h-3.5" />
+                                <span>{hintVisible ? "Sembunyikan Petunjuk" : "Lihat Petunjuk"}</span>
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="text-xs sm:text-sm font-bold text-slate-900">
+                            <MarkdownRenderer content={mq.pertanyaan} isCompact />
+                          </div>
+
+                          {hintVisible && mq.petunjuk?.trim() && (
+                            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                              <strong>💡 Petunjuk:</strong> {mq.petunjuk}
+                            </div>
+                          )}
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {["A", "B", "C", "D"].map((lt, oIdx) => {
+                              const optText = mq.opsi?.[oIdx] || "";
+                              if (!optText.trim()) return null;
+                              const isPicked = chosen === lt;
+                              const isRight = mq.kunciJawaban.toUpperCase() === lt;
+                              return (
+                                <button
+                                  key={lt}
+                                  type="button"
+                                  onClick={() =>
+                                    setPreviewSelectedOpt((prev) => ({
+                                      ...prev,
+                                      [m.id]: lt,
+                                    }))
+                                  }
+                                  className={`p-2.5 rounded-xl border text-left text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${
+                                    isPicked
+                                      ? isRight
+                                        ? "bg-emerald-50 border-emerald-400 text-emerald-900"
+                                        : "bg-rose-50 border-rose-400 text-rose-900"
+                                      : "bg-white border-slate-200 hover:border-blue-300 text-slate-700"
+                                  }`}
+                                >
+                                  <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-[10px] font-black shrink-0">
+                                    {lt}
+                                  </span>
+                                  <span className="flex-1">{optText}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Penutup: Kartu Kuis 1 Bab */}
+                <div className="rounded-3xl bg-amber-50/80 border border-amber-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-amber-900 font-black text-base">
+                      <Award className="w-5 h-5 text-amber-600" />
+                      <span>Kuis 1 Bab: {judul || bab.judul}</span>
+                    </div>
+                    <p className="text-xs text-amber-800">
+                      {quizSettings.questions.length} Soal Gabungan • KKM {quizSettings.passingGrade} •{" "}
+                      {quizSettings.aiQuizMode === "disabled"
+                        ? "Tanpa AI Tutor"
+                        : quizSettings.aiQuizMode === "unlimited"
+                        ? "AI Sokratik Bebas"
+                        : `AI Sokratik Dibatasi (${quizSettings.aiQuizTokenLimit}× hint)`}
+                    </p>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setAiChapterTopic(bab.judul || "");
-                      setIsAiChapterModalOpen(true);
-                    }}
-                    className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => setActiveTab("quiz")}
+                    className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer shrink-0"
                   >
-                    <Sparkles className="w-4 h-4 text-amber-300" />
-                    <span>✨ Susun 3 Modul dengan AI</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleOpenAddModule}
-                    className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer"
-                  >
-                    + Buat Manual
+                    Kelola Soal Kuis 1 Bab →
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="space-y-3">
-                {modules.map((m, idx) => (
-                  <div
-                    key={m.id}
-                    className="p-4 sm:p-5 rounded-2xl border border-slate-200 hover:border-blue-300 bg-white transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs group"
-                  >
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1967D2] border border-blue-200/80 flex items-center justify-center font-black text-sm shrink-0 shadow-2xs group-hover:scale-105 transition">
-                        {idx + 1}
-                      </div>
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="font-extrabold text-sm text-slate-900 group-hover:text-blue-700 transition">
-                            {m.judul}
-                          </h4>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                            {typeof m.durasiMenit === "number" && m.durasiMenit > 0
-                              ? `⏱️ ${m.durasiMenit} Menit`
-                              : "⏱️ Bebas (Off)"}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 ${
+              /* ============================================================ */
+              /* MODE EDIT LANGSUNG SEMUA TEMA (INLINE DI 1 HALAMAN)          */
+              /* ============================================================ */
+              <div className="space-y-4">
+                {modules.map((m, idx) => {
+                  const isCollapsed = Boolean(collapsedModuleIds[m.id]);
+                  const mq = m.miniQuiz || null;
+                  return (
+                    <div
+                      key={m.id}
+                      className={`rounded-2xl border transition-all overflow-hidden ${
+                        m.isKesimpulan
+                          ? "border-emerald-200 bg-emerald-50/20"
+                          : "border-slate-200 bg-white"
+                      }`}
+                    >
+                      {/* Header Bar Tema */}
+                      <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 flex-1 min-w-[200px]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCollapsedModuleIds((prev) => ({
+                                ...prev,
+                                [m.id]: !prev[m.id],
+                              }))
+                            }
+                            className="w-8 h-8 rounded-xl bg-blue-50 text-[#0B57D0] border border-blue-200 flex items-center justify-center font-black text-xs shrink-0 cursor-pointer"
+                            title={isCollapsed ? "Buka editor tema" : "Lipat tema"}
+                          >
+                            {String.fromCharCode(65 + idx)}
+                          </button>
+                          <input
+                            type="text"
+                            value={m.judul}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setModules((prev) =>
+                                prev.map((item) =>
+                                  item.id === m.id ? { ...item, judul: val } : item
+                                )
+                              );
+                            }}
+                            placeholder={`Judul Tema ${String.fromCharCode(65 + idx)}...`}
+                            className="flex-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-500"
+                          />
+                        </div>
+
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(m.isKesimpulan)}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setModules((prev) =>
+                                  prev.map((item) =>
+                                    item.id === m.id
+                                      ? {
+                                          ...item,
+                                          isKesimpulan: checked,
+                                          miniQuiz: checked ? null : item.miniQuiz,
+                                        }
+                                      : item
+                                  )
+                                );
+                              }}
+                              className="rounded cursor-pointer"
+                            />
+                            <span>Kesimpulan</span>
+                          </label>
+
+                          <button
+                            type="button"
+                            onClick={() => handleToggleModuleStatus(m.id)}
+                            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 ${
                               m.isOpen
-                                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                                : "bg-amber-50 text-amber-800 border border-amber-200"
+                                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                : "bg-amber-50 text-amber-800 border-amber-200"
                             }`}
                           >
-                            {m.isOpen ? "✓ Terbuka" : "🔒 Terkunci"}
-                          </span>
+                            {m.isOpen ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                            <span>{m.isOpen ? "Terbuka" : "Terkunci"}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingModule(m);
+                              setSubScreenMode("edit_module");
+                            }}
+                            title="Buka editor layar penuh"
+                            className="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-700 cursor-pointer"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteModule(m.id)}
+                            title="Hapus tema ini"
+                            className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCollapsedModuleIds((prev) => ({
+                                ...prev,
+                                [m.id]: !prev[m.id],
+                              }))
+                            }
+                            className="p-1.5 rounded-xl text-slate-500 hover:bg-slate-200/70 cursor-pointer"
+                          >
+                            {isCollapsed ? (
+                              <ChevronDown className="w-4 h-4" />
+                            ) : (
+                              <ChevronUp className="w-4 h-4" />
+                            )}
+                          </button>
                         </div>
-                        <p className="text-xs text-slate-500 line-clamp-1 font-mono">
-                          {m.konten_markdown.slice(0, 140)}...
-                        </p>
                       </div>
+
+                      {/* Body Inline Editor Tema */}
+                      {!isCollapsed && (
+                        <div className="p-4 space-y-3">
+                          <MathSymbolToolbar
+                            compact
+                            onInsert={(sym) => {
+                              setModules((prev) =>
+                                prev.map((item) =>
+                                  item.id === m.id
+                                    ? {
+                                        ...item,
+                                        konten_markdown: `${item.konten_markdown || ""}${sym}`,
+                                      }
+                                    : item
+                                )
+                              );
+                            }}
+                          />
+
+                          <textarea
+                            rows={5}
+                            value={m.konten_markdown}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setModules((prev) =>
+                                prev.map((item) =>
+                                  item.id === m.id
+                                    ? { ...item, konten_markdown: val }
+                                    : item
+                                )
+                              );
+                            }}
+                            placeholder={
+                              m.isKesimpulan
+                                ? "Tuliskan rangkuman / kesimpulan dari seluruh tema A, B, C di sini..."
+                                : "Tuliskan isi bacaan materi & contoh pengerjaan di sini..."
+                            }
+                            className="w-full p-3.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm leading-relaxed text-slate-800 focus:outline-none focus:border-blue-500"
+                          />
+
+                          {/* 1 Kuis Simpel + Petunjuk langsung di bawah isi tema */}
+                          {!m.isKesimpulan && (
+                            <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-slate-800">
+                                  1 Kuis Simpel &amp; Petunjuk Tema Ini
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  {!mq && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setModules((prev) =>
+                                          prev.map((item) =>
+                                            item.id === m.id
+                                              ? {
+                                                  ...item,
+                                                  miniQuiz: {
+                                                    pertanyaan: "",
+                                                    opsi: ["", "", "", ""],
+                                                    kunciJawaban: "A",
+                                                    petunjuk: "",
+                                                  },
+                                                }
+                                              : item
+                                          )
+                                        );
+                                      }}
+                                      className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-xs font-bold text-[#0B57D0] cursor-pointer"
+                                    >
+                                      + Tambah Kuis
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    disabled={generatingMiniModuleId === m.id}
+                                    onClick={async () => {
+                                      setGeneratingMiniModuleId(m.id);
+                                      try {
+                                        const res = await fetch("/api/guru/generate-soal", {
+                                          method: "POST",
+                                          headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify({
+                                            topik: m.judul || judul || "Latihan Tema",
+                                            mapel: subjectName || "Matematika",
+                                            tipeSoal: "pilihan_ganda",
+                                            mode: "soal",
+                                            jumlah: 1,
+                                            materiContext: (m.konten_markdown || "").slice(0, 2500),
+                                            instruksiTambahan:
+                                              "Buat 1 soal pilihan ganda singkat untuk tema ini beserta petunjuk singkat.",
+                                          }),
+                                        });
+                                        const data = await res.json();
+                                        const item = Array.isArray(data?.soal)
+                                          ? data.soal[0]
+                                          : data?.draft;
+                                        if (item) {
+                                          const rawOpts: any[] = Array.isArray(item.opsi)
+                                            ? item.opsi
+                                            : Array.isArray(item.opsiSoal)
+                                            ? item.opsiSoal
+                                            : [];
+                                          const letters = ["A", "B", "C", "D"];
+                                          const opsiClean = letters.map((_, oIdx) => {
+                                            const f = rawOpts[oIdx];
+                                            const t =
+                                              typeof f === "string"
+                                                ? f
+                                                : String(f?.teks || f?.teksOpsi || "");
+                                            return t.replace(/^[A-D]\.\s*/i, "").trim();
+                                          });
+                                          const cIdx = rawOpts.findIndex((o) => Boolean(o?.benar));
+                                          setModules((prev) =>
+                                            prev.map((mod) =>
+                                              mod.id === m.id
+                                                ? {
+                                                    ...mod,
+                                                    miniQuiz: {
+                                                      pertanyaan: String(item.pertanyaan || "").trim(),
+                                                      opsi: opsiClean,
+                                                      kunciJawaban:
+                                                        cIdx >= 0
+                                                          ? letters[cIdx]
+                                                          : String(item.kunciJawaban || "A")
+                                                              .trim()
+                                                              .toUpperCase()
+                                                              .charAt(0) || "A",
+                                                      petunjuk: String(item.pembahasan || "").slice(
+                                                        0,
+                                                        180
+                                                      ),
+                                                    },
+                                                  }
+                                                : mod
+                                            )
+                                          );
+                                        }
+                                      } catch {
+                                      } finally {
+                                        setGeneratingMiniModuleId(null);
+                                      }
+                                    }}
+                                    className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                  >
+                                    {generatingMiniModuleId === m.id ? (
+                                      <Loader2 className="w-3 h-3 animate-spin" />
+                                    ) : (
+                                      <Sparkles className="w-3 h-3 text-amber-300" />
+                                    )}
+                                    <span>{mq ? "Buat Ulang AI" : "Generate AI"}</span>
+                                  </button>
+                                  {mq && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setModules((prev) =>
+                                          prev.map((item) =>
+                                            item.id === m.id ? { ...item, miniQuiz: null } : item
+                                          )
+                                        )
+                                      }
+                                      className="text-[11px] font-bold text-rose-600 hover:underline px-1 cursor-pointer"
+                                    >
+                                      Hapus
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+
+                              {mq && (
+                                <div className="space-y-2.5">
+                                  <input
+                                    type="text"
+                                    placeholder="Pertanyaan 1 kuis simpel untuk tema ini..."
+                                    value={mq.pertanyaan}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setModules((prev) =>
+                                        prev.map((item) =>
+                                          item.id === m.id && item.miniQuiz
+                                            ? {
+                                                ...item,
+                                                miniQuiz: { ...item.miniQuiz, pertanyaan: val },
+                                              }
+                                            : item
+                                        )
+                                      );
+                                    }}
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:outline-none focus:border-blue-500"
+                                  />
+
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    {["A", "B", "C", "D"].map((lt, oIdx) => {
+                                      const isKey = mq.kunciJawaban.toUpperCase() === lt;
+                                      return (
+                                        <div
+                                          key={lt}
+                                          className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border ${
+                                            isKey
+                                              ? "bg-emerald-50 border-emerald-300"
+                                              : "bg-white border-slate-200"
+                                          }`}
+                                        >
+                                          <input
+                                            type="radio"
+                                            name={`inline-mq-${m.id}`}
+                                            checked={isKey}
+                                            onChange={() =>
+                                              setModules((prev) =>
+                                                prev.map((item) =>
+                                                  item.id === m.id && item.miniQuiz
+                                                    ? {
+                                                        ...item,
+                                                        miniQuiz: {
+                                                          ...item.miniQuiz,
+                                                          kunciJawaban: lt,
+                                                        },
+                                                      }
+                                                    : item
+                                                )
+                                              )
+                                            }
+                                            className="cursor-pointer accent-emerald-600"
+                                          />
+                                          <span className="text-xs font-black text-slate-600 w-4">
+                                            {lt}.
+                                          </span>
+                                          <input
+                                            type="text"
+                                            placeholder={`Pilihan ${lt}...`}
+                                            value={mq.opsi?.[oIdx] || ""}
+                                            onChange={(e) => {
+                                              const val = e.target.value;
+                                              setModules((prev) =>
+                                                prev.map((item) => {
+                                                  if (item.id !== m.id || !item.miniQuiz)
+                                                    return item;
+                                                  const nextOpts = [...(item.miniQuiz.opsi || ["", "", "", ""])];
+                                                  nextOpts[oIdx] = val;
+                                                  return {
+                                                    ...item,
+                                                    miniQuiz: { ...item.miniQuiz, opsi: nextOpts },
+                                                  };
+                                                })
+                                              );
+                                            }}
+                                            className="flex-1 text-xs font-medium bg-transparent focus:outline-none"
+                                          />
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+
+                                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                                    <span className="text-[11px] font-bold text-amber-800 shrink-0">
+                                      💡 Petunjuk:
+                                    </span>
+                                    <input
+                                      type="text"
+                                      placeholder="Petunjuk singkat untuk membantu siswa..."
+                                      value={mq.petunjuk}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        setModules((prev) =>
+                                          prev.map((item) =>
+                                            item.id === m.id && item.miniQuiz
+                                              ? {
+                                                  ...item,
+                                                  miniQuiz: { ...item.miniQuiz, petunjuk: val },
+                                                }
+                                              : item
+                                          )
+                                        );
+                                      }}
+                                      className="flex-1 text-xs font-medium bg-transparent focus:outline-none text-amber-950"
+                                    />
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
-
-                    {/* Actions */}
-                    <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleModuleStatus(m.id)}
-                        title={m.isOpen ? "Kunci materi ini sementara" : "Buka materi ini untuk siswa"}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
-                          m.isOpen
-                            ? "bg-slate-100 hover:bg-amber-50 text-slate-700 border-slate-200"
-                            : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200"
-                        }`}
-                      >
-                        {m.isOpen ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-                        <span>{m.isOpen ? "Kunci" : "Buka"}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingModule(m);
-                          setSubScreenMode("edit_module");
-                        }}
-                        className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200 transition cursor-pointer flex items-center gap-1.5"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>Edit Isi</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteModule(m.id)}
-                        className="p-2 text-slate-400 hover:text-red-600 rounded-xl hover:bg-red-50 transition cursor-pointer"
-                        title="Hapus Materi"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
