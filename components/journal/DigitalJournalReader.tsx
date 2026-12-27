@@ -27,8 +27,16 @@ import {
   Flag,
   User,
   Underline,
+  Bold,
 } from "lucide-react";
 import MarkdownRenderer from "@/components/materi/MarkdownRenderer";
+import {
+  applyStoredTextMarksToDom,
+  loadStoredTextMarks,
+  saveStoredTextMarks,
+  type StoredTextMark,
+  type TextMarkKind,
+} from "@/lib/student-text-marks";
 
 export interface MateriPage {
   id: string;
@@ -63,6 +71,7 @@ interface DigitalJournalReaderProps {
   mapel?: string;
   kelas?: number;
   namaKelas?: string;
+  studentId?: string | null;
   studentName?: string;
   listMateri: MateriPage[];
   initialPageIndex?: number;
@@ -79,6 +88,7 @@ export default function DigitalJournalReader({
   mapel = "Matematika",
   kelas = 8,
   namaKelas,
+  studentId = null,
   studentName,
   listMateri = [],
   initialPageIndex = 0,
@@ -93,10 +103,71 @@ export default function DigitalJournalReader({
   const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
   const [isFloatingMenuOpen, setIsFloatingMenuOpen] = useState(false);
 
-  // Highlighting state
+  // Highlighting state + Shared Student Text Marks (Stabilo Merah/Kuning/Hijau, Bold, Garis Bawah)
   const [highlights, setHighlights] = useState<HighlightItem[]>([]);
   const [selectedText, setSelectedText] = useState("");
   const [selectionPosition, setSelectionPosition] = useState<{ x: number; y: number } | null>(null);
+  const [textMarks, setTextMarks] = useState<StoredTextMark[]>([]);
+  const textMarksStorageKey = `thinksy_text_marks_${studentId || "guest"}_${babId}`;
+
+  useEffect(() => {
+    const loaded = loadStoredTextMarks(textMarksStorageKey, `thinksy_underlines_${babId}`);
+    setTextMarks(loaded);
+  }, [textMarksStorageKey, babId]);
+
+  const handleRemoveJournalTextMark = (markId: string) => {
+    setTextMarks((prev) => {
+      const next = prev.filter((m) => m.id !== markId);
+      saveStoredTextMarks(textMarksStorageKey, next);
+      return next;
+    });
+    showToast("Tanda teks dihapus.");
+  };
+
+  useEffect(() => {
+    const run = () => {
+      if (contentRef.current) {
+        applyStoredTextMarksToDom(contentRef.current, textMarks, handleRemoveJournalTextMark);
+      }
+    };
+    const t1 = setTimeout(run, 80);
+    const t2 = setTimeout(run, 300);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [textMarks, currentPageIndex, listMateri]);
+
+  const handleApplyJournalTextMark = (kind: TextMarkKind) => {
+    const raw = (window.getSelection()?.toString() || selectedText).replace(/\s+/g, " ").trim();
+    if (raw.length < 2) {
+      showToast("Blok minimal 2 huruf pada bacaan terlebih dahulu.");
+      return;
+    }
+    const newMark: StoredTextMark = {
+      id: `mk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      text: raw,
+      kind,
+    };
+    setTextMarks((prev) => {
+      const filtered = prev.filter((m) => m.text.trim().toLowerCase() !== raw.toLowerCase());
+      const next = [...filtered, newMark];
+      saveStoredTextMarks(textMarksStorageKey, next);
+      return next;
+    });
+    window.getSelection()?.removeAllRanges();
+    setSelectedText("");
+    setSelectionPosition(null);
+    const labelMap: Record<TextMarkKind, string> = {
+      "highlight-red": "Stabilo Merah",
+      "highlight-yellow": "Stabilo Kuning",
+      "highlight-green": "Stabilo Hijau",
+      bold: "Bold (Tebal)",
+      underline: "Garis Bawah",
+    };
+    showToast(`${labelMap[kind]} tersimpan! Klik teks bertanda untuk menghapus.`);
+  };
 
   // Margin notes state
   const [marginNotes, setMarginNotes] = useState<MarginNoteItem[]>([]);
@@ -737,44 +808,53 @@ export default function DigitalJournalReader({
           }}
           className="z-50 bg-[#0F172A] text-white p-1.5 rounded-2xl shadow-2xl flex items-center gap-1 animate-in fade-in zoom-in-95 duration-150 border border-slate-700"
         >
-          {/* Stabilo Yellow */}
+          {/* Stabilo 3 Warna: Merah, Kuning, Hijau */}
           <button
-            onClick={() => handleApplyHighlight("yellow")}
-            className="w-6 h-6 rounded-lg bg-yellow-400 hover:scale-110 transition shadow-2xs cursor-pointer"
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => handleApplyJournalTextMark("highlight-red")}
+            className="w-6 h-6 rounded-lg bg-rose-400 hover:scale-110 transition shadow-2xs cursor-pointer"
+            title="Stabilo Merah"
+          />
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => handleApplyJournalTextMark("highlight-yellow")}
+            className="w-6 h-6 rounded-lg bg-amber-300 hover:scale-110 transition shadow-2xs cursor-pointer"
             title="Stabilo Kuning"
           />
-          {/* Stabilo Green */}
           <button
-            onClick={() => handleApplyHighlight("green")}
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => handleApplyJournalTextMark("highlight-green")}
             className="w-6 h-6 rounded-lg bg-emerald-400 hover:scale-110 transition shadow-2xs cursor-pointer"
             title="Stabilo Hijau"
-          />
-          {/* Stabilo Pink */}
-          <button
-            onClick={() => handleApplyHighlight("pink")}
-            className="w-6 h-6 rounded-lg bg-pink-400 hover:scale-110 transition shadow-2xs cursor-pointer"
-            title="Stabilo Pink"
-          />
-          {/* Stabilo Blue */}
-          <button
-            onClick={() => handleApplyHighlight("blue")}
-            className="w-6 h-6 rounded-lg bg-sky-400 hover:scale-110 transition shadow-2xs cursor-pointer"
-            title="Stabilo Biru"
           />
 
           <div className="w-px h-4 bg-slate-700 mx-1" />
 
+          {/* Bold button */}
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => handleApplyJournalTextMark("bold")}
+            className="p-1.5 hover:bg-slate-800 rounded-lg text-xs font-bold flex items-center gap-1 text-amber-300 hover:text-white transition cursor-pointer"
+            title="Tebalkan (Bold) teks ini"
+          >
+            <Bold className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Bold</span>
+          </button>
+
           {/* Underline button */}
           <button
-            onClick={() => {
-              handleApplyUnderline();
-              setSelectionPosition(null);
-            }}
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => handleApplyJournalTextMark("underline")}
             className="p-1.5 hover:bg-slate-800 rounded-lg text-xs font-bold flex items-center gap-1 text-blue-300 hover:text-white transition cursor-pointer"
             title="Garis bawahi teks ini"
           >
             <Underline className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Garis Bawahi</span>
+            <span className="hidden sm:inline">Garis Bawah</span>
           </button>
 
           {/* Tanya Thinksy AI about this text */}

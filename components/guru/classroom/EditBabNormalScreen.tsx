@@ -34,6 +34,7 @@ import {
   Code,
   List,
   Loader2,
+  GraduationCap,
 } from "lucide-react";
 import {
   formatDueSoonDisplay,
@@ -139,6 +140,9 @@ export default function EditBabNormalScreen({
   const [previewSelectedOpt, setPreviewSelectedOpt] = useState<Record<string, string>>({});
   const [previewReaderTab, setPreviewReaderTab] = useState<"modul" | "jurnal" | "silabus">("modul");
   const [previewJournalPage, setPreviewJournalPage] = useState<number>(0);
+  const [activeEditModuleId, setActiveEditModuleId] = useState<string | null>(null);
+  const [showMateriMathBar, setShowMateriMathBar] = useState(false);
+  const [showQuizMathBar, setShowQuizMathBar] = useState(false);
 
   // 1. INFO & DUE SOON STATE
   const [judul, setJudul] = useState(bab.judul || "");
@@ -1404,32 +1408,39 @@ export default function EditBabNormalScreen({
                       </div>
                     </div>
 
-                    {/* TAB 1: MODUL DIGITAL — 1 LEMBAR ARTIKEL BACAAN UTUH FULL-SCROLL (A -> B -> C -> D -> KUIS) */}
+                    {/* TAB 1: MODUL DIGITAL — SESUAI DESAIN ARTIKEL CLASS SISWA ASLI (1 LEMBAR SCROLL) */}
                     {previewReaderTab === "modul" && (
-                      <article className="w-full bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-                        {/* Header Artikel Bab */}
-                        <header className="px-6 sm:px-10 py-7 sm:py-8 bg-gradient-to-r from-[#0B57D0] via-blue-700 to-indigo-800 text-white space-y-2.5">
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-blue-100">
-                            <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-white">
-                              {subjectName}
-                            </span>
-                            <span>•</span>
-                            <span>{modules.length} Bagian Materi</span>
-                            <span>•</span>
-                            <span>{quizSettings.questions.length} Soal Kuis Bab</span>
-                          </div>
-                          <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
-                            {displayBabTitle}
-                          </h1>
-                          {deskripsi && (
-                            <p className="text-xs sm:text-sm text-blue-100/95 leading-relaxed max-w-4xl">
-                              {deskripsi}
-                            </p>
-                          )}
-                        </header>
+                      <div className="w-full space-y-6 bg-[#F8FAFC] p-4 sm:p-6 rounded-3xl border border-slate-200/80">
+                        {/* E-Book Document Cover Header (Putih bersih + garis biru tipis atas, 1:1 DaftarMateriClient) */}
+                        <div className="p-5 sm:p-6 rounded-xl bg-white shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-slate-100 relative overflow-hidden">
+                          <div className="absolute top-0 left-0 right-0 h-1 bg-blue-600/80" />
+                          <div className="space-y-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-blue-50 text-blue-700 border border-blue-200/60">
+                                <GraduationCap className="w-3.5 h-3.5 text-blue-600" />
+                                <span>Kurikulum Merdeka</span>
+                              </span>
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+                                {subjectName} • {classNameTitle}
+                              </span>
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">
+                                Bab {nomor}
+                              </span>
+                            </div>
 
-                        {/* Isi Artikel Mengalir A, B, C, D dalam 1 Lembar Scroll */}
-                        <div className="px-6 sm:px-10 py-8 divide-y divide-slate-200/80">
+                            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight leading-snug text-slate-900">
+                              {displayBabTitle}
+                            </h1>
+
+                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                              {deskripsi ||
+                                "Buku teks modul ajar komprehensif memuat apersepsi kontekstual, konsep materi terperinci, contoh soal bertahap, dan rangkuman intisari."}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* 1 Lembar Artikel Panjang Scroll (A -> B -> C -> D) */}
+                        <div className="rounded-2xl bg-white shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-slate-100 overflow-hidden divide-y divide-slate-200/80">
                           {modules.map((m, idx) => {
                             const cleanTitle = formatCleanSubTitle(m.judul, idx);
                             const bodyMd = stripLeadingDupHeading(
@@ -1441,24 +1452,39 @@ export default function EditBabNormalScreen({
                             const hintVisible = Boolean(previewHintOpen[m.id]);
 
                             return (
-                              <section
+                              <article
                                 key={m.id}
                                 id={`preview-sec-${m.id}`}
-                                className={`${idx === 0 ? "pb-8" : "py-8"} scroll-mt-20 space-y-4`}
+                                className="p-6 sm:p-8 scroll-mt-20 space-y-4"
                               >
-                                <div className="flex items-center justify-between gap-3">
-                                  <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                                    {cleanTitle}
-                                  </h2>
-                                  {m.isKesimpulan && (
-                                    <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold shrink-0">
-                                      Kesimpulan Bab
+                                {/* Section Header 1:1 DaftarMateriClient */}
+                                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                                  <div className="flex items-center gap-2.5">
+                                    <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                                      {idx + 1}
+                                    </span>
+                                    <div>
+                                      <div className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
+                                        {m.isKesimpulan
+                                          ? "Kesimpulan Bab"
+                                          : `Sub-Bab ${idx + 1} dari ${modules.length}`}
+                                      </div>
+                                      <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                                        {cleanTitle}
+                                      </h2>
+                                    </div>
+                                  </div>
+
+                                  {features.aiEnabled && (
+                                    <span className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg bg-slate-50 text-xs font-medium text-slate-600 border border-slate-200/60">
+                                      <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+                                      <span>Tanya Tutor AI</span>
                                     </span>
                                   )}
                                 </div>
 
                                 <div
-                                  className={`text-sm sm:text-[15px] text-slate-700 leading-7 ${
+                                  className={`prose max-w-none text-sm sm:text-base text-slate-600 leading-relaxed ${
                                     m.isKesimpulan
                                       ? "p-5 rounded-2xl bg-emerald-50/50 border border-emerald-200/80"
                                       : ""
@@ -1475,9 +1501,9 @@ export default function EditBabNormalScreen({
 
                                 {/* 1 Kuis Simpel + Petunjuk langsung di akhir bagian A / B / C */}
                                 {!m.isKesimpulan && mq && mq.pertanyaan?.trim() && (
-                                  <div className="mt-5 p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                                  <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
                                     <div className="flex items-center justify-between gap-2">
-                                      <span className="text-xs font-black text-[#0B57D0] flex items-center gap-1.5">
+                                      <span className="text-xs font-bold text-[#0B57D0] flex items-center gap-1.5">
                                         <Award className="w-4 h-4" />
                                         <span>Latihan Cepat: {cleanTitle}</span>
                                       </span>
@@ -1544,38 +1570,61 @@ export default function EditBabNormalScreen({
                                     </div>
                                   </div>
                                 )}
-                              </section>
+
+                                {/* Section Footer 1:1 DaftarMateriClient */}
+                                <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                                  <span className="font-medium text-slate-500">
+                                    Sub-Bab {idx + 1} dari {modules.length}
+                                  </span>
+                                  <span className="inline-flex items-center gap-1.5 py-1 px-3 rounded-lg bg-blue-50 text-blue-700 font-semibold text-xs border border-blue-200/60">
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Tandai Sub-Bab Selesai</span>
+                                  </span>
+                                </div>
+                              </article>
                             );
                           })}
-
-                          {/* Bagian Paling Akhir Artikel: Kuis 1 Bab Gabungan A+B+C */}
-                          <section id="preview-sec-quiz-bab" className="pt-8 scroll-mt-20">
-                            <div className="rounded-2xl bg-amber-50/80 border border-amber-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                              <div className="space-y-1">
-                                <div className="flex items-center gap-2 text-amber-950 font-black text-base">
-                                  <Award className="w-5 h-5 text-amber-600" />
-                                  <span>Kuis 1 Bab — {displayBabTitle}</span>
-                                </div>
-                                <p className="text-xs text-amber-900/90">
-                                  Evaluasi gabungan seluruh bagian ({quizSettings.questions.length} Soal • KKM {quizSettings.passingGrade}) •{" "}
-                                  {quizSettings.aiQuizMode === "disabled"
-                                    ? "Tanpa AI Tutor"
-                                    : quizSettings.aiQuizMode === "unlimited"
-                                    ? "AI Tutor Sokratik Bebas"
-                                    : `AI Tutor Sokratik Dibatasi (${quizSettings.aiQuizTokenLimit}× petunjuk)`}
-                                </p>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => setActiveTab("quiz")}
-                                className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer shrink-0"
-                              >
-                                Edit Soal Kuis 1 Bab →
-                              </button>
-                            </div>
-                          </section>
                         </div>
-                      </article>
+
+                        {/* Bottom CTA Card: Kuis Bab (1:1 DaftarMateriClient) */}
+                        <div
+                          id="preview-sec-quiz-bab"
+                          className="p-5 sm:p-6 rounded-2xl border border-blue-200/80 bg-gradient-to-r from-blue-50/70 via-indigo-50/40 to-slate-50 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                        >
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold">
+                                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                                <span>Kuis Bab {nomor}</span>
+                              </span>
+                              <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-300/60">
+                                {quizSettings.questions.length} Soal • KKM {quizSettings.passingGrade}
+                              </span>
+                              <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                {quizSettings.aiQuizMode === "disabled"
+                                  ? "Tanpa AI Tutor"
+                                  : quizSettings.aiQuizMode === "unlimited"
+                                  ? "AI Sokratik Bebas"
+                                  : `AI Sokratik (${quizSettings.aiQuizTokenLimit}× petunjuk)`}
+                              </span>
+                            </div>
+                            <h3 className="text-base font-bold text-slate-900">
+                              Kuis 1 Bab: {displayBabTitle}
+                            </h3>
+                            <p className="text-xs text-slate-600">
+                              Evaluasi gabungan dari seluruh {modules.length} bagian materi di atas.
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("quiz")}
+                            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
+                          >
+                            <span>Edit Soal Kuis Bab →</span>
+                          </button>
+                        </div>
+                      </div>
                     )}
 
                     {/* TAB 2: JURNAL BELAJAR (Halaman per Halaman) */}
@@ -1677,40 +1726,72 @@ export default function EditBabNormalScreen({
               })()
             ) : (
               /* ============================================================ */
-              /* MODE EDIT LANGSUNG SEMUA TEMA (INLINE DI 1 HALAMAN)          */
+              /* MODE EDIT LANGSUNG SEMUA TEMA (RINGKAS & CEPAT DI 1 HALAMAN) */
               /* ============================================================ */
               <div className="space-y-4">
+                {/* 1 Bar Simbol Matematika Opsional (tidak diulang di tiap kartu agar rapi) */}
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    Klik kotak bacaan lalu tulis langsung. Klik <strong>Simbol Matematika</strong> jika butuh rumus.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowMateriMathBar((prev) => !prev)}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                      showMateriMathBar
+                        ? "bg-[#0B57D0] text-white border-[#0B57D0]"
+                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    Σ {showMateriMathBar ? "Tutup Simbol Matematika" : "Simbol Matematika"}
+                  </button>
+                </div>
+
+                {showMateriMathBar && (
+                  <MathSymbolToolbar
+                    compact
+                    onInsert={(sym) => {
+                      const targetId = activeEditModuleId || modules[0]?.id;
+                      if (!targetId) return;
+                      setModules((prev) =>
+                        prev.map((item) =>
+                          item.id === targetId
+                            ? {
+                                ...item,
+                                konten_markdown: `${item.konten_markdown || ""}${sym}`,
+                              }
+                            : item
+                        )
+                      );
+                    }}
+                  />
+                )}
+
                 {modules.map((m, idx) => {
                   const isCollapsed = Boolean(collapsedModuleIds[m.id]);
                   const mq = m.miniQuiz || null;
                   return (
                     <div
                       key={m.id}
+                      onClick={() => setActiveEditModuleId(m.id)}
                       className={`rounded-2xl border transition-all overflow-hidden ${
                         m.isKesimpulan
                           ? "border-emerald-200 bg-emerald-50/20"
+                          : activeEditModuleId === m.id
+                          ? "border-blue-300 bg-white"
                           : "border-slate-200 bg-white"
                       }`}
                     >
                       {/* Header Bar Tema */}
-                      <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                      <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 flex-1 min-w-[200px]">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setCollapsedModuleIds((prev) => ({
-                                ...prev,
-                                [m.id]: !prev[m.id],
-                              }))
-                            }
-                            className="w-8 h-8 rounded-xl bg-blue-50 text-[#0B57D0] border border-blue-200 flex items-center justify-center font-black text-xs shrink-0 cursor-pointer"
-                            title={isCollapsed ? "Buka editor tema" : "Lipat tema"}
-                          >
+                          <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
                             {String.fromCharCode(65 + idx)}
-                          </button>
+                          </span>
                           <input
                             type="text"
                             value={m.judul}
+                            onFocus={() => setActiveEditModuleId(m.id)}
                             onChange={(e) => {
                               const val = e.target.value;
                               setModules((prev) =>
@@ -1763,18 +1844,6 @@ export default function EditBabNormalScreen({
 
                           <button
                             type="button"
-                            onClick={() => {
-                              setEditingModule(m);
-                              setSubScreenMode("edit_module");
-                            }}
-                            title="Buka editor layar penuh"
-                            className="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-700 cursor-pointer"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </button>
-
-                          <button
-                            type="button"
                             onClick={() => handleDeleteModule(m.id)}
                             title="Hapus tema ini"
                             className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
@@ -1804,25 +1873,10 @@ export default function EditBabNormalScreen({
                       {/* Body Inline Editor Tema */}
                       {!isCollapsed && (
                         <div className="p-4 space-y-3">
-                          <MathSymbolToolbar
-                            compact
-                            onInsert={(sym) => {
-                              setModules((prev) =>
-                                prev.map((item) =>
-                                  item.id === m.id
-                                    ? {
-                                        ...item,
-                                        konten_markdown: `${item.konten_markdown || ""}${sym}`,
-                                      }
-                                    : item
-                                )
-                              );
-                            }}
-                          />
-
                           <textarea
-                            rows={5}
+                            rows={4}
                             value={m.konten_markdown}
+                            onFocus={() => setActiveEditModuleId(m.id)}
                             onChange={(e) => {
                               const val = e.target.value;
                               setModules((prev) =>
@@ -2413,6 +2467,18 @@ export default function EditBabNormalScreen({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => setShowQuizMathBar((prev) => !prev)}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    showQuizMathBar
+                      ? "bg-slate-900 text-white border-slate-900"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  Σ Simbol
+                </button>
+
+                <button
+                  type="button"
                   disabled={isGeneratingBabQuiz}
                   onClick={async () => {
                     setIsGeneratingBabQuiz(true);
@@ -2521,23 +2587,26 @@ export default function EditBabNormalScreen({
               </div>
             </div>
 
-            {/* Toolbar Simbol & Istilah Matematika (klik langsung sisipkan ke soal aktif) */}
-            <MathSymbolToolbar
-              onInsert={(sym) => {
-                const targetId =
-                  activeQuizQuestionId ||
-                  quizSettings.questions[quizSettings.questions.length - 1]?.id;
-                if (!targetId) return;
-                setQuizSettings((prev) => ({
-                  ...prev,
-                  questions: prev.questions.map((q) =>
-                    q.id === targetId
-                      ? { ...q, pertanyaan: `${q.pertanyaan || ""}${sym}` }
-                      : q
-                  ),
-                }));
-              }}
-            />
+            {/* Toolbar Simbol & Istilah Matematika (opsional, klik tombol Σ Simbol di atas) */}
+            {showQuizMathBar && (
+              <MathSymbolToolbar
+                compact
+                onInsert={(sym) => {
+                  const targetId =
+                    activeQuizQuestionId ||
+                    quizSettings.questions[quizSettings.questions.length - 1]?.id;
+                  if (!targetId) return;
+                  setQuizSettings((prev) => ({
+                    ...prev,
+                    questions: prev.questions.map((q) =>
+                      q.id === targetId
+                        ? { ...q, pertanyaan: `${q.pertanyaan || ""}${sym}` }
+                        : q
+                    ),
+                  }));
+                }}
+              />
+            )}
 
             {quizSettings.questions.length === 0 ? (
               <div className="py-10 text-center text-slate-500 space-y-2 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">

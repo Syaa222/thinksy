@@ -278,26 +278,18 @@ export default function DaftarMateriClient({
       source = listMateri;
     }
 
-    if (source.length >= 3) {
-      return source.slice(0, 3);
+    if (source.length > 0) {
+      return source;
     }
 
-    const result = [...source];
-    const defaultSubBabTitles = [
-      `Konsep Dasar & Definisi Fundamental`,
-      `Eksplorasi Sifat, Pola & Analisis Kasus`,
-      `Penerapan Kontekstual & Penalaran Tingkat Lanjut`,
+    return [
+      {
+        id: `subbab-default-${babId}-1`,
+        judul: `A. Konsep Dasar & Definisi`,
+        urutan: 1,
+        konten_markdown: `Pelajari materi dan ikuti latihan terpandu di bawah untuk menuntaskan pemahaman konsep ini.`,
+      },
     ];
-    while (result.length < 3) {
-      const nextIdx = result.length + 1;
-      result.push({
-        id: `subbab-default-${babId}-${nextIdx}`,
-        judul: defaultSubBabTitles[nextIdx - 1] || `Sub-Bab ${nextIdx}`,
-        urutan: nextIdx,
-        konten_markdown: `### Sub-Bab ${nextIdx}\n\nPelajari materi dan ikuti kuis kreatif terpandu di bawah untuk menuntaskan pemahaman konsep ini secara bertahap.`,
-      });
-    }
-    return result;
   }, [customBabConfig, listMateri, babId]);
 
   // Feature Flags dari Pengaturan Bab Guru
@@ -1280,16 +1272,16 @@ export default function DaftarMateriClient({
                       15 Soal Terpadu
                     </span>
                     <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300">
-                      Mencakup 3 Sub-Bab
+                      Mencakup {effectiveListMateri.length} Sub-Bab
                     </span>
                     {effectiveListMateri.every((m) => readMateriIds.has(String(m.id)) || readMateriIds.has(m.id)) ? (
                       <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
                         <Check className="w-3 h-3 text-emerald-600" />
-                        <span>3 Sub-Bab Lengkap</span>
+                        <span>{effectiveListMateri.length} Sub-Bab Lengkap</span>
                       </span>
                     ) : (
                       <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300">
-                        {effectiveListMateri.filter((m) => readMateriIds.has(String(m.id)) || readMateriIds.has(m.id)).length}/3 Sub-Bab Dipelajari
+                        {effectiveListMateri.filter((m) => readMateriIds.has(String(m.id)) || readMateriIds.has(m.id)).length}/{effectiveListMateri.length} Sub-Bab Dipelajari
                       </span>
                     )}
                   </div>
@@ -1369,6 +1361,7 @@ export default function DaftarMateriClient({
               mapel={mapel}
               kelas={kelas}
               namaKelas={displayKelas}
+              studentId={studentId}
               studentName={studentName}
               listMateri={effectiveListMateri.map((m) => ({
                 id: m.id,
