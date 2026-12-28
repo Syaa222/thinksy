@@ -1758,7 +1758,7 @@ export default function StudentDashboardClient({
   };
 
   const handleLeaveClass = async (classId: string, className: string) => {
-    // 1. Simpan status pending di localStorage scoped per user
+    // 1. Simpan status pending di localStorage scoped per user (JANGAN hapus kelas sebelum guru ACC)
     try {
       if (pendingUnenrollStorageKey) {
         const pending = JSON.parse(localStorage.getItem(pendingUnenrollStorageKey) || "[]");
@@ -1769,52 +1769,43 @@ export default function StudentDashboardClient({
       }
     } catch {}
 
-    // 2. Kirim request ke backend unenroll API & cabut keanggotaan siswa di server
+    // 2. Kirim permintaan keluar kelas ke guru (menunggu konfirmasi/ACC guru — TIDAK langsung DELETE keanggotaan)
     try {
-      await Promise.all([
-        fetch("/api/classroom/unenroll-request", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            studentId: userProfile?.id || "student-1",
-            studentName: userProfile?.nama_lengkap || profileState.nama_lengkap || studentName || "Siswa Thinksy",
-            classId,
-            className,
-          }),
+      await fetch("/api/classroom/unenroll-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentId: userProfile?.id || "student-1",
+          studentName:
+            userProfile?.nama_lengkap ||
+            profileState.nama_lengkap ||
+            studentName ||
+            "Siswa Thinksy",
+          classId,
+          className,
         }),
-        fetch(`/api/siswa/gabung-kelas?classId=${encodeURIComponent(classId)}`, {
-          method: "DELETE",
-        }),
-      ]);
+      });
     } catch (err) {
       console.warn("Failed to send unenroll request:", err);
     }
 
-    // 3. Cabut kelas dari daftar aktif siswa (sesuai aturan: tetap ada kecuali siswa request leave)
-    removeClassById(classId);
-
-    // 4. Dispatch event agar UI bereaksi langsung
+    // 3. Dispatch event agar kartu kelas menampilkan badge "Menunggu ACC Guru"
     if (typeof window !== "undefined") {
       window.dispatchEvent(
         new CustomEvent("thinksy_unenroll_requested", {
           detail: { classId, className },
         })
       );
-      window.dispatchEvent(
-        new CustomEvent("thinksy_class_left", {
-          detail: { classId },
-        })
-      );
     }
 
-    // 5. Tampilkan Toast Konfirmasi Keluar Kelas
+    // 4. Tampilkan Toast bahwa permintaan sedang menunggu persetujuan guru
     const isEn = getStoredLanguage() === "en";
     setToastNotification({
       show: true,
-      title: isEn ? "Subject Left" : "Berhasil Keluar Mapel",
+      title: isEn ? "Leave Request Sent" : "Permintaan Keluar Dikirim",
       message: isEn
-        ? `You have requested to leave ${className}. The subject has been removed from your dashboard.`
-        : `Permintaan keluar dari mapel ${className} telah diproses dan mapel telah dikeluarkan dari dashboard Anda.`,
+        ? `Your request to leave ${className} has been sent to the teacher. You will leave once approved.`
+        : `Permintaan keluar dari mapel ${className} telah dikirim ke guru. Anda baru akan keluar setelah disetujui guru.`,
       time: isEn ? "Just now" : "Baru saja",
       type: "info",
     });

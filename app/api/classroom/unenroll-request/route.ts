@@ -6,8 +6,10 @@ import {
   cancelUnenrollRequest,
 } from "@/lib/unenroll-requests";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getDbPool } from "@/lib/db";
 import { isStaffRole, requireApiAuth, STAFF_ROLES } from "@/lib/auth/server-guard";
 import { removeStudentEnrollment } from "@/lib/student-enrollments";
+import { removeStudentEnrollmentByClassDb } from "@/lib/guru-mapel-db";
 
 export async function GET() {
   try {
@@ -90,9 +92,14 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Request not found" }, { status: 404 });
     }
 
-    // Jika disetujui, cabut juga dari daftar kelas siswa & Supabase jika ada anggota_kelas terkait
+    // Jika disetujui, BARU cabut keanggotaan siswa dari database (kelas_aktif_mapel_siswa + anggota_kelas)
     if (action === "approve" && updated.studentId && updated.classId) {
       removeStudentEnrollment(updated.studentId, updated.classId);
+      try {
+        await removeStudentEnrollmentByClassDb(updated.studentId, updated.classId);
+      } catch (dbErr) {
+        console.warn("[UNENROLL MAPEL DB REMOVE WARNING]", dbErr);
+      }
       try {
         const adminDb = createAdminClient();
         await adminDb
@@ -102,6 +109,33 @@ export async function PATCH(req: Request) {
           .eq("kelas_id", updated.classId);
       } catch (dbErr) {
         console.warn("[UNENROLL DB REMOVE WARNING]", dbErr);
+      }
+    }
+
+    // Kirim notifikasi ke akun siswa (baik saat disetujui maupun ditolak)
+    if (updated.studentId) {
+      try {
+        const pool = getDbPool();
+        const notifJudul =
+          action === "approve"
+            ? `Keluar Kelas Disetujui: ${updated.className}`
+            : `Keluar Kelas Ditolak: ${updated.className}`;
+        const notifPesan =
+          action === "approve"
+            ? `Guru telah menyetujui permintaan Anda untuk keluar dari kelas ${updated.className}.`
+            : `Guru menolak permintaan keluar dari kelas ${updated.className}. Anda tetap terdaftar di kelas ini.`;
+        await pool.query(
+          `INSERT INTO public.notifikasi (user_id, judul, pesan, tipe, dibaca, link_url)
+           VALUES ($1, $2, $3, $4, false, '/dashboard')`,
+          [
+            updated.studentId,
+            notifJudul,
+            notifPesan,
+            action === "approve" ? "info" : "peringatan",
+          ]
+        );
+      } catch (notifErr) {
+        console.warn("[UNENROLL STUDENT NOTIF WARNING]", notifErr);
       }
     }
 

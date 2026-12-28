@@ -1081,21 +1081,6 @@ export default function DaftarMateriClient({
               )}
             </div>
 
-            {/* Print / Save PDF Button */}
-            <button
-              type="button"
-              onClick={handlePrint}
-              className={`h-9 px-2.5 sm:px-3 rounded-xl border text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                readingTheme === "dark"
-                  ? "bg-slate-800 border-slate-700 hover:bg-slate-700 text-white"
-                  : "bg-white border-slate-200 hover:bg-slate-50 text-slate-700 shadow-2xs"
-              }`}
-              title="Cetak Modul / Simpan Dokumen PDF"
-            >
-              <Printer className="w-3.5 h-3.5 shrink-0 text-slate-500" />
-              <span className="hidden xl:inline">Cetak</span>
-            </button>
-
             {/* Tanya Tutor AI Sokratik CTA (Hanya jika diaktifkan guru) */}
             {isAiEnabled && (
               <button
