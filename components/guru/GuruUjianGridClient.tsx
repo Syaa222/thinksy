@@ -26,6 +26,10 @@ import {
   Lock,
   CheckCircle2,
   Info,
+  ClipboardCheck,
+  Search,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 
 export interface GuruExamCardItem {
@@ -91,6 +95,40 @@ interface ProctorDutyRecord {
   catatan: string;
 }
 
+interface QuizSubmissionDetail {
+  sesiId: string;
+  babId: string;
+  babJudul: string;
+  mapel: string;
+  semester: number;
+  skor: number;
+  selesaiPada: string | null;
+}
+
+interface StudentQuizMonitorItem {
+  id: string;
+  namaLengkap: string;
+  nisn: string;
+  fotoProfil: string | null;
+  namaKelas: string;
+  tingkat: 10 | 11 | 12;
+  jurusan: string;
+  totalSelesai: number;
+  rataRataNilai: number | null;
+  terakhirDikerjakan: string | null;
+  submissions: QuizSubmissionDetail[];
+}
+
+const JURUSAN_OPTIONS = [
+  { code: "SEMUA", label: "Semua Jurusan" },
+  { code: "TKR", label: "TKR" },
+  { code: "TSM", label: "TSM" },
+  { code: "RPL", label: "RPL" },
+  { code: "DKV", label: "DKV" },
+  { code: "ANIMASI", label: "ANIMASI" },
+  { code: "PBS", label: "PBS" },
+];
+
 const ROOM_CONFIGS = [
   {
     tingkat: 10 as const,
@@ -134,12 +172,14 @@ export default function GuruUjianGridClient({
 }) {
   const searchParams = useSearchParams();
   const initialTabParam = searchParams?.get("tab");
-  const [activeTab, setActiveTab] = useState<"kiriman" | "ulangan" | "pengawas">(
+  const [activeTab, setActiveTab] = useState<"kuis" | "ulangan" | "kiriman" | "pengawas">(
     initialTabParam === "ulangan"
       ? "ulangan"
+      : initialTabParam === "kiriman"
+      ? "kiriman"
       : initialTabParam === "pengawas"
       ? "pengawas"
-      : "kiriman"
+      : "kuis"
   );
   const [exams, setExams] = useState<GuruExamCardItem[]>(initialExams);
   const [assignments, setAssignments] = useState<TeacherAssignment[]>([]);
@@ -149,6 +189,14 @@ export default function GuruUjianGridClient({
   const [proctorDuties, setProctorDuties] = useState<ProctorDutyRecord[]>([]);
   const [loadingWorkflow, setLoadingWorkflow] = useState(true);
   const [deletingSubId, setDeletingSubId] = useState<string | null>(null);
+
+  // State Tab 1: Preview Tugas & Kuis Semua Siswa (dipisah 3 tingkat: X, XI, XII + filter jurusan)
+  const [quizStudents, setQuizStudents] = useState<StudentQuizMonitorItem[]>([]);
+  const [loadingQuizStudents, setLoadingQuizStudents] = useState(true);
+  const [selectedTingkat, setSelectedTingkat] = useState<10 | 11 | 12>(10);
+  const [selectedJurusan, setSelectedJurusan] = useState<string>("SEMUA");
+  const [quizSearchQuery, setQuizSearchQuery] = useState<string>("");
+  const [expandedStudentId, setExpandedStudentId] = useState<string | null>(null);
 
   useEffect(() => {
     setExams(initialExams);
@@ -176,9 +224,24 @@ export default function GuruUjianGridClient({
     }
   }, []);
 
+  const loadQuizMonitorData = useCallback(async () => {
+    setLoadingQuizStudents(true);
+    try {
+      const res = await fetch("/api/guru/kuis-monitor", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        setQuizStudents(Array.isArray(data.students) ? data.students : []);
+      }
+    } catch {
+    } finally {
+      setLoadingQuizStudents(false);
+    }
+  }, []);
+
   useEffect(() => {
     loadWorkflowData();
-  }, [loadWorkflowData]);
+    loadQuizMonitorData();
+  }, [loadWorkflowData, loadQuizMonitorData]);
 
   const handleDeleteSubmission = async (id: string) => {
     if (!window.confirm("Batalkan dan hapus kiriman soal ini?")) return;
@@ -197,20 +260,23 @@ export default function GuruUjianGridClient({
 
   return (
     <div className="space-y-5">
-      {/* 3 Tab Navigasi Ruang CBT Guru + Aksi Utama */}
+      {/* 4 Tab Navigasi Ruang CBT Guru + Aksi Utama */}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-2 border border-slate-200/90 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setActiveTab("kiriman")}
+            onClick={() => setActiveTab("kuis")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
-              activeTab === "kiriman"
-                ? "bg-purple-700 text-white shadow-2xs"
+              activeTab === "kuis"
+                ? "bg-[#0B57D0] text-white shadow-2xs"
                 : "text-slate-600 hover:bg-slate-100"
             }`}
           >
-            <Send className="w-4 h-4" />
-            <span>Room Ujian X / XI / XII ({submissions.length})</span>
+            <ClipboardCheck className="w-4 h-4" />
+            <span>
+              Tugas &amp; Kuis Siswa (
+              {quizStudents.filter((s) => s.totalSelesai > 0).length})
+            </span>
           </button>
 
           <button
@@ -224,6 +290,19 @@ export default function GuruUjianGridClient({
           >
             <BookOpen className="w-4 h-4" />
             <span>Ulangan Saya ({exams.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("kiriman")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === "kiriman"
+                ? "bg-purple-700 text-white shadow-2xs"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <Send className="w-4 h-4" />
+            <span>Room Ujian X / XI / XII ({submissions.length})</span>
           </button>
 
           <button
@@ -257,6 +336,260 @@ export default function GuruUjianGridClient({
           </Link>
         </div>
       </div>
+
+      {/* ================================================================ */}
+      {/* TAB 1 (TERDEPAN): PREVIEW TUGAS & KUIS SEMUA SISWA (X / XI / XII)*/}
+      {/* ================================================================ */}
+      {activeTab === "kuis" && (() => {
+        const countByTingkat = {
+          10: quizStudents.filter((s) => s.tingkat === 10).length,
+          11: quizStudents.filter((s) => s.tingkat === 11).length,
+          12: quizStudents.filter((s) => s.tingkat === 12).length,
+        };
+
+        const filteredStudents = quizStudents.filter((s) => {
+          if (s.tingkat !== selectedTingkat) return false;
+          if (selectedJurusan !== "SEMUA" && s.jurusan !== selectedJurusan) return false;
+          if (quizSearchQuery.trim()) {
+            const q = quizSearchQuery.toLowerCase().trim();
+            return (
+              s.namaLengkap.toLowerCase().includes(q) ||
+              s.namaKelas.toLowerCase().includes(q) ||
+              s.nisn.toLowerCase().includes(q)
+            );
+          }
+          return true;
+        });
+
+        const sudahCount = filteredStudents.filter((s) => s.totalSelesai > 0).length;
+
+        return (
+          <div className="space-y-4">
+            {/* Bar Filter: 3 Tingkat Terpisah (TIDAK ada Semua Kelas) + Jurusan (bisa Semua Jurusan) + Cari */}
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+              {/* 3 Tingkat Kelas Terpisah */}
+              <div className="inline-flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                {([
+                  { val: 10 as const, label: "Kelas X" },
+                  { val: 11 as const, label: "Kelas XI" },
+                  { val: 12 as const, label: "Kelas XII" },
+                ]).map((t) => (
+                  <button
+                    key={t.val}
+                    type="button"
+                    onClick={() => setSelectedTingkat(t.val)}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                      selectedTingkat === t.val
+                        ? "bg-[#0B57D0] text-white shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {t.label} ({countByTingkat[t.val]})
+                  </button>
+                ))}
+              </div>
+
+              {/* Filter Jurusan (bisa pilih Semua Jurusan atau per jurusan) + Cari */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-slate-500">Jurusan:</span>
+                  <select
+                    value={selectedJurusan}
+                    onChange={(e) => setSelectedJurusan(e.target.value)}
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer focus:outline-none focus:border-[#0B57D0]"
+                  >
+                    {JURUSAN_OPTIONS.map((j) => (
+                      <option key={j.code} value={j.code}>
+                        {j.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={quizSearchQuery}
+                    onChange={(e) => setQuizSearchQuery(e.target.value)}
+                    placeholder="Cari nama siswa..."
+                    className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#0B57D0] w-44 sm:w-56"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Ringkasan Singkat Tingkat Terpilih */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+              <div className="font-bold text-slate-700">
+                Daftar Siswa{" "}
+                <span className="text-[#0B57D0]">
+                  Kelas {selectedTingkat === 12 ? "XII" : selectedTingkat === 11 ? "XI" : "X"}
+                </span>{" "}
+                •{" "}
+                <span>
+                  {selectedJurusan === "SEMUA" ? "Semua Jurusan" : `Jurusan ${selectedJurusan}`}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-[11px] font-bold">
+                <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Sudah Mengerjakan: {sudahCount}
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                  Belum: {Math.max(0, filteredStudents.length - sudahCount)}
+                </span>
+              </div>
+            </div>
+
+            {/* List Nama Semua Siswa */}
+            {loadingQuizStudents ? (
+              <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center">
+                <Loader2 className="w-6 h-6 animate-spin text-[#0B57D0] mx-auto" />
+                <p className="text-xs font-semibold text-slate-500 mt-2">
+                  Memuat data pengerjaan kuis siswa...
+                </p>
+              </div>
+            ) : filteredStudents.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center space-y-1.5">
+                <Users className="w-8 h-8 text-slate-300 mx-auto" />
+                <p className="text-sm font-bold text-slate-700">
+                  Belum ada siswa pada filter tingkat &amp; jurusan ini
+                </p>
+                <p className="text-xs text-slate-500">
+                  Coba pilih tingkat kelas atau jurusan lain di atas.
+                </p>
+              </div>
+            ) : (
+              <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs divide-y divide-slate-100 overflow-hidden">
+                {filteredStudents.map((st) => {
+                  const isExpanded = expandedStudentId === st.id;
+                  const initials = st.namaLengkap
+                    .trim()
+                    .split(" ")
+                    .slice(0, 2)
+                    .map((p) => p[0])
+                    .join("")
+                    .toUpperCase();
+
+                  return (
+                    <div key={st.id} className="transition">
+                      <div className="px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 overflow-hidden">
+                            {st.fotoProfil ? (
+                              <img
+                                src={st.fotoProfil}
+                                alt={st.namaLengkap}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              initials || "S"
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-sm font-bold text-slate-900 truncate">
+                                {st.namaLengkap}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 text-[10px] font-bold">
+                                {st.namaKelas}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              NISN: {st.nisn}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          {st.totalSelesai > 0 ? (
+                            <>
+                              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center gap-1">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>{st.totalSelesai} Kuis Selesai</span>
+                              </span>
+                              <span className="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold">
+                                Rata-rata: {st.rataRataNilai}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedStudentId(isExpanded ? null : st.id)
+                                }
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-[#0B57D0] flex items-center gap-1 transition cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                <span>Pratinjau</span>
+                                {isExpanded ? (
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                ) : (
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                            </>
+                          ) : (
+                            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[11px] font-semibold">
+                              Belum mengerjakan kuis
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Rincian Kuis yang Sudah Dikerjakan Siswa */}
+                      {isExpanded && st.submissions.length > 0 && (
+                        <div className="px-5 pb-4 pt-2 bg-slate-50/80 border-t border-slate-100 space-y-2">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            Riwayat Pengerjaan Kuis ({st.submissions.length})
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            {st.submissions.map((sub) => (
+                              <div
+                                key={sub.sesiId}
+                                className="p-3 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between gap-3"
+                              >
+                                <div className="min-w-0">
+                                  <div className="text-[10px] font-bold text-blue-600 uppercase">
+                                    {sub.mapel} • Semester {sub.semester}
+                                  </div>
+                                  <div className="text-xs font-bold text-slate-900 truncate">
+                                    {sub.babJudul}
+                                  </div>
+                                  {sub.selesaiPada && (
+                                    <div className="text-[10px] text-slate-400 mt-0.5">
+                                      Selesai:{" "}
+                                      {new Date(sub.selesaiPada).toLocaleString("id-ID", {
+                                        day: "2-digit",
+                                        month: "short",
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      })}
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="shrink-0 text-right">
+                                  <span
+                                    className={`inline-block px-2.5 py-1 rounded-lg text-xs font-black ${
+                                      sub.skor >= 75
+                                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                        : "bg-amber-50 text-amber-800 border border-amber-200"
+                                    }`}
+                                  >
+                                    Skor {sub.skor}
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ================================================================ */}
       {/* TAB 1 (DEFAULT): 3 ROOM TINGKAT (KELAS X, XI, XII) UPLOAD SOAL   */}

@@ -77,26 +77,54 @@ export default function GuruClassroomTopBar({
   const [isNotifMenuOpen, setIsNotifMenuOpen] = useState(false);
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
 
-  // Unenroll requests state
+  // Unenroll requests state + DB quiz notifications for teacher
   const [unenrollRequests, setUnenrollRequests] = useState<UnenrollRequest[]>([]);
+  const [teacherDbNotifs, setTeacherDbNotifs] = useState<
+    Array<{ id: string; title: string; desc: string; time: string; dibaca: boolean; link_url?: string }>
+  >([]);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [feedbackToast, setFeedbackToast] = useState<string | null>(null);
+
+  const unreadDbNotifsCount = teacherDbNotifs.filter((n) => !n.dibaca).length;
+  const totalNotifBadgeCount = unenrollRequests.length + unreadDbNotifsCount;
 
   const appsMenuRef = useRef<HTMLDivElement>(null);
   const plusMenuRef = useRef<HTMLDivElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const notifMenuRef = useRef<HTMLDivElement>(null);
 
-  // Fetch pending unenroll requests
+  // Fetch pending unenroll requests & DB quiz notifications
   const fetchRequests = async () => {
     try {
-      const res = await fetch("/api/classroom/unenroll-request");
-      if (res.ok) {
-        const data = await res.json();
+      const [unRes, dbNotifRes] = await Promise.all([
+        fetch("/api/classroom/unenroll-request"),
+        fetch("/api/siswa/notifikasi"),
+      ]);
+      if (unRes.ok) {
+        const data = await unRes.json();
         if (Array.isArray(data.requests)) {
           setUnenrollRequests(data.requests.filter((r: UnenrollRequest) => r.status === "pending"));
         }
       }
+      if (dbNotifRes.ok) {
+        const ndata = await dbNotifRes.json();
+        if (Array.isArray(ndata.notifications)) {
+          setTeacherDbNotifs(ndata.notifications);
+        }
+      }
+    } catch {}
+  };
+
+  const handleMarkTeacherNotifRead = async (notifId?: string) => {
+    try {
+      await fetch("/api/siswa/notifikasi", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(notifId ? { id: notifId } : { action: "mark_all_read" }),
+      });
+      setTeacherDbNotifs((prev) =>
+        prev.map((n) => (!notifId || n.id === notifId ? { ...n, dibaca: true } : n))
+      );
     } catch {}
   };
 
@@ -501,9 +529,9 @@ export default function GuruClassroomTopBar({
             className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer relative"
           >
             <Bell className="w-5 h-5" />
-            {unenrollRequests.length > 0 && (
+            {totalNotifBadgeCount > 0 && (
               <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 bg-rose-600 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center ring-2 ring-white animate-pulse">
-                {unenrollRequests.length > 9 ? "9+" : unenrollRequests.length}
+                {totalNotifBadgeCount > 9 ? "9+" : totalNotifBadgeCount}
               </span>
             )}
           </button>
@@ -532,6 +560,52 @@ export default function GuruClassroomTopBar({
                 <div className="my-2 p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-1.5 animate-in fade-in">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span className="truncate">{feedbackToast}</span>
+                </div>
+              )}
+
+              {/* Aktivitas Kuis Siswa */}
+              {teacherDbNotifs.length > 0 && (
+                <div className="mt-3 pb-3 border-b border-slate-100">
+                  <div className="flex items-center justify-between mb-2 px-1">
+                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                      Aktivitas Kuis Siswa ({teacherDbNotifs.length})
+                    </span>
+                    {unreadDbNotifsCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleMarkTeacherNotifRead()}
+                        className="text-[10px] font-bold text-blue-600 hover:underline cursor-pointer"
+                      >
+                        Tandai semua dibaca
+                      </button>
+                    )}
+                  </div>
+                  <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
+                    {teacherDbNotifs.slice(0, 8).map((n) => (
+                      <button
+                        key={n.id}
+                        type="button"
+                        onClick={() => {
+                          handleMarkTeacherNotifRead(n.id);
+                          setIsNotifMenuOpen(false);
+                          router.push(n.link_url || "/guru/ujian?tab=kuis");
+                        }}
+                        className={`w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${
+                          n.dibaca
+                            ? "bg-white border-slate-100 hover:bg-slate-50"
+                            : "bg-blue-50/70 border-blue-200/80 hover:bg-blue-50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-slate-900 truncate">
+                            {n.title}
+                          </span>
+                          <span className="text-[10px] text-slate-400 shrink-0">{n.time}</span>
+                        </div>
+                        <p className="text-[11px] text-slate-600 mt-0.5 line-clamp-2">{n.desc}</p>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
