@@ -462,7 +462,7 @@ function GuruKirimSoalUjianContent() {
             type="button"
             onClick={handleSubmitToAdmin}
             disabled={submitting || soalList.length === 0}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black transition shadow-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-black transition shadow-sm cursor-pointer disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -475,23 +475,6 @@ function GuruKirimSoalUjianContent() {
                 : `Kirim ${soalList.length} Soal ke Admin Sekolah`}
             </span>
           </button>
-        </div>
-
-        {/* Hero Banner */}
-        <div className="bg-white rounded-3xl p-6 border border-purple-200/80 shadow-2xs space-y-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Submit Paket Soal Ujian Resmi ke Admin Sekolah</span>
-          </span>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900">
-            Generate & Kirim Soal Ujian (Kelas X, XI, XII)
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 font-medium">
-            Guru menyusun soal per mapel, tingkat, dan jurusan (otomatis dari
-            materi kelas atau manual), lalu mengirimkannya ke{" "}
-            <strong>Admin Sekolah</strong> untuk diacak soal & pilihan gandanya
-            serta dipublikasi ke siswa.
-          </p>
         </div>
 
         {editingSubmission && (

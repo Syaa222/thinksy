@@ -602,7 +602,7 @@ function GuruBuatUjianContent() {
               <button
                 type="button"
                 onClick={() => setIsAiModalOpen(true)}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm active:scale-98"
+                className="px-4 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm active:scale-98"
               >
                 <Sparkles className="w-4 h-4 text-amber-300" />
                 <span>Buat Soal AI Sesuai Bab</span>

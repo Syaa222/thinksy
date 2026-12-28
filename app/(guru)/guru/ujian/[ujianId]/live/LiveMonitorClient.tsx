@@ -659,7 +659,7 @@ export default function LiveMonitorClient({
                       className="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-3 shadow-2xs hover:border-slate-300 transition"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#0B57D0] text-white font-black text-xs flex items-center justify-center shrink-0">
                           {st.nama_lengkap.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">

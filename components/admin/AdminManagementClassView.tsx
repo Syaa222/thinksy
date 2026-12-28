@@ -631,9 +631,7 @@ export default function AdminManagementClassView({
                     className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between"
                   >
                     <div
-                      className={`p-5 bg-gradient-to-r ${
-                        gc.bgGradient || "from-blue-600 via-indigo-600 to-slate-900"
-                      } text-white`}
+                      className="p-5 bg-[#0B57D0] text-white"
                       style={
                         gc.themeColor
                           ? { backgroundColor: gc.themeColor }

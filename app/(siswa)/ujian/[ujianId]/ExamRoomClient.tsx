@@ -758,7 +758,7 @@ export default function ExamRoomClient({
   // ==========================================
   if (!isExamStarted) {
     return (
-      <main className="min-h-screen bg-mesh-gradient text-slate-900 pb-16 flex items-center justify-center p-4">
+      <main className="min-h-screen bg-[#F8FAFC] text-slate-900 pb-16 flex items-center justify-center p-4">
         <div className="max-w-2xl w-full saas-card rounded-3xl p-6 sm:p-8 bg-white border border-slate-200 shadow-xl space-y-6">
           <Link
             href="/ujian"

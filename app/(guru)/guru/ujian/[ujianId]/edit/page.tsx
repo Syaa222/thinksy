@@ -999,7 +999,7 @@ export default function EditUjianPage({
                     <button
                       type="button"
                       onClick={() => setIsAiModalOpen(true)}
-                      className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs flex items-center gap-2 shadow-xs transition"
+                      className="px-5 py-2.5 rounded-2xl bg-[#0B57D0] hover:bg-[#0842a0] text-white font-extrabold text-xs flex items-center gap-2 shadow-xs transition"
                     >
                       <Sparkles className="w-4 h-4 text-amber-300" />
                       <span>Generate Soal</span>
@@ -1114,7 +1114,7 @@ export default function EditUjianPage({
                     <button
                       type="button"
                       onClick={() => setIsAiModalOpen(true)}
-                      className="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-98 cursor-pointer"
+                      className="py-2.5 px-3 rounded-2xl bg-[#0B57D0] hover:bg-[#0842a0] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-98 cursor-pointer"
                       title="Generate butir soal baru otomatis menggunakan AI"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" />
