@@ -895,7 +895,7 @@ function GuruKirimSoalUjianContent() {
                     className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>+ Soal Pilihan Ganda</span>
+                    <span>Soal Pilihan Ganda</span>
                   </button>
                   <button
                     type="button"
@@ -903,7 +903,7 @@ function GuruKirimSoalUjianContent() {
                     className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>+ Soal Esai</span>
+                    <span>Soal Esai</span>
                   </button>
                 </div>
               </div>
