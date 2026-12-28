@@ -504,20 +504,68 @@ export default function AdminDataSiswaView() {
         </div>
       )}
 
-      {/* TAB 2: PENGATURAN PRESENSI SISWA (PENJADWALAN JAM & HARI AKTIF) */}
+      {/* TAB 2: PENGATURAN PRESENSI SISWA (ALUR VISUAL & SINKRON NOTIFIKASI SISWA) */}
       {activeTab === "presensi_config" && (
         <form
           onSubmit={handleSaveConfig}
-          className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-6 max-w-3xl"
+          className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-6 max-w-4xl"
         >
-          <div className="space-y-1 pb-4 border-b border-slate-100">
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <CalendarDays className="w-4 h-4 text-slate-500" />
-              <span>Jadwal &amp; Batas Jam Presensi Harian Siswa</span>
-            </h2>
-            <p className="text-xs text-slate-500">
-              Atur waktu buka presensi mandiri siswa, toleransi keterlambatan, batas tutup presensi, serta hari aktif presensi sekolah. Perubahan langsung tersinkronisasi ke aplikasi siswa dan Dashboard.
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+            <div className="space-y-1">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <CalendarDays className="w-4 h-4 text-[#0B57D0]" />
+                <span>Jadwal &amp; Alur Presensi Harian Siswa</span>
+              </h2>
+              <p className="text-xs text-slate-500">
+                Saat disimpan, jadwal langsung berlaku di presensi siswa dan mengirim notifikasi otomatis ke seluruh akun siswa.
+              </p>
+            </div>
+
+            {/* Preset Cepat 1-Klik */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setConfig({
+                    jam_masuk: "07:00",
+                    jam_terlambat: "07:15",
+                    jam_tutup: "08:00",
+                    hari_aktif: ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"],
+                  })
+                }
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-[11px] font-bold text-slate-700 hover:text-blue-700 cursor-pointer"
+              >
+                Normal Pagi
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setConfig({
+                    jam_masuk: "07:00",
+                    jam_terlambat: "07:30",
+                    jam_tutup: "09:00",
+                    hari_aktif: ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"],
+                  })
+                }
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-[11px] font-bold text-slate-700 hover:text-blue-700 cursor-pointer"
+              >
+                Fleksibel (s/d 09:00)
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setConfig({
+                    jam_masuk: "06:00",
+                    jam_terlambat: "17:00",
+                    jam_tutup: "23:59",
+                    hari_aktif: ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"],
+                  })
+                }
+                className="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800 cursor-pointer"
+              >
+                Buka Seharian (Uji Coba)
+              </button>
+            </div>
           </div>
 
           {loadingConfig ? (
@@ -526,27 +574,34 @@ export default function AdminDataSiswaView() {
             </div>
           ) : (
             <>
+              {/* 3 Kartu Alur Waktu Berwarna */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Jam Masuk Resmi
-                  </label>
+                <div className="p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/35 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-extrabold text-emerald-900">
+                      1. Jam Mulai Masuk
+                    </label>
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  </div>
                   <input
                     type="time"
                     value={config.jam_masuk}
                     onChange={(e) => setConfig((prev) => ({ ...prev, jam_masuk: e.target.value }))}
                     required
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-600"
+                    className="w-full px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-emerald-500"
                   />
-                  <p className="text-[11px] text-slate-500">
-                    Presensi tepat waktu sampai jam ini.
+                  <p className="text-[11px] text-slate-600">
+                    Jam resmi dimulainya kegiatan sekolah.
                   </p>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Batas Toleransi Terlambat
-                  </label>
+                <div className="p-4 rounded-2xl border border-amber-200/80 bg-amber-50/40 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-extrabold text-amber-900">
+                      2. Batas Tepat Waktu
+                    </label>
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                  </div>
                   <input
                     type="time"
                     value={config.jam_terlambat}
@@ -554,28 +609,49 @@ export default function AdminDataSiswaView() {
                       setConfig((prev) => ({ ...prev, jam_terlambat: e.target.value }))
                     }
                     required
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-600"
+                    className="w-full px-3.5 py-2 rounded-xl border border-amber-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-amber-500"
                   />
-                  <p className="text-[11px] text-slate-500">
-                    Absen lewat jam ini ditandai terlambat masuk.
+                  <p className="text-[11px] text-slate-600">
+                    Absen s/d jam ini <strong>Tepat Waktu (+10 Poin)</strong>. Lewat jam ini ditandai <strong>Terlambat</strong>.
                   </p>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Jam Tutup Presensi Mandiri
-                  </label>
+                <div className="p-4 rounded-2xl border border-rose-200/80 bg-rose-50/35 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-extrabold text-rose-900">
+                      3. Jam Tutup Presensi
+                    </label>
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                  </div>
                   <input
                     type="time"
                     value={config.jam_tutup}
                     onChange={(e) => setConfig((prev) => ({ ...prev, jam_tutup: e.target.value }))}
                     required
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-600"
+                    className="w-full px-3.5 py-2 rounded-xl border border-rose-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-rose-500"
                   />
-                  <p className="text-[11px] text-slate-500">
-                    Presensi mandiri siswa dikunci otomatis.
+                  <p className="text-[11px] text-slate-600">
+                    Lewat jam ini tombol presensi siswa otomatis terkunci (<strong>Alpha</strong>).
                   </p>
                 </div>
+              </div>
+
+              {/* Simulasi Alur di Dashboard Siswa */}
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-700">
+                <span className="text-slate-500 font-bold uppercase text-[10px] mr-1">
+                  Alur Siswa:
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                  ✓ Tepat Waktu: s/d {config.jam_terlambat} WIB (+10 Poin)
+                </span>
+                <span className="text-slate-400">→</span>
+                <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+                  ⏱ Terlambat: {config.jam_terlambat}–{config.jam_tutup} WIB (+3 Poin)
+                </span>
+                <span className="text-slate-400">→</span>
+                <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">
+                  🔒 Tutup: &gt; {config.jam_tutup} WIB
+                </span>
               </div>
 
               <div className="space-y-2">
@@ -603,18 +679,21 @@ export default function AdminDataSiswaView() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
+              <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200/70">
+                  🔔 Otomatis mengirim notifikasi jadwal baru ke semua akun siswa
+                </span>
                 <button
                   type="submit"
                   disabled={savingConfig}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
                 >
                   {savingConfig ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <Save className="w-4 h-4" />
                   )}
-                  <span>Simpan Pengaturan Presensi</span>
+                  <span>Simpan &amp; Kirim ke Siswa</span>
                 </button>
               </div>
             </>

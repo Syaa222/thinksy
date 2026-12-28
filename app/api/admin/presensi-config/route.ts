@@ -93,6 +93,17 @@ export async function PATCH(req: Request) {
       const jamTerlambat = normalizeTime(body.jam_terlambat, "07:15");
       const jamTutup = normalizeTime(body.jam_tutup, "08:00");
       const hariAktif = sanitizeDays(body.hari_aktif);
+      const notifyStudents = body.notify_students !== false;
+
+      if (jamMasuk > jamTerlambat || jamTerlambat > jamTutup) {
+        return NextResponse.json(
+          {
+            error:
+              "Urutan jam tidak valid: Jam Masuk harus ≤ Batas Tepat Waktu ≤ Jam Tutup Presensi.",
+          },
+          { status: 400 }
+        );
+      }
 
       await pool.query(
         `UPDATE public.sekolah
@@ -105,9 +116,35 @@ export async function PATCH(req: Request) {
         [sekolahId, `${jamMasuk}:00`, `${jamTerlambat}:00`, `${jamTutup}:00`, JSON.stringify(hariAktif)]
       );
 
+      // Kirim notifikasi langsung ke semua akun siswa agar jadwal terbaru langsung tampil di lonceng siswa
+      let notifiedCount = 0;
+      if (notifyStudents) {
+        try {
+          const stuRes = await pool.query(
+            `SELECT id FROM public.profil WHERE peran = 'siswa'`
+          );
+          const notifJudul = "Jadwal Presensi Harian Diperbarui";
+          const notifPesan = `Admin Sekolah mengatur presensi harian: Tepat waktu s/d ${jamTerlambat} WIB, batas tutup ${jamTutup} WIB. Hari aktif: ${hariAktif.join(", ")}.`;
+          for (const st of stuRes.rows || []) {
+            await pool.query(
+              `INSERT INTO public.notifikasi (user_id, judul, pesan, tipe, dibaca, link_url)
+               VALUES ($1, $2, $3, 'presensi', false, '/dashboard')`,
+              [st.id, notifJudul, notifPesan]
+            );
+            notifiedCount++;
+          }
+        } catch (notifErr) {
+          console.warn("[PRESENSI CONFIG NOTIF WARNING]", notifErr);
+        }
+      }
+
       return NextResponse.json({
         success: true,
-        message: "Pengaturan jadwal presensi siswa berhasil disimpan ke database.",
+        notifiedCount,
+        message:
+          notifiedCount > 0
+            ? `Pengaturan presensi disimpan & notifikasi terkirim ke ${notifiedCount} siswa!`
+            : "Pengaturan jadwal presensi siswa berhasil disimpan ke database.",
         siswa: {
           jam_masuk: jamMasuk,
           jam_terlambat: jamTerlambat,

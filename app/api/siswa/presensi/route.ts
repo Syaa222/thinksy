@@ -1,7 +1,42 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getDbPool } from "@/lib/db";
 import { checkAndUpdateDailyStreak, getWIBDateString } from "@/lib/streak";
+
+async function loadSchoolPresensiSchedule(userId: string) {
+  let jamMasukStr = "07:00";
+  let jamTerlambatStr = "07:15";
+  let jamTutupStr = "08:00";
+  let hariAktif: string[] = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+
+  try {
+    const pool = getDbPool();
+    const res = await pool.query(
+      `SELECT
+         to_char(s.jam_masuk, 'HH24:MI') AS jam_masuk,
+         to_char(s.jam_terlambat, 'HH24:MI') AS jam_terlambat,
+         to_char(s.jam_tutup, 'HH24:MI') AS jam_tutup,
+         s.hari_aktif_presensi
+       FROM public.sekolah s
+       LEFT JOIN public.profil p ON p.sekolah_id = s.id AND p.id = $1::uuid
+       ORDER BY (CASE WHEN p.id IS NOT NULL THEN 0 ELSE 1 END), s.dibuat_pada ASC
+       LIMIT 1`,
+      [userId]
+    );
+    const row = res.rows[0];
+    if (row?.jam_masuk) jamMasukStr = String(row.jam_masuk).slice(0, 5);
+    if (row?.jam_terlambat) jamTerlambatStr = String(row.jam_terlambat).slice(0, 5);
+    if (row?.jam_tutup) jamTutupStr = String(row.jam_tutup).slice(0, 5);
+    if (Array.isArray(row?.hari_aktif_presensi) && row.hari_aktif_presensi.length > 0) {
+      hariAktif = row.hari_aktif_presensi.map((d: any) => String(d));
+    }
+  } catch (err) {
+    console.warn("[LOAD SCHOOL PRESENSI SCHEDULE WARNING]", err);
+  }
+
+  return { jamMasukStr, jamTerlambatStr, jamTutupStr, hariAktif };
+}
 
 interface PresensiRequestBody {
   mock_time?: string; // Format: "HH:mm", misal "06:30", "07:15", "07:45", "08:15"
@@ -60,27 +95,9 @@ export async function POST(request: Request) {
 
     const minutesTotal = hour * 60 + minute;
 
-    // ─── AMBIL PENGATURAN BATAS WAKTU & HARI AKTIF SEKOLAH DARI SUPABASE ───
-    let jamTerlambatStr = "07:15";
-    let jamTutupStr = "08:00";
-    let hariAktif: string[] = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
-
-    const { data: profilSekolah } = await adminDb
-      .from("profil")
-      .select("sekolah_id, sekolah (jam_masuk, jam_terlambat, jam_tutup, hari_aktif_presensi)")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const sekolahInfo = profilSekolah?.sekolah as any;
-    if (sekolahInfo?.jam_terlambat) {
-      jamTerlambatStr = String(sekolahInfo.jam_terlambat).substring(0, 5);
-    } else if (sekolahInfo?.jam_masuk) {
-      jamTerlambatStr = String(sekolahInfo.jam_masuk).substring(0, 5);
-    }
-    if (sekolahInfo?.jam_tutup) jamTutupStr = String(sekolahInfo.jam_tutup).substring(0, 5);
-    if (Array.isArray(sekolahInfo?.hari_aktif_presensi) && sekolahInfo.hari_aktif_presensi.length > 0) {
-      hariAktif = sekolahInfo.hari_aktif_presensi.map((d: any) => String(d));
-    }
+    // ─── AMBIL PENGATURAN BATAS WAKTU & HARI AKTIF SEKOLAH LIVE DARI POSTGRES ───
+    const { jamTerlambatStr, jamTutupStr, hariAktif } =
+      await loadSchoolPresensiSchedule(user.id);
 
     // Validasi hari aktif presensi (WIB)
     const weekdayWib = new Intl.DateTimeFormat("id-ID", {
@@ -255,6 +272,7 @@ export async function GET() {
     }
 
     const todayWIB = getWIBDateString();
+    const schedule = await loadSchoolPresensiSchedule(user.id);
 
     const { data: presensi } = await supabase
       .from("presensi")
@@ -264,7 +282,15 @@ export async function GET() {
       .maybeSingle();
 
     if (!presensi) {
-      return NextResponse.json({ isCheckedIn: false });
+      return NextResponse.json({
+        isCheckedIn: false,
+        schedule: {
+          jam_masuk: schedule.jamMasukStr,
+          jam_terlambat: schedule.jamTerlambatStr,
+          jam_tutup: schedule.jamTutupStr,
+          hari_aktif: schedule.hariAktif,
+        },
+      });
     }
 
     const formattedTime = new Date(presensi.waktu_masuk).toLocaleTimeString(
@@ -280,6 +306,12 @@ export async function GET() {
       isCheckedIn: true,
       checkInTime: formattedTime,
       status: presensi.status,
+      schedule: {
+        jam_masuk: schedule.jamMasukStr,
+        jam_terlambat: schedule.jamTerlambatStr,
+        jam_tutup: schedule.jamTutupStr,
+        hari_aktif: schedule.hariAktif,
+      },
     });
   } catch {
     return NextResponse.json({ isCheckedIn: false });
