@@ -154,7 +154,7 @@ export async function GET(req: Request) {
         success: true,
         babs: enriched,
       });
-    } catch (pgErr: any) {
+    } catch {
       if (error) {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
@@ -185,6 +185,7 @@ async function handleUpsertBab(req: Request) {
       kelas,
       semester,
       modules,
+      quizQuestions,
       notifyStudents = true,
       teacherName,
     } = body;
@@ -196,14 +197,15 @@ async function handleUpsertBab(req: Request) {
       );
     }
 
-    const adminDb = createAdminClient();
+    const pool = getDbPool();
     const cleanJudul = String(judul).trim();
     const cleanDeskripsi =
       deskripsi !== undefined ? String(deskripsi || "").trim() : "";
     const cleanUrutan = Number(urutan) || 1;
-    const cleanMapel = String(mapel || "Matematika Umum").trim();
+    const rawMapel = String(mapel || "Matematika Umum").trim();
+    const cleanMapel = rawMapel.replace(/\s*\([^)]*\)\s*/g, "").trim() || rawMapel;
     const cleanKelas = parseTingkatToNumber(kelas);
-    const cleanSemester = Number(semester) || 1;
+    const cleanSemester = Number(semester) === 2 ? 2 : 1;
 
     const candidateUuid = [supabaseId, id].find(
       (v) => typeof v === "string" && UUID_REGEX.test(v)
@@ -214,150 +216,172 @@ async function handleUpsertBab(req: Request) {
 
     // 1. Update jika UUID sudah ada di DB
     if (candidateUuid) {
-      const { data: updated, error: updErr } = await adminDb
-        .from("bab")
-        .update({
-          judul: cleanJudul,
-          deskripsi: cleanDeskripsi,
-          urutan: cleanUrutan,
-          mapel: cleanMapel,
-          kelas: cleanKelas,
-          semester: cleanSemester,
-        })
-        .eq("id", candidateUuid)
-        .select("id, judul, deskripsi, urutan, mapel, kelas, semester")
-        .maybeSingle();
-
-      if (!updErr && updated) {
-        savedBab = updated;
+      const updRes = await pool.query(
+        `UPDATE public.bab
+         SET judul = $1, deskripsi = $2, urutan = $3, mapel = $4, kelas = $5, semester = $6
+         WHERE id = $7
+         RETURNING id, judul, deskripsi, urutan, mapel, kelas, semester`,
+        [cleanJudul, cleanDeskripsi, cleanUrutan, cleanMapel, cleanKelas, cleanSemester, candidateUuid]
+      );
+      if (updRes.rows[0]) {
+        savedBab = updRes.rows[0];
       }
     }
 
-    // 2. Jika belum ada di DB (atau bab baru), cek apakah sudah ada bab dengan mapel+kelas+urutan sama, kalau belum INSERT baru
+    // 2. Jika belum ada di DB, INSERT baru
     if (!savedBab) {
-      const { data: existingMatch } = await adminDb
-        .from("bab")
-        .select("id, judul, deskripsi, urutan, mapel, kelas, semester")
-        .ilike("mapel", cleanMapel)
-        .eq("kelas", cleanKelas)
-        .eq("urutan", cleanUrutan)
-        .limit(1)
-        .maybeSingle();
-
-      if (existingMatch && !isNewBab && candidateUuid) {
-        const { data: upd2 } = await adminDb
-          .from("bab")
-          .update({
-            judul: cleanJudul,
-            deskripsi: cleanDeskripsi,
-          })
-          .eq("id", existingMatch.id)
-          .select("id, judul, deskripsi, urutan, mapel, kelas, semester")
-          .maybeSingle();
-        savedBab = upd2 || existingMatch;
-      } else {
-        const { data: inserted, error: insErr } = await adminDb
-          .from("bab")
-          .insert({
-            judul: cleanJudul,
-            deskripsi: cleanDeskripsi,
-            urutan: cleanUrutan,
-            mapel: cleanMapel,
-            kelas: cleanKelas,
-            semester: cleanSemester,
-          })
-          .select("id, judul, deskripsi, urutan, mapel, kelas, semester")
-          .single();
-
-        if (insErr || !inserted) {
-          console.error("[INSERT BAB ERROR]", insErr);
-          return NextResponse.json(
-            { error: insErr?.message || "Gagal menyimpan bab ke database." },
-            { status: 500 }
-          );
-        }
-        savedBab = inserted;
-        isNewBab = true;
-      }
+      const insRes = await pool.query(
+        `INSERT INTO public.bab (judul, deskripsi, urutan, mapel, kelas, semester)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id, judul, deskripsi, urutan, mapel, kelas, semester`,
+        [cleanJudul, cleanDeskripsi, cleanUrutan, cleanMapel, cleanKelas, cleanSemester]
+      );
+      savedBab = insRes.rows[0];
+      isNewBab = true;
     }
 
-    // 3. Sinkronkan sub-materi (tabel `materi`) jika dikirim
+    // 3. Sinkronkan sub-materi (tabel `materi`)
     const validModules = Array.isArray(modules)
       ? modules.filter((m: any) => m && String(m.judul || "").trim())
       : [];
 
     if (savedBab?.id && validModules.length > 0) {
       try {
-        await adminDb.from("materi").delete().eq("bab_id", savedBab.id);
-        const materiRows = validModules.map((m: any, idx: number) => ({
-          bab_id: savedBab.id,
-          judul: String(m.judul).trim(),
-          konten_markdown: String(
-            m.konten_markdown || m.kontenMarkdown || ""
-          ).trim(),
-          urutan: Number(m.urutan) || idx + 1,
-        }));
-        const { error: matErr } = await adminDb
-          .from("materi")
-          .insert(materiRows);
-        if (matErr) {
-          console.warn("[SYNC MATERI WARNING]", matErr.message);
+        await pool.query(`DELETE FROM public.materi WHERE bab_id = $1`, [savedBab.id]);
+        for (let idx = 0; idx < validModules.length; idx++) {
+          const m = validModules[idx];
+          await pool.query(
+            `INSERT INTO public.materi (bab_id, judul, konten_markdown, urutan)
+             VALUES ($1, $2, $3, $4)`,
+            [
+              savedBab.id,
+              String(m.judul).trim(),
+              String(m.konten_markdown || m.kontenMarkdown || "").trim(),
+              Number(m.urutan) || idx + 1,
+            ]
+          );
         }
       } catch (matEx) {
         console.warn("[SYNC MATERI EXCEPTION]", matEx);
       }
     }
 
-    // 4. Kirim notifikasi ke seluruh akun siswa (tabel `notifikasi`)
+    // 4. Sinkronkan soal kuis bab (tabel `soal` + `opsi_soal`) jika dikirim
+    const validQuestions = Array.isArray(quizQuestions)
+      ? quizQuestions.filter((q: any) => q && String(q.pertanyaan || "").trim())
+      : [];
+
+    if (savedBab?.id && validQuestions.length > 0) {
+      try {
+        // Cek apakah ada sesi aktif/jawaban sebelum menghapus soal lama; kalau belum ada jawaban, replace bersih
+        const colCheck = await pool.query(
+          `SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'opsi_soal'`
+        );
+        const hasLabelCol = colCheck.rows.some((r: any) => r.column_name === "label");
+
+        const existingSoals = await pool.query(
+          `SELECT id FROM public.soal WHERE bab_id = $1`,
+          [savedBab.id]
+        );
+        const oldSoalIds = existingSoals.rows.map((r: any) => r.id);
+        let canReplaceAll = true;
+        if (oldSoalIds.length > 0) {
+          const ansCheck = await pool.query(
+            `SELECT 1 FROM public.jawaban WHERE soal_id = ANY($1::uuid[]) LIMIT 1`,
+            [oldSoalIds]
+          );
+          if (ansCheck.rows.length > 0) canReplaceAll = false;
+        }
+
+        if (canReplaceAll && oldSoalIds.length > 0) {
+          await pool.query(`DELETE FROM public.opsi_soal WHERE soal_id = ANY($1::uuid[])`, [oldSoalIds]);
+          await pool.query(`DELETE FROM public.soal WHERE id = ANY($1::uuid[])`, [oldSoalIds]);
+        }
+
+        if (canReplaceAll || oldSoalIds.length === 0) {
+          const letters = ["A", "B", "C", "D", "E"];
+          for (const q of validQuestions) {
+            const tipe = q.tipe === "esai" ? "esai" : "pilihan_ganda";
+            const kunci = String(q.kunciJawaban || "A").trim();
+            const bahas = String(q.petunjuk || q.pembahasan || "").trim();
+            const soalIns = await pool.query(
+              `INSERT INTO public.soal
+                 (bab_id, pertanyaan, tipe_soal, tingkat_soal, sumber_konten, status_soal, kunci_jawaban, pembahasan, pembuat_id, poin)
+               VALUES ($1, $2, $3, 'sedang', 'manual', 'dipublikasi', $4, $5, $6, $7)
+               RETURNING id`,
+              [
+                savedBab.id,
+                String(q.pertanyaan).trim(),
+                tipe,
+                kunci,
+                bahas,
+                auth.user.id,
+                Number(q.bobot) || 20,
+              ]
+            );
+            const soalId = soalIns.rows[0]?.id;
+            if (soalId && tipe === "pilihan_ganda" && Array.isArray(q.opsi)) {
+              for (let oIdx = 0; oIdx < q.opsi.length; oIdx++) {
+                const teks = String(q.opsi[oIdx] || "").trim();
+                if (!teks) continue;
+                const lt = letters[oIdx] || String.fromCharCode(65 + oIdx);
+                const isRight = kunci.toUpperCase().charAt(0) === lt;
+                if (hasLabelCol) {
+                  await pool.query(
+                    `INSERT INTO public.opsi_soal (soal_id, label, teks_opsi, benar, urutan)
+                     VALUES ($1, $2, $3, $4, $5)`,
+                    [soalId, lt, teks, isRight, oIdx + 1]
+                  );
+                } else {
+                  await pool.query(
+                    `INSERT INTO public.opsi_soal (soal_id, teks_opsi, benar, urutan)
+                     VALUES ($1, $2, $3, $4)`,
+                    [soalId, teks, isRight, oIdx + 1]
+                  );
+                }
+              }
+            }
+          }
+        }
+      } catch (qEx) {
+        console.warn("[SYNC QUIZ SOAL WARNING]", qEx);
+      }
+    }
+
+    // 5. Kirim notifikasi ke seluruh akun siswa (hanya jika notifyStudents = true)
     let notifiedCount = 0;
     if (notifyStudents && savedBab?.id) {
       try {
-        const { data: teacherProfil } = await adminDb
-          .from("profil")
-          .select("nama_lengkap, sekolah_id")
-          .eq("id", auth.user.id)
-          .maybeSingle();
-
+        const tpRes = await pool.query(
+          `SELECT nama_lengkap, sekolah_id FROM public.profil WHERE id = $1 LIMIT 1`,
+          [auth.user.id]
+        );
+        const teacherProfil = tpRes.rows[0];
         const senderName =
           teacherName || teacherProfil?.nama_lengkap || "Guru Pengajar";
 
-        let studentQuery = adminDb
-          .from("profil")
-          .select("id")
-          .eq("peran", "siswa");
-        if (teacherProfil?.sekolah_id) {
-          studentQuery = studentQuery.eq(
-            "sekolah_id",
-            teacherProfil.sekolah_id
+        const stuRes = teacherProfil?.sekolah_id
+          ? await pool.query(
+              `SELECT id FROM public.profil WHERE peran = 'siswa' AND sekolah_id = $1`,
+              [teacherProfil.sekolah_id]
+            )
+          : await pool.query(`SELECT id FROM public.profil WHERE peran = 'siswa'`);
+
+        const students = stuRes.rows || [];
+        const notifTitle = isNewBab
+          ? `Materi Baru (${cleanMapel}): ${cleanJudul}`
+          : `Pembaruan Materi (${cleanMapel}): ${cleanJudul}`;
+        const notifDesc = `${senderName} telah mempublikasikan materi "${cleanJudul}" (${
+          validModules.length > 0 ? `${validModules.length} bagian` : "siap dipelajari"
+        }). Klik untuk membuka bacaan.`;
+
+        for (const st of students) {
+          await pool.query(
+            `INSERT INTO public.notifikasi (user_id, judul, pesan, tipe, dibaca, link_url)
+             VALUES ($1, $2, $3, 'info', false, $4)`,
+            [st.id, notifTitle, notifDesc, `/bab/${savedBab.id}`]
           );
-        }
-        const { data: students } = await studentQuery;
-
-        if (students && students.length > 0) {
-          const notifTitle = isNewBab
-            ? `Materi Baru (${cleanMapel}): ${cleanJudul}`
-            : `Pembaruan Materi (${cleanMapel}): ${cleanJudul}`;
-          const notifDesc = `${senderName} telah mempublikasikan materi "${cleanJudul}" (${
-            validModules.length > 0 ? `${validModules.length} bagian` : "siap dipelajari"
-          }). Klik untuk membuka bacaan.`;
-
-          const notifRows = students.map((st: any) => ({
-            user_id: st.id,
-            judul: notifTitle,
-            pesan: notifDesc,
-            tipe: "info",
-            dibaca: false,
-            link_url: `/bab/${savedBab.id}`,
-          }));
-
-          const { error: notifErr } = await adminDb
-            .from("notifikasi")
-            .insert(notifRows);
-          if (!notifErr) {
-            notifiedCount = notifRows.length;
-          } else {
-            console.warn("[BAB NOTIF INSERT WARNING]", notifErr.message);
-          }
+          notifiedCount++;
         }
       } catch (notifEx) {
         console.warn("[BAB NOTIF EXCEPTION]", notifEx);
