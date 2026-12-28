@@ -225,37 +225,19 @@ export default async function DaftarUjianPage() {
       }
     }
 
-    // Jika ujian/ulangan ditargetkan ke kelas spesifik, pastikan cocok dengan kelas siswa
-    if (u.kelas_id && studentKelasId && String(u.kelas_id) !== String(studentKelasId)) {
-      return false;
-    }
-
-    // Ujian resmi yang dipublikasi Admin Sekolah tampil sesuai tingkat/jurusan siswa
+    // Ujian resmi yang dipublikasi Admin Sekolah tampil untuk dipilih siswa berdasarkan tab Kelas X / XI / XII
+    // Hanya tampilkan yang statusnya 'dipublikasi' (atau sudah selesai dikerjakan siswa agar bukti jawaban tetap bisa dilihat)
     if (u.tipe === "ujian") {
-      if (u.deskripsi) {
-        const targetMatch = u.deskripsi.match(/<!-- EXAM_TARGET:(.*?) -->/);
-        if (targetMatch) {
-          try {
-            const target = JSON.parse(targetMatch[1]);
-            const studentTingkat = parseTingkatFromNamaKelas(namaKelas);
-            if (target.tingkat && Number(target.tingkat) !== studentTingkat) {
-              return false;
-            }
-            if (
-              Array.isArray(target.jurusan) &&
-              target.jurusan.length > 0 &&
-              namaKelas
-            ) {
-              const upperKelas = namaKelas.toUpperCase();
-              const matchJur = target.jurusan.some((j: string) =>
-                upperKelas.includes(String(j).toUpperCase())
-              );
-              if (!matchJur) return false;
-            }
-          } catch {}
-        }
+      const sesi = userSessions[u.id];
+      if (u.status !== "dipublikasi" && sesi?.status !== "selesai") {
+        return false;
       }
       return true;
+    }
+
+    // Jika ulangan ditargetkan ke kelas spesifik, pastikan cocok dengan kelas siswa
+    if (u.kelas_id && studentKelasId && String(u.kelas_id) !== String(studentKelasId)) {
+      return false;
     }
 
     const j = (u.judul || "").toLowerCase();
@@ -283,6 +265,19 @@ export default async function DaftarUjianPage() {
     const isKeseluruhanBab = calculatedTipe === "ulangan" && !isPerBab;
     const localPkg = getExamPackage(u.id);
 
+    let derivedTingkat = parseTingkatFromNamaKelas(u.judul || "");
+    if (u.deskripsi) {
+      const tm = String(u.deskripsi).match(/<!-- EXAM_TARGET:(.*?) -->/);
+      if (tm) {
+        try {
+          const parsed = JSON.parse(tm[1]);
+          if ([10, 11, 12].includes(Number(parsed.tingkat))) {
+            derivedTingkat = Number(parsed.tingkat);
+          }
+        } catch {}
+      }
+    }
+
     examMap.set(u.id, {
       ...u,
       judul,
@@ -290,6 +285,7 @@ export default async function DaftarUjianPage() {
         .replace(/<!--[\s\S]*?-->/g, "")
         .trim(),
       tipe: calculatedTipe,
+      tingkat: derivedTingkat as 10 | 11 | 12,
       isPerBab,
       isKeseluruhanBab,
       status: u.status || localPkg?.status || "dipublikasi",
@@ -329,6 +325,9 @@ export default async function DaftarUjianPage() {
       deskripsi: u.deskripsi,
       mapel: u.mapel || "Matematika",
       tipe: calculatedTipe,
+      tingkat: (u.tingkat || 10) as 10 | 11 | 12,
+      waktu_mulai: u.waktu_mulai ? String(u.waktu_mulai) : null,
+      waktu_berakhir: u.waktu_berakhir ? String(u.waktu_berakhir) : null,
       bab_id: u.bab_id || null,
       isPerBab: Boolean(u.isPerBab),
       isKeseluruhanBab: Boolean(u.isKeseluruhanBab),

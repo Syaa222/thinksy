@@ -29,7 +29,11 @@ import {
   GraduationCap,
   ArrowLeft,
   CheckCircle,
+  IdCard,
 } from "lucide-react";
+import KartuUjianModal, {
+  DigitalExamCardData,
+} from "@/components/ujian/KartuUjianModal";
 import { useRealtimeDashboard } from "@/hooks/useRealtimeDashboard";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useStudentShell } from "@/components/siswa/StudentAppShell";
@@ -53,6 +57,9 @@ export interface ExamItem {
   deskripsi: string | null;
   mapel: string | null;
   tipe?: "ulangan" | "ujian";
+  tingkat?: 10 | 11 | 12;
+  waktu_mulai?: string | null;
+  waktu_berakhir?: string | null;
   bab_id?: string | null;
   isPerBab?: boolean;
   isKeseluruhanBab?: boolean;
@@ -106,6 +113,23 @@ export default function DaftarUjianClient({
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
   const [isNotesModalOpen, setIsNotesModalOpen] = useState(false);
   const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
+
+  // Digital Exam Card (Kartu Ujian Terintegrasi Status Pembayaran)
+  const [myExamCard, setMyExamCard] = useState<DigitalExamCardData | null>(null);
+  const [mySekolahNama, setMySekolahNama] = useState<string>(
+    (sekolahData as any)?.nama || (sekolahData as any)?.nama_sekolah || "SMK / SMA THINKSY"
+  );
+  const [isExamCardModalOpen, setIsExamCardModalOpen] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/siswa/kartu-ujian", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.card) setMyExamCard(data.card);
+        if (data?.sekolahNama) setMySekolahNama(data.sekolahNama);
+      })
+      .catch(() => {});
+  }, []);
 
   // Attendance state
   const [isCheckedIn, setIsCheckedIn] = useState(userProfile.isCheckedIn || false);
@@ -277,6 +301,25 @@ export default function DaftarUjianClient({
       ),
     [examList]
   );
+
+  // Filter tingkat Kelas X / XI / XII untuk Ujian Resmi (semua yang dipublikasi Admin Sekolah)
+  const [ujianTingkatTab, setUjianTingkatTab] = useState<"all" | 10 | 11 | 12>(() => {
+    const t = Number(userProfile.tingkat_kelas);
+    if (t === 10 || t === 11 || t === 12) {
+      const hasForOwnGrade = exams.some(
+        (e) =>
+          (e.tipe === "ujian" || (!/ulangan|formatif/i.test(e.judul) && e.tipe !== "ulangan")) &&
+          Number(e.tingkat || 10) === t
+      );
+      if (hasForOwnGrade) return t;
+    }
+    return "all";
+  });
+
+  const filteredUjianList = useMemo(() => {
+    if (ujianTingkatTab === "all") return ujianList;
+    return ujianList.filter((e) => Number(e.tingkat || 10) === ujianTingkatTab);
+  }, [ujianList, ujianTingkatTab]);
 
   // Token Modal State
   const [selectedExamForToken, setSelectedExamForToken] = useState<ExamItem | null>(null);
@@ -639,8 +682,8 @@ export default function DaftarUjianClient({
       )}
 
       <div className={shell ? "space-y-8 pt-2" : "max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-8"}>
-        {/* Navigation & Back Link */}
-        <div className="flex items-center justify-between gap-4">
+        {/* Navigation & Back Link + Kartu Ujian Saya */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/dashboard"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 bg-white hover:bg-blue-50/80 px-3.5 py-1.5 rounded-full border border-slate-200 transition shadow-2xs"
@@ -649,9 +692,35 @@ export default function DaftarUjianClient({
             <span>Kembali ke Dashboard Siswa</span>
           </Link>
 
-          <span className="text-xs font-bold text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200">
-            {examList.length} Soal Diterbitkan Guru
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsExamCardModalOpen(true)}
+              className={`inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full border transition shadow-2xs cursor-pointer ${
+                myExamCard?.eligible
+                  ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200"
+                  : "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
+              }`}
+            >
+              <IdCard className="w-3.5 h-3.5" />
+              <span>Kartu Ujian Saya</span>
+              {myExamCard && (
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                    myExamCard.eligible
+                      ? "bg-emerald-600 text-white"
+                      : "bg-rose-600 text-white"
+                  }`}
+                >
+                  {myExamCard.eligible ? "Aktif" : "Belum Lunas"}
+                </span>
+              )}
+            </button>
+
+            <span className="text-xs font-bold text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200">
+              {examList.length} Soal Diterbitkan
+            </span>
+          </div>
         </div>
 
         {/* 2. DUA KATEGORI TERPISAH: ULANGAN & UJIAN */}
@@ -703,7 +772,7 @@ export default function DaftarUjianClient({
           {/* KATEGORI 2: UJIAN (Khusus Ujian Resmi PTS/PAS = UNGU)                */}
           {/* =================================================================== */}
           <section className="space-y-4">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
                   <Award className="w-4 h-4" />
@@ -713,31 +782,64 @@ export default function DaftarUjianClient({
                     Ujian Resmi (PTS / PAS / Asesmen Sumatif)
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Khusus Ujian Resmi Matematika #1 terstandar sekolah dengan pengawasan waktu server & deteksi keluar layar (Card Ungu).
+                    Pilih tingkat kelas Anda (X / XI / XII). Hanya ujian yang dibuka oleh Admin Sekolah yang tampil di sini.
                   </p>
                 </div>
               </div>
 
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                {ujianList.length} Ujian
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {([
+                  { key: "all" as const, label: "Semua", count: ujianList.length },
+                  {
+                    key: 10 as const,
+                    label: "Kelas X",
+                    count: ujianList.filter((e) => Number(e.tingkat || 10) === 10).length,
+                  },
+                  {
+                    key: 11 as const,
+                    label: "Kelas XI",
+                    count: ujianList.filter((e) => Number(e.tingkat || 10) === 11).length,
+                  },
+                  {
+                    key: 12 as const,
+                    label: "Kelas XII",
+                    count: ujianList.filter((e) => Number(e.tingkat || 10) === 12).length,
+                  },
+                ]).map((tab) => (
+                  <button
+                    key={String(tab.key)}
+                    type="button"
+                    onClick={() => setUjianTingkatTab(tab.key)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border ${
+                      ujianTingkatTab === tab.key
+                        ? "bg-purple-600 text-white border-purple-600 shadow-2xs"
+                        : "bg-white text-slate-600 border-slate-200 hover:bg-purple-50 hover:text-purple-700"
+                    }`}
+                  >
+                    {tab.label} ({tab.count})
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {ujianList.length === 0 ? (
+            {filteredUjianList.length === 0 ? (
               <div className="bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-2">
                 <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
                   <Award className="w-5 h-5" />
                 </div>
                 <h4 className="text-sm font-bold text-slate-800">
-                  Belum Ada Ujian Resmi yang Diterbitkan
+                  Belum Ada Ujian Resmi Dibuka
+                  {ujianTingkatTab !== "all"
+                    ? ` untuk Kelas ${ujianTingkatTab === 10 ? "X" : ujianTingkatTab === 11 ? "XI" : "XII"}`
+                    : ""}
                 </h4>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Guru pengampu belum mempublikasikan ujian semester (PTS/PAS) untuk kelas Anda.
+                  Admin Sekolah belum membuka atau mempublikasikan ujian resmi pada tingkat ini.
                 </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {ujianList.map((exam) => renderExamCard(exam))}
+                {filteredUjianList.map((exam) => renderExamCard(exam))}
               </div>
             )}
           </section>
@@ -900,6 +1002,15 @@ export default function DaftarUjianClient({
           </div>
         </div>
       )}
+
+      {/* Modal Kartu Ujian Digital Siswa */}
+      <KartuUjianModal
+        isOpen={isExamCardModalOpen}
+        onClose={() => setIsExamCardModalOpen(false)}
+        card={myExamCard}
+        sekolahNama={mySekolahNama}
+        viewerRole="siswa"
+      />
 
       {/* 4. MODAL PENDUKUNG (Hanya jika standalone di luar StudentAppShell) */}
       {!shell && (

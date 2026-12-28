@@ -15,7 +15,9 @@ import {
 } from "@/lib/exam-rolling-token";
 import {
   ensureStudentExamPasswords,
+  normalizePaymentStatus,
   resetStudentExamPassword,
+  updateStudentPaymentStatus,
 } from "@/lib/exam-card-password";
 
 const DEFAULT_SEKOLAH_ID = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
@@ -235,6 +237,13 @@ export async function GET(req: Request) {
       serverNow: nowMs,
       exams: items,
       studentCards,
+      webhookInfo: {
+        endpoint: "/api/integrasi/pembayaran",
+        apiKeyConfigured: Boolean(
+          process.env.PAYMENT_WEBHOOK_API_KEY ||
+            process.env.THINKSY_PAYMENT_API_KEY
+        ),
+      },
     });
   } catch (err: any) {
     console.error("[ADMIN UJIAN LIVE GET ERROR]", err);
@@ -547,6 +556,50 @@ export async function POST(req: Request) {
         studentId,
         password_ujian: newPassword,
         message: `Password kartu ujian berhasil diperbarui menjadi ${newPassword}.`,
+      });
+    }
+
+    // 4d. Update Status Pembayaran & Aktivasi Kartu Ujian (Single atau Massal)
+    if (action === "update_payment_status") {
+      const status = normalizePaymentStatus(body.status);
+      const periode = body.periode ? String(body.periode).trim() : undefined;
+      const pool = getDbPool();
+
+      const ids: string[] = Array.isArray(body.studentIds)
+        ? body.studentIds.map((x: any) => String(x).trim()).filter(Boolean)
+        : body.studentId
+        ? [String(body.studentId).trim()]
+        : [];
+
+      if (ids.length === 0) {
+        return NextResponse.json(
+          { error: "studentId atau studentIds wajib diisi." },
+          { status: 400 }
+        );
+      }
+
+      let updatedCount = 0;
+      for (const sid of ids) {
+        const res = await updateStudentPaymentStatus(pool, {
+          studentId: sid,
+          status,
+          periode,
+        });
+        if (res.updated) updatedCount++;
+      }
+
+      const label =
+        status === "lunas"
+          ? "LUNAS (Kartu Ujian Aktif)"
+          : status === "dispensasi"
+          ? "DISPENSASI (Kartu Ujian Aktif)"
+          : "BELUM LUNAS (Kartu Ujian Terkunci)";
+
+      return NextResponse.json({
+        success: true,
+        updatedCount,
+        status,
+        message: `${updatedCount} siswa diperbarui menjadi ${label}.`,
       });
     }
 

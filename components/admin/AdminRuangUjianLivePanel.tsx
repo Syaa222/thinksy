@@ -25,8 +25,14 @@ import {
   CalendarClock,
   IdCard,
   Search,
+  Printer,
+  Webhook,
+  CheckCheck,
 } from "lucide-react";
 import { TINGKAT_OPTIONS, tingkatToRoman } from "@/lib/jurusan-kelas-utils";
+import KartuUjianModal, {
+  DigitalExamCardData,
+} from "@/components/ujian/KartuUjianModal";
 
 interface LiveExamItem {
   id: string;
@@ -54,11 +60,8 @@ interface LiveExamItem {
   };
 }
 
-interface StudentCardRow {
-  id: string;
-  nama_lengkap: string;
-  nisn: string;
-  nama_kelas: string;
+interface StudentCardRow extends DigitalExamCardData {
+  email?: string;
   tingkat: 10 | 11 | 12;
   jurusan_kode: string;
   password_ujian: string;
@@ -160,7 +163,10 @@ export default function AdminRuangUjianLivePanel({
   const [studentCards, setStudentCards] = useState<StudentCardRow[]>([]);
   const [cardSearch, setCardSearch] = useState("");
   const [cardTingkatFilter, setCardTingkatFilter] = useState<10 | 11 | 12 | null>(null);
+  const [cardPaymentFilter, setCardPaymentFilter] = useState<"all" | "eligible" | "belum_lunas">("all");
   const [showCardsPanel, setShowCardsPanel] = useState(false);
+  const [showWebhookGuide, setShowWebhookGuide] = useState(false);
+  const [previewCard, setPreviewCard] = useState<StudentCardRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [tingkatFilter, setTingkatFilter] = useState<10 | 11 | 12 | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -281,15 +287,56 @@ export default function AdminRuangUjianLivePanel({
     const q = cardSearch.trim().toLowerCase();
     return studentCards.filter((c) => {
       if (cardTingkatFilter !== null && c.tingkat !== cardTingkatFilter) return false;
+      if (cardPaymentFilter === "eligible" && !c.eligible) return false;
+      if (cardPaymentFilter === "belum_lunas" && c.eligible) return false;
       if (!q) return true;
       return (
         c.nama_lengkap.toLowerCase().includes(q) ||
         c.nisn.toLowerCase().includes(q) ||
         c.nama_kelas.toLowerCase().includes(q) ||
+        c.nomor_peserta_ujian.toLowerCase().includes(q) ||
         c.password_ujian.toLowerCase().includes(q)
       );
     });
-  }, [studentCards, cardSearch, cardTingkatFilter]);
+  }, [studentCards, cardSearch, cardTingkatFilter, cardPaymentFilter]);
+
+  const handleUpdatePaymentStatus = async (
+    studentIds: string[],
+    status: "lunas" | "dispensasi" | "belum_lunas"
+  ) => {
+    if (studentIds.length === 0) return;
+    setBusyId(studentIds.length === 1 ? `pay-${studentIds[0]}` : "pay-bulk");
+    try {
+      const res = await fetch("/api/admin/ujian-live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_payment_status",
+          studentIds,
+          status,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal memperbarui status pembayaran.");
+      const idSet = new Set(studentIds);
+      setStudentCards((prev) =>
+        prev.map((c) =>
+          idSet.has(c.id)
+            ? {
+                ...c,
+                status_pembayaran_ujian: status,
+                eligible: status === "lunas" || status === "dispensasi",
+              }
+            : c
+        )
+      );
+      notify(data.message || "Status pembayaran & kartu ujian diperbarui.");
+    } catch (err: any) {
+      notify(err?.message || "Gagal memperbarui status pembayaran.");
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const handleOpenScheduleModal = (ex: LiveExamItem) => {
     setScheduleExam(ex);
@@ -614,19 +661,121 @@ export default function AdminRuangUjianLivePanel({
         </div>
       </div>
 
-      {/* PANEL KARTU & PASSWORD UJIAN SISWA */}
+      {/* PANEL KARTU & PASSWORD UJIAN SISWA (TERINTEGRASI PEMBAYARAN) */}
       {showCardsPanel && (
         <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
                 <IdCard className="w-4 h-4 text-blue-600" />
-                <span>Kartu & Password Ujian Resmi Siswa</span>
+                <span>Kartu Peserta & Password Ujian Siswa</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Selain Token Ujian (berubah tiap 5 menit), siswa wajib memasukkan Password Kartu Ujian pribadi mereka saat masuk Room Ujian Resmi.
+                Kartu Ujian & Password otomatis aktif saat pembayaran siswa berstatus{" "}
+                <strong className="text-emerald-700">Lunas</strong> (tersinkron via Webhook Pembayaran) atau{" "}
+                <strong className="text-blue-700">Dispensasi</strong> Admin Sekolah.
               </p>
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowWebhookGuide((v) => !v)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                  showWebhookGuide
+                    ? "bg-indigo-600 text-white border-indigo-600"
+                    : "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100"
+                }`}
+              >
+                <Webhook className="w-3.5 h-3.5" />
+                <span>Integrasi Web Pembayaran</span>
+              </button>
+              <button
+                type="button"
+                disabled={busyId === "pay-bulk" || filteredCards.length === 0}
+                onClick={() =>
+                  handleUpdatePaymentStatus(
+                    filteredCards.map((c) => c.id),
+                    "lunas"
+                  )
+                }
+                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+              >
+                <CheckCheck className="w-3.5 h-3.5" />
+                <span>Aktifkan Semua ({filteredCards.length})</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Panduan Integrasi Webhook untuk Web App Pembayaran */}
+          {showWebhookGuide && (
+            <div className="p-4 rounded-2xl bg-slate-900 text-slate-100 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-black text-amber-300 flex items-center gap-1.5">
+                  <Webhook className="w-4 h-4" />
+                  <span>Endpoint Webhook Pembayaran (Untuk Tim Web App Pembayaran)</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopyToken(
+                      "webhook-curl",
+                      `POST /api/integrasi/pembayaran\nHeader: x-api-key: THINKSY-PAY-2026-SECRET\nBody: { "nisn": "0081234567", "status": "lunas", "periode": "PTS/PAS 2026/2027" }`
+                    )
+                  }
+                  className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  {copiedId === "webhook-curl" ? (
+                    <Check className="w-3 h-3 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3 h-3" />
+                  )}
+                  <span>Salin Spesifikasi</span>
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-300 leading-relaxed">
+                Saat siswa menyelesaikan pembayaran di web app pembayaran, kirim HTTP{" "}
+                <code className="px-1.5 py-0.5 rounded bg-white/10 text-amber-200 font-mono">POST /api/integrasi/pembayaran</code>{" "}
+                dengan header{" "}
+                <code className="px-1.5 py-0.5 rounded bg-white/10 text-sky-200 font-mono">x-api-key</code>{" "}
+                (atur env <code className="font-mono text-emerald-300">PAYMENT_WEBHOOK_API_KEY</code> di server). Kartu Ujian & Password siswa otomatis aktif di dashboard siswa.
+              </p>
+              <pre className="p-3 rounded-xl bg-black/40 border border-white/10 font-mono text-[11px] text-emerald-300 overflow-x-auto">{`POST /api/integrasi/pembayaran
+Content-Type: application/json
+x-api-key: THINKSY-PAY-2026-SECRET
+
+{ "nisn": "0081234567", "status": "lunas", "periode": "PTS/PAS 2026/2027" }`}</pre>
+            </div>
+          )}
+
+          {/* Bar Filter Pencarian, Status Pembayaran & Tingkat */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {([
+                { key: "all" as const, label: `Semua (${studentCards.length})` },
+                {
+                  key: "eligible" as const,
+                  label: `Aktif / Lunas (${studentCards.filter((c) => c.eligible).length})`,
+                },
+                {
+                  key: "belum_lunas" as const,
+                  label: `Belum Lunas (${studentCards.filter((c) => !c.eligible).length})`,
+                },
+              ]).map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setCardPaymentFilter(f.key)}
+                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer ${
+                    cardPaymentFilter === f.key
+                      ? "bg-blue-600 text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -634,7 +783,7 @@ export default function AdminRuangUjianLivePanel({
                   type="text"
                   value={cardSearch}
                   onChange={(e) => setCardSearch(e.target.value)}
-                  placeholder="Cari nama, NISN, kelas..."
+                  placeholder="Cari nama, NISN, no. peserta..."
                   className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                 />
               </div>
@@ -660,55 +809,123 @@ export default function AdminRuangUjianLivePanel({
               Tidak ada data kartu ujian siswa yang cocok.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[360px] overflow-y-auto pr-1">
-              {filteredCards.map((st) => (
-                <div
-                  key={st.id}
-                  className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2"
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs font-extrabold text-slate-900 truncate">
-                      {st.nama_lengkap}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1">
+              {filteredCards.map((st) => {
+                const badgeClass =
+                  st.status_pembayaran_ujian === "lunas"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : st.status_pembayaran_ujian === "dispensasi"
+                    ? "bg-blue-50 text-blue-700 border-blue-200"
+                    : "bg-rose-50 text-rose-700 border-rose-200";
+                const badgeText =
+                  st.status_pembayaran_ujian === "lunas"
+                    ? "LUNAS"
+                    : st.status_pembayaran_ujian === "dispensasi"
+                    ? "DISPENSASI"
+                    : "BELUM LUNAS";
+
+                return (
+                  <div
+                    key={st.id}
+                    className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-xs font-extrabold text-slate-900 truncate">
+                          {st.nama_lengkap}
+                        </div>
+                        <div className="text-[11px] text-slate-500 truncate">
+                          {st.nama_kelas} • NISN {st.nisn}
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-mono truncate">
+                          {st.nomor_peserta_ujian} • {st.ruangan_nama}
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[9px] font-black border shrink-0 ${badgeClass}`}
+                      >
+                        {badgeText}
+                      </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate">
-                      {st.nama_kelas} • NISN {st.nisn}
+
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 font-mono text-xs font-black tracking-wider">
+                        <Key className="w-3 h-3" />
+                        <span>{st.password_ujian || "-"}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyToken(`card-${st.id}`, st.password_ujian)}
+                          title="Salin Password Kartu"
+                          className="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer"
+                        >
+                          {copiedId === `card-${st.id}` ? (
+                            <Check className="w-3 h-3 text-emerald-600" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === `pass-${st.id}`}
+                          onClick={() => handleResetStudentPassword(st)}
+                          title="Acak Ulang Password"
+                          className="p-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 cursor-pointer"
+                        >
+                          <RefreshCw
+                            className={`w-3 h-3 ${busyId === `pass-${st.id}` ? "animate-spin" : ""}`}
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewCard(st)}
+                          title="Lihat & Cetak Kartu Ujian"
+                          className="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-[10px] font-bold text-blue-700 inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Printer className="w-3 h-3" />
+                          <span>Kartu</span>
+                        </button>
+                      </div>
                     </div>
-                    <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-900 text-amber-300 font-mono text-xs font-black tracking-wider">
-                      <Key className="w-3 h-3" />
-                      <span>{st.password_ujian || "-"}</span>
+
+                    {/* Saklar Status Pembayaran 1-Klik */}
+                    <div className="grid grid-cols-3 gap-1 pt-1.5 border-t border-slate-200/80">
+                      {([
+                        { val: "lunas" as const, lbl: "Lunas", active: "bg-emerald-600 text-white border-emerald-600" },
+                        { val: "dispensasi" as const, lbl: "Dispensasi", active: "bg-blue-600 text-white border-blue-600" },
+                        { val: "belum_lunas" as const, lbl: "Belum", active: "bg-rose-600 text-white border-rose-600" },
+                      ]).map((opt) => (
+                        <button
+                          key={opt.val}
+                          type="button"
+                          disabled={busyId === `pay-${st.id}`}
+                          onClick={() => handleUpdatePaymentStatus([st.id], opt.val)}
+                          className={`py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
+                            st.status_pembayaran_ujian === opt.val
+                              ? opt.active
+                              : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                          }`}
+                        >
+                          {opt.lbl}
+                        </button>
+                      ))}
                     </div>
                   </div>
-                  <div className="flex flex-col gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleCopyToken(`card-${st.id}`, st.password_ujian)}
-                      className="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[10px] font-bold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      {copiedId === `card-${st.id}` ? (
-                        <Check className="w-3 h-3 text-emerald-600" />
-                      ) : (
-                        <Copy className="w-3 h-3" />
-                      )}
-                      <span>Salin</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busyId === `pass-${st.id}`}
-                      onClick={() => handleResetStudentPassword(st)}
-                      className="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-[10px] font-bold text-amber-800 inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <RefreshCw
-                        className={`w-3 h-3 ${busyId === `pass-${st.id}` ? "animate-spin" : ""}`}
-                      />
-                      <span>Acak</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
       )}
+
+      {/* Modal Preview & Cetak Kartu Ujian (Admin) */}
+      <KartuUjianModal
+        isOpen={Boolean(previewCard)}
+        onClose={() => setPreviewCard(null)}
+        card={previewCard}
+        viewerRole="admin"
+      />
 
       {/* Daftar Room Ujian Live */}
       {loading ? (

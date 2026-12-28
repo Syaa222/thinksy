@@ -187,6 +187,17 @@ export async function POST(req: Request) {
         user.id,
         inputPasswordKartu
       );
+      if (!checkPass.eligible) {
+        return NextResponse.json(
+          {
+            success: false,
+            valid: false,
+            error:
+              "Kartu Ujian Anda belum aktif karena administrasi pembayaran ujian masih Belum Lunas. Selesaikan pembayaran di Portal Pembayaran atau hubungi Admin Sekolah / TU.",
+          },
+          { status: 403 }
+        );
+      }
       if (!checkPass.valid) {
         return NextResponse.json(
           {

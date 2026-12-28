@@ -79,11 +79,10 @@ export async function GET() {
 
     const sesiMap = new Map((sesiList || []).map((s) => [s.ujian_id, s]));
 
-    // Gabungkan status sesi untuk setiap ujian (filter roster, kelas, target tingkat/jurusan)
+    // Gabungkan status sesi untuk setiap ujian (Ujian Resmi tampil sesuai status publikasi Admin Sekolah untuk semua tab Kelas X/XI/XII)
     const visibleUjianList = (ujianList || []).filter((u: any) => {
       if (u.mapel && isMapelHidden(u.mapel)) return false;
       if (u.tipe === "simulasi") return false;
-      if (u.kelas_id && kelasId && String(u.kelas_id) !== String(kelasId)) return false;
       if (u.deskripsi) {
         const rosterMatch = u.deskripsi.match(/<!-- EXAM_ROSTER:(.*?) -->/);
         if (rosterMatch) {
@@ -94,23 +93,15 @@ export async function GET() {
             }
           } catch {}
         }
-        if (u.tipe === "ujian") {
-          const targetMatch = u.deskripsi.match(/<!-- EXAM_TARGET:(.*?) -->/);
-          if (targetMatch) {
-            try {
-              const target = JSON.parse(targetMatch[1]);
-              if (target.tingkat && Number(target.tingkat) !== studentTingkat) return false;
-              if (Array.isArray(target.jurusan) && target.jurusan.length > 0 && namaKelas) {
-                const upperKelas = namaKelas.toUpperCase();
-                const matchJur = target.jurusan.some((j: string) =>
-                  upperKelas.includes(String(j).toUpperCase())
-                );
-                if (!matchJur) return false;
-              }
-            } catch {}
-          }
-        }
       }
+      if (u.tipe === "ujian") {
+        const sesi = sesiMap.get(u.id);
+        if (u.status !== "dipublikasi" && sesi?.status !== "selesai") {
+          return false;
+        }
+        return true;
+      }
+      if (u.kelas_id && kelasId && String(u.kelas_id) !== String(kelasId)) return false;
       return true;
     });
     const now = new Date();
@@ -135,6 +126,19 @@ export async function GET() {
         }
       }
 
+      let derivedTingkat = parseTingkatFromNamaKelas(u.judul || "");
+      if (u.deskripsi) {
+        const tm = String(u.deskripsi).match(/<!-- EXAM_TARGET:(.*?) -->/);
+        if (tm) {
+          try {
+            const parsed = JSON.parse(tm[1]);
+            if ([10, 11, 12].includes(Number(parsed.tingkat))) {
+              derivedTingkat = Number(parsed.tingkat);
+            }
+          } catch {}
+        }
+      }
+
       return {
         id: u.id,
         judul: u.judul,
@@ -143,6 +147,7 @@ export async function GET() {
           .trim(),
         mapel: u.mapel,
         tipe: u.tipe || "ulangan",
+        tingkat: derivedTingkat as 10 | 11 | 12,
         bab_id: u.bab_id || null,
         durasi_menit: u.durasi_menit,
         passing_grade: u.passing_grade,

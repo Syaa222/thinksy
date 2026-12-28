@@ -3,14 +3,38 @@ import crypto from "crypto";
 
 const PASS_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+export type PaymentExamStatus = "belum_lunas" | "lunas" | "dispensasi";
+
 export interface StudentExamCard {
   id: string;
   nama_lengkap: string;
   nisn: string;
+  email: string;
   nama_kelas: string;
   tingkat: 10 | 11 | 12;
   jurusan_kode: string;
+  nomor_peserta_ujian: string;
   password_ujian: string;
+  status_pembayaran_ujian: PaymentExamStatus;
+  periode_kartu_ujian: string;
+  pembayaran_diperbarui_pada: string | null;
+  ruangan_nama: string;
+  eligible: boolean;
+}
+
+export function normalizePaymentStatus(raw: unknown): PaymentExamStatus {
+  const v = String(raw || "").trim().toLowerCase();
+  if (v === "lunas" || v === "paid" || v === "settled" || v === "aktif") {
+    return "lunas";
+  }
+  if (v === "dispensasi" || v === "beasiswa" || v === "keringanan") {
+    return "dispensasi";
+  }
+  return "belum_lunas";
+}
+
+export function isExamCardEligible(status: PaymentExamStatus): boolean {
+  return status === "lunas" || status === "dispensasi";
 }
 
 export function generateExamCardPassword(): string {
@@ -22,58 +46,129 @@ export function generateExamCardPassword(): string {
   return `THK-${code.slice(0, 4)}`;
 }
 
+export function generateParticipantNumber(seqIndex: number): string {
+  const year = new Date().getFullYear();
+  return `CBT-${year}-${String(seqIndex).padStart(4, "0")}`;
+}
+
 export function normalizeExamPassword(input: string): string {
   return String(input || "")
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, "");
 }
 
-let columnEnsured = false;
+let schemaEnsured = false;
 
+export async function ensureExamCardSchema(pool: Pool): Promise<void> {
+  if (schemaEnsured) return;
+  await pool.query(`
+    ALTER TABLE public.profil
+      ADD COLUMN IF NOT EXISTS password_ujian TEXT,
+      ADD COLUMN IF NOT EXISTS nomor_peserta_ujian TEXT,
+      ADD COLUMN IF NOT EXISTS status_pembayaran_ujian TEXT DEFAULT 'belum_lunas',
+      ADD COLUMN IF NOT EXISTS periode_kartu_ujian TEXT DEFAULT 'PTS/PAS 2026/2027',
+      ADD COLUMN IF NOT EXISTS pembayaran_diperbarui_pada TIMESTAMPTZ;
+  `);
+  schemaEnsured = true;
+}
+
+// Alias kompatibilitas dengan pemanggil lama
 export async function ensurePasswordUjianColumn(pool: Pool): Promise<void> {
-  if (columnEnsured) return;
-  await pool.query(
-    `ALTER TABLE public.profil ADD COLUMN IF NOT EXISTS password_ujian TEXT`
-  );
-  columnEnsured = true;
+  return ensureExamCardSchema(pool);
+}
+
+async function fetchProctorRoomMap(pool: Pool): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  try {
+    const { rows } = await pool.query(
+      `SELECT ruangan_nama, siswa_ids
+       FROM public.pengawas_ujian
+       WHERE siswa_ids IS NOT NULL`
+    );
+    for (const r of rows) {
+      const rName = String(r.ruangan_nama || "").trim();
+      if (!rName) continue;
+      const ids = Array.isArray(r.siswa_ids) ? r.siswa_ids : [];
+      for (const sid of ids) {
+        if (sid && !map.has(String(sid))) {
+          map.set(String(sid), rName);
+        }
+      }
+    }
+  } catch {}
+  return map;
 }
 
 export async function ensureStudentExamPasswords(
   pool: Pool
 ): Promise<StudentExamCard[]> {
-  await ensurePasswordUjianColumn(pool);
+  await ensureExamCardSchema(pool);
 
-  // Isi otomatis password kartu ujian untuk semua siswa yang belum punya
+  // Isi otomatis password_ujian & nomor_peserta_ujian untuk semua siswa yang belum punya
   const { rows: missingRows } = await pool.query(
-    `SELECT id FROM public.profil
+    `SELECT id, password_ujian, nomor_peserta_ujian
+     FROM public.profil
      WHERE peran::text = 'siswa'
-       AND (password_ujian IS NULL OR TRIM(password_ujian) = '')`
+       AND (
+         password_ujian IS NULL OR TRIM(password_ujian) = ''
+         OR nomor_peserta_ujian IS NULL OR TRIM(nomor_peserta_ujian) = ''
+       )
+     ORDER BY dibuat_pada ASC NULLS LAST, id ASC`
   );
 
-  for (const row of missingRows) {
-    const newPass = generateExamCardPassword();
-    await pool.query(
-      `UPDATE public.profil SET password_ujian = $1 WHERE id = $2::uuid`,
-      [newPass, row.id]
+  if (missingRows.length > 0) {
+    const { rows: countRows } = await pool.query(
+      `SELECT COUNT(*)::int AS cnt
+       FROM public.profil
+       WHERE peran::text = 'siswa'
+         AND nomor_peserta_ujian IS NOT NULL
+         AND TRIM(nomor_peserta_ujian) <> ''`
     );
+    let nextSeq = Number(countRows[0]?.cnt || 0) + 1;
+
+    for (const row of missingRows) {
+      const nextPass =
+        String(row.password_ujian || "").trim() || generateExamCardPassword();
+      const nextNo =
+        String(row.nomor_peserta_ujian || "").trim() ||
+        generateParticipantNumber(nextSeq++);
+      await pool.query(
+        `UPDATE public.profil
+         SET password_ujian = $1,
+             nomor_peserta_ujian = $2,
+             status_pembayaran_ujian = COALESCE(NULLIF(TRIM(status_pembayaran_ujian), ''), 'belum_lunas'),
+             periode_kartu_ujian = COALESCE(NULLIF(TRIM(periode_kartu_ujian), ''), 'PTS/PAS 2026/2027')
+         WHERE id = $3::uuid`,
+        [nextPass, nextNo, row.id]
+      );
+    }
   }
 
-  const { rows } = await pool.query(
-    `SELECT DISTINCT ON (p.id)
-        p.id,
-        p.nama_lengkap,
-        COALESCE(p.nisn, '-') AS nisn,
-        COALESCE(p.password_ujian, '') AS password_ujian,
-        COALESCE(k.nama_kelas, 'X UMUM') AS nama_kelas,
-        COALESCE(k.tingkat, 10) AS tingkat,
-        COALESCE(j.kode, '') AS jurusan_kode
-     FROM public.profil p
-     LEFT JOIN public.anggota_kelas ak ON ak.siswa_id = p.id
-     LEFT JOIN public.kelas k ON k.id = ak.kelas_id
-     LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
-     WHERE p.peran::text = 'siswa'
-     ORDER BY p.id, k.tingkat ASC NULLS LAST, k.nama_kelas ASC NULLS LAST`
-  );
+  const [roomMap, { rows }] = await Promise.all([
+    fetchProctorRoomMap(pool),
+    pool.query(
+      `SELECT DISTINCT ON (p.id)
+          p.id,
+          p.nama_lengkap,
+          COALESCE(p.nisn, '-') AS nisn,
+          COALESCE(au.email, '') AS email,
+          COALESCE(p.password_ujian, '') AS password_ujian,
+          COALESCE(p.nomor_peserta_ujian, '') AS nomor_peserta_ujian,
+          COALESCE(p.status_pembayaran_ujian, 'belum_lunas') AS status_pembayaran_ujian,
+          COALESCE(p.periode_kartu_ujian, 'PTS/PAS 2026/2027') AS periode_kartu_ujian,
+          p.pembayaran_diperbarui_pada,
+          COALESCE(k.nama_kelas, 'X UMUM') AS nama_kelas,
+          COALESCE(k.tingkat, 10) AS tingkat,
+          COALESCE(j.kode, '') AS jurusan_kode
+       FROM public.profil p
+       LEFT JOIN auth.users au ON au.id = p.id
+       LEFT JOIN public.anggota_kelas ak ON ak.siswa_id = p.id
+       LEFT JOIN public.kelas k ON k.id = ak.kelas_id
+       LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
+       WHERE p.peran::text = 'siswa'
+       ORDER BY p.id, k.tingkat ASC NULLS LAST, k.nama_kelas ASC NULLS LAST`
+    ),
+  ]);
 
   const knownJur = ["TKR", "TSM", "RPL", "DKV", "ANIMASI", "PBS"];
 
@@ -92,24 +187,134 @@ export async function ensureStudentExamPasswords(
         String(st.jurusan_kode || "").trim().toUpperCase() ||
         knownJur.find((k) => up.includes(k)) ||
         "UMUM";
+      const payStatus = normalizePaymentStatus(st.status_pembayaran_ujian);
       return {
         id: String(st.id),
         nama_lengkap: String(st.nama_lengkap || "Siswa"),
         nisn: String(st.nisn || "-"),
+        email: String(st.email || ""),
         nama_kelas: namaKelas,
         tingkat: derivedTingkat as 10 | 11 | 12,
         jurusan_kode: derivedJur,
+        nomor_peserta_ujian: String(st.nomor_peserta_ujian || "-"),
         password_ujian: String(st.password_ujian || ""),
+        status_pembayaran_ujian: payStatus,
+        periode_kartu_ujian: String(st.periode_kartu_ujian || "PTS/PAS 2026/2027"),
+        pembayaran_diperbarui_pada: st.pembayaran_diperbarui_pada
+          ? new Date(st.pembayaran_diperbarui_pada).toISOString()
+          : null,
+        ruangan_nama: roomMap.get(String(st.id)) || "Sesuai Pembagian Ruangan",
+        eligible: isExamCardEligible(payStatus),
       };
     })
     .sort((a, b) => a.nama_lengkap.localeCompare(b.nama_lengkap, "id"));
+}
+
+export async function getStudentExamCardById(
+  pool: Pool,
+  studentId: string
+): Promise<StudentExamCard | null> {
+  await ensureExamCardSchema(pool);
+
+  const { rows: checkRows } = await pool.query(
+    `SELECT id, password_ujian, nomor_peserta_ujian
+     FROM public.profil
+     WHERE id = $1::uuid
+     LIMIT 1`,
+    [studentId]
+  );
+  if (!checkRows[0]) return null;
+
+  if (
+    !String(checkRows[0].password_ujian || "").trim() ||
+    !String(checkRows[0].nomor_peserta_ujian || "").trim()
+  ) {
+    const newPass =
+      String(checkRows[0].password_ujian || "").trim() ||
+      generateExamCardPassword();
+    const newNo =
+      String(checkRows[0].nomor_peserta_ujian || "").trim() ||
+      generateParticipantNumber(Math.floor(1000 + Math.random() * 8999));
+    await pool.query(
+      `UPDATE public.profil
+       SET password_ujian = $1,
+           nomor_peserta_ujian = $2,
+           status_pembayaran_ujian = COALESCE(NULLIF(TRIM(status_pembayaran_ujian), ''), 'belum_lunas'),
+           periode_kartu_ujian = COALESCE(NULLIF(TRIM(periode_kartu_ujian), ''), 'PTS/PAS 2026/2027')
+       WHERE id = $3::uuid`,
+      [newPass, newNo, studentId]
+    );
+  }
+
+  const [roomMap, { rows }] = await Promise.all([
+    fetchProctorRoomMap(pool),
+    pool.query(
+      `SELECT p.id, p.nama_lengkap, COALESCE(p.nisn, '-') AS nisn,
+              COALESCE(au.email, '') AS email,
+              COALESCE(p.password_ujian, '') AS password_ujian,
+              COALESCE(p.nomor_peserta_ujian, '') AS nomor_peserta_ujian,
+              COALESCE(p.status_pembayaran_ujian, 'belum_lunas') AS status_pembayaran_ujian,
+              COALESCE(p.periode_kartu_ujian, 'PTS/PAS 2026/2027') AS periode_kartu_ujian,
+              p.pembayaran_diperbarui_pada,
+              COALESCE(k.nama_kelas, 'X UMUM') AS nama_kelas,
+              COALESCE(k.tingkat, 10) AS tingkat,
+              COALESCE(j.kode, '') AS jurusan_kode
+       FROM public.profil p
+       LEFT JOIN auth.users au ON au.id = p.id
+       LEFT JOIN public.anggota_kelas ak ON ak.siswa_id = p.id
+       LEFT JOIN public.kelas k ON k.id = ak.kelas_id
+       LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
+       WHERE p.id = $1::uuid
+       ORDER BY k.tingkat ASC NULLS LAST, k.nama_kelas ASC NULLS LAST
+       LIMIT 1`,
+      [studentId]
+    ),
+  ]);
+
+  const st = rows[0];
+  if (!st) return null;
+
+  const namaKelas = String(st.nama_kelas || "X UMUM");
+  const up = namaKelas.toUpperCase();
+  const derivedTingkat = [10, 11, 12].includes(Number(st.tingkat))
+    ? Number(st.tingkat)
+    : /^XII\b|\b12\b/.test(up)
+    ? 12
+    : /^XI\b|\b11\b/.test(up)
+    ? 11
+    : 10;
+  const knownJur = ["TKR", "TSM", "RPL", "DKV", "ANIMASI", "PBS"];
+  const derivedJur =
+    String(st.jurusan_kode || "").trim().toUpperCase() ||
+    knownJur.find((k) => up.includes(k)) ||
+    "UMUM";
+  const payStatus = normalizePaymentStatus(st.status_pembayaran_ujian);
+
+  return {
+    id: String(st.id),
+    nama_lengkap: String(st.nama_lengkap || "Siswa"),
+    nisn: String(st.nisn || "-"),
+    email: String(st.email || ""),
+    nama_kelas: namaKelas,
+    tingkat: derivedTingkat as 10 | 11 | 12,
+    jurusan_kode: derivedJur,
+    nomor_peserta_ujian: String(st.nomor_peserta_ujian || "-"),
+    password_ujian: String(st.password_ujian || ""),
+    status_pembayaran_ujian: payStatus,
+    periode_kartu_ujian: String(st.periode_kartu_ujian || "PTS/PAS 2026/2027"),
+    pembayaran_diperbarui_pada: st.pembayaran_diperbarui_pada
+      ? new Date(st.pembayaran_diperbarui_pada).toISOString()
+      : null,
+    ruangan_nama: roomMap.get(String(st.id)) || "Sesuai Pembagian Ruangan",
+    eligible: isExamCardEligible(payStatus),
+  };
 }
 
 export async function resetStudentExamPassword(
   pool: Pool,
   studentId: string
 ): Promise<string> {
-  await ensurePasswordUjianColumn(pool);
+  await ensureExamCardSchema(pool);
   const newPass = generateExamCardPassword();
   await pool.query(
     `UPDATE public.profil SET password_ujian = $1 WHERE id = $2::uuid`,
@@ -118,17 +323,102 @@ export async function resetStudentExamPassword(
   return newPass;
 }
 
+export async function updateStudentPaymentStatus(
+  pool: Pool,
+  params: {
+    studentId?: string;
+    nisn?: string;
+    email?: string;
+    status: PaymentExamStatus;
+    periode?: string;
+  }
+): Promise<{ updated: boolean; studentId?: string; nama_lengkap?: string; password_ujian?: string; nomor_peserta_ujian?: string; status: PaymentExamStatus }> {
+  await ensureExamCardSchema(pool);
+  const safeStatus = normalizePaymentStatus(params.status);
+  const safePeriode = params.periode ? String(params.periode).trim() : null;
+
+  let targetRow: any = null;
+  if (params.studentId) {
+    const { rows } = await pool.query(
+      `SELECT id, nama_lengkap, password_ujian, nomor_peserta_ujian
+       FROM public.profil WHERE id = $1::uuid LIMIT 1`,
+      [params.studentId]
+    );
+    targetRow = rows[0];
+  } else if (params.nisn) {
+    const { rows } = await pool.query(
+      `SELECT id, nama_lengkap, password_ujian, nomor_peserta_ujian
+       FROM public.profil
+       WHERE peran::text = 'siswa' AND TRIM(COALESCE(nisn, '')) = $1
+       LIMIT 1`,
+      [String(params.nisn).trim()]
+    );
+    targetRow = rows[0];
+  } else if (params.email) {
+    const { rows } = await pool.query(
+      `SELECT p.id, p.nama_lengkap, p.password_ujian, p.nomor_peserta_ujian
+       FROM public.profil p
+       JOIN auth.users au ON au.id = p.id
+       WHERE p.peran::text = 'siswa' AND LOWER(TRIM(au.email)) = LOWER($1)
+       LIMIT 1`,
+      [String(params.email).trim()]
+    );
+    targetRow = rows[0];
+  }
+
+  if (!targetRow) {
+    return { updated: false, status: safeStatus };
+  }
+
+  const finalPass =
+    String(targetRow.password_ujian || "").trim() || generateExamCardPassword();
+  const finalNo =
+    String(targetRow.nomor_peserta_ujian || "").trim() ||
+    generateParticipantNumber(Math.floor(1000 + Math.random() * 8999));
+
+  await pool.query(
+    `UPDATE public.profil
+     SET status_pembayaran_ujian = $1,
+         password_ujian = $2,
+         nomor_peserta_ujian = $3,
+         periode_kartu_ujian = COALESCE($4, periode_kartu_ujian, 'PTS/PAS 2026/2027'),
+         pembayaran_diperbarui_pada = now()
+     WHERE id = $5::uuid`,
+    [safeStatus, finalPass, finalNo, safePeriode, targetRow.id]
+  );
+
+  return {
+    updated: true,
+    studentId: String(targetRow.id),
+    nama_lengkap: String(targetRow.nama_lengkap || "Siswa"),
+    password_ujian: finalPass,
+    nomor_peserta_ujian: finalNo,
+    status: safeStatus,
+  };
+}
+
 export async function verifyStudentExamPassword(
   pool: Pool,
   studentId: string,
   inputPassword: string
-): Promise<{ valid: boolean; expected: string }> {
-  await ensurePasswordUjianColumn(pool);
+): Promise<{
+  valid: boolean;
+  eligible: boolean;
+  paymentStatus: PaymentExamStatus;
+  expected: string;
+}> {
+  await ensureExamCardSchema(pool);
   const { rows } = await pool.query(
-    `SELECT password_ujian FROM public.profil WHERE id = $1::uuid LIMIT 1`,
+    `SELECT password_ujian, status_pembayaran_ujian
+     FROM public.profil
+     WHERE id = $1::uuid
+     LIMIT 1`,
     [studentId]
   );
   let expected = String(rows[0]?.password_ujian || "").trim();
+  const paymentStatus = normalizePaymentStatus(rows[0]?.status_pembayaran_ujian);
+  const eligible = isExamCardEligible(paymentStatus);
+
   if (!expected) {
     expected = generateExamCardPassword();
     await pool.query(
@@ -137,7 +427,9 @@ export async function verifyStudentExamPassword(
     );
   }
   const valid =
+    eligible &&
     normalizeExamPassword(inputPassword).length >= 4 &&
     normalizeExamPassword(inputPassword) === normalizeExamPassword(expected);
-  return { valid, expected };
+
+  return { valid, eligible, paymentStatus, expected };
 }
