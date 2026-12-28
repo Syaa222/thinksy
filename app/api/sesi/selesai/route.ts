@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getDbPool } from "@/lib/db";
 import { gradeSingleEssayWithAi } from "@/lib/nilai-esai";
 import { autoClaimMisi } from "@/lib/misi";
 import { checkAndUpdateDailyStreak } from "@/lib/streak";
@@ -258,19 +259,93 @@ export async function POST(req: Request) {
     const maxScore = totalQuestions * 10;
     const finalScore = totalQuestions > 0 ? Math.min(100, Math.round((totalScoreSum / maxScore) * 100)) : 100;
 
-    // 5. Update record sesi jika ada di database
+    // 5. Update record sesi jika ada di database (dengan fallback Postgres agar tidak terblokir RLS)
     if (sesiRow?.id && isValidUUID(sesiRow.id)) {
+      const finishedAt = new Date().toISOString();
       try {
-        await adminDb
-          .from("sesi")
-          .update({
-            status_sesi: "selesai",
-            skor_akhir: finalScore,
-            selesai_pada: new Date().toISOString(),
-          })
-          .eq("id", sesiRow.id);
-      } catch (dbErr) {
-        console.warn("[SESI UPDATE NOTE]", dbErr);
+        const pool = getDbPool();
+        await pool.query(
+          `UPDATE public.sesi SET status_sesi = 'selesai', skor_akhir = $1, selesai_pada = $2 WHERE id = $3`,
+          [finalScore, finishedAt, sesiRow.id]
+        );
+      } catch {
+        try {
+          await adminDb
+            .from("sesi")
+            .update({
+              status_sesi: "selesai",
+              skor_akhir: finalScore,
+              selesai_pada: finishedAt,
+            })
+            .eq("id", sesiRow.id);
+        } catch (dbErr) {
+          console.warn("[SESI UPDATE NOTE]", dbErr);
+        }
+      }
+    }
+
+    // 5b. Kirim notifikasi otomatis ke guru pembuat kelas/mapel bab ini
+    if (user?.id && sesiRow?.bab_id && isValidUUID(sesiRow.bab_id)) {
+      try {
+        const pool = getDbPool();
+        const babRes = await pool.query(
+          `SELECT judul, mapel FROM public.bab WHERE id = $1 LIMIT 1`,
+          [sesiRow.bab_id]
+        );
+        const babInfo = babRes.rows[0];
+
+        const stuRes = await pool.query(
+          `SELECT p.nama_lengkap, p.sekolah_id, k.nama_kelas
+           FROM public.profil p
+           LEFT JOIN public.kelas k ON k.id = p.kelas_id
+           WHERE p.id = $1 LIMIT 1`,
+          [user.id]
+        );
+        const stuInfo = stuRes.rows[0];
+        const studentDisplay = stuInfo?.nama_lengkap || "Siswa";
+        const kelasDisplay = stuInfo?.nama_kelas ? ` (${stuInfo.nama_kelas})` : "";
+        const mapelName = String(babInfo?.mapel || "").trim();
+        const babTitle = String(babInfo?.judul || "Kuis Bab").trim();
+
+        // Cari guru pembuat mapel di kelas_aktif_mapel
+        let guruIds: string[] = [];
+        if (mapelName) {
+          const cleanMapel = mapelName.replace(/\s*\([^)]*\)\s*/g, "").trim();
+          const guruRes = await pool.query(
+            `SELECT DISTINCT guru_id FROM public.kelas_aktif_mapel
+             WHERE guru_id IS NOT NULL
+               AND (LOWER(nama_mapel) = LOWER($1) OR nama_mapel ILIKE $2 OR nama_tampilan ILIKE $2)`,
+            [cleanMapel, `%${cleanMapel}%`]
+          );
+          guruIds = guruRes.rows.map((r: any) => String(r.guru_id)).filter(Boolean);
+        }
+
+        // Fallback jika belum cocok: kirim ke guru di sekolah yang sama
+        if (guruIds.length === 0) {
+          const allGuruRes = stuInfo?.sekolah_id
+            ? await pool.query(
+                `SELECT id FROM public.profil WHERE peran = 'guru' AND sekolah_id = $1 LIMIT 5`,
+                [stuInfo.sekolah_id]
+              )
+            : await pool.query(`SELECT id FROM public.profil WHERE peran = 'guru' LIMIT 5`);
+          guruIds = allGuruRes.rows.map((r: any) => String(r.id)).filter(Boolean);
+        }
+
+        for (const gId of guruIds) {
+          await pool.query(
+            `INSERT INTO public.notifikasi (user_id, judul, pesan, tipe, dibaca, link_url)
+             VALUES ($1, $2, $3, 'info', false, '/guru/ujian?tab=kuis')`,
+            [
+              gId,
+              `Kuis Selesai: ${studentDisplay}${kelasDisplay}`,
+              `${studentDisplay}${kelasDisplay} telah menyelesaikan ${babTitle}${
+                mapelName ? ` (${mapelName})` : ""
+              } dengan skor ${finalScore}/100.`,
+            ]
+          );
+        }
+      } catch (notifErr) {
+        console.warn("[GURU QUIZ NOTIF WARNING]", notifErr);
       }
     }
 
