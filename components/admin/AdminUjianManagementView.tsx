@@ -1222,13 +1222,34 @@ export default function AdminUjianManagementView() {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Token Ujian
                   </label>
-                  <input
-                    type="text"
-                    required
-                    value={pubToken}
-                    onChange={(e) => setPubToken(e.target.value.toUpperCase())}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold text-slate-900 uppercase"
-                  />
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      required
+                      value={pubToken}
+                      onChange={(e) => setPubToken(e.target.value.toUpperCase())}
+                      className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold text-slate-900 uppercase"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+                        let rnd = "";
+                        for (let i = 0; i < 5; i++) {
+                          rnd += chars[Math.floor(Math.random() * chars.length)];
+                        }
+                        const prefix = String(publishingSub.kategori || "UJN")
+                          .slice(0, 3)
+                          .toUpperCase();
+                        setPubToken(`${prefix}-${rnd}`);
+                      }}
+                      title="Acak Token Ujian baru"
+                      className="px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 transition"
+                    >
+                      <Shuffle className="w-3.5 h-3.5" />
+                      <span>Acak</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -1303,6 +1324,10 @@ export default function AdminUjianManagementView() {
                   />
                   <span>Acak Urutan Pilihan Ganda (A/B/C/D) untuk setiap siswa</span>
                 </label>
+                <div className="pt-1.5 border-t border-indigo-200/70 text-[11px] font-semibold text-indigo-800 flex items-center gap-1.5">
+                  <Shuffle className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <span>Token ujian juga otomatis diacak setiap 5 menit (dan bisa diacak manual di tab Ruang Ujian &amp; Token Live).</span>
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2">
