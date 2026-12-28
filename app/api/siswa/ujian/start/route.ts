@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getDbPool } from "@/lib/db";
+import {
+  normalizeTokenInput,
+  parseExamLiveConfig,
+  verifyRollingToken,
+} from "@/lib/exam-rolling-token";
+import { verifyStudentExamPassword } from "@/lib/exam-card-password";
 
 export async function POST(req: Request) {
   try {
@@ -16,7 +23,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { ujianId, token } = body;
+    const { ujianId, token, passwordKartu } = body;
 
     if (!ujianId) {
       return NextResponse.json({ error: "Ujian ID wajib disertakan" }, { status: 400 });
@@ -31,16 +38,16 @@ export async function POST(req: Request) {
     let targetUjianId = SIMULASI_ALIAS_MAP[ujianId] || ujianId;
     const { data: initialUjian, error: ujianErr } = await adminSupabase
       .from("ujian")
-      .select("id, judul, deskripsi, durasi_menit, status, sekolah_id, token, bab_id, tipe")
+      .select("id, judul, deskripsi, durasi_menit, status, sekolah_id, token, bab_id, tipe, waktu_mulai, waktu_berakhir")
       .eq("id", targetUjianId)
       .maybeSingle();
-    let ujian = initialUjian;
+    let ujian: any = initialUjian;
 
     if (!ujian && targetUjianId.startsWith("ulangan-bab-")) {
       const bId = targetUjianId.replace("ulangan-bab-", "");
       const { data: uBab } = await adminSupabase
         .from("ujian")
-        .select("id, judul, deskripsi, durasi_menit, status, sekolah_id, token, bab_id, tipe")
+        .select("id, judul, deskripsi, durasi_menit, status, sekolah_id, token, bab_id, tipe, waktu_mulai, waktu_berakhir")
         .eq("bab_id", bId)
         .maybeSingle();
       if (uBab) {
@@ -98,6 +105,28 @@ export async function POST(req: Request) {
     }
 
     const now = new Date();
+    const nowMs = now.getTime();
+
+    if (ujian.tipe !== "simulasi") {
+      if (ujian.waktu_mulai) {
+        const openMs = new Date(ujian.waktu_mulai).getTime();
+        if (!Number.isNaN(openMs) && nowMs < openMs) {
+          return NextResponse.json(
+            { error: "Ujian belum dibuka sesuai jadwal yang ditetapkan Admin Sekolah." },
+            { status: 403 }
+          );
+        }
+      }
+      if (ujian.waktu_berakhir) {
+        const closeMs = new Date(ujian.waktu_berakhir).getTime();
+        if (!Number.isNaN(closeMs) && nowMs > closeMs) {
+          return NextResponse.json(
+            { error: "Waktu ujian sudah ditutup sesuai jadwal Admin Sekolah." },
+            { status: 403 }
+          );
+        }
+      }
+    }
 
     // 2. Cek apakah siswa sudah memiliki sesi_ujian
     const { data: existingSesi } = await adminSupabase
@@ -107,15 +136,59 @@ export async function POST(req: Request) {
       .eq("siswa_id", user.id)
       .maybeSingle();
 
-    // Wajib verifikasi token yang benar saat membuat sesi baru jika ujian memiliki token
+    // Wajib verifikasi token (termasuk rolling token 5 menit) & Password Kartu Ujian saat membuat sesi baru
     const expectedToken = String(ujian.token || "").trim().toUpperCase();
-    if (!existingSesi && expectedToken && ujian.tipe !== "simulasi") {
-      const inputToken = String(token || "").trim().toUpperCase();
-      if (!inputToken || inputToken !== expectedToken) {
-        return NextResponse.json(
-          { error: "Token ujian tidak valid atau belum diisi. Masukkan token dari Guru / Admin Sekolah." },
-          { status: 400 }
+    const liveCfg = parseExamLiveConfig(ujian.deskripsi);
+    const isRollingOfficial =
+      ujian.tipe === "ujian" && liveCfg.rolling_token !== false;
+
+    if (!existingSesi && ujian.tipe !== "simulasi") {
+      if (expectedToken || isRollingOfficial) {
+        const inputToken = String(token || "").trim().toUpperCase();
+        const rollingOk = isRollingOfficial
+          ? verifyRollingToken(
+              targetUjianId,
+              inputToken,
+              liveCfg.token_salt || "v1",
+              liveCfg.token_rotated_at || null
+            )
+          : false;
+        const staticOk =
+          !isRollingOfficial && expectedToken
+            ? normalizeTokenInput(inputToken) === normalizeTokenInput(expectedToken)
+            : false;
+
+        if (!inputToken || (!rollingOk && !staticOk)) {
+          return NextResponse.json(
+            {
+              error: isRollingOfficial
+                ? "Token ujian tidak valid atau sudah berganti (auto-ganti setiap 5 menit). Minta token terbaru dari Pengawas / Admin."
+                : "Token ujian tidak valid atau belum diisi. Masukkan token dari Guru / Admin Sekolah.",
+            },
+            { status: 400 }
+          );
+        }
+      }
+
+      if (ujian.tipe === "ujian") {
+        const inputPass = String(passwordKartu || "").trim();
+        if (!inputPass) {
+          return NextResponse.json(
+            { error: "Password Kartu Ujian wajib diisi untuk memulai Room Ujian Resmi." },
+            { status: 400 }
+          );
+        }
+        const checkPass = await verifyStudentExamPassword(
+          getDbPool(),
+          user.id,
+          inputPass
         );
+        if (!checkPass.valid) {
+          return NextResponse.json(
+            { error: "Password Kartu Ujian tidak sesuai dengan kartu ujian pribadi Anda." },
+            { status: 403 }
+          );
+        }
       }
     }
 

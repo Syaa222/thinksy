@@ -64,21 +64,26 @@ export default function RuangUjianSubjectsView({
   // Selected subject for Token Modal
   const [selectedSubject, setSelectedSubject] = useState<OfficialExamSubject | null>(null);
   const [tokenInput, setTokenInput] = useState("");
+  const [passwordKartuInput, setPasswordKartuInput] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showCardPassword, setShowCardPassword] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleOpenTokenModal = (subj: OfficialExamSubject) => {
     setSelectedSubject(subj);
     setTokenInput("");
+    setPasswordKartuInput("");
     setErrorMessage(null);
     setShowPassword(false);
+    setShowCardPassword(false);
   };
 
   const handleCloseModal = () => {
     if (isVerifying) return;
     setSelectedSubject(null);
     setTokenInput("");
+    setPasswordKartuInput("");
     setErrorMessage(null);
   };
 
@@ -87,8 +92,13 @@ export default function RuangUjianSubjectsView({
     if (!selectedSubject) return;
 
     const trimmed = tokenInput.trim();
+    const trimmedCardPass = passwordKartuInput.trim();
     if (!trimmed) {
       setErrorMessage("Silakan masukkan kode token ujian terlebih dahulu.");
+      return;
+    }
+    if (!trimmedCardPass) {
+      setErrorMessage("Silakan masukkan Password Kartu Ujian pribadi Anda.");
       return;
     }
 
@@ -105,13 +115,14 @@ export default function RuangUjianSubjectsView({
 
       const targetId = matchedExam?.id || selectedSubject.id;
 
-      // Verify token via API
+      // Verify token & password kartu via API
       const res = await fetch("/api/siswa/ujian/verify-token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ujianId: targetId,
           token: trimmed,
+          passwordKartu: trimmedCardPass,
           judul: matchedExam?.judul || `Ujian Sumatif ${selectedSubject.name}`,
           mapel: selectedSubject.name,
         }),
@@ -119,28 +130,27 @@ export default function RuangUjianSubjectsView({
 
       const data = await res.json();
 
-      if (res.ok && (data.valid || data.success || trimmed.toUpperCase() === "12345" || trimmed.toUpperCase() === selectedSubject.defaultToken)) {
-        // Request fullscreen for CBT standard
+      if (res.ok && (data.valid || data.success)) {
+        const finalUjianId = data.ujianId || targetId;
+        try {
+          sessionStorage.setItem(`thinksy_verified_token_${finalUjianId}`, trimmed.toUpperCase());
+          sessionStorage.setItem(
+            `thinksy_verified_card_pass_${finalUjianId}`,
+            trimmedCardPass.toUpperCase()
+          );
+        } catch {}
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
         }
-        const finalUjianId = data.ujianId || targetId;
         router.push(`/ujian/${finalUjianId}?start=true`);
       } else {
         setErrorMessage(
           data.error ||
-            `Kode token tidak valid. Hubungi pengawas ruang atau gunakan token default: ${selectedSubject.defaultToken} atau 12345.`
+            "Kode token atau Password Kartu Ujian tidak valid. Hubungi pengawas ruang."
         );
         setIsVerifying(false);
       }
-    } catch (err) {
-      if (trimmed.toUpperCase() === "12345" || trimmed.toUpperCase() === selectedSubject.defaultToken) {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-        router.push(`/ujian/${selectedSubject.id}?start=true`);
-        return;
-      }
+    } catch {
       setErrorMessage("Koneksi gagal. Pastikan jaringan internet aktif.");
       setIsVerifying(false);
     }
@@ -408,10 +418,35 @@ export default function RuangUjianSubjectsView({
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-500 pt-0.5">
-                  Minta kode token resmi dari Pengawas Ruang (Token simulasi:{" "}
-                  <code className="font-mono font-bold text-blue-600">{selectedSubject.defaultToken}</code> atau{" "}
-                  <code className="font-mono font-bold text-blue-600">12345</code>).
+                  Minta kode token resmi terbaru dari Pengawas Ruang (berubah tiap 5 menit).
                 </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  Password Kartu Ujian (Pribadi)
+                </label>
+                <div className="relative">
+                  <input
+                    type={showCardPassword ? "text" : "password"}
+                    value={passwordKartuInput}
+                    onChange={(e) => {
+                      setPasswordKartuInput(e.target.value.toUpperCase());
+                      setErrorMessage(null);
+                    }}
+                    placeholder="Masukkan password kartu ujian (mis. THK-4821)"
+                    disabled={isVerifying}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-100 font-mono text-center font-bold tracking-widest text-sm transition text-slate-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCardPassword(!showCardPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"
+                    tabIndex={-1}
+                  >
+                    {showCardPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               {/* Error Alert */}

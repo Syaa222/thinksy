@@ -99,6 +99,9 @@ export async function GET() {
         `SELECT pu.id, pu.ujian_id, pu.ruangan_id, pu.ruangan_nama,
                 pu.tanggal::text AS tanggal, pu.jam_mulai, pu.jam_selesai,
                 pu.catatan,
+                COALESCE(pu.tingkat, 10) AS tingkat,
+                COALESCE(pu.jurusan_kode, 'SEMUA') AS jurusan_kode,
+                COALESCE(pu.siswa_ids, '[]'::jsonb) AS siswa_ids,
                 u.judul AS ujian_judul, u.mapel AS ujian_mapel,
                 u.deskripsi AS ujian_deskripsi,
                 u.status AS ujian_status, u.token AS ujian_token,
@@ -248,35 +251,95 @@ export async function GET() {
         ujian_acak_opsi: Boolean(s.ujian_acak_opsi),
         dibuat_pada: s.dibuat_pada,
       })),
-      proctorDuties: proctorRows.map((p: any) => {
-        const liveCfg = parseExamLiveConfig(p.ujian_deskripsi);
-        const isRolling = liveCfg.rolling_token !== false;
-        const tokenState = getRollingTokenState(
-          String(p.ujian_id),
-          liveCfg.token_salt || "v1"
-        );
-        return {
-          id: String(p.id),
-          ujian_id: String(p.ujian_id),
-          ujian_judul: String(p.ujian_judul),
-          ujian_mapel: String(p.ujian_mapel || ""),
-          ujian_status: String(p.ujian_status || "dipublikasi"),
-          ujian_token: isRolling
-            ? tokenState.token
-            : String(p.ujian_token || tokenState.token),
-          ujian_durasi_menit: Number(p.ujian_durasi_menit || 90),
-          ujian_acak_soal: Boolean(p.ujian_acak_soal),
-          ujian_acak_opsi: Boolean(p.ujian_acak_opsi),
-          ruangan_id: p.ruangan_id ? String(p.ruangan_id) : null,
-          ruangan_nama: String(p.ruangan_nama || ""),
-          ruangan_gedung: String(p.ruangan_gedung || ""),
-          ruangan_kapasitas: Number(p.ruangan_kapasitas || 36),
-          tanggal: p.tanggal || null,
-          jam_mulai: String(p.jam_mulai || "07:30"),
-          jam_selesai: String(p.jam_selesai || "09:00"),
-          catatan: String(p.catatan || ""),
-        };
-      }),
+      proctorDuties: await Promise.all(
+        proctorRows.map(async (p: any) => {
+          const liveCfg = parseExamLiveConfig(p.ujian_deskripsi);
+          const isRolling = liveCfg.rolling_token !== false;
+          const tokenState = getRollingTokenState(
+            String(p.ujian_id),
+            liveCfg.token_salt || "v1"
+          );
+          const sIds: string[] = Array.isArray(p.siswa_ids)
+            ? p.siswa_ids.map(String).filter(Boolean)
+            : [];
+
+          let pesertaList: Array<{
+            id: string;
+            nama_lengkap: string;
+            nisn: string;
+            nama_kelas: string;
+            tingkat: number;
+            jurusan_kode: string;
+            status_ujian: string;
+            nilai_akhir: number | null;
+          }> = [];
+
+          if (sIds.length > 0) {
+            try {
+              const { rows: pRows } = await pool.query(
+                `SELECT DISTINCT ON (p.id) p.id, p.nama_lengkap, COALESCE(p.nisn, '-') AS nisn,
+                        COALESCE(k.nama_kelas, 'X UMUM') AS nama_kelas,
+                        COALESCE(k.tingkat, 10) AS tingkat,
+                        COALESCE(j.kode, '') AS jurusan_kode,
+                        su.status AS status_ujian,
+                        su.nilai_akhir
+                 FROM public.profil p
+                 LEFT JOIN public.anggota_kelas ak ON ak.siswa_id = p.id
+                 LEFT JOIN public.kelas k ON k.id = ak.kelas_id
+                 LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
+                 LEFT JOIN public.sesi_ujian su ON su.siswa_id = p.id AND su.ujian_id = $2::uuid
+                 WHERE p.id = ANY($1::uuid[])
+                 ORDER BY p.id, k.nama_kelas ASC NULLS LAST`,
+                [sIds, p.ujian_id]
+              );
+              const knownJur = ["TKR", "TSM", "RPL", "DKV", "ANIMASI", "PBS"];
+              pesertaList = pRows.map((r: any) => {
+                const nk = String(r.nama_kelas || "X UMUM");
+                const up = nk.toUpperCase();
+                return {
+                  id: String(r.id),
+                  nama_lengkap: String(r.nama_lengkap || "Siswa"),
+                  nisn: String(r.nisn || "-"),
+                  nama_kelas: nk,
+                  tingkat: [10, 11, 12].includes(Number(r.tingkat)) ? Number(r.tingkat) : 10,
+                  jurusan_kode:
+                    String(r.jurusan_kode || "").toUpperCase() ||
+                    knownJur.find((kj) => up.includes(kj)) ||
+                    "UMUM",
+                  status_ujian: String(r.status_ujian || "belum_masuk"),
+                  nilai_akhir: r.nilai_akhir !== null && r.nilai_akhir !== undefined ? Number(r.nilai_akhir) : null,
+                };
+              });
+            } catch {}
+          }
+
+          return {
+            id: String(p.id),
+            ujian_id: String(p.ujian_id),
+            ujian_judul: String(p.ujian_judul),
+            ujian_mapel: String(p.ujian_mapel || ""),
+            ujian_status: String(p.ujian_status || "dipublikasi"),
+            ujian_token: isRolling
+              ? tokenState.token
+              : String(p.ujian_token || tokenState.token),
+            ujian_durasi_menit: Number(p.ujian_durasi_menit || 90),
+            ujian_acak_soal: Boolean(p.ujian_acak_soal),
+            ujian_acak_opsi: Boolean(p.ujian_acak_opsi),
+            ruangan_id: p.ruangan_id ? String(p.ruangan_id) : null,
+            ruangan_nama: String(p.ruangan_nama || ""),
+            ruangan_gedung: String(p.ruangan_gedung || ""),
+            ruangan_kapasitas: Number(p.ruangan_kapasitas || 36),
+            tanggal: p.tanggal || null,
+            jam_mulai: String(p.jam_mulai || "07:30"),
+            jam_selesai: String(p.jam_selesai || "09:00"),
+            catatan: String(p.catatan || ""),
+            tingkat: Number(p.tingkat || 10),
+            jurusan_kode: String(p.jurusan_kode || "SEMUA"),
+            siswa_ids: sIds,
+            peserta_list: pesertaList,
+          };
+        })
+      ),
     });
   } catch (err: any) {
     console.error("[GURU UJIAN SUBMISSION GET ERROR]", err);

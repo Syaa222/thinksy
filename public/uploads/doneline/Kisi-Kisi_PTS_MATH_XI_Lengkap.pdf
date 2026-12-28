@@ -1,0 +1,70 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1174 >>
+stream
+BT
+/F1 16 Tf
+50 780 Td
+(KISI-KISI UJIAN MATH XI \(SEMESTER 1 & 2\)) Tj
+/F1 11 Tf
+0 -28 Td
+(Sekolah : SMK Muhammadiyah 1) Tj
+0 -18 Td
+(Mata Pelajaran : MATH XI \(Kelas XI - Semua Jurusan\)) Tj
+0 -18 Td
+(Bentuk Soal : 10 Pilihan Ganda \(Acak Soal & Acak Opsi A-D\)) Tj
+0 -18 Td
+(---------------------------------------------------------------------) Tj
+0 -18 Td
+(SEMESTER 1:) Tj
+0 -18 Td
+(1. Bab 1 - Komposisi Fungsi \(f o g\)\(x\) & Fungsi Invers f^-1\(x\)) Tj
+0 -18 Td
+(2. Bab 2 - Persamaan Lingkaran, Sudut Pusat/Keliling & Garis Singgung) Tj
+0 -18 Td
+(3. Bab 3 - Statistika, Diagram Pencar & Regresi Linear) Tj
+0 -18 Td
+(4. Bab 4 - Program Linear & Nilai Optimum Titik Pojok) Tj
+0 -18 Td
+(5. Bab 5 - Polinomial, Skema Horner & Teorema Sisa) Tj
+0 -18 Td
+(SEMESTER 2:) Tj
+0 -18 Td
+(6. Bab 6 - Determinan Matriks 2x2 & Transformasi Geometri) Tj
+0 -18 Td
+(7. Bab 7 - Bunga Tunggal, Bunga Majemuk & Anuitas) Tj
+0 -18 Td
+(8. Bab 8-10 - Limit Aljabar, Turunan Pertama f'\(x\) & Integral Tak Tentu) Tj
+0 -18 Td
+(---------------------------------------------------------------------) Tj
+0 -18 Td
+(Tips: Kerjakan latihan kuis di kelas MATH XI \(Kode Join: MATHXI\).) Tj
+0 -18 Td
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001466 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1536
+%%EOF

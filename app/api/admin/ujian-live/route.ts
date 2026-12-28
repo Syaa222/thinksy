@@ -13,6 +13,10 @@ import {
   getRollingTokenState,
   parseExamLiveConfig,
 } from "@/lib/exam-rolling-token";
+import {
+  ensureStudentExamPasswords,
+  resetStudentExamPassword,
+} from "@/lib/exam-card-password";
 
 const DEFAULT_SEKOLAH_ID = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 
@@ -132,6 +136,9 @@ export async function GET(req: Request) {
           acak_soal: cfg.acak_soal !== false,
           acak_opsi: cfg.acak_opsi !== false,
           rolling_token: rollingEnabled,
+          tampilkan_nilai: cfg.tampilkan_nilai !== false,
+          waktu_mulai: exam.waktu_mulai ? String(exam.waktu_mulai) : null,
+          waktu_berakhir: exam.waktu_berakhir ? String(exam.waktu_berakhir) : null,
           liveToken: rollingEnabled ? tokenState.token : exam.token || tokenState.token,
           remainingSeconds: rollingEnabled ? tokenState.remainingSeconds : 0,
           totalSoal: soalList.length,
@@ -145,7 +152,7 @@ export async function GET(req: Request) {
     const { data: exams, error } = await adminDb
       .from("ujian")
       .select(
-        "id, judul, deskripsi, mapel, tipe, durasi_menit, passing_grade, status, token, dibuat_pada"
+        "id, judul, deskripsi, mapel, tipe, durasi_menit, passing_grade, status, token, waktu_mulai, waktu_berakhir, dibuat_pada"
       )
       .eq("tipe", "ujian")
       .order("dibuat_pada", { ascending: false });
@@ -205,6 +212,9 @@ export async function GET(req: Request) {
         acak_soal: cfg.acak_soal !== false,
         acak_opsi: cfg.acak_opsi !== false,
         rolling_token: rollingEnabled,
+        tampilkan_nilai: cfg.tampilkan_nilai !== false,
+        waktu_mulai: e.waktu_mulai ? String(e.waktu_mulai) : null,
+        waktu_berakhir: e.waktu_berakhir ? String(e.waktu_berakhir) : null,
         liveToken: rollingEnabled ? tokenState.token : e.token || tokenState.token,
         remainingSeconds: rollingEnabled ? tokenState.remainingSeconds : 0,
         totalSoal: pkg?.soalList?.length || 0,
@@ -213,10 +223,18 @@ export async function GET(req: Request) {
       };
     });
 
+    let studentCards: any[] = [];
+    try {
+      studentCards = await ensureStudentExamPasswords(getDbPool());
+    } catch (cardErr) {
+      console.error("[ADMIN UJIAN LIVE] studentCards error:", cardErr);
+    }
+
     return NextResponse.json({
       success: true,
       serverNow: nowMs,
       exams: items,
+      studentCards,
     });
   } catch (err: any) {
     console.error("[ADMIN UJIAN LIVE GET ERROR]", err);
@@ -257,6 +275,13 @@ export async function POST(req: Request) {
       const acakSoal = body.acak_soal !== false;
       const acakOpsi = body.acak_opsi !== false;
       const rollingToken = body.rolling_token !== false;
+      const tampilkanNilai = body.tampilkan_nilai !== false;
+      const waktuMulai = body.waktu_mulai
+        ? new Date(body.waktu_mulai).toISOString()
+        : new Date().toISOString();
+      const waktuBerakhir = body.waktu_berakhir
+        ? new Date(body.waktu_berakhir).toISOString()
+        : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
       const examId = crypto.randomUUID();
       const tokenSalt = crypto.randomBytes(4).toString("hex");
@@ -270,28 +295,35 @@ export async function POST(req: Request) {
           acak_soal: acakSoal,
           acak_opsi: acakOpsi,
           rolling_token: rollingToken,
+          tampilkan_nilai: tampilkanNilai,
           token_salt: tokenSalt,
           token_rotated_at: nowMs,
         }
       );
 
-      const { error: insertErr } = await adminDb.from("ujian").insert({
-        id: examId,
-        sekolah_id: auth.profil.sekolah_id || DEFAULT_SEKOLAH_ID,
-        dibuat_oleh: auth.user.id,
-        judul,
-        deskripsi,
-        mapel,
-        tipe: "ujian",
-        durasi_menit: durasiMenit,
-        passing_grade: passingGrade,
-        status: "dipublikasi",
-        token: tokenState.token,
-      });
-
-      if (insertErr) {
-        return NextResponse.json({ error: insertErr.message }, { status: 500 });
-      }
+      const pool = getDbPool();
+      await pool.query(
+        `INSERT INTO public.ujian
+           (id, sekolah_id, guru_id, judul, deskripsi, mapel, tipe,
+            durasi_menit, passing_grade, waktu_mulai, waktu_berakhir,
+            status, token, acak_soal, acak_opsi)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, 'ujian', $7, $8, $9, $10, 'dipublikasi', $11, $12, $13)`,
+        [
+          examId,
+          auth.profil.sekolah_id || DEFAULT_SEKOLAH_ID,
+          auth.user.id,
+          judul,
+          deskripsi,
+          mapel,
+          durasiMenit,
+          passingGrade,
+          waktuMulai,
+          waktuBerakhir,
+          tokenState.token,
+          acakSoal,
+          acakOpsi,
+        ]
+      );
 
       const rawSoal: any[] = Array.isArray(body.soalList) ? body.soalList : [];
       const cleanSoal: ExamQuestion[] = rawSoal.map((s, idx) => ({
@@ -408,13 +440,11 @@ export async function POST(req: Request) {
         token_rotated_at: nowMs,
       });
 
-      await adminDb
-        .from("ujian")
-        .update({
-          token: tokenState.token,
-          deskripsi: nextDesc,
-        })
-        .eq("id", exam.id);
+      const pool = getDbPool();
+      await pool.query(
+        `UPDATE public.ujian SET token = $1, deskripsi = $2 WHERE id = $3::uuid`,
+        [tokenState.token, nextDesc, exam.id]
+      );
 
       return NextResponse.json({
         success: true,
@@ -442,6 +472,8 @@ export async function POST(req: Request) {
       if (typeof body.acak_opsi === "boolean") patchCfg.acak_opsi = body.acak_opsi;
       if (typeof body.rolling_token === "boolean")
         patchCfg.rolling_token = body.rolling_token;
+      if (typeof body.tampilkan_nilai === "boolean")
+        patchCfg.tampilkan_nilai = body.tampilkan_nilai;
 
       const nextDesc = embedExamLiveConfig(exam.deskripsi, patchCfg);
       const nextStatus =
@@ -449,17 +481,72 @@ export async function POST(req: Request) {
           ? body.status
           : exam.status;
 
-      await adminDb
-        .from("ujian")
-        .update({
-          status: nextStatus,
-          deskripsi: nextDesc,
-        })
-        .eq("id", exam.id);
+      const pool = getDbPool();
+      await pool.query(
+        `UPDATE public.ujian
+         SET status = $1, deskripsi = $2
+         WHERE id = $3::uuid`,
+        [nextStatus, nextDesc, exam.id]
+      );
 
       return NextResponse.json({
         success: true,
         message: "Pengaturan Room Ujian berhasil diperbarui.",
+      });
+    }
+
+    // 4b. Update Jadwal Buka & Tutup Ujian
+    if (action === "update_schedule") {
+      const ujianId = String(body.ujianId || "").trim();
+      if (!ujianId) {
+        return NextResponse.json({ error: "ujianId wajib diisi." }, { status: 400 });
+      }
+      const waktuMulai = body.waktu_mulai
+        ? new Date(body.waktu_mulai).toISOString()
+        : null;
+      const waktuBerakhir = body.waktu_berakhir
+        ? new Date(body.waktu_berakhir).toISOString()
+        : null;
+      const durasiMenit = body.durasi_menit
+        ? Math.max(10, Math.min(300, Number(body.durasi_menit)))
+        : null;
+
+      if (waktuMulai && waktuBerakhir && new Date(waktuBerakhir) <= new Date(waktuMulai)) {
+        return NextResponse.json(
+          { error: "Waktu tutup ujian harus lebih besar dari waktu buka ujian." },
+          { status: 400 }
+        );
+      }
+
+      const pool = getDbPool();
+      await pool.query(
+        `UPDATE public.ujian
+         SET waktu_mulai = COALESCE($1::timestamptz, waktu_mulai),
+             waktu_berakhir = COALESCE($2::timestamptz, waktu_berakhir),
+             durasi_menit = COALESCE($3::int, durasi_menit)
+         WHERE id = $4::uuid`,
+        [waktuMulai, waktuBerakhir, durasiMenit, ujianId]
+      );
+
+      return NextResponse.json({
+        success: true,
+        message: "Jadwal buka & tutup ujian berhasil diperbarui.",
+      });
+    }
+
+    // 4c. Acak Ulang Password Kartu Ujian Siswa
+    if (action === "reset_student_password") {
+      const studentId = String(body.studentId || "").trim();
+      if (!studentId) {
+        return NextResponse.json({ error: "studentId wajib diisi." }, { status: 400 });
+      }
+      const pool = getDbPool();
+      const newPassword = await resetStudentExamPassword(pool, studentId);
+      return NextResponse.json({
+        success: true,
+        studentId,
+        password_ujian: newPassword,
+        message: `Password kartu ujian berhasil diperbarui menjadi ${newPassword}.`,
       });
     }
 

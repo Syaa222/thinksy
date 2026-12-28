@@ -41,6 +41,7 @@ export async function GET() {
       { rows: teacherRows },
       { rows: jurusanRows },
       { rows: kelasRows },
+      { rows: studentRows },
     ] = await Promise.all([
       pool.query(
         `SELECT ks.*, u.status AS ujian_status, u.token AS ujian_token,
@@ -73,6 +74,9 @@ export async function GET() {
         `SELECT pu.id, pu.ujian_id, pu.ruangan_id, pu.ruangan_nama,
                 pu.guru_id, pu.guru_nama, pu.tanggal::text AS tanggal,
                 pu.jam_mulai, pu.jam_selesai, pu.catatan, pu.dibuat_pada,
+                COALESCE(pu.tingkat, 10) AS tingkat,
+                COALESCE(pu.jurusan_kode, 'SEMUA') AS jurusan_kode,
+                COALESCE(pu.siswa_ids, '[]'::jsonb) AS siswa_ids,
                 u.judul AS ujian_judul, u.mapel AS ujian_mapel,
                 u.status AS ujian_status, u.token AS ujian_token,
                 r.gedung AS ruangan_gedung, r.kapasitas AS ruangan_kapasitas
@@ -106,7 +110,45 @@ export async function GET() {
          FROM public.kelas k
          LEFT JOIN public.jurusan j ON j.id = k.jurusan_id`
       ),
+      pool.query(
+        `SELECT DISTINCT ON (p.id) p.id, p.nama_lengkap, COALESCE(p.nisn, '-') AS nisn,
+                COALESCE(k.nama_kelas, 'X UMUM') AS nama_kelas,
+                COALESCE(k.tingkat, 10) AS tingkat,
+                COALESCE(j.kode, '') AS jurusan_kode
+         FROM public.profil p
+         LEFT JOIN public.anggota_kelas ak ON ak.siswa_id = p.id
+         LEFT JOIN public.kelas k ON k.id = ak.kelas_id
+         LEFT JOIN public.jurusan j ON j.id = k.jurusan_id
+         WHERE p.peran = 'siswa'
+         ORDER BY p.id, k.tingkat ASC NULLS LAST, k.nama_kelas ASC NULLS LAST`
+      ),
     ]);
+
+    const normalizedStudents = (studentRows || []).map((st: any) => {
+      const namaKelas = String(st.nama_kelas || "X UMUM");
+      const up = namaKelas.toUpperCase();
+      const derivedTingkat = [10, 11, 12].includes(Number(st.tingkat))
+        ? Number(st.tingkat)
+        : /^XII\b|\b12\b/.test(up)
+        ? 12
+        : /^XI\b|\b11\b/.test(up)
+        ? 11
+        : 10;
+      const knownJur = ["TKR", "TSM", "RPL", "DKV", "ANIMASI", "PBS"];
+      const derivedJur =
+        String(st.jurusan_kode || "").trim().toUpperCase() ||
+        knownJur.find((k) => up.includes(k)) ||
+        "UMUM";
+      return {
+        id: String(st.id),
+        nama_lengkap: String(st.nama_lengkap || "Siswa"),
+        nisn: String(st.nisn || "-"),
+        nama_kelas: namaKelas,
+        tingkat: derivedTingkat as 10 | 11 | 12,
+        jurusan_kode: derivedJur,
+      };
+    });
+    const studentById = new Map(normalizedStudents.map((s) => [s.id, s]));
 
     const statsMap = new Map<
       string,
@@ -235,24 +277,37 @@ export async function GET() {
       submissions,
       publishedExams,
       teacherUlangan,
-      proctors: proctorRows.map((p: any) => ({
-        id: String(p.id),
-        ujian_id: String(p.ujian_id),
-        ujian_judul: String(p.ujian_judul || "Ujian"),
-        ujian_mapel: String(p.ujian_mapel || ""),
-        ujian_status: String(p.ujian_status || "dipublikasi"),
-        ujian_token: String(p.ujian_token || ""),
-        ruangan_id: p.ruangan_id ? String(p.ruangan_id) : null,
-        ruangan_nama: String(p.ruangan_nama || ""),
-        ruangan_gedung: String(p.ruangan_gedung || ""),
-        ruangan_kapasitas: Number(p.ruangan_kapasitas || 36),
-        guru_id: String(p.guru_id),
-        guru_nama: String(p.guru_nama || ""),
-        tanggal: p.tanggal || null,
-        jam_mulai: String(p.jam_mulai || "07:30"),
-        jam_selesai: String(p.jam_selesai || "09:00"),
-        catatan: String(p.catatan || ""),
-      })),
+      proctors: proctorRows.map((p: any) => {
+        const sIds: string[] = Array.isArray(p.siswa_ids)
+          ? p.siswa_ids.map(String)
+          : [];
+        const pesertaList = sIds
+          .map((sid) => studentById.get(sid))
+          .filter(Boolean);
+        return {
+          id: String(p.id),
+          ujian_id: String(p.ujian_id),
+          ujian_judul: String(p.ujian_judul || "Ujian"),
+          ujian_mapel: String(p.ujian_mapel || ""),
+          ujian_status: String(p.ujian_status || "dipublikasi"),
+          ujian_token: String(p.ujian_token || ""),
+          ruangan_id: p.ruangan_id ? String(p.ruangan_id) : null,
+          ruangan_nama: String(p.ruangan_nama || ""),
+          ruangan_gedung: String(p.ruangan_gedung || ""),
+          ruangan_kapasitas: Number(p.ruangan_kapasitas || 36),
+          guru_id: String(p.guru_id),
+          guru_nama: String(p.guru_nama || ""),
+          tanggal: p.tanggal || null,
+          jam_mulai: String(p.jam_mulai || "07:30"),
+          jam_selesai: String(p.jam_selesai || "09:00"),
+          catatan: String(p.catatan || ""),
+          tingkat: Number(p.tingkat || 10),
+          jurusan_kode: String(p.jurusan_kode || "SEMUA"),
+          siswa_ids: sIds,
+          peserta_list: pesertaList,
+        };
+      }),
+      students: normalizedStudents,
       rooms: roomRows.map((r: any) => ({
         id: String(r.id),
         nama_ruangan: String(r.nama_ruangan),
@@ -333,6 +388,7 @@ export async function POST(req: Request) {
       const passingGrade = Math.max(0, Math.min(100, Number(body.passing_grade || 75)));
       const acakSoal = body.acak_soal !== false;
       const acakOpsi = body.acak_opsi !== false;
+      const tampilkanNilai = body.tampilkan_nilai !== false;
       const token =
         String(body.token || "")
           .trim()
@@ -361,6 +417,10 @@ export async function POST(req: Request) {
       const targetMeta = {
         tingkat: Number(sub.tingkat || 10),
         jurusan: Array.isArray(sub.jurusan_labels) ? sub.jurusan_labels : [],
+        acak_soal: acakSoal,
+        acak_opsi: acakOpsi,
+        rolling_token: true,
+        tampilkan_nilai: tampilkanNilai,
         submissionId,
         publishedByAdmin: auth.user.id,
       };
@@ -533,10 +593,18 @@ export async function POST(req: Request) {
         }
       }
 
+      const tingkatVal = [10, 11, 12].includes(Number(body.tingkat))
+        ? Number(body.tingkat)
+        : 10;
+      const jurusanVal = String(body.jurusan_kode || "SEMUA").trim().toUpperCase() || "SEMUA";
+      const siswaIds: string[] = Array.isArray(body.siswa_ids)
+        ? body.siswa_ids.map((x: any) => String(x)).filter(Boolean)
+        : [];
+
       const { rows: inserted } = await pool.query(
         `INSERT INTO public.pengawas_ujian
-           (sekolah_id, ujian_id, ruangan_id, ruangan_nama, guru_id, guru_nama, tanggal, jam_mulai, jam_selesai, catatan)
-         VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6, $7::date, $8, $9, $10)
+           (sekolah_id, ujian_id, ruangan_id, ruangan_nama, guru_id, guru_nama, tanggal, jam_mulai, jam_selesai, catatan, tingkat, jurusan_kode, siswa_ids)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6, $7::date, $8, $9, $10, $11, $12, $13::jsonb)
          RETURNING id`,
         [
           sekolahId,
@@ -549,13 +617,29 @@ export async function POST(req: Request) {
           jamMulai,
           jamSelesai,
           catatan,
+          tingkatVal,
+          jurusanVal,
+          JSON.stringify(siswaIds),
         ]
       );
+
+      // Kirim notifikasi ke guru yang ditunjuk sebagai pengawas ruangan
+      try {
+        await pool.query(
+          `INSERT INTO public.notifikasi (user_id, judul, pesan, tipe, dibaca, link_url)
+           VALUES ($1, $2, $3, 'info', false, '/guru/ujian?tab=pengawas')`,
+          [
+            guruId,
+            `Tugas Pengawas Ujian: ${ruanganNama}`,
+            `Admin Sekolah menugaskan Anda mengawas "${uRows[0].judul}" di ${ruanganNama} (${siswaIds.length} siswa peserta, ${jamMulai}–${jamSelesai} WIB).`,
+          ]
+        );
+      } catch {}
 
       return NextResponse.json({
         success: true,
         id: inserted[0]?.id,
-        message: `${guruNama} berhasil ditugaskan mengawas "${uRows[0].judul}" di ${ruanganNama}.`,
+        message: `${guruNama} berhasil ditugaskan mengawas "${uRows[0].judul}" di ${ruanganNama} (${siswaIds.length} siswa).`,
       });
     }
 

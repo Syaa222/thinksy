@@ -281,7 +281,9 @@ export default function DaftarUjianClient({
   // Token Modal State
   const [selectedExamForToken, setSelectedExamForToken] = useState<ExamItem | null>(null);
   const [tokenInput, setTokenInput] = useState("");
+  const [passwordKartuInput, setPasswordKartuInput] = useState("");
   const [showTokenPassword, setShowTokenPassword] = useState(false);
+  const [showCardPassword, setShowCardPassword] = useState(false);
   const [tokenError, setTokenError] = useState<string | null>(null);
   const [isVerifyingToken, setIsVerifyingToken] = useState(false);
 
@@ -323,16 +325,29 @@ export default function DaftarUjianClient({
     // Open Token verification modal
     setSelectedExamForToken(exam);
     setTokenInput("");
+    setPasswordKartuInput("");
     setTokenError(null);
     setShowTokenPassword(false);
+    setShowCardPassword(false);
   };
 
-  // Verify Token
+  // Verify Token (+ Password Kartu Ujian untuk Ujian Resmi)
   const handleVerifyTokenAndProceed = async () => {
     if (!selectedExamForToken) return;
 
+    const isOfficialSelected =
+      selectedExamForToken.tipe === "ujian" ||
+      (!selectedExamForToken.isPerBab &&
+        !selectedExamForToken.isKeseluruhanBab &&
+        selectedExamForToken.tipe !== "ulangan");
+
     if (!tokenInput.trim()) {
-      setTokenError("Kode token wajib diisi.");
+      setTokenError("Kode token ujian wajib diisi.");
+      return;
+    }
+
+    if (isOfficialSelected && !passwordKartuInput.trim()) {
+      setTokenError("Password Kartu Ujian pribadi Anda wajib diisi.");
       return;
     }
 
@@ -346,6 +361,7 @@ export default function DaftarUjianClient({
         body: JSON.stringify({
           ujianId: selectedExamForToken.id,
           token: tokenInput.trim(),
+          passwordKartu: isOfficialSelected ? passwordKartuInput.trim() : undefined,
           judul: selectedExamForToken.judul,
           mapel: selectedExamForToken.mapel,
         }),
@@ -354,7 +370,7 @@ export default function DaftarUjianClient({
       const data = await res.json();
 
       if (!res.ok) {
-        setTokenError(data.error || "Token ujian salah atau tidak valid.");
+        setTokenError(data.error || "Token ujian atau password kartu tidak valid.");
         setIsVerifyingToken(false);
         return;
       }
@@ -364,6 +380,12 @@ export default function DaftarUjianClient({
           `thinksy_verified_token_${selectedExamForToken.id}`,
           tokenInput.trim().toUpperCase()
         );
+        if (isOfficialSelected && passwordKartuInput.trim()) {
+          sessionStorage.setItem(
+            `thinksy_verified_card_pass_${selectedExamForToken.id}`,
+            passwordKartuInput.trim().toUpperCase()
+          );
+        }
       } catch {}
 
       setToastNotification({
@@ -763,38 +785,77 @@ export default function DaftarUjianClient({
               </div>
             </div>
 
-            {/* Token Input */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700 block">
-                Kode Token / Password Soal
-              </label>
-              <div className="relative">
-                <input
-                  type={showTokenPassword ? "text" : "password"}
-                  autoFocus
-                  value={tokenInput}
-                  onChange={(e) => {
-                    setTokenInput(e.target.value.toUpperCase());
-                    if (tokenError) setTokenError(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") handleVerifyTokenAndProceed();
-                  }}
-                  placeholder="KODE TOKEN"
-                  className="w-full text-center font-mono text-base font-extrabold tracking-widest px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowTokenPassword(!showTokenPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                >
-                  {showTokenPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
+            {/* Token & Password Kartu Ujian Inputs */}
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 block">
+                  Kode Token Ujian
+                </label>
+                <div className="relative">
+                  <input
+                    type={showTokenPassword ? "text" : "password"}
+                    autoFocus
+                    value={tokenInput}
+                    onChange={(e) => {
+                      setTokenInput(e.target.value.toUpperCase());
+                      if (tokenError) setTokenError(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleVerifyTokenAndProceed();
+                    }}
+                    placeholder="CONTOH: ABC-123"
+                    className="w-full text-center font-mono text-base font-extrabold tracking-widest px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowTokenPassword(!showTokenPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    {showTokenPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
               </div>
+
+              {(selectedExamForToken.tipe === "ujian" ||
+                (!selectedExamForToken.isPerBab &&
+                  !selectedExamForToken.isKeseluruhanBab &&
+                  selectedExamForToken.tipe !== "ulangan")) && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">
+                    Password Kartu Ujian (Pribadi)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showCardPassword ? "text" : "password"}
+                      value={passwordKartuInput}
+                      onChange={(e) => {
+                        setPasswordKartuInput(e.target.value.toUpperCase());
+                        if (tokenError) setTokenError(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") handleVerifyTokenAndProceed();
+                      }}
+                      placeholder="CONTOH: THK-4821"
+                      className="w-full text-center font-mono text-base font-extrabold tracking-widest px-4 py-3 rounded-xl border border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-600 transition placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCardPassword(!showCardPassword)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    >
+                      {showCardPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {tokenError && (
                 <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
@@ -804,7 +865,7 @@ export default function DaftarUjianClient({
               )}
 
               <p className="text-[11px] text-slate-500 leading-normal">
-                Kode token diberikan secara resmi oleh pengawas atau guru pengampu Anda di kelas.
+                Token ujian diberikan oleh pengawas (berubah tiap 5 menit), sedangkan Password Kartu Ujian tertera pada kartu ujian pribadi Anda.
               </p>
             </div>
 

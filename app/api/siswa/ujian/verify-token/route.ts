@@ -6,6 +6,25 @@ import {
   parseExamLiveConfig,
   verifyRollingToken,
 } from "@/lib/exam-rolling-token";
+import { getDbPool } from "@/lib/db";
+import { verifyStudentExamPassword } from "@/lib/exam-card-password";
+
+function formatWibDateTime(iso: string): string {
+  try {
+    return (
+      new Date(iso).toLocaleString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }) + " WIB"
+    );
+  } catch {
+    return iso;
+  }
+}
 
 export async function POST(req: Request) {
   try {
@@ -17,16 +36,24 @@ export async function POST(req: Request) {
     } = await supabase.auth.getUser();
 
     const body = await req.json();
-    const { ujianId, token, judul, mapel, babId: incomingBabId } = body;
+    const {
+      ujianId,
+      token,
+      passwordKartu,
+      judul,
+      mapel,
+      babId: incomingBabId,
+    } = body;
 
     if (!ujianId || !token) {
       return NextResponse.json(
-        { error: "ID Ujian dan Password Token wajib disertakan." },
+        { error: "ID Ujian dan Token Ujian wajib disertakan." },
         { status: 400 }
       );
     }
 
     const inputToken = String(token).trim().toUpperCase();
+    const inputPasswordKartu = String(passwordKartu || "").trim();
 
     const babId = incomingBabId || (ujianId.startsWith("ulangan-bab-") ? ujianId.replace("ulangan-bab-", "") : null);
     let targetUjianId = ujianId;
@@ -34,7 +61,7 @@ export async function POST(req: Request) {
     // 1. Coba cari di database berdasarkan ID langsung
     let { data: ujian } = await adminSupabase
       .from("ujian")
-      .select("id, judul, deskripsi, mapel, tipe, durasi_menit, passing_grade, status, token, waktu_berakhir, bab_id")
+      .select("id, judul, deskripsi, mapel, tipe, durasi_menit, passing_grade, status, token, waktu_mulai, waktu_berakhir, bab_id")
       .eq("id", targetUjianId)
       .maybeSingle();
 
@@ -42,7 +69,7 @@ export async function POST(req: Request) {
     if (!ujian && babId) {
       const { data: ujianByBab } = await adminSupabase
         .from("ujian")
-        .select("id, judul, deskripsi, mapel, tipe, durasi_menit, passing_grade, status, token, waktu_berakhir, bab_id")
+        .select("id, judul, deskripsi, mapel, tipe, durasi_menit, passing_grade, status, token, waktu_mulai, waktu_berakhir, bab_id")
         .eq("bab_id", babId)
         .maybeSingle();
 
@@ -68,6 +95,7 @@ export async function POST(req: Request) {
             passing_grade: pkg.passing_grade,
             status: pkg.status,
             token: pkg.token || "",
+            waktu_mulai: null,
             waktu_berakhir: null,
             bab_id: pkg.bab_id,
           };
@@ -103,9 +131,73 @@ export async function POST(req: Request) {
 
     if (ujian.status === "ditutup") {
       return NextResponse.json(
-        { error: "Akses ujian ini sedang ditutup oleh Guru." },
+        { error: "Akses ujian ini sedang ditutup oleh Admin / Guru." },
         { status: 403 }
       );
+    }
+
+    // Validasi jadwal waktu buka & tutup ujian
+    const nowMs = Date.now();
+    if (ujian.waktu_mulai) {
+      const openMs = new Date(ujian.waktu_mulai).getTime();
+      if (!Number.isNaN(openMs) && nowMs < openMs) {
+        return NextResponse.json(
+          {
+            error: `Ujian belum dibuka. Jadwal buka ujian: ${formatWibDateTime(
+              ujian.waktu_mulai
+            )}.`,
+          },
+          { status: 403 }
+        );
+      }
+    }
+    if (ujian.waktu_berakhir) {
+      const closeMs = new Date(ujian.waktu_berakhir).getTime();
+      if (!Number.isNaN(closeMs) && nowMs > closeMs) {
+        return NextResponse.json(
+          {
+            error: `Waktu ujian sudah ditutup pada ${formatWibDateTime(
+              ujian.waktu_berakhir
+            )}.`,
+          },
+          { status: 403 }
+        );
+      }
+    }
+
+    // Validasi Password Kartu Ujian khusus untuk Ujian Resmi (tipe === "ujian")
+    if (ujian.tipe === "ujian") {
+      if (!user) {
+        return NextResponse.json(
+          { error: "Silakan login sebagai siswa untuk masuk ke Room Ujian Resmi." },
+          { status: 401 }
+        );
+      }
+      if (!inputPasswordKartu) {
+        return NextResponse.json(
+          {
+            error:
+              "Password Kartu Ujian wajib diisi selain Token Ujian. Lihat kartu ujian Anda dari Admin Sekolah.",
+          },
+          { status: 400 }
+        );
+      }
+      const checkPass = await verifyStudentExamPassword(
+        getDbPool(),
+        user.id,
+        inputPasswordKartu
+      );
+      if (!checkPass.valid) {
+        return NextResponse.json(
+          {
+            success: false,
+            valid: false,
+            error:
+              "Password Kartu Ujian tidak valid. Pastikan Anda memasukkan password sesuai kartu ujian pribadi Anda.",
+          },
+          { status: 403 }
+        );
+      }
     }
 
     // Periksa token: dukung Rolling Token 5 Menit untuk ujian resmi yang mengaktifkannya

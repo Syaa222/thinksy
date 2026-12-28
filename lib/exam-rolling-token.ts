@@ -9,6 +9,7 @@ export interface ExamLiveConfig {
   acak_soal?: boolean;
   acak_opsi?: boolean;
   rolling_token?: boolean;
+  tampilkan_nilai?: boolean;
   token_salt?: string;
   token_rotated_at?: number;
 }
@@ -119,6 +120,8 @@ export function parseExamLiveConfig(deskripsi?: string | null): ExamLiveConfig {
       if (typeof parsed.acak_opsi === "boolean") out.acak_opsi = parsed.acak_opsi;
       if (typeof parsed.rolling_token === "boolean")
         out.rolling_token = parsed.rolling_token;
+      if (typeof parsed.tampilkan_nilai === "boolean")
+        out.tampilkan_nilai = parsed.tampilkan_nilai;
       if (typeof parsed.token_salt === "string") out.token_salt = parsed.token_salt;
       if (typeof parsed.token_rotated_at === "number")
         out.token_rotated_at = parsed.token_rotated_at;
@@ -133,6 +136,8 @@ export function parseExamLiveConfig(deskripsi?: string | null): ExamLiveConfig {
       if (typeof parsed.acak_opsi === "boolean") out.acak_opsi = parsed.acak_opsi;
       if (typeof parsed.rolling_token === "boolean")
         out.rolling_token = parsed.rolling_token;
+      if (typeof parsed.tampilkan_nilai === "boolean")
+        out.tampilkan_nilai = parsed.tampilkan_nilai;
       if (typeof parsed.token_salt === "string") out.token_salt = parsed.token_salt;
       if (typeof parsed.token_rotated_at === "number")
         out.token_rotated_at = parsed.token_rotated_at;
@@ -159,6 +164,7 @@ export function embedExamLiveConfig(
     acak_soal: merged.acak_soal !== false,
     acak_opsi: merged.acak_opsi !== false,
     rolling_token: merged.rolling_token !== false,
+    tampilkan_nilai: merged.tampilkan_nilai !== false,
     token_salt: merged.token_salt || "v1",
     token_rotated_at: merged.token_rotated_at || undefined,
   };

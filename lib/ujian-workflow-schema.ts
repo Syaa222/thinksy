@@ -83,8 +83,18 @@ export function ensureUjianWorkflowSchema(): Promise<void> {
             jam_mulai    TEXT NOT NULL DEFAULT '07:30',
             jam_selesai  TEXT NOT NULL DEFAULT '09:00',
             catatan      TEXT NOT NULL DEFAULT '',
+            tingkat      INT NOT NULL DEFAULT 10,
+            jurusan_kode TEXT NOT NULL DEFAULT 'SEMUA',
+            siswa_ids    JSONB NOT NULL DEFAULT '[]'::jsonb,
             dibuat_pada  TIMESTAMPTZ NOT NULL DEFAULT now()
           );
+        `);
+
+        await pool.query(`
+          ALTER TABLE public.pengawas_ujian
+            ADD COLUMN IF NOT EXISTS tingkat INT NOT NULL DEFAULT 10,
+            ADD COLUMN IF NOT EXISTS jurusan_kode TEXT NOT NULL DEFAULT 'SEMUA',
+            ADD COLUMN IF NOT EXISTS siswa_ids JSONB NOT NULL DEFAULT '[]'::jsonb;
         `);
 
         await pool.query(`

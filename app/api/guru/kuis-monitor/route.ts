@@ -27,16 +27,17 @@ export async function GET() {
 
     // 1. Ambil semua siswa beserta nama kelasnya
     const stuRes = await pool.query(`
-      SELECT
+      SELECT DISTINCT ON (p.id)
         p.id,
         p.nama_lengkap,
         p.nisn,
         p.foto_profil,
         k.nama_kelas
       FROM public.profil p
-      LEFT JOIN public.kelas k ON k.id = p.kelas_id
+      LEFT JOIN public.anggota_kelas ak ON ak.siswa_id = p.id
+      LEFT JOIN public.kelas k ON k.id = ak.kelas_id
       WHERE p.peran = 'siswa'
-      ORDER BY k.nama_kelas ASC NULLS LAST, p.nama_lengkap ASC
+      ORDER BY p.id, k.nama_kelas ASC NULLS LAST
     `);
 
     // 2. Ambil semua sesi kuis yang sudah selesai beserta info bab

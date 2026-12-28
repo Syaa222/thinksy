@@ -77,6 +77,17 @@ interface SubmissionRecord {
   dibuat_pada: string;
 }
 
+interface ProctorDutyStudent {
+  id: string;
+  nama_lengkap: string;
+  nisn: string;
+  nama_kelas: string;
+  tingkat: number;
+  jurusan_kode: string;
+  status_ujian: string;
+  nilai_akhir: number | null;
+}
+
 interface ProctorDutyRecord {
   id: string;
   ujian_id: string;
@@ -93,6 +104,9 @@ interface ProctorDutyRecord {
   jam_mulai: string;
   jam_selesai: string;
   catatan: string;
+  tingkat?: number;
+  jurusan_kode?: string;
+  peserta_list?: ProctorDutyStudent[];
 }
 
 interface QuizSubmissionDetail {
@@ -1048,6 +1062,67 @@ export default function GuruUjianGridClient({
                       Catatan Admin: {duty.catatan}
                     </p>
                   )}
+
+                  {/* Daftar Peserta Siswa Khusus Ruangan yang Diawasi Guru Ini */}
+                  <div className="pt-2.5 border-t border-slate-100 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700">
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>
+                          Daftar Siswa Ruangan Ini ({duty.peserta_list?.length || 0} Siswa)
+                        </span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px]">
+                        Kelas {duty.tingkat === 12 ? "XII" : duty.tingkat === 11 ? "XI" : "X"} •{" "}
+                        {duty.jurusan_kode === "SEMUA" || !duty.jurusan_kode
+                          ? "Semua Jurusan"
+                          : duty.jurusan_kode}
+                      </span>
+                    </div>
+
+                    {duty.peserta_list && duty.peserta_list.length > 0 ? (
+                      <div className="max-h-48 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-slate-50/50">
+                        {duty.peserta_list.map((st, sIdx) => (
+                          <div
+                            key={st.id}
+                            className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-bold text-slate-900 truncate">
+                                {sIdx + 1}. {st.nama_lengkap}
+                              </div>
+                              <div className="text-[10px] text-slate-500">
+                                {st.nama_kelas} • NISN: {st.nisn}
+                              </div>
+                            </div>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                st.status_ujian === "selesai"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : st.status_ujian === "sedang_mengerjakan"
+                                  ? "bg-blue-100 text-blue-800"
+                                  : st.status_ujian === "terkunci"
+                                  ? "bg-rose-100 text-rose-800"
+                                  : "bg-slate-200/80 text-slate-600"
+                              }`}
+                            >
+                              {st.status_ujian === "selesai"
+                                ? `Selesai${st.nilai_akhir !== null ? ` (${Math.round(st.nilai_akhir)})` : ""}`
+                                : st.status_ujian === "sedang_mengerjakan"
+                                ? "Mengerjakan"
+                                : st.status_ujian === "terkunci"
+                                ? "Terkunci"
+                                : "Belum Masuk"}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-slate-400 italic">
+                        Menunggu pembagian peserta ruangan dari Admin Sekolah.
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <Link

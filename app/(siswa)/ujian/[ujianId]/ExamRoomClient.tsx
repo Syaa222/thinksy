@@ -77,6 +77,7 @@ interface UjianData {
   durasi_menit: number;
   passing_grade: number;
   status: string;
+  tampilkan_nilai?: boolean;
 }
 
 interface SesiData {
@@ -129,70 +130,48 @@ export default function ExamRoomClient({
   const [isExiting, setIsExiting] = useState(false);
   const [reviewFilter, setReviewFilter] = useState<"semua" | "benar" | "parsial" | "salah">("semua");
   const [finalResult, setFinalResult] = useState<{
-    nilaiAkhir: number;
-    isPassed: boolean;
+    nilaiAkhir: number | null;
+    isPassed: boolean | null;
     passingGrade: number;
     totalQuestions: number;
-    correctCount: number;
-    partialCount: number;
-    wrongCount: number;
+    correctCount: number | null;
+    partialCount: number | null;
+    wrongCount: number | null;
     bonusPoin: number;
+    tampilkanNilai?: boolean;
   } | null>(() => {
     if (initialSession?.status === "selesai" || initialSession?.status === "habis_waktu") {
-      let correct = 0;
-      let partial = 0;
-      let wrong = 0;
-      let totalScore = 0;
-
-      initialQuestions.forEach((q) => {
-        const a = initialSavedAnswers[q.id];
-        if (!a) {
-          wrong++;
-          return;
-        }
-        if (q.tipe_soal === "pilihan_ganda") {
-          const correctOpt = q.opsi?.find((o) => o.benar);
-          const isCorrect = a.isBenar === true || (correctOpt && a.opsiId === correctOpt.id);
-          if (isCorrect) {
-            correct++;
-            totalScore += 5;
-          } else {
-            wrong++;
-          }
-        } else {
-          if (a.isBenar === true) {
-            correct++;
-            totalScore += 5;
-          } else if (a.skorDiperoleh && a.skorDiperoleh > 0 && a.skorDiperoleh < 5) {
-            partial++;
-            totalScore += a.skorDiperoleh;
-          } else if (a.isBenar === null && a.jawabanEsai && a.jawabanEsai.trim().length > 3) {
-            partial++;
-            totalScore += 2.5;
-          } else {
-            wrong++;
-          }
-        }
-      });
-
+      const canShowScore = !isUjianResmi || ujian.tampilkan_nilai !== false;
+      const hasSavedScore =
+        initialSession.nilai_akhir !== null && initialSession.nilai_akhir !== undefined;
       const finalScoreVal =
-        initialSession.nilai_akhir !== null && initialSession.nilai_akhir !== undefined
-          ? Number(initialSession.nilai_akhir)
-          : Math.round(totalScore);
+        canShowScore && hasSavedScore ? Number(initialSession.nilai_akhir) : null;
 
       return {
         nilaiAkhir: finalScoreVal,
-        isPassed: finalScoreVal >= (ujian.passing_grade || 75),
+        isPassed:
+          finalScoreVal !== null ? finalScoreVal >= (ujian.passing_grade || 75) : null,
         passingGrade: ujian.passing_grade || 75,
         totalQuestions: initialQuestions.length,
-        correctCount: correct,
-        partialCount: partial,
-        wrongCount: wrong,
-        bonusPoin: 50,
+        correctCount: null,
+        partialCount: null,
+        wrongCount: null,
+        bonusPoin: canShowScore ? 50 : 0,
+        tampilkanNilai: canShowScore,
       };
     }
     return null;
   });
+  const [submittedPreview, setSubmittedPreview] = useState<
+    Array<{
+      nomor: number;
+      soalId: string;
+      pertanyaan: string;
+      tipeSoal: string;
+      jawabanSiswa: string;
+      opsiDipilihId: string | null;
+    }>
+  >([]);
 
   // Timer state (Sesuai settingan guru di ujian.durasi_menit)
   const defaultSeconds = (Number(ujian.durasi_menit) || 60) * 60;
@@ -215,19 +194,27 @@ export default function ExamRoomClient({
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isStartingExam, setIsStartingExam] = useState(false);
   const [lobbyToken, setLobbyToken] = useState("");
+  const [lobbyPasswordKartu, setLobbyPasswordKartu] = useState("");
   const [lobbyTokenError, setLobbyTokenError] = useState<string | null>(null);
   const [hasStoredToken, setHasStoredToken] = useState(false);
+  const [hasStoredCardPass, setHasStoredCardPass] = useState(false);
 
   const draftStorageKey = `thinksy_exam_draft_${userId || "u"}_${ujian.id}`;
   const tokenStorageKey = `thinksy_verified_token_${ujian.id}`;
+  const cardPassStorageKey = `thinksy_verified_card_pass_${ujian.id}`;
 
-  // Restore localStorage draft backup & verified token from DaftarUjianClient
+  // Restore localStorage draft backup & verified token/card password from DaftarUjianClient
   useEffect(() => {
     try {
       const storedTok = sessionStorage.getItem(tokenStorageKey);
       if (storedTok) {
         setLobbyToken(storedTok);
         setHasStoredToken(true);
+      }
+      const storedPass = sessionStorage.getItem(cardPassStorageKey);
+      if (storedPass) {
+        setLobbyPasswordKartu(storedPass);
+        setHasStoredCardPass(true);
       }
       if (!isCompleted && Object.keys(initialSavedAnswers).length === 0) {
         const rawDraft = localStorage.getItem(draftStorageKey);
@@ -483,14 +470,25 @@ export default function ExamRoomClient({
     try {
       setLobbyTokenError(null);
       let effectiveToken = lobbyToken.trim().toUpperCase();
-      if (!effectiveToken && typeof window !== "undefined") {
+      let effectiveCardPass = lobbyPasswordKartu.trim().toUpperCase();
+      if (typeof window !== "undefined") {
         try {
-          effectiveToken = (sessionStorage.getItem(tokenStorageKey) || "").trim().toUpperCase();
+          if (!effectiveToken) {
+            effectiveToken = (sessionStorage.getItem(tokenStorageKey) || "").trim().toUpperCase();
+          }
+          if (!effectiveCardPass) {
+            effectiveCardPass = (sessionStorage.getItem(cardPassStorageKey) || "").trim().toUpperCase();
+          }
         } catch {}
       }
 
       if (requiresToken && !initialSession && !effectiveToken) {
         setLobbyTokenError("Masukkan token ujian dari Guru / Admin Sekolah terlebih dahulu.");
+        return;
+      }
+
+      if (isUjianResmi && !initialSession && !effectiveCardPass) {
+        setLobbyTokenError("Masukkan Password Kartu Ujian pribadi Anda terlebih dahulu.");
         return;
       }
 
@@ -501,6 +499,7 @@ export default function ExamRoomClient({
         body: JSON.stringify({
           ujianId: ujian.id,
           token: effectiveToken || undefined,
+          passwordKartu: isUjianResmi ? effectiveCardPass || undefined : undefined,
         }),
       });
 
@@ -644,7 +643,7 @@ export default function ExamRoomClient({
 
       const data = await res.json();
       if (data.success) {
-        if (Array.isArray(data.evaluations)) {
+        if (Array.isArray(data.evaluations) && !data.isUjianResmi) {
           setAnswers((prev) => {
             const updated = { ...prev };
             data.evaluations.forEach((ev: any) => {
@@ -658,15 +657,22 @@ export default function ExamRoomClient({
             return updated;
           });
         }
+        if (Array.isArray(data.studentPreview)) {
+          setSubmittedPreview(data.studentPreview);
+        }
         setFinalResult({
-          nilaiAkhir: data.nilaiAkhir,
-          isPassed: data.isPassed,
+          nilaiAkhir: data.nilaiAkhir ?? null,
+          isPassed: data.isPassed ?? null,
           passingGrade: data.passingGrade,
           totalQuestions: data.totalQuestions || initialQuestions.length,
-          correctCount: data.correctCount,
-          partialCount: data.partialCount || 0,
-          wrongCount: data.wrongCount || 0,
-          bonusPoin: data.bonusPoin,
+          correctCount: data.correctCount ?? null,
+          partialCount: data.partialCount ?? null,
+          wrongCount: data.wrongCount ?? null,
+          bonusPoin: data.bonusPoin || 0,
+          tampilkanNilai:
+            typeof data.tampilkanNilai === "boolean"
+              ? data.tampilkanNilai
+              : !isUjianResmi || ujian.tampilkan_nilai !== false,
         });
         setIsCompleted(true);
         setIsConfirmModalOpen(false);
@@ -803,22 +809,46 @@ export default function ExamRoomClient({
             </ul>
           </div>
 
-          {requiresToken && !initialSession && !hasStoredToken && (
-            <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-2">
-              <label className="text-xs font-extrabold text-purple-950 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-purple-600" />
-                <span>Token Akses Ujian (dari Guru / Admin Sekolah)</span>
-              </label>
-              <input
-                type="text"
-                value={lobbyToken}
-                onChange={(e) => {
-                  setLobbyToken(e.target.value.toUpperCase());
-                  setLobbyTokenError(null);
-                }}
-                placeholder="Masukkan token ujian..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-purple-200 text-xs font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
-              />
+          {((requiresToken && !initialSession && !hasStoredToken) ||
+            (isUjianResmi && !initialSession && !hasStoredCardPass)) && (
+            <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-3">
+              {requiresToken && !initialSession && !hasStoredToken && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-extrabold text-purple-950 flex items-center gap-1.5">
+                    <Lock className="w-3.5 h-3.5 text-purple-600" />
+                    <span>Token Akses Ujian (dari Pengawas / Admin Sekolah)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={lobbyToken}
+                    onChange={(e) => {
+                      setLobbyToken(e.target.value.toUpperCase());
+                      setLobbyTokenError(null);
+                    }}
+                    placeholder="Masukkan token ujian..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-purple-200 text-xs font-mono font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+              )}
+
+              {isUjianResmi && !initialSession && !hasStoredCardPass && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-extrabold text-purple-950 flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
+                    <span>Password Kartu Ujian (Pribadi Siswa)</span>
+                  </label>
+                  <input
+                    type="password"
+                    value={lobbyPasswordKartu}
+                    onChange={(e) => {
+                      setLobbyPasswordKartu(e.target.value.toUpperCase());
+                      setLobbyTokenError(null);
+                    }}
+                    placeholder="Contoh: THK-4821"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-purple-200 text-xs font-mono font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+              )}
             </div>
           )}
 
@@ -859,11 +889,52 @@ export default function ExamRoomClient({
   }
 
   // ==========================================
-  // VIEW 2: EXAM COMPLETED / TANDA TERIMA RESMI (NILAI HANYA UNTUK GURU)
+  // VIEW 2: EXAM COMPLETED / PREVIEW JAWABAN SISWA (+ NILAI OPSIONAL SESUAI SETTING ADMIN, TANPA PEMBAHASAN)
   // ==========================================
   if (isCompleted) {
     const isUlangan = ujian.tipe === "ulangan" || /ulangan/i.test(ujian.judul || "");
     const examLabel = isUlangan ? "Ulangan Harian" : "Ujian Resmi CBT";
+    const canShowScore =
+      finalResult?.tampilkanNilai !== undefined
+        ? finalResult.tampilkanNilai
+        : !isUjianResmi || ujian.tampilkan_nilai !== false;
+    const scoreValue =
+      canShowScore && finalResult?.nilaiAkhir !== null && finalResult?.nilaiAkhir !== undefined
+        ? finalResult.nilaiAkhir
+        : canShowScore && session?.nilai_akhir !== null && session?.nilai_akhir !== undefined
+        ? Number(session.nilai_akhir)
+        : null;
+    const passedFlag =
+      scoreValue !== null ? scoreValue >= (ujian.passing_grade || 75) : null;
+
+    // Susun Preview Jawaban Saya (dari response submit atau fallback dari initialQuestions + answers)
+    const previewList =
+      submittedPreview.length > 0
+        ? submittedPreview
+        : initialQuestions.map((q, idx) => {
+            const ans = answers[q.id];
+            const chosenOpt = ans?.opsiId
+              ? q.opsi?.find((o) => o.id === ans.opsiId)
+              : null;
+            const chosenLetterIdx = ans?.opsiId
+              ? q.opsi?.findIndex((o) => o.id === ans.opsiId)
+              : -1;
+            const letterPrefix =
+              chosenLetterIdx !== undefined && chosenLetterIdx >= 0
+                ? `${String.fromCharCode(65 + chosenLetterIdx)}. `
+                : "";
+            const jawabanText = chosenOpt
+              ? `${letterPrefix}${chosenOpt.teks_opsi}`
+              : String(ans?.jawabanEsai || "").trim();
+            return {
+              nomor: idx + 1,
+              soalId: q.id,
+              pertanyaan: q.pertanyaan,
+              tipeSoal: q.tipe_soal,
+              jawabanSiswa: jawabanText,
+              opsiDipilihId: ans?.opsiId || null,
+            };
+          });
 
     return (
       <main className="min-h-screen bg-slate-50 text-slate-900 pb-24 font-sans">
@@ -890,7 +961,7 @@ export default function ExamRoomClient({
                   <span className="text-xs font-bold text-slate-400">{examLabel} • CBT Sekolah</span>
                 </div>
                 <h1 className="text-sm sm:text-base font-black text-[#0F172A] line-clamp-1">
-                  Tanda Terima: {ujian.judul}
+                  Bukti Pengumpulan: {ujian.judul}
                 </h1>
               </div>
             </div>
@@ -923,56 +994,95 @@ export default function ExamRoomClient({
               </div>
               <div className="space-y-0.5">
                 <div className="text-xs font-black text-emerald-400 uppercase tracking-widest flex items-center gap-2">
-                  <span>Status: {examLabel} Telah Selesai & Terkunci</span>
+                  <span>Status: {examLabel} Telah Dikumpulkan & Terkunci</span>
                 </div>
                 <p className="text-xs text-slate-300 font-medium leading-relaxed">
-                  Lembar jawaban Anda telah berhasil dikumpulkan dan tersimpan aman di sistem database sekolah. Sesi ini telah dikunci permanen.
+                  Lembar jawaban Anda telah tersimpan aman di sistem database sekolah. Di bawah ini adalah rekap jawaban yang telah Anda kirimkan.
                 </p>
               </div>
             </div>
 
             <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
               <span className="px-3.5 py-1.5 rounded-xl bg-white/10 text-slate-200 text-xs font-bold border border-white/10">
-                {initialQuestions.length} Soal • {ujian.durasi_menit || 60} Menit
+                {previewList.length} Soal • {ujian.durasi_menit || 60} Menit
               </span>
             </div>
           </div>
 
-          {/* Hero Confirmation Card - Kerahasiaan Nilai & Benar/Salah */}
-          <div className="p-8 sm:p-10 rounded-3xl bg-white border border-slate-200 shadow-sm text-center space-y-6">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto shadow-2xs">
-              <ShieldCheck className="w-8 h-8 text-emerald-600" />
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-400">
-                Konfirmasi Penyerahan Asesmen
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
-                Lembar Jawaban Berhasil Dikumpulkan
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto leading-relaxed">
-                Seluruh butir jawaban untuk <strong className="text-slate-800">&quot;{ujian.judul}&quot;</strong> telah terkirim dan tercatat lengkap di server.
-              </p>
-            </div>
-
-            {/* Notice Kerahasiaan Nilai, Benar & Salah (Sesuai Permintaan Guru) */}
-            <div className="p-5 rounded-2xl bg-amber-50/90 border border-amber-200 text-left flex items-start gap-3.5 shadow-2xs">
-              <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
-                <Lock className="w-4 h-4 text-amber-700" />
-              </div>
-              <div className="space-y-1">
-                <h4 className="text-xs font-black text-amber-950 uppercase tracking-wider">
-                  Kerahasiaan Nilai, Butir Soal Benar & Salah
-                </h4>
-                <p className="text-xs text-amber-900 leading-relaxed font-medium">
-                  Sesuai ketentuan tata tertib pelaksanaan ulangan dan ujian sekolah, <strong>nilai akhir serta rincian butir soal benar dan salah hanya dapat dilihat dan dievaluasi oleh Guru</strong> melalui Dashboard Guru. Pengumuman nilai resmi akan disampaikan langsung oleh Guru pengampu.
+          {/* Hero Confirmation Card (+ Nilai Langsung bila diaktifkan Admin, TANPA Pembahasan) */}
+          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm text-center space-y-5">
+            {canShowScore && scoreValue !== null ? (
+              <div className="space-y-4">
+                <div
+                  className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto border shadow-2xs ${
+                    passedFlag
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-600"
+                      : "bg-amber-50 border-amber-200 text-amber-600"
+                  }`}
+                >
+                  <Award className="w-8 h-8" />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+                    Nilai Akhir Ujian Resmi
+                  </span>
+                  <div className="text-5xl font-black text-[#0F172A] tracking-tight">
+                    {scoreValue}
+                    <span className="text-lg font-bold text-slate-400"> / 100</span>
+                  </div>
+                  <div className="pt-1">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold border ${
+                        passedFlag
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-amber-50 text-amber-800 border-amber-200"
+                      }`}
+                    >
+                      {passedFlag
+                        ? `Tuntas (KKM ${ujian.passing_grade || 75})`
+                        : `Di Bawah KKM (${ujian.passing_grade || 75})`}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-500 max-w-lg mx-auto">
+                  Ujian resmi tidak menampilkan kunci jawaban maupun pembahasan. Anda dapat meninjau kembali jawaban yang telah Anda pilih di bagian <strong>Preview Jawaban Saya</strong> di bawah ini.
                 </p>
               </div>
-            </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto shadow-2xs">
+                  <ShieldCheck className="w-8 h-8 text-emerald-600" />
+                </div>
+                <div className="space-y-1.5">
+                  <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+                    Konfirmasi Penyerahan Asesmen
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
+                    Lembar Jawaban Berhasil Dikumpulkan
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto leading-relaxed">
+                    Seluruh butir jawaban untuk <strong className="text-slate-800">&quot;{ujian.judul}&quot;</strong> telah terkirim ke server.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-left flex items-start gap-3 shadow-2xs">
+                  <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+                    <Lock className="w-4 h-4 text-amber-700" />
+                  </div>
+                  <div className="space-y-1">
+                    <h4 className="text-xs font-black text-amber-950 uppercase tracking-wider">
+                      Nilai Menunggu Publikasi Admin Sekolah
+                    </h4>
+                    <p className="text-xs text-amber-900 leading-relaxed font-medium">
+                      Admin Sekolah menonaktifkan tampilan nilai langsung pada ujian ini. Nilai akhir terekam di server dan akan diumumkan secara resmi oleh Admin / Guru pengampu. Ujian resmi tidak menyediakan pembahasan.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Grid Detail Sesi */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left pt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-left pt-2">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Status Sesi
@@ -988,47 +1098,96 @@ export default function ExamRoomClient({
                   Soal Terjawab
                 </div>
                 <div className="text-sm font-black text-slate-900 mt-1">
-                  {answeredCount} <span className="text-xs font-normal text-slate-400">/ {initialQuestions.length} Soal</span>
+                  {previewList.filter((p) => p.jawabanSiswa.trim().length > 0).length}{" "}
+                  <span className="text-xs font-normal text-slate-400">
+                    / {previewList.length} Soal
+                  </span>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 col-span-2 sm:col-span-1">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Durasi Ujian
+                  Mode Ujian
                 </div>
                 <div className="text-sm font-black text-slate-900 mt-1">
-                  {ujian.durasi_menit || 60} Menit
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Akses Penilaian
-                </div>
-                <div className="text-sm font-black text-blue-700 mt-1">
-                  Khusus Guru
+                  Pure CBT (Tanpa Pembahasan)
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Navigation CTAs */}
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                href="/dashboard"
-                className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer"
-              >
-                <BookOpen className="w-4 h-4 text-amber-400" />
-                <span>Kembali ke Beranda Siswa</span>
-              </Link>
-
-              <Link
-                href="/ujian"
-                className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
-              >
-                <FileText className="w-4 h-4 text-slate-600" />
-                <span>Lihat Daftar Ujian Lainnya</span>
-              </Link>
+          {/* PREVIEW JAWABAN SAYA (TANPA KUNCI JAWABAN & TANPA PEMBAHASAN) */}
+          <div className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-blue-600" />
+                  <span>Preview Jawaban Saya</span>
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Rekap lengkap jawaban yang Anda pilih saat mengumpulkan ujian (tanpa kunci jawaban &amp; pembahasan).
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
+                {previewList.length} Butir Soal
+              </span>
             </div>
+
+            <div className="divide-y divide-slate-100">
+              {previewList.map((item) => {
+                const hasAns = item.jawabanSiswa.trim().length > 0;
+                return (
+                  <div key={item.soalId} className="p-5 sm:p-6 space-y-3">
+                    <div className="flex items-start gap-3">
+                      <span className="w-7 h-7 rounded-xl bg-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        {item.nomor}
+                      </span>
+                      <div className="flex-1 min-w-0 text-sm font-semibold text-slate-800 leading-relaxed">
+                        <MarkdownRenderer content={item.pertanyaan} isCompact />
+                      </div>
+                    </div>
+
+                    <div
+                      className={`ml-10 p-3.5 rounded-2xl border text-xs ${
+                        hasAns
+                          ? "bg-blue-50/70 border-blue-200 text-slate-900"
+                          : "bg-slate-50 border-slate-200 text-slate-500 italic"
+                      }`}
+                    >
+                      <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                        Jawaban Anda
+                      </div>
+                      {hasAns ? (
+                        <div className="font-bold text-slate-900 text-xs sm:text-sm">
+                          <MarkdownRenderer content={item.jawabanSiswa} isCompact />
+                        </div>
+                      ) : (
+                        <span>Tidak dijawab</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Navigation CTAs */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <Link
+              href="/dashboard"
+              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer"
+            >
+              <BookOpen className="w-4 h-4 text-amber-400" />
+              <span>Kembali ke Beranda Siswa</span>
+            </Link>
+
+            <Link
+              href="/ujian"
+              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              <FileText className="w-4 h-4 text-slate-600" />
+              <span>Lihat Daftar Ujian Lainnya</span>
+            </Link>
           </div>
         </div>
       </main>

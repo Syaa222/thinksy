@@ -297,7 +297,8 @@ export async function POST(req: Request) {
         const stuRes = await pool.query(
           `SELECT p.nama_lengkap, p.sekolah_id, k.nama_kelas
            FROM public.profil p
-           LEFT JOIN public.kelas k ON k.id = p.kelas_id
+           LEFT JOIN public.anggota_kelas ak ON ak.siswa_id = p.id
+           LEFT JOIN public.kelas k ON k.id = ak.kelas_id
            WHERE p.id = $1 LIMIT 1`,
           [user.id]
         );

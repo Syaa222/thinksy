@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import ExamRoomClient from "./ExamRoomClient";
 import { seededShuffle } from "@/lib/exam-shuffle";
+import { parseExamLiveConfig } from "@/lib/exam-rolling-token";
 import {
   getExamPackage,
   getExamQuestions,
@@ -528,22 +529,46 @@ export default async function DetailUjianPage({
     currentSession?.status === "selesai" ||
     currentSession?.status === "habis_waktu";
 
-  // Lindungi kunci jawaban & pembahasan dari payload RSC sebelum siswa menyelesaikan ujian
-  const safeQuestionsForClient =
-    isSessionDone || isStaff
-      ? formattedQuestions
-      : formattedQuestions.map((q) => ({
-          id: q.id,
-          urutan: q.urutan,
-          pertanyaan: q.pertanyaan,
-          tipe_soal: q.tipe_soal,
-          poin_bobot: q.poin_bobot,
-          opsi: (q.opsi || []).map((o) => ({
-            id: o.id,
-            teks_opsi: o.teks_opsi,
-            urutan: o.urutan,
-          })),
-        }));
+  const isOfficialExam = ujian.tipe === "ujian";
+  const liveCfg = parseExamLiveConfig(ujian.deskripsi);
+  const tampilkanNilai = isOfficialExam ? liveCfg.tampilkan_nilai !== false : true;
+
+  // Untuk Ujian Resmi, JANGAN PERNAH kirim kunci_jawaban, pembahasan, atau opsi.benar ke siswa (meski sudah selesai).
+  const allowAnswerKeys = isStaff || (isSessionDone && !isOfficialExam);
+  const safeQuestionsForClient = allowAnswerKeys
+    ? formattedQuestions
+    : formattedQuestions.map((q) => ({
+        id: q.id,
+        urutan: q.urutan,
+        pertanyaan: q.pertanyaan,
+        tipe_soal: q.tipe_soal,
+        poin_bobot: q.poin_bobot,
+        opsi: (q.opsi || []).map((o) => ({
+          id: o.id,
+          teks_opsi: o.teks_opsi,
+          urutan: o.urutan,
+        })),
+      }));
+
+  // Sembunyikan nilai_akhir di session payload jika Admin menonaktifkan tampilkan_nilai pada Ujian Resmi
+  const safeSessionForClient =
+    currentSession && isOfficialExam && !tampilkanNilai && !isStaff
+      ? {
+          ...currentSession,
+          nilai_akhir: null,
+          skor_objektif: null,
+        }
+      : currentSession;
+
+  // Sembunyikan isBenar/koreksiAi dari savedAnswers jika Ujian Resmi
+  const safeSavedAnswersForClient = isOfficialExam && !isStaff
+    ? Object.fromEntries(
+        Object.entries(savedAnswers).map(([k, v]) => [
+          k,
+          { opsiId: v.opsiId, jawabanEsai: v.jawabanEsai },
+        ])
+      )
+    : savedAnswers;
 
   // Bersihkan komentar metadata internal dan jangan kirim token mentah ke client
   const cleanDeskripsi = String(ujian.deskripsi || "")
@@ -559,14 +584,15 @@ export default async function DetailUjianPage({
     durasi_menit: ujian.durasi_menit,
     passing_grade: ujian.passing_grade,
     status: ujian.status,
+    tampilkan_nilai: tampilkanNilai,
   };
 
   return (
     <ExamRoomClient
       ujian={safeUjianForClient}
       initialQuestions={safeQuestionsForClient}
-      initialSession={currentSession}
-      initialSavedAnswers={savedAnswers}
+      initialSession={safeSessionForClient}
+      initialSavedAnswers={safeSavedAnswersForClient}
       initialRemainingSeconds={remainingSeconds}
       requiresToken={requiresToken}
       userId={user?.id || ""}

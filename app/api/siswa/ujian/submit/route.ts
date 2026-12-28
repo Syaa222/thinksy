@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getDbPool } from "@/lib/db";
+import { parseExamLiveConfig } from "@/lib/exam-rolling-token";
 
 export async function POST(req: Request) {
   try {
@@ -33,11 +35,14 @@ export async function POST(req: Request) {
     // Ambil konfigurasi ujian
     const { data: ujian } = await adminSupabase
       .from("ujian")
-      .select("id, judul, passing_grade, total_poin")
+      .select("id, judul, tipe, deskripsi, passing_grade, total_poin")
       .eq("id", ujianId)
       .maybeSingle();
 
     const passingGrade = ujian?.passing_grade || 75;
+    const isUjianResmi = ujian?.tipe === "ujian";
+    const liveCfg = parseExamLiveConfig(ujian?.deskripsi);
+    const tampilkanNilai = isUjianResmi ? liveCfg.tampilkan_nilai !== false : true;
 
     // 2. Evaluasi seluruh jawaban siswa
     let totalScoreAccumulator = 0;
@@ -45,6 +50,14 @@ export async function POST(req: Request) {
     let partialCount = 0;
     let wrongCount = 0;
     const evaluations: any[] = [];
+    const studentPreview: Array<{
+      nomor: number;
+      soalId: string;
+      pertanyaan: string;
+      tipeSoal: string;
+      jawabanSiswa: string;
+      opsiDipilihId: string | null;
+    }> = [];
 
     // Ambil data seluruh soal dalam ujian ini untuk kunci & pembahasan
     const { data: soalList } = await adminSupabase
@@ -279,6 +292,23 @@ export async function POST(req: Request) {
         } catch {}
       }
 
+      const rawOpsiForPreview = Array.isArray(s?.opsi_soal) ? s.opsi_soal : [];
+      const chosenOpsiForPreview = ans.opsiId
+        ? rawOpsiForPreview.find((o: any) => o.id === ans.opsiId)
+        : null;
+      const jawabanSiswaTeks = chosenOpsiForPreview
+        ? String(chosenOpsiForPreview.teks_opsi || "")
+        : String(ans.jawabanEsai || "").trim();
+
+      studentPreview.push({
+        nomor: studentPreview.length + 1,
+        soalId,
+        pertanyaan: String(s?.pertanyaan || `Soal #${studentPreview.length + 1}`),
+        tipeSoal: String(s?.tipe_soal || "pilihan_ganda"),
+        jawabanSiswa: jawabanSiswaTeks,
+        opsiDipilihId: ans.opsiId || null,
+      });
+
       evaluations.push({
         soalId,
         isBenar,
@@ -303,7 +333,7 @@ export async function POST(req: Request) {
     const isPassed = finalScore >= passingGrade;
     const now = new Date();
 
-    // 4. Update sesi_ujian
+    // 4. Update sesi_ujian (dengan fallback direct PG pool agar selalu tersimpan untuk Admin/Guru)
     let activeUpdatedSesi = null;
     try {
       const { data: updatedSesi } = await adminSupabase
@@ -319,6 +349,23 @@ export async function POST(req: Request) {
         .maybeSingle();
       activeUpdatedSesi = updatedSesi;
     } catch {}
+
+    if (!activeUpdatedSesi && isSesiUuid) {
+      try {
+        const pool = getDbPool();
+        const { rows } = await pool.query(
+          `UPDATE public.sesi_ujian
+           SET status = 'selesai',
+               skor_objektif = $1,
+               nilai_akhir = $2,
+               dikumpulkan_pada = $3
+           WHERE id = $4::uuid
+           RETURNING *`,
+          [normalizedObjectiveScore, finalScore, now.toISOString(), sesiId]
+        );
+        activeUpdatedSesi = rows[0] || null;
+      } catch {}
+    }
 
     if (!activeUpdatedSesi) {
       activeUpdatedSesi = {
@@ -366,8 +413,34 @@ export async function POST(req: Request) {
       });
     } catch {}
 
+    if (isUjianResmi) {
+      return NextResponse.json({
+        success: true,
+        isUjianResmi: true,
+        tampilkanNilai,
+        nilaiAkhir: tampilkanNilai ? finalScore : null,
+        isPassed: tampilkanNilai ? isPassed : null,
+        passingGrade,
+        totalQuestions: targetSoalIds.length,
+        answeredCount: studentPreview.filter((p) => p.jawabanSiswa.trim().length > 0).length,
+        correctCount: null,
+        partialCount: null,
+        wrongCount: null,
+        bonusPoin: tampilkanNilai ? bonusPoin : 0,
+        evaluations: [],
+        studentPreview,
+        session: {
+          ...activeUpdatedSesi,
+          nilai_akhir: tampilkanNilai ? finalScore : null,
+          skor_objektif: tampilkanNilai ? normalizedObjectiveScore : null,
+        },
+      });
+    }
+
     return NextResponse.json({
       success: true,
+      isUjianResmi: false,
+      tampilkanNilai: true,
       nilaiAkhir: finalScore,
       isPassed,
       passingGrade,
@@ -377,6 +450,7 @@ export async function POST(req: Request) {
       wrongCount,
       bonusPoin,
       evaluations,
+      studentPreview,
       session: activeUpdatedSesi,
     });
   } catch (err: any) {
