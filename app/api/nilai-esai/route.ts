@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { gradeSingleEssayWithAi, GradeEssayResult } from "@/lib/nilai-esai";
 
-export { gradeSingleEssayWithAi };
 export type { GradeEssayResult };
 
 export async function POST(req: Request) {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { autoClaimMisi } from "@/app/api/siswa/misi/route";
+import { autoClaimMisi } from "@/lib/misi";
 import { checkAndUpdateDailyStreak } from "@/lib/streak";
 
 // ─── Helper: Tanggal hari ini dalam WIB ──────────────────────────────────────

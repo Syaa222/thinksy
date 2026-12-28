@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { autoClaimMisi } from "@/lib/misi";
 import { requireApiAuth } from "@/lib/auth/server-guard";
 
-export { autoClaimMisi };
 
 // ─── GET: Ambil misi harian siswa (Kosong sesuai batasan MVP) ───────────────
 export async function GET() {

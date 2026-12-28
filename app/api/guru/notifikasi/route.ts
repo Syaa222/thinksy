@@ -54,7 +54,7 @@ function appendHistory(item: any) {
 }
 
 // Preset Notification Templates
-export const NOTIFICATION_TEMPLATES = [
+const NOTIFICATION_TEMPLATES = [
   {
     id: "tpl-1",
     title: "⏰ Pengingat Absensi Pagi",
