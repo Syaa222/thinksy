@@ -11,6 +11,7 @@ import {
   BookOpen,
   UserCircle,
   Sparkles,
+  HardDrive,
 } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 import { deduplicateClasses } from "../../types";
@@ -19,6 +20,7 @@ export type ClassroomViewMode =
   | "home"
   | "calendar"
   | "todo"
+  | "doneline"
   | "archived"
   | "matematika"
   | "profil";
@@ -312,6 +314,35 @@ export default function ClassroomSidebar({
               })()}
             </div>
           )}
+        </div>
+
+        {/* =================================================================== */}
+        {/* SECTION 2B: RUANG FILE -> DONELINE                                  */}
+        {/* =================================================================== */}
+        <div>
+          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            RUANG FILE
+          </div>
+          <div className="border-l-2 border-slate-100 dark:border-slate-800 ml-4 pl-2 space-y-1">
+            <button
+              key={`doneline-${activeView === "doneline" ? "active" : "idle"}`}
+              type="button"
+              aria-current={activeView === "doneline" ? "page" : undefined}
+              onClick={() => handleViewClick("doneline")}
+              className={`w-full py-2 px-3 flex items-center gap-2.5 text-xs rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none ${
+                activeView === "doneline"
+                  ? "bg-[#4C75F2] text-white shadow-xs font-semibold"
+                  : "bg-transparent text-slate-600 hover:bg-slate-100 font-medium"
+              }`}
+            >
+              <HardDrive
+                className={`w-4 h-4 shrink-0 ${
+                  activeView === "doneline" ? "text-white" : "text-blue-600"
+                }`}
+              />
+              <span className="truncate">Doneline</span>
+            </button>
+          </div>
         </div>
 
         {/* =================================================================== */}

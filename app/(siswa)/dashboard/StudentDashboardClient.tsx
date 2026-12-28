@@ -25,6 +25,7 @@ import TabBelajar from "./components/tabs/TabBelajar";
 import ClassroomTopBar from "./components/classroom/ClassroomTopBar";
 import ClassroomSidebar, { ClassroomViewMode } from "./components/classroom/ClassroomSidebar";
 import RuangBelajarSubjectChaptersView from "./components/classroom/RuangBelajarSubjectChaptersView";
+import DonelineDriveView from "@/components/doneline/DonelineDriveView";
 import ClassroomHomeView from "./components/classroom/ClassroomHomeView";
 import ClassroomClassDetailView from "./components/classroom/ClassroomClassDetailView";
 import ClassroomTodoView, { LastActivityItem } from "./components/classroom/ClassroomTodoView";
@@ -2484,6 +2485,10 @@ export default function StudentDashboardClient({
           }
         />
       );
+    }
+
+    if (activeView === "doneline") {
+      return <DonelineDriveView />;
     }
 
     if (activeView === "profil") {

@@ -13,6 +13,7 @@ import {
   Users,
   DoorOpen,
   FileCheck2,
+  HardDrive,
 } from "lucide-react";
 
 export type AdminNavView =
@@ -23,6 +24,7 @@ export type AdminNavView =
   | "management_class"
   | "management_ruangan"
   | "management_ujian"
+  | "doneline"
   | "pengaturan";
 
 interface AdminSidebarProps {
@@ -161,6 +163,16 @@ export default function AdminSidebar({
             {renderItem("management_class", "Management Class", Layers)}
             {renderItem("management_ruangan", "Management Ruangan", DoorOpen)}
             {renderItem("management_ujian", "Kelola Ujian & Soal", FileCheck2)}
+          </div>
+        </div>
+
+        {/* SECTION 3B: RUANG FILE -> DONELINE */}
+        <div>
+          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            RUANG FILE
+          </div>
+          <div className="border-l-2 border-slate-100 ml-4 pl-2 space-y-1">
+            {renderItem("doneline", "Doneline", HardDrive, true)}
           </div>
         </div>
 

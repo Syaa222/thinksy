@@ -12,6 +12,7 @@ import {
   UserCheck,
   Layers,
   FileSpreadsheet,
+  HardDrive,
 } from "lucide-react";
 
 export type GuruClassroomViewMode =
@@ -21,6 +22,7 @@ export type GuruClassroomViewMode =
   | "presensi"
   | "ujian"
   | "rekapan"
+  | "doneline"
   | "matematika"
   | string;
 
@@ -148,11 +150,12 @@ export default function GuruClassroomSidebar({
       return;
     }
 
-    // Rute halaman mandiri terpisah (Kelola Siswa, Rekapan, Ujian) - langsung navigasi 1 kali klik!
+    // Rute halaman mandiri terpisah (Kelola Siswa, Rekapan, Ujian, Doneline) - langsung navigasi 1 kali klik!
     const isStandaloneRoute =
       targetHref.startsWith("/guru/siswa") ||
       targetHref.startsWith("/guru/rekapan") ||
-      targetHref.startsWith("/guru/ujian");
+      targetHref.startsWith("/guru/ujian") ||
+      targetHref.startsWith("/guru/doneline");
 
     if (isStandaloneRoute) {
       router.push(targetHref);
@@ -382,6 +385,33 @@ export default function GuruClassroomSidebar({
               </button>
             </div>
           )}
+        </div>
+
+        {/* SECTION 4: RUANG FILE -> DONELINE */}
+        <div>
+          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            RUANG FILE
+          </div>
+          <div className="border-l-2 border-slate-100 ml-4 pl-2 space-y-1">
+            <button
+              key={`doneline-${pathname.startsWith("/guru/doneline") ? "active" : "idle"}`}
+              type="button"
+              aria-current={pathname.startsWith("/guru/doneline") ? "page" : undefined}
+              onClick={() => handleNavigate("doneline", "/guru/doneline")}
+              className={`w-full py-2 px-3 flex items-center gap-2.5 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
+                pathname.startsWith("/guru/doneline")
+                  ? "bg-[#4C75F2] text-white shadow-xs font-semibold"
+                  : "bg-transparent text-slate-600 hover:bg-slate-100 font-medium"
+              }`}
+            >
+              <HardDrive
+                className={`w-4 h-4 shrink-0 ${
+                  pathname.startsWith("/guru/doneline") ? "text-white" : "text-blue-600"
+                }`}
+              />
+              <span className="truncate">Doneline</span>
+            </button>
+          </div>
         </div>
       </div>
     </aside>

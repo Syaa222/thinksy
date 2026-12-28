@@ -39,6 +39,7 @@ const VALID_ADMIN_VIEWS: AdminNavView[] = [
   "management_class",
   "management_ruangan",
   "management_ujian",
+  "doneline",
   "pengaturan",
 ];
 
