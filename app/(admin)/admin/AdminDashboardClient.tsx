@@ -10,6 +10,7 @@ import AdminCalendarView from "@/components/admin/AdminCalendarView";
 import AdminManagementClassView from "@/components/admin/AdminManagementClassView";
 import AdminRuanganView from "@/components/admin/AdminRuanganView";
 import AdminUjianManagementView from "@/components/admin/AdminUjianManagementView";
+import AdminPengaturanView from "@/components/admin/AdminPengaturanView";
 import DonelineDriveView from "@/components/doneline/DonelineDriveView";
 import { useAdminShell } from "@/components/admin/AdminAppShell";
 import { Settings } from "lucide-react";
@@ -72,28 +73,7 @@ export default function AdminDashboardClient({
     ) : activeView === "data_guru" ? (
       <AdminDataGuruView />
     ) : (
-      <div className="space-y-6 animate-in fade-in duration-150">
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
-          <h1 className="text-2xl font-black text-[#0F172A] tracking-tight">
-            Pengaturan
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">
-            Pengaturan sistem admin sekolah (siap didetailkan).
-          </p>
-        </div>
-
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-            <Settings className="w-6 h-6" />
-          </div>
-          <h2 className="text-sm font-bold text-slate-700">
-            Halaman Pengaturan Masih Kosong
-          </h2>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Kerangka menu Pengaturan sudah siap dan akan diisi sesuai kebutuhan Anda.
-          </p>
-        </div>
-      </div>
+      <AdminPengaturanView />
     );
 
   // Saat berada di bawah app/(admin)/admin/layout.tsx (Persistent AdminAppShell),

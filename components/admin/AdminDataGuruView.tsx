@@ -85,7 +85,7 @@ interface PegawaiScheduleConfig {
 const ALL_DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const STAFF_STATUSES = ["Hadir", "Terlambat", "Izin", "Sakit", "Dinas Luar", "Alpha"];
 
-type GuruSubTab = "kelengkapan" | "absensi";
+type GuruSubTab = "kelengkapan" | "penugasan";
 
 function getTodayIso(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -344,7 +344,7 @@ export default function AdminDataGuruView() {
               Data Guru &amp; Staf
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Pantau kelengkapan biodata guru serta kelola jadwal &amp; cek absensi harian guru, staf, dan karyawan.
+              Pantau kelengkapan biodata guru serta atur penugasan mengajar (Mapel, Tingkat Kelas X/XI/XII &amp; Jurusan).
             </p>
           </div>
 
@@ -382,15 +382,15 @@ export default function AdminDataGuruView() {
 
           <button
             type="button"
-            onClick={() => setActiveTab("absensi")}
+            onClick={() => setActiveTab("penugasan")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-              activeTab === "absensi"
+              activeTab === "penugasan"
                 ? "bg-slate-900 text-white border-slate-900"
                 : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
             }`}
           >
             <ClipboardCheck className="w-4 h-4" />
-            <span>Absensi Guru &amp; Staf</span>
+            <span>Penugasan Mengajar Guru</span>
           </button>
         </div>
       </div>
@@ -568,246 +568,93 @@ export default function AdminDataGuruView() {
         </div>
       )}
 
-      {/* TAB 2: ABSENSI GURU, STAF & KARYAWAN */}
-      {activeTab === "absensi" && (
-        <div className="space-y-4">
-          {/* Panel Setting Jadwal Absensi Guru & Staf (Collapsible) */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-            <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 text-xs">
-                <Clock className="w-4 h-4 text-slate-500 shrink-0" />
-                <div>
-                  <span className="font-bold text-slate-900">
-                    Aturan Jam Kerja Guru &amp; Staf:
-                  </span>{" "}
-                  <span className="text-slate-600">
-                    Masuk <strong>{pegawaiConfig.jam_masuk}</strong> • Batas Terlambat{" "}
-                    <strong>{pegawaiConfig.jam_terlambat}</strong> • Pulang{" "}
-                    <strong>{pegawaiConfig.jam_pulang}</strong> ({pegawaiConfig.hari_aktif.join(", ")})
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSchedulePanel((prev) => !prev)}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer self-start sm:self-auto"
-              >
-                {showSchedulePanel ? "Tutup Pengaturan Jam" : "Atur Jam Absensi Pegawai"}
-              </button>
+      {/* TAB 2: PENUGASAN MENGAJAR GURU (MAPEL, TINGKAT X/XI/XII & JURUSAN) */}
+      {activeTab === "penugasan" && (
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-extrabold text-slate-900">
+                Penugasan Mengajar Guru (Sinkron Room Ujian X / XI / XII)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Tentukan mata pelajaran, tingkat kelas (X / XI / XII), dan jurusan yang diampu tiap guru.
+              </p>
             </div>
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari nama guru..."
+                className="pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium w-52 focus:outline-none focus:border-[#0B57D0]"
+              />
+            </div>
+          </div>
 
-            {showSchedulePanel && (
-              <form
-                onSubmit={handleSavePegawaiConfig}
-                className="px-5 pb-5 pt-4 border-t border-slate-100 space-y-4 bg-slate-50/40"
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Jam Masuk
-                    </label>
-                    <input
-                      type="time"
-                      value={pegawaiConfig.jam_masuk}
-                      onChange={(e) =>
-                        setPegawaiConfig((prev) => ({ ...prev, jam_masuk: e.target.value }))
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Batas Terlambat
-                    </label>
-                    <input
-                      type="time"
-                      value={pegawaiConfig.jam_terlambat}
-                      onChange={(e) =>
-                        setPegawaiConfig((prev) => ({ ...prev, jam_terlambat: e.target.value }))
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Jam Pulang
-                    </label>
-                    <input
-                      type="time"
-                      value={pegawaiConfig.jam_pulang}
-                      onChange={(e) =>
-                        setPegawaiConfig((prev) => ({ ...prev, jam_pulang: e.target.value }))
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {ALL_DAYS.map((day) => {
-                      const active = pegawaiConfig.hari_aktif.includes(day);
-                      return (
-                        <button
-                          key={day}
-                          type="button"
-                          onClick={() =>
-                            setPegawaiConfig((prev) => {
-                              const has = prev.hari_aktif.includes(day);
-                              if (has && prev.hari_aktif.length === 1) return prev;
-                              return {
-                                ...prev,
-                                hari_aktif: has
-                                  ? prev.hari_aktif.filter((d) => d !== day)
-                                  : ALL_DAYS.filter((d) => prev.hari_aktif.includes(d) || d === day),
-                              };
-                            })
-                          }
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                            active
-                              ? "bg-slate-900 text-white border-slate-900"
-                              : "bg-white text-slate-600 border-slate-200"
-                          }`}
-                        >
-                          {day}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={savingConfig}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+          {loadingTeachers ? (
+            <div className="p-12 text-center">
+              <Loader2 className="w-6 h-6 animate-spin text-[#0B57D0] mx-auto" />
+            </div>
+          ) : filteredTeachers.length === 0 ? (
+            <div className="p-12 text-center text-xs text-slate-500">
+              Tidak ada guru yang cocok dengan pencarian.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {filteredTeachers.map((t) => {
+                const assigns = Array.isArray(t.penugasan_ajar)
+                  ? t.penugasan_ajar
+                  : [];
+                return (
+                  <div
+                    key={t.id}
+                    className="p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70 transition"
                   >
-                    {savingConfig ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Save className="w-3.5 h-3.5" />
-                    )}
-                    <span>Simpan Jadwal</span>
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-bold text-slate-900">
+                          {t.nama_lengkap}
+                        </span>
+                        <span className="text-[11px] text-slate-400">{t.email}</span>
+                      </div>
 
-          {/* Tabel Cek & Atur Absensi Harian Guru, Staf & Karyawan */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-            <div className="p-4 sm:px-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none"
-                />
-                <select
-                  value={staffRoleFilter}
-                  onChange={(e) =>
-                    setStaffRoleFilter(e.target.value as "all" | "guru" | "admin_sekolah")
-                  }
-                  className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none cursor-pointer"
-                >
-                  <option value="all">Semua Pegawai ({staffRecords.length})</option>
-                  <option value="guru">Guru</option>
-                  <option value="admin_sekolah">Admin / Staf</option>
-                </select>
-              </div>
-
-              <div className="relative w-full sm:w-64">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={staffSearch}
-                  onChange={(e) => setStaffSearch(e.target.value)}
-                  placeholder="Cari nama guru atau staf..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-slate-400"
-                />
-              </div>
-            </div>
-
-            {loadingStaff ? (
-              <div className="py-12 text-center">
-                <Loader2 className="w-6 h-6 animate-spin text-[#0B57D0] mx-auto" />
-              </div>
-            ) : filteredStaff.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-500">
-                Tidak ada data pegawai yang cocok.
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                      <th className="py-3 px-4">Pegawai</th>
-                      <th className="py-3 px-4">Jabatan</th>
-                      <th className="py-3 px-4">Status ({selectedDate})</th>
-                      <th className="py-3 px-4 text-right">Ubah Status Kehadiran</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs">
-                    {filteredStaff.map((st) => {
-                      const isRowSaving = savingStaffId === st.pegawai_id;
-                      return (
-                        <tr key={st.pegawai_id} className="hover:bg-slate-50/70 transition">
-                          <td className="py-3.5 px-4">
-                            <div className="font-semibold text-slate-900">{st.nama_lengkap}</div>
-                            <div className="text-[11px] text-slate-500">
-                              {st.waktu_masuk ? `Tercatat ${st.waktu_masuk}` : st.email || "-"}
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-4 text-slate-600">{st.jabatan}</td>
-                          <td className="py-3.5 px-4">
+                      {assigns.length === 0 ? (
+                        <div className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-lg inline-block">
+                          Belum ada penugasan tingkat &amp; mapel (Room Ujian X/XI/XII sementara terbuka semua)
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {assigns.map((a, idx) => (
                             <span
-                              className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                                st.status === "Hadir"
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  : st.status === "Terlambat" || st.status === "Sakit"
-                                  ? "bg-amber-50 text-amber-700 border-amber-200"
-                                  : st.status === "Izin" || st.status === "Dinas Luar"
-                                  ? "bg-blue-50 text-blue-700 border-blue-200"
-                                  : st.status === "Alpha"
-                                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                                  : "bg-slate-100 text-slate-600 border-slate-200"
-                              }`}
+                              key={`${a.mapel}-${a.tingkat}-${idx}`}
+                              className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200/80 text-[11px] font-bold"
                             >
-                              {st.status}
+                              {a.mapel} • Kelas{" "}
+                              {a.tingkat === 12 ? "XII" : a.tingkat === 11 ? "XI" : "X"} •{" "}
+                              {a.jurusan_kode || "Semua Jurusan"}
                             </span>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <div className="flex items-center justify-end gap-1 flex-wrap">
-                              {isRowSaving && (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0B57D0] mr-1" />
-                              )}
-                              {STAFF_STATUSES.map((opt) => {
-                                const active = st.status === opt;
-                                return (
-                                  <button
-                                    key={opt}
-                                    type="button"
-                                    disabled={isRowSaving}
-                                    onClick={() => handleUpdateStaffStatus(st, opt)}
-                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer disabled:opacity-50 ${
-                                      active
-                                        ? "bg-slate-900 text-white border-slate-900"
-                                        : "bg-white hover:bg-slate-100 text-slate-700 border-slate-200"
-                                    }`}
-                                  >
-                                    {opt}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingTeacher({ ...t });
+                        setEditModalTab("penugasan");
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Atur Penugasan</span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
