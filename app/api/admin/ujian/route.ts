@@ -366,31 +366,34 @@ export async function POST(req: Request) {
       };
       const fullDeskripsi = `${deskripsi}\n<!-- EXAM_TARGET:${JSON.stringify(targetMeta)} -->`;
 
-      const { data: createdUjian, error: ujianErr } = await adminSupabase
-        .from("ujian")
-        .insert({
-          sekolah_id: sekolahId,
-          kelas_id: kelasId,
-          guru_id: sub.guru_id,
+      const insUjian = await pool.query(
+        `INSERT INTO public.ujian
+           (sekolah_id, kelas_id, guru_id, judul, deskripsi, mapel, tipe,
+            durasi_menit, passing_grade, waktu_mulai, waktu_berakhir,
+            status, token, acak_soal, acak_opsi)
+         VALUES ($1,$2,$3,$4,$5,$6,'ujian',$7,$8,$9,$10,'dipublikasi',$11,$12,$13)
+         RETURNING id`,
+        [
+          sekolahId,
+          kelasId,
+          sub.guru_id,
           judul,
-          deskripsi: fullDeskripsi,
-          mapel: sub.mapel,
-          tipe: "ujian",
-          durasi_menit: durasiMenit,
-          passing_grade: passingGrade,
-          waktu_mulai: waktuMulai,
-          waktu_berakhir: waktuBerakhir,
-          status: "dipublikasi",
+          fullDeskripsi,
+          sub.mapel,
+          durasiMenit,
+          passingGrade,
+          waktuMulai,
+          waktuBerakhir,
           token,
-          acak_soal: acakSoal,
-          acak_opsi: acakOpsi,
-        })
-        .select("id")
-        .single();
+          acakSoal,
+          acakOpsi,
+        ]
+      );
+      const createdUjian = insUjian.rows[0];
 
-      if (ujianErr || !createdUjian) {
+      if (!createdUjian) {
         return NextResponse.json(
-          { error: ujianErr?.message || "Gagal membuat room ujian resmi." },
+          { error: "Gagal membuat room ujian resmi." },
           { status: 500 }
         );
       }
