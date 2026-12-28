@@ -66,10 +66,20 @@ export async function POST(req: Request) {
     const action = String(body.action || "create");
 
     if (action === "join") {
-      const rawCode = String(body.kodeJoin || body.kode_join || "").trim().toUpperCase();
+      const rawInput = String(body.kodeJoin || body.kode_join || "").trim();
+      let extracted = rawInput;
+      // Ekstrak kode jika pengguna paste link folder (misal ?join=DL8X2K atau mengandung kode DLxxxx)
+      const queryMatch = rawInput.match(/[?&](?:join|code|kode)=([A-Za-z0-9_-]+)/i);
+      if (queryMatch?.[1]) {
+        extracted = queryMatch[1];
+      } else {
+        const codeMatch = rawInput.match(/\b(DL[A-Z0-9]{4,8})\b/i);
+        if (codeMatch?.[1]) extracted = codeMatch[1];
+      }
+      const rawCode = extracted.trim().toUpperCase();
       if (!rawCode) {
         return NextResponse.json(
-          { success: false, error: "Kode folder wajib diisi." },
+          { success: false, error: "Kode atau link folder wajib diisi." },
           { status: 400 }
         );
       }
