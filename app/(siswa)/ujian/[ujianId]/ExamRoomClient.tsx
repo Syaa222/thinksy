@@ -937,7 +937,7 @@ export default function ExamRoomClient({
           });
 
     return (
-      <main className="min-h-screen bg-slate-50 text-slate-900 pb-24 font-sans">
+      <main className="min-h-screen bg-slate-50 text-slate-900 pb-24 font-sans overflow-x-hidden">
         {/* Top Sticky Header */}
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs relative">
           <div className="absolute left-3.5 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-10">
@@ -1148,7 +1148,7 @@ export default function ExamRoomClient({
                     </div>
 
                     <div
-                      className={`ml-10 p-3.5 rounded-2xl border text-xs ${
+                      className={`sm:ml-10 p-3.5 rounded-2xl border text-xs break-words ${
                         hasAns
                           ? "bg-blue-50/70 border-blue-200 text-slate-900"
                           : "bg-slate-50 border-slate-200 text-slate-500 italic"
@@ -1234,7 +1234,7 @@ export default function ExamRoomClient({
   const subjectMeta = getSubjectMeta(ujian.mapel);
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col selection:bg-indigo-100 selection:text-indigo-900 font-sans">
+    <main className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col selection:bg-indigo-100 selection:text-indigo-900 font-sans overflow-x-hidden">
       {/* Sticky Exam Navbar */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-3.5 sm:px-6 py-2.5 sm:py-3 gap-2">
@@ -1486,18 +1486,18 @@ export default function ExamRoomClient({
               </div>
 
               {/* Navigation Bar (Prev / Next) */}
-              <div className="flex items-center justify-between border-t border-slate-100 pt-5 gap-3 mt-6">
+              <div className="flex flex-wrap items-center justify-between border-t border-slate-100 pt-4 sm:pt-5 gap-2 sm:gap-3 mt-6">
                 <button
                   onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
                   disabled={currentIndex === 0}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 shadow-2xs"
+                  className="px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 shadow-2xs"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span className="hidden sm:inline">Soal Sebelumnya</span>
                   <span className="sm:hidden">Sebelumnya</span>
                 </button>
 
-                <div className="flex items-center gap-2 sm:gap-2.5">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 ml-auto">
                   {/* Tandai Ragu Button */}
                   <button
                     type="button"

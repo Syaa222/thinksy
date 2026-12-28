@@ -164,7 +164,7 @@ export default function KartuUjianModal({
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-5 sm:p-6 space-y-5 max-h-[80vh] overflow-y-auto">
           {/* Status Strip */}
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold text-slate-500">
@@ -242,7 +242,7 @@ export default function KartuUjianModal({
                   <span>{copied ? "Tersalin" : "Salin"}</span>
                 </button>
               </div>
-              <div className="text-center py-1 font-mono text-2xl font-black tracking-[0.25em] text-amber-300">
+              <div className="text-center py-1 font-mono text-xl sm:text-2xl font-black tracking-[0.18em] sm:tracking-[0.25em] text-amber-300 break-all">
                 {card.password_ujian}
               </div>
               <p className="text-[11px] text-slate-300 text-center">
@@ -264,11 +264,11 @@ export default function KartuUjianModal({
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-1">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               Tutup
             </button>
@@ -276,7 +276,7 @@ export default function KartuUjianModal({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold inline-flex items-center gap-2 shadow-xs cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-xs cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Cetak Kartu Ujian</span>

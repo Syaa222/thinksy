@@ -1185,9 +1185,9 @@ x-api-key: THINKSY-PAY-2026-SECRET
       {/* MODAL 1: BUAT RUANG UJIAN BARU                                   */}
       {/* ================================================================ */}
       {isCreateOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
               <div>
                 <h2 className="text-base font-black text-slate-900">
                   Buat Ruang Ujian Resmi CBT
@@ -1205,7 +1205,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
               </button>
             </div>
 
-            <form onSubmit={handleCreateExam} className="p-6 space-y-4">
+            <form onSubmit={handleCreateExam} className="p-5 sm:p-6 space-y-4 overflow-y-auto">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Judul Ujian *

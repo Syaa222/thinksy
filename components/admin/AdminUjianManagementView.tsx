@@ -96,6 +96,10 @@ interface RoomOption {
   kode_ruangan: string;
   gedung: string;
   kapasitas: number;
+  tingkat_ujian?: number;
+  jurusan_ujian?: string;
+  siswa_ids?: string[];
+  peserta_list?: StudentOption[];
 }
 
 interface TeacherOption {
@@ -120,9 +124,9 @@ interface ClassOption {
 }
 
 export default function AdminUjianManagementView() {
-  const [activeTab, setActiveTab] = useState<"live" | "kiriman" | "pengawas">(
-    "live"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "live" | "kiriman" | "ruangan" | "pengawas"
+  >("live");
   const [selectedRoomTingkat, setSelectedRoomTingkat] = useState<
     10 | 11 | 12
   >(10);
@@ -185,6 +189,14 @@ export default function AdminUjianManagementView() {
   const [procJurusan, setProcJurusan] = useState<string>("SEMUA");
   const [procSelectedStudentIds, setProcSelectedStudentIds] = useState<string[]>([]);
   const [procSaving, setProcSaving] = useState(false);
+
+  // Modal Input / Atur Siswa per Ruangan (Tab Ruangan & Peserta)
+  const [editingRoom, setEditingRoom] = useState<RoomOption | null>(null);
+  const [roomTingkatFilter, setRoomTingkatFilter] = useState<"all" | 10 | 11 | 12>("all");
+  const [roomJurusanFilter, setRoomJurusanFilter] = useState<string>("SEMUA");
+  const [roomSearch, setRoomSearch] = useState("");
+  const [roomSelectedIds, setRoomSelectedIds] = useState<string[]>([]);
+  const [roomSaving, setRoomSaving] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -351,6 +363,13 @@ export default function AdminUjianManagementView() {
     setProcSaving(true);
     setErrorMsg(null);
     try {
+      const selectedRoomObj = rooms.find((r) => r.id === procRuanganId);
+      const inheritedSiswaIds = Array.isArray(selectedRoomObj?.siswa_ids)
+        ? selectedRoomObj!.siswa_ids!
+        : procSelectedStudentIds;
+      const inheritedTingkat = selectedRoomObj?.tingkat_ujian || procTingkat;
+      const inheritedJurusan = selectedRoomObj?.jurusan_ujian || procJurusan;
+
       const res = await fetch("/api/admin/ujian", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -363,9 +382,9 @@ export default function AdminUjianManagementView() {
           jam_mulai: procJamMulai,
           jam_selesai: procJamSelesai,
           catatan: procCatatan.trim(),
-          tingkat: procTingkat,
-          jurusan_kode: procJurusan,
-          siswa_ids: procSelectedStudentIds,
+          tingkat: inheritedTingkat,
+          jurusan_kode: inheritedJurusan,
+          siswa_ids: inheritedSiswaIds,
         }),
       });
       const data = await res.json();
@@ -379,6 +398,78 @@ export default function AdminUjianManagementView() {
       setErrorMsg(err?.message || "Gagal menugaskan pengawas.");
     } finally {
       setProcSaving(false);
+    }
+  };
+
+  const openRoomStudentsModal = (room: RoomOption) => {
+    setEditingRoom(room);
+    setRoomSelectedIds(Array.isArray(room.siswa_ids) ? room.siswa_ids : []);
+    setRoomTingkatFilter("all");
+    setRoomJurusanFilter("SEMUA");
+    setRoomSearch("");
+  };
+
+  const handleSaveRoomStudents = async () => {
+    if (!editingRoom) return;
+    setRoomSaving(true);
+    setErrorMsg(null);
+    try {
+      const firstSelected = students.find((s) => roomSelectedIds.includes(s.id));
+      const derivedTingkat =
+        roomTingkatFilter !== "all"
+          ? roomTingkatFilter
+          : firstSelected?.tingkat || editingRoom.tingkat_ujian || 10;
+      const derivedJurusan =
+        roomJurusanFilter !== "SEMUA"
+          ? roomJurusanFilter
+          : firstSelected?.jurusan_kode || editingRoom.jurusan_ujian || "SEMUA";
+
+      const res = await fetch("/api/admin/ujian", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_room_students",
+          ruangan_id: editingRoom.id,
+          siswa_ids: roomSelectedIds,
+          tingkat_ujian: derivedTingkat,
+          jurusan_ujian: derivedJurusan,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menyimpan peserta ruangan.");
+      showToast(data.message || "Peserta ruangan berhasil disimpan.");
+      setEditingRoom(null);
+      await loadData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal menyimpan peserta ruangan.");
+    } finally {
+      setRoomSaving(false);
+    }
+  };
+
+  const handleQuickRemoveStudentFromRoom = async (
+    room: RoomOption,
+    studentId: string
+  ) => {
+    const nextIds = (room.siswa_ids || []).filter((id) => id !== studentId);
+    try {
+      const res = await fetch("/api/admin/ujian", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_room_students",
+          ruangan_id: room.id,
+          siswa_ids: nextIds,
+          tingkat_ujian: room.tingkat_ujian || 10,
+          jurusan_ujian: room.jurusan_ujian || "SEMUA",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal mengeluarkan siswa.");
+      showToast("Siswa dihapus dari ruangan.");
+      await loadData();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal mengeluarkan siswa.");
     }
   };
 
@@ -445,6 +536,19 @@ export default function AdminUjianManagementView() {
 
         <button
           type="button"
+          onClick={() => setActiveTab("ruangan")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+            activeTab === "ruangan"
+              ? "bg-[#0F172A] text-white"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <DoorOpen className="w-4 h-4" />
+          <span>Ruangan & Peserta ({rooms.length})</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab("pengawas")}
           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
             activeTab === "pengawas"
@@ -453,7 +557,7 @@ export default function AdminUjianManagementView() {
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
-          <span>Pengawas & Ruangan ({proctors.length})</span>
+          <span>Pengawas Ujian ({proctors.length})</span>
         </button>
       </div>
 
@@ -811,9 +915,158 @@ export default function AdminUjianManagementView() {
               )}
             </div>
           </div>
+      ) : activeTab === "ruangan" ? (
+        /* ============================================================== */
+        /* TAB 3: RUANGAN & INPUT PESERTA SISWA                           */
+        /* ============================================================== */
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                <DoorOpen className="w-4 h-4 text-blue-600" />
+                <span>Pembagian Siswa per Ruangan Ujian</span>
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Masukkan siswa dari data siswa sekolah ke masing-masing ruangan. Daftar siswa otomatis terhubung ke Kartu Ujian siswa dan jadwal Guru Pengawas.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-bold">
+              <span className="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200">
+                {rooms.length} Ruangan Aktif
+              </span>
+              <span className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200">
+                {students.length} Total Siswa
+              </span>
+            </div>
+          </div>
+
+          {rooms.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-2">
+              <DoorOpen className="w-8 h-8 text-slate-300 mx-auto" />
+              <p className="text-sm font-bold text-slate-700">
+                Belum ada ruangan ujian aktif
+              </p>
+              <p className="text-xs text-slate-500">
+                Tambahkan ruangan terlebih dahulu di menu Ruang &amp; Sarana Admin Sekolah.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {rooms.map((room) => {
+                const peserta = Array.isArray(room.peserta_list)
+                  ? room.peserta_list
+                  : [];
+                const cap = Math.max(1, room.kapasitas || 36);
+                const fillPct = Math.min(100, Math.round((peserta.length / cap) * 100));
+                const isOverCap = peserta.length > cap;
+
+                return (
+                  <div
+                    key={room.id}
+                    className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[10px] font-black">
+                              {room.kode_ruangan || "RUANG"}
+                            </span>
+                            {room.gedung && (
+                              <span className="text-[11px] font-semibold text-slate-500">
+                                {room.gedung}
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="text-base font-black text-slate-900 mt-1.5 truncate">
+                            {room.nama_ruangan}
+                          </h3>
+                        </div>
+
+                        <span
+                          className={`px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0 border ${
+                            isOverCap
+                              ? "bg-rose-50 text-rose-700 border-rose-200"
+                              : peserta.length > 0
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-slate-50 text-slate-500 border-slate-200"
+                          }`}
+                        >
+                          {peserta.length} / {cap} Siswa
+                        </span>
+                      </div>
+
+                      {/* Capacity Progress Bar */}
+                      <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            isOverCap ? "bg-rose-500" : "bg-blue-600"
+                          }`}
+                          style={{ width: `${fillPct}%` }}
+                        />
+                      </div>
+
+                      {/* Daftar Siswa di Ruangan Ini */}
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-extrabold text-slate-600 flex items-center justify-between">
+                          <span>Daftar Peserta Ruangan:</span>
+                          {peserta.length > 0 && (
+                            <span className="text-[10px] text-slate-400">
+                              Klik × untuk keluarkan
+                            </span>
+                          )}
+                        </div>
+                        {peserta.length === 0 ? (
+                          <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-[11px] text-slate-400">
+                            Belum ada siswa dimasukkan ke ruangan ini.
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
+                            {peserta.map((st) => (
+                              <span
+                                key={st.id}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-800"
+                              >
+                                <span>{st.nama_lengkap}</span>
+                                <span className="text-[10px] font-bold text-blue-700">
+                                  ({st.nama_kelas})
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleQuickRemoveStudentFromRoom(room, st.id)
+                                  }
+                                  title="Keluarkan dari ruangan"
+                                  className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => openRoomStudentsModal(room)}
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-xs cursor-pointer"
+                    >
+                      <Users className="w-3.5 h-3.5" />
+                      <span>
+                        {peserta.length > 0 ? "Edit / Tambah Siswa" : "+ Input Siswa ke Ruangan"}
+                      </span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       ) : activeTab === "pengawas" ? (
         /* ============================================================== */
-        /* TAB 2: PENUGASAN PENGAWAS & RUANGAN UJIAN                      */
+        /* TAB 4: PENUGASAN GURU PENGAWAS UJIAN                           */
         /* ============================================================== */
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form
@@ -826,8 +1079,8 @@ export default function AdminUjianManagementView() {
                 <span>Tugaskan Pengawas Ujian</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Tetapkan guru pengawas pada ruangan ujian tertentu. Tugas
-                otomatis muncul di Ruang Guru terkait.
+                Pilih Room Ujian, Ruangan, dan Guru Pengawas. Daftar siswa otomatis mengikuti pembagian di tab{" "}
+                <strong>Ruangan &amp; Peserta</strong>.
               </p>
             </div>
 
@@ -864,10 +1117,30 @@ export default function AdminUjianManagementView() {
                   <option value="">— Pilih Ruangan —</option>
                   {rooms.map((r) => (
                     <option key={r.id} value={r.id}>
-                      {r.nama_ruangan} {r.gedung ? `(${r.gedung})` : ""} • Kapasitas {r.kapasitas}
+                      {r.nama_ruangan} {r.gedung ? `(${r.gedung})` : ""} •{" "}
+                      {(r.peserta_list || []).length} siswa terdaftar
                     </option>
                   ))}
                 </select>
+                {procRuanganId && (() => {
+                  const selRoom = rooms.find((r) => r.id === procRuanganId);
+                  const cnt = selRoom?.peserta_list?.length || 0;
+                  return (
+                    <div className="mt-1.5 px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-200 text-[11px] font-semibold text-blue-800 flex items-center justify-between gap-2">
+                      <span>
+                        Otomatis mengawasi <strong>{cnt} siswa</strong> di{" "}
+                        {selRoom?.nama_ruangan}.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("ruangan")}
+                        className="underline font-bold text-blue-700 shrink-0 cursor-pointer"
+                      >
+                        Atur Siswa
+                      </button>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div>
@@ -937,112 +1210,6 @@ export default function AdminUjianManagementView() {
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-800"
                 />
               </div>
-
-              {/* Pembagian Siswa ke Ruangan (Filter Tingkat X/XI/XII + Jurusan + Checklist) */}
-              {(() => {
-                const filteredCandidates = students.filter((st) => {
-                  if (st.tingkat !== procTingkat) return false;
-                  if (procJurusan !== "SEMUA" && st.jurusan_kode !== procJurusan) return false;
-                  return true;
-                });
-                const toggleStudent = (sid: string) => {
-                  setProcSelectedStudentIds((prev) =>
-                    prev.includes(sid) ? prev.filter((x) => x !== sid) : [...prev, sid]
-                  );
-                };
-                return (
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold text-slate-900">
-                        Pembagian Siswa Ruangan ({procSelectedStudentIds.length} dipilih)
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const ids = filteredCandidates.map((c) => c.id);
-                            setProcSelectedStudentIds((prev) =>
-                              Array.from(new Set([...prev, ...ids]))
-                            );
-                          }}
-                          className="text-[10px] font-bold text-blue-700 hover:underline cursor-pointer"
-                        >
-                          Pilih Semua
-                        </button>
-                        {procSelectedStudentIds.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setProcSelectedStudentIds([])}
-                            className="text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
-                          >
-                            Reset
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <select
-                        value={procTingkat}
-                        onChange={(e) => setProcTingkat(Number(e.target.value) as 10 | 11 | 12)}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-700 cursor-pointer"
-                      >
-                        <option value={10}>Kelas X</option>
-                        <option value={11}>Kelas XI</option>
-                        <option value={12}>Kelas XII</option>
-                      </select>
-                      <select
-                        value={procJurusan}
-                        onChange={(e) => setProcJurusan(e.target.value)}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-700 cursor-pointer"
-                      >
-                        <option value="SEMUA">Semua Jurusan</option>
-                        <option value="TKR">TKR</option>
-                        <option value="TSM">TSM</option>
-                        <option value="RPL">RPL</option>
-                        <option value="DKV">DKV</option>
-                        <option value="ANIMASI">ANIMASI</option>
-                        <option value="PBS">PBS</option>
-                      </select>
-                    </div>
-
-                    <div className="max-h-40 overflow-y-auto space-y-1 pr-1">
-                      {filteredCandidates.length === 0 ? (
-                        <p className="text-[11px] text-slate-400 italic py-2 text-center">
-                          Tidak ada siswa di filter tingkat &amp; jurusan ini.
-                        </p>
-                      ) : (
-                        filteredCandidates.map((st) => {
-                          const checked = procSelectedStudentIds.includes(st.id);
-                          return (
-                            <label
-                              key={st.id}
-                              className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] cursor-pointer transition ${
-                                checked
-                                  ? "bg-blue-50 border-blue-300 text-blue-950 font-bold"
-                                  : "bg-white border-slate-200 text-slate-700"
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={() => toggleStudent(st.id)}
-                                  className="accent-blue-600 cursor-pointer"
-                                />
-                                <span className="truncate">{st.nama_lengkap}</span>
-                              </div>
-                              <span className="text-[10px] font-bold text-slate-500 shrink-0">
-                                {st.nama_kelas}
-                              </span>
-                            </label>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
             </div>
 
             <button
@@ -1157,11 +1324,186 @@ export default function AdminUjianManagementView() {
         </div>
       ) : null}
 
+      {/* MODAL INPUT / ATUR SISWA KE RUANGAN */}
+      {editingRoom && (() => {
+        const q = roomSearch.trim().toLowerCase();
+        const candidates = students.filter((st) => {
+          if (roomTingkatFilter !== "all" && st.tingkat !== roomTingkatFilter)
+            return false;
+          if (roomJurusanFilter !== "SEMUA" && st.jurusan_kode !== roomJurusanFilter)
+            return false;
+          if (!q) return true;
+          return (
+            st.nama_lengkap.toLowerCase().includes(q) ||
+            st.nisn.toLowerCase().includes(q) ||
+            st.nama_kelas.toLowerCase().includes(q)
+          );
+        });
+        const toggleId = (sid: string) => {
+          setRoomSelectedIds((prev) =>
+            prev.includes(sid) ? prev.filter((x) => x !== sid) : [...prev, sid]
+          );
+        };
+
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div>
+                  <h2 className="text-base font-black text-slate-900">
+                    Input Siswa — {editingRoom.nama_ruangan}
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Terpilih: <strong>{roomSelectedIds.length}</strong> / Kapasitas{" "}
+                    {editingRoom.kapasitas || 36} siswa
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingRoom(null)}
+                  className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-3 border-b border-slate-100 shrink-0 bg-slate-50/60">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    value={roomSearch}
+                    onChange={(e) => setRoomSearch(e.target.value)}
+                    placeholder="Cari nama / NISN / kelas..."
+                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  />
+                  <select
+                    value={String(roomTingkatFilter)}
+                    onChange={(e) =>
+                      setRoomTingkatFilter(
+                        e.target.value === "all"
+                          ? "all"
+                          : (Number(e.target.value) as 10 | 11 | 12)
+                      )
+                    }
+                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer"
+                  >
+                    <option value="all">Semua Tingkat (X–XII)</option>
+                    <option value="10">Kelas X</option>
+                    <option value="11">Kelas XI</option>
+                    <option value="12">Kelas XII</option>
+                  </select>
+                  <select
+                    value={roomJurusanFilter}
+                    onChange={(e) => setRoomJurusanFilter(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer"
+                  >
+                    <option value="SEMUA">Semua Jurusan</option>
+                    <option value="TKR">TKR</option>
+                    <option value="TSM">TSM</option>
+                    <option value="RPL">RPL</option>
+                    <option value="DKV">DKV</option>
+                    <option value="ANIMASI">ANIMASI</option>
+                    <option value="PBS">PBS</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] font-bold">
+                  <span className="text-slate-500">
+                    Menampilkan {candidates.length} siswa dari database sekolah
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRoomSelectedIds((prev) =>
+                          Array.from(new Set([...prev, ...candidates.map((c) => c.id)]))
+                        )
+                      }
+                      className="text-blue-700 hover:underline cursor-pointer"
+                    >
+                      Pilih Semua ({candidates.length})
+                    </button>
+                    {roomSelectedIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setRoomSelectedIds([])}
+                        className="text-rose-600 hover:underline cursor-pointer"
+                      >
+                        Kosongkan
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-5 space-y-1.5">
+                {candidates.length === 0 ? (
+                  <p className="py-10 text-center text-xs text-slate-400">
+                    Tidak ada siswa yang cocok dengan filter ini.
+                  </p>
+                ) : (
+                  candidates.map((st) => {
+                    const checked = roomSelectedIds.includes(st.id);
+                    return (
+                      <label
+                        key={st.id}
+                        className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                          checked
+                            ? "bg-blue-50 border-blue-300 text-blue-950 font-bold"
+                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleId(st.id)}
+                            className="w-4 h-4 accent-blue-600 cursor-pointer"
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate">{st.nama_lengkap}</div>
+                            <div className="text-[10px] font-normal text-slate-500">
+                              NISN {st.nisn}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold shrink-0">
+                          {st.nama_kelas}
+                        </span>
+                      </label>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setEditingRoom(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={roomSaving}
+                  onClick={handleSaveRoomStudents}
+                  className="px-5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {roomSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Simpan Peserta ({roomSelectedIds.length})</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* MODAL ACAK & PUBLISH ROOM UJIAN */}
       {publishingSub && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
               <div>
                 <h2 className="text-base font-black text-slate-900">
                   Acak & Publish Room Ujian Resmi
@@ -1179,7 +1521,7 @@ export default function AdminUjianManagementView() {
               </button>
             </div>
 
-            <form onSubmit={handlePublishSubmission} className="p-6 space-y-4">
+            <form onSubmit={handlePublishSubmission} className="p-5 sm:p-6 space-y-4 overflow-y-auto">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Judul Room Ujian *

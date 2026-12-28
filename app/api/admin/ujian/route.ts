@@ -32,6 +32,13 @@ export async function GET() {
     await ensureUjianWorkflowSchema();
     const pool = getDbPool();
 
+    await pool.query(`
+      ALTER TABLE public.ruangan
+        ADD COLUMN IF NOT EXISTS siswa_ids JSONB DEFAULT '[]'::jsonb,
+        ADD COLUMN IF NOT EXISTS tingkat_ujian INT DEFAULT 10,
+        ADD COLUMN IF NOT EXISTS jurusan_ujian TEXT DEFAULT 'SEMUA';
+    `);
+
     const [
       { rows: submissionRows },
       { rows: ujianRows },
@@ -86,7 +93,10 @@ export async function GET() {
          ORDER BY pu.tanggal DESC NULLS LAST, pu.jam_mulai ASC, pu.dibuat_pada DESC`
       ),
       pool.query(
-        `SELECT id, nama_ruangan, kode_ruangan, gedung, kapasitas, status
+        `SELECT id, nama_ruangan, kode_ruangan, gedung, kapasitas, status,
+                COALESCE(siswa_ids, '[]'::jsonb) AS siswa_ids,
+                COALESCE(tingkat_ujian, 10) AS tingkat_ujian,
+                COALESCE(jurusan_ujian, 'SEMUA') AS jurusan_ujian
          FROM public.ruangan
          WHERE status = 'aktif'
          ORDER BY nama_ruangan ASC`
@@ -308,13 +318,38 @@ export async function GET() {
         };
       }),
       students: normalizedStudents,
-      rooms: roomRows.map((r: any) => ({
-        id: String(r.id),
-        nama_ruangan: String(r.nama_ruangan),
-        kode_ruangan: String(r.kode_ruangan || ""),
-        gedung: String(r.gedung || ""),
-        kapasitas: Number(r.kapasitas || 36),
-      })),
+      rooms: roomRows.map((r: any) => {
+        let sIds: string[] = Array.isArray(r.siswa_ids)
+          ? r.siswa_ids.map(String)
+          : [];
+        // Fallback ke proctor yang sudah ada bila ruangan.siswa_ids masih kosong
+        if (sIds.length === 0) {
+          const matchedProc = proctorRows.find(
+            (pr: any) =>
+              pr.ruangan_id &&
+              String(pr.ruangan_id) === String(r.id) &&
+              Array.isArray(pr.siswa_ids) &&
+              pr.siswa_ids.length > 0
+          );
+          if (matchedProc) {
+            sIds = matchedProc.siswa_ids.map(String);
+          }
+        }
+        const pesertaList = sIds
+          .map((sid) => studentById.get(sid))
+          .filter(Boolean);
+        return {
+          id: String(r.id),
+          nama_ruangan: String(r.nama_ruangan),
+          kode_ruangan: String(r.kode_ruangan || ""),
+          gedung: String(r.gedung || ""),
+          kapasitas: Number(r.kapasitas || 36),
+          tingkat_ujian: Number(r.tingkat_ujian || 10),
+          jurusan_ujian: String(r.jurusan_ujian || "SEMUA"),
+          siswa_ids: sIds,
+          peserta_list: pesertaList,
+        };
+      }),
       teachers: teacherRows.map((t: any) => ({
         id: String(t.id),
         nama_lengkap: String(t.nama_lengkap || "Guru"),
@@ -343,6 +378,13 @@ export async function POST(req: Request) {
 
     await ensureUjianWorkflowSchema();
     const pool = getDbPool();
+
+    await pool.query(`
+      ALTER TABLE public.ruangan
+        ADD COLUMN IF NOT EXISTS siswa_ids JSONB DEFAULT '[]'::jsonb,
+        ADD COLUMN IF NOT EXISTS tingkat_ujian INT DEFAULT 10,
+        ADD COLUMN IF NOT EXISTS jurusan_ujian TEXT DEFAULT 'SEMUA';
+    `);
     const adminSupabase = createAdminClient();
     const body = await req.json();
     const action = String(body.action || "");
@@ -514,6 +556,67 @@ export async function POST(req: Request) {
       });
     }
 
+    // 1b. Admin menginput / memperbarui daftar siswa di suatu Ruangan Ujian
+    if (action === "save_room_students") {
+      const ruanganId = String(body.ruangan_id || "").trim();
+      if (!UUID_REGEX.test(ruanganId)) {
+        return NextResponse.json(
+          { error: "ID ruangan tidak valid." },
+          { status: 400 }
+        );
+      }
+
+      await pool.query(`
+        ALTER TABLE public.ruangan
+          ADD COLUMN IF NOT EXISTS siswa_ids JSONB DEFAULT '[]'::jsonb,
+          ADD COLUMN IF NOT EXISTS tingkat_ujian INT DEFAULT 10,
+          ADD COLUMN IF NOT EXISTS jurusan_ujian TEXT DEFAULT 'SEMUA';
+      `);
+
+      const siswaIds: string[] = Array.isArray(body.siswa_ids)
+        ? Array.from(new Set(body.siswa_ids.map((x: any) => String(x).trim()).filter(Boolean)))
+        : [];
+      const tingkatUjian = [10, 11, 12].includes(Number(body.tingkat_ujian))
+        ? Number(body.tingkat_ujian)
+        : 10;
+      const jurusanUjian =
+        String(body.jurusan_ujian || "SEMUA").trim().toUpperCase() || "SEMUA";
+
+      const { rows: updatedRoom } = await pool.query(
+        `UPDATE public.ruangan
+         SET siswa_ids = $1::jsonb,
+             tingkat_ujian = $2,
+             jurusan_ujian = $3
+         WHERE id = $4::uuid
+         RETURNING id, nama_ruangan`,
+        [JSON.stringify(siswaIds), tingkatUjian, jurusanUjian, ruanganId]
+      );
+
+      if (!updatedRoom[0]) {
+        return NextResponse.json(
+          { error: "Ruangan tidak ditemukan." },
+          { status: 404 }
+        );
+      }
+
+      // Sinkronkan juga ke seluruh jadwal pengawas yang menggunakan ruangan ini
+      await pool.query(
+        `UPDATE public.pengawas_ujian
+         SET siswa_ids = $1::jsonb,
+             tingkat = $2,
+             jurusan_kode = $3
+         WHERE ruangan_id = $4::uuid`,
+        [JSON.stringify(siswaIds), tingkatUjian, jurusanUjian, ruanganId]
+      );
+
+      return NextResponse.json({
+        success: true,
+        ruanganId,
+        totalSiswa: siswaIds.length,
+        message: `${siswaIds.length} siswa berhasil disimpan ke ${updatedRoom[0].nama_ruangan} dan tersinkron ke Kartu Ujian & Pengawas.`,
+      });
+    }
+
     // 2. Admin menugaskan Guru Pengawas ke Ruangan untuk suatu Room Ujian
     if (action === "assign_proctor") {
       const ujianId = String(body.ujian_id || "").trim();
@@ -539,7 +642,11 @@ export async function POST(req: Request) {
           ),
           ruanganId && UUID_REGEX.test(ruanganId)
             ? pool.query(
-                `SELECT id, nama_ruangan FROM public.ruangan WHERE id = $1::uuid LIMIT 1`,
+                `SELECT id, nama_ruangan,
+                        COALESCE(siswa_ids, '[]'::jsonb) AS siswa_ids,
+                        COALESCE(tingkat_ujian, 10) AS tingkat_ujian,
+                        COALESCE(jurusan_ujian, 'SEMUA') AS jurusan_ujian
+                 FROM public.ruangan WHERE id = $1::uuid LIMIT 1`,
                 [ruanganId]
               )
             : Promise.resolve({ rows: [] as any[] }),
@@ -593,13 +700,23 @@ export async function POST(req: Request) {
         }
       }
 
-      const tingkatVal = [10, 11, 12].includes(Number(body.tingkat))
-        ? Number(body.tingkat)
-        : 10;
-      const jurusanVal = String(body.jurusan_kode || "SEMUA").trim().toUpperCase() || "SEMUA";
-      const siswaIds: string[] = Array.isArray(body.siswa_ids)
+      const roomSiswaIds: string[] = Array.isArray(rRows[0]?.siswa_ids)
+        ? rRows[0].siswa_ids.map((x: any) => String(x)).filter(Boolean)
+        : [];
+      const bodySiswaIds: string[] = Array.isArray(body.siswa_ids)
         ? body.siswa_ids.map((x: any) => String(x)).filter(Boolean)
         : [];
+      const siswaIds = bodySiswaIds.length > 0 ? bodySiswaIds : roomSiswaIds;
+
+      const tingkatVal = [10, 11, 12].includes(Number(body.tingkat))
+        ? Number(body.tingkat)
+        : [10, 11, 12].includes(Number(rRows[0]?.tingkat_ujian))
+        ? Number(rRows[0].tingkat_ujian)
+        : 10;
+      const jurusanVal =
+        String(body.jurusan_kode || rRows[0]?.jurusan_ujian || "SEMUA")
+          .trim()
+          .toUpperCase() || "SEMUA";
 
       const { rows: inserted } = await pool.query(
         `INSERT INTO public.pengawas_ujian
@@ -663,6 +780,13 @@ export async function PATCH(req: Request) {
 
     await ensureUjianWorkflowSchema();
     const pool = getDbPool();
+
+    await pool.query(`
+      ALTER TABLE public.ruangan
+        ADD COLUMN IF NOT EXISTS siswa_ids JSONB DEFAULT '[]'::jsonb,
+        ADD COLUMN IF NOT EXISTS tingkat_ujian INT DEFAULT 10,
+        ADD COLUMN IF NOT EXISTS jurusan_ujian TEXT DEFAULT 'SEMUA';
+    `);
     const body = await req.json();
     const action = String(body.action || "");
 
@@ -744,6 +868,13 @@ export async function DELETE(req: Request) {
 
     await ensureUjianWorkflowSchema();
     const pool = getDbPool();
+
+    await pool.query(`
+      ALTER TABLE public.ruangan
+        ADD COLUMN IF NOT EXISTS siswa_ids JSONB DEFAULT '[]'::jsonb,
+        ADD COLUMN IF NOT EXISTS tingkat_ujian INT DEFAULT 10,
+        ADD COLUMN IF NOT EXISTS jurusan_ujian TEXT DEFAULT 'SEMUA';
+    `);
     const url = new URL(req.url);
     const proctorId = url.searchParams.get("proctorId");
     const submissionId = url.searchParams.get("submissionId");

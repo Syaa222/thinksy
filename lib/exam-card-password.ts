@@ -80,6 +80,25 @@ export async function ensurePasswordUjianColumn(pool: Pool): Promise<void> {
 async function fetchProctorRoomMap(pool: Pool): Promise<Map<string, string>> {
   const map = new Map<string, string>();
   try {
+    // Prioritas 1: Pembagian siswa langsung di tabel ruangan
+    const { rows: roomRows } = await pool.query(
+      `SELECT nama_ruangan, siswa_ids
+       FROM public.ruangan
+       WHERE status = 'aktif' AND siswa_ids IS NOT NULL`
+    );
+    for (const r of roomRows) {
+      const rName = String(r.nama_ruangan || "").trim();
+      if (!rName) continue;
+      const ids = Array.isArray(r.siswa_ids) ? r.siswa_ids : [];
+      for (const sid of ids) {
+        if (sid && !map.has(String(sid))) {
+          map.set(String(sid), rName);
+        }
+      }
+    }
+  } catch {}
+  try {
+    // Prioritas 2 (fallback): Pembagian siswa di jadwal pengawas_ujian
     const { rows } = await pool.query(
       `SELECT ruangan_nama, siswa_ids
        FROM public.pengawas_ujian
