@@ -422,10 +422,10 @@ export default function DonelineDriveView() {
 
   return (
     <div className="space-y-5 w-full">
-      {/* HEADER BAR DONELINE (GAYA GOOGLE DRIVE RINGKAS) */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          {activeFolder ? (
+      {/* HEADER BAR DONELINE (BERSIH TANPA TEKS JUDUL KIRI — PENCARIAN & TOMBOL RATA KANAN) */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+        {activeFolder ? (
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -437,18 +437,12 @@ export default function DonelineDriveView() {
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-          ) : (
-            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <HardDrive className="w-5 h-5" />
-            </div>
-          )}
 
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base sm:text-lg font-extrabold text-slate-900 truncate">
-                {activeFolder ? activeFolder.nama : "Doneline — Ruang File"}
-              </h1>
-              {activeFolder && (
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-base sm:text-lg font-extrabold text-slate-900 truncate">
+                  {activeFolder.nama}
+                </h1>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <button
                     type="button"
@@ -475,18 +469,20 @@ export default function DonelineDriveView() {
                     </span>
                   </button>
                 </div>
+              </div>
+              {activeFolder.deskripsi && (
+                <p className="text-xs text-slate-500 truncate mt-0.5">
+                  {activeFolder.deskripsi}
+                </p>
               )}
             </div>
-            <p className="text-xs text-slate-500 truncate">
-              {activeFolder
-                ? activeFolder.deskripsi || `Pemilik: ${activeFolder.pemilik_nama} (${formatRoleLabel(activeFolder.pemilik_peran)})`
-                : "Penyimpanan bersama PDF, Word, Excel, PPT & produk Google (Docs, Sheets, Slides, Forms)."}
-            </p>
           </div>
-        </div>
+        ) : (
+          <div />
+        )}
 
-        {/* Search + Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Search + Action Buttons (Rata Kanan) */}
+        <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">
           <div className="relative flex items-center gap-1.5">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
