@@ -33,6 +33,7 @@ import { TINGKAT_OPTIONS, tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 import KartuUjianModal, {
   DigitalExamCardData,
   ExamCardTemplateData,
+  KartuPesertaCard,
 } from "@/components/ujian/KartuUjianModal";
 
 interface LiveExamItem {
@@ -814,7 +815,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
               Tidak ada data kartu ujian siswa yang cocok.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 max-h-[620px] overflow-y-auto pr-1">
               {filteredCards.map((st) => {
                 const badgeClass =
                   st.status_pembayaran_ujian === "lunas"
@@ -829,35 +830,58 @@ x-api-key: THINKSY-PAY-2026-SECRET
                     ? "DISPENSASI"
                     : "BELUM LUNAS";
 
+                const activeTemplate: ExamCardTemplateData = cardTemplate || {
+                  yayasan: "MAJELIS PENDIDIKAN DASAR DAN MENENGAH",
+                  sekolah_nama: "SMK MUHAMMADIYAH PAKEM",
+                  judul_ujian: st.periode_kartu_ujian || "ASESMEN TENGAH SEMESTER (ATS)",
+                  tahun_ajaran: "TAHUN AJARAN 2026/2027",
+                  kota_tanggal: "Pakem, 7 September 2026",
+                  kepala_sekolah_nama: "Kepala Sekolah",
+                  kepala_sekolah_nbm: "NBM -",
+                };
+
                 return (
                   <div
                     key={st.id}
-                    className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5"
+                    className="p-3 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-2.5"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-xs font-extrabold text-slate-900 truncate">
-                          {st.nama_lengkap}
-                        </div>
-                        <div className="text-[11px] text-slate-500 truncate">
-                          {st.nama_kelas} • NISN {st.nisn}
-                        </div>
-                        <div className="text-[10px] text-slate-400 font-mono truncate">
-                          {st.nomor_peserta_ujian} • {st.ruangan_nama}
-                        </div>
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[9px] font-black border shrink-0 ${badgeClass}`}
-                      >
-                        {badgeText}
-                      </span>
-                    </div>
+                    {/* Visual Kartu Peserta Hitam Putih (Logo Berwarna, QR Unik, Foto Profil) */}
+                    <KartuPesertaCard
+                      card={st}
+                      template={activeTemplate}
+                      compact
+                      canViewSecret
+                    />
 
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-black tracking-wider">
-                        <Key className="w-3 h-3 text-white" />
-                        <span>{st.password_ujian || "-"}</span>
+                    {/* Bar Kontrol Admin di Bawah Kartu */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <div className="flex items-center gap-1">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[9px] font-black border mr-1 ${badgeClass}`}
+                        >
+                          {badgeText}
+                        </span>
+                        {([
+                          { val: "lunas" as const, lbl: "Lunas", active: "bg-emerald-600 text-white border-emerald-600" },
+                          { val: "dispensasi" as const, lbl: "Dispensasi", active: "bg-[#5574EA] text-white border-[#5574EA]" },
+                          { val: "belum_lunas" as const, lbl: "Belum", active: "bg-rose-600 text-white border-rose-600" },
+                        ]).map((opt) => (
+                          <button
+                            key={opt.val}
+                            type="button"
+                            disabled={busyId === `pay-${st.id}`}
+                            onClick={() => handleUpdatePaymentStatus([st.id], opt.val)}
+                            className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
+                              st.status_pembayaran_ujian === opt.val
+                                ? opt.active
+                                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                            }`}
+                          >
+                            {opt.lbl}
+                          </button>
+                        ))}
                       </div>
+
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
@@ -885,36 +909,13 @@ x-api-key: THINKSY-PAY-2026-SECRET
                         <button
                           type="button"
                           onClick={() => setPreviewCard(st)}
-                          title="Lihat & Cetak Kartu Ujian"
-                          className="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-[10px] font-bold text-blue-700 inline-flex items-center gap-1 cursor-pointer"
+                          title="Edit Data & Cetak Kartu Peserta"
+                          className="px-2.5 py-1 rounded-lg bg-[#5574EA] hover:bg-[#4361D6] text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Printer className="w-3 h-3" />
-                          <span>Kartu</span>
+                          <span>Edit &amp; Cetak</span>
                         </button>
                       </div>
-                    </div>
-
-                    {/* Saklar Status Pembayaran 1-Klik */}
-                    <div className="grid grid-cols-3 gap-1 pt-1.5 border-t border-slate-200/80">
-                      {([
-                        { val: "lunas" as const, lbl: "Lunas", active: "bg-emerald-600 text-white border-emerald-600" },
-                        { val: "dispensasi" as const, lbl: "Dispensasi", active: "bg-blue-600 text-white border-blue-600" },
-                        { val: "belum_lunas" as const, lbl: "Belum", active: "bg-rose-600 text-white border-rose-600" },
-                      ]).map((opt) => (
-                        <button
-                          key={opt.val}
-                          type="button"
-                          disabled={busyId === `pay-${st.id}`}
-                          onClick={() => handleUpdatePaymentStatus([st.id], opt.val)}
-                          className={`py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
-                            st.status_pembayaran_ujian === opt.val
-                              ? opt.active
-                              : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
-                          }`}
-                        >
-                          {opt.lbl}
-                        </button>
-                      ))}
                     </div>
                   </div>
                 );

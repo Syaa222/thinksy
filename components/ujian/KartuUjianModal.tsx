@@ -159,6 +159,261 @@ function getInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+export function KartuPesertaCard({
+  card,
+  template,
+  compact = false,
+  canViewSecret = true,
+  onCopyPass,
+  copied = false,
+}: {
+  card: DigitalExamCardData;
+  template: ExamCardTemplateData;
+  compact?: boolean;
+  canViewSecret?: boolean;
+  onCopyPass?: () => void;
+  copied?: boolean;
+}) {
+  const fNoPeserta = card.nomor_peserta_ujian || "-";
+  const fNisn = card.nisn || "-";
+  const fNama = card.nama_lengkap || "Siswa";
+  const fPassword = card.password_ujian || "";
+  const displayUser = fNisn && fNisn !== "-" ? fNisn : fNoPeserta;
+
+  const qrSeed = `THINKSY-CBT|${card.id}|${fNoPeserta}|${fNisn}|${card.nama_kelas}|${card.ruangan_nama}|${fPassword}`;
+  const qrMatrix = useMemo(() => generateUniqueQrMatrix(qrSeed), [qrSeed]);
+
+  return (
+    <div
+      className={`rounded-md border-2 border-black bg-white text-black ${
+        compact ? "p-3 space-y-2.5" : "p-4 sm:p-5 space-y-3.5 shadow-sm"
+      }`}
+    >
+      {/* Kop Surat (Hanya 2 Logo yang Berwarna, Teks & Garis Hitam Putih) */}
+      <div className="flex items-center justify-between gap-2 pb-2 border-b-4 border-double border-black">
+        <div
+          className={`${
+            compact ? "w-9 h-9" : "w-12 h-12 sm:w-14 sm:h-14"
+          } flex items-center justify-center shrink-0`}
+        >
+          <img
+            src="/logo.png"
+            alt="Logo Kiri"
+            className={`${
+              compact ? "w-8 h-8" : "w-11 h-11 sm:w-13 sm:h-13"
+            } object-contain`}
+          />
+        </div>
+
+        <div className="text-center flex-1 min-w-0 leading-tight">
+          <div
+            className={`${
+              compact ? "text-[7.5px]" : "text-[9px] sm:text-[10px]"
+            } font-bold tracking-wider uppercase text-black truncate`}
+          >
+            {template.yayasan}
+          </div>
+          <div
+            className={`${
+              compact ? "text-[11px]" : "text-sm sm:text-lg"
+            } font-black tracking-wide uppercase text-black mt-0.5 truncate`}
+          >
+            {template.sekolah_nama}
+          </div>
+          <div
+            className={`${
+              compact ? "text-[9px]" : "text-[11px] sm:text-xs"
+            } font-extrabold uppercase text-black mt-0.5 truncate`}
+          >
+            {template.judul_ujian}
+          </div>
+          <div
+            className={`${
+              compact ? "text-[8px]" : "text-[10px] sm:text-[11px]"
+            } font-bold uppercase text-black`}
+          >
+            {template.tahun_ajaran}
+          </div>
+        </div>
+
+        <div
+          className={`${
+            compact ? "w-9 h-9" : "w-12 h-12 sm:w-14 sm:h-14"
+          } flex items-center justify-center shrink-0`}
+        >
+          <svg
+            viewBox="0 0 64 64"
+            className={compact ? "w-8 h-8" : "w-11 h-11 sm:w-13 sm:h-13"}
+          >
+            <circle cx="32" cy="32" r="29" fill="#1E3A8A" stroke="#0F172A" strokeWidth="2" />
+            <circle cx="32" cy="32" r="22" fill="#FFFFFF" />
+            <polygon points="32,12 48,44 16,44" fill="#5574EA" />
+            <polygon points="32,22 40,40 24,40" fill="#FFFFFF" />
+            <circle cx="32" cy="34" r="3" fill="#10B981" />
+          </svg>
+        </div>
+      </div>
+
+      {/* Isi Kartu: Kiri Data + QR Unik Hitam Putih, Kanan Foto Profil Siswa + TTD */}
+      <div className="flex justify-between gap-3">
+        <div className="flex-1 min-w-0 space-y-2">
+          <table
+            className={`w-full border-collapse text-black ${
+              compact ? "text-[10.5px]" : "text-xs sm:text-[13px]"
+            }`}
+          >
+            <tbody>
+              <tr>
+                <td
+                  className={`py-0.5 pr-1.5 font-bold whitespace-nowrap ${
+                    compact ? "w-[104px]" : "w-[138px]"
+                  }`}
+                >
+                  No. Peserta / Ruang
+                </td>
+                <td className="py-0.5 pr-1 font-bold w-2">:</td>
+                <td className="py-0.5 font-extrabold break-words">
+                  {fNoPeserta} / {card.ruangan_nama}
+                </td>
+              </tr>
+              <tr>
+                <td className="py-0.5 pr-1.5 font-bold whitespace-nowrap">NIS / NISN</td>
+                <td className="py-0.5 pr-1 font-bold">:</td>
+                <td className="py-0.5 font-extrabold font-mono">{fNisn}</td>
+              </tr>
+              <tr>
+                <td className="py-0.5 pr-1.5 font-bold whitespace-nowrap">Nama</td>
+                <td className="py-0.5 pr-1 font-bold">:</td>
+                <td className="py-0.5 font-black uppercase truncate">{fNama}</td>
+              </tr>
+              <tr>
+                <td className="py-0.5 pr-1.5 font-bold whitespace-nowrap">Kelas/KK</td>
+                <td className="py-0.5 pr-1 font-bold">:</td>
+                <td className="py-0.5 font-extrabold">{card.nama_kelas}</td>
+              </tr>
+              <tr>
+                <td className="py-0.5 pr-1.5 font-bold whitespace-nowrap">User</td>
+                <td className="py-0.5 pr-1 font-bold">:</td>
+                <td className="py-0.5 font-extrabold font-mono">{displayUser}</td>
+              </tr>
+              <tr>
+                <td className="py-0.5 pr-1.5 font-bold whitespace-nowrap">Password</td>
+                <td className="py-0.5 pr-1 font-bold">:</td>
+                <td className="py-0.5 font-black font-mono text-black">
+                  <div className="inline-flex items-center gap-1.5">
+                    <span className={compact ? "text-[11px] tracking-wider" : "text-sm tracking-wider"}>
+                      {canViewSecret && fPassword ? fPassword : "TERKUNCI"}
+                    </span>
+                    {!compact && canViewSecret && fPassword && onCopyPass && (
+                      <button
+                        type="button"
+                        onClick={onCopyPass}
+                        title="Salin Password Kartu"
+                        className="px-2 py-0.5 rounded border border-black/30 hover:bg-neutral-100 text-[10px] font-bold text-black inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        <span>{copied ? "Tersalin" : "Salin"}</span>
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          {/* QR Code Unik Hitam Putih Per Siswa */}
+          <div className="pt-0.5">
+            <div className="p-0.5 border border-black bg-white inline-block">
+              <svg
+                viewBox={`0 0 ${qrMatrix.length + 2} ${qrMatrix.length + 2}`}
+                className={compact ? "w-14 h-14" : "w-20 h-20 sm:w-24 sm:h-24"}
+                shapeRendering="crispEdges"
+                aria-label={`QR Code Peserta ${fNama}`}
+              >
+                <rect
+                  width={qrMatrix.length + 2}
+                  height={qrMatrix.length + 2}
+                  fill="#ffffff"
+                />
+                {qrMatrix.map((row, r) =>
+                  row.map((on, c) =>
+                    on ? (
+                      <rect
+                        key={`${r}-${c}`}
+                        x={c + 1}
+                        y={r + 1}
+                        width={1}
+                        height={1}
+                        fill="#000000"
+                      />
+                    ) : null
+                  )
+                )}
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Kolom Kanan: Foto Profil Siswa + Pengesahan Kepala Sekolah */}
+        <div
+          className={`${
+            compact ? "w-28" : "sm:w-44 w-32"
+          } flex flex-col justify-between items-center gap-2 shrink-0`}
+        >
+          <div
+            className={`${
+              compact ? "w-16 h-20" : "w-24 h-28"
+            } border-2 border-black bg-neutral-50 overflow-hidden flex flex-col items-center justify-center shrink-0`}
+          >
+            {card.foto_url ? (
+              <img
+                src={card.foto_url}
+                alt={fNama}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center text-neutral-800 px-1 text-center">
+                <User className={compact ? "w-5 h-5 text-neutral-700" : "w-8 h-8 text-neutral-700"} />
+                <span className={compact ? "text-[10px] font-black mt-0.5" : "text-xs font-black mt-1"}>
+                  {getInitials(fNama)}
+                </span>
+                <span className={compact ? "text-[7px] font-bold text-neutral-500 uppercase" : "text-[9px] font-bold text-neutral-500 uppercase mt-0.5"}>
+                  Foto Profil
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div
+            className={`w-full text-center text-black leading-tight ${
+              compact ? "text-[8.5px]" : "text-[11px] sm:text-xs"
+            }`}
+          >
+            <div className="font-semibold truncate">{template.kota_tanggal}</div>
+            <div className="font-bold">Kepala Sekolah,</div>
+            <div className={compact ? "py-1 flex items-center justify-center" : "py-1.5 flex items-center justify-center"}>
+              <div
+                className={`${
+                  compact ? "w-9 h-9 text-[6px]" : "w-14 h-14 text-[7.5px]"
+                } rounded-full border border-dashed border-black/45 flex flex-col items-center justify-center font-black text-black/60 uppercase leading-tight -rotate-12 select-none`}
+              >
+                <span>RESMI</span>
+                <span>UJIAN</span>
+              </div>
+            </div>
+            <div className="font-extrabold underline truncate">
+              {template.kepala_sekolah_nama}
+            </div>
+            <div className={compact ? "text-[8px] text-neutral-700 truncate" : "text-[10px] text-neutral-700 font-semibold"}>
+              {template.kepala_sekolah_nbm}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function KartuUjianModal({
   isOpen,
   onClose,
