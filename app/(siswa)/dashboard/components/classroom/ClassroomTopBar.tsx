@@ -180,9 +180,6 @@ export default function ClassroomTopBar({
           )}
         </div>
 
-        {/* Global Language Switcher (ID | EN) */}
-        <LanguageToggle className="mx-1 shrink-0" />
-
         {/* Plus (+) Button Dropdown */}
         <div className="relative" ref={plusMenuRef}>
           <button

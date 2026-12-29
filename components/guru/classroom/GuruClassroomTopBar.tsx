@@ -299,12 +299,8 @@ export default function GuruClassroomTopBar({
         </Link>
       </div>
 
-      {/* RIGHT: Language Switcher, Plus (+) Dropdown, Apps (9 dots), Profile */}
+      {/* RIGHT: Plus (+) Dropdown, Apps (9 dots), Profile */}
       <div className="flex items-center gap-1.5 sm:gap-2.5">
-
-        {/* Global Language Switcher (ID | EN) */}
-        <LanguageToggle className="mx-1 shrink-0" />
-
         {/* Plus (+) Button Dropdown */}
         <div className="relative" ref={plusMenuRef}>
           <button
@@ -753,8 +749,11 @@ export default function GuruClassroomTopBar({
                 </div>
               </div>
 
-              {/* Garis Pemisah */}
-              <div className="my-4 border-t border-slate-100" />
+              {/* Pengaturan Bahasa Aplikasi */}
+              <div className="my-3.5 py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-700">Bahasa Aplikasi</span>
+                <LanguageToggle />
+              </div>
 
               {/* Button Keluar */}
               <button

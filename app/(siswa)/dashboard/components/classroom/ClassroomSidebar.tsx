@@ -297,11 +297,6 @@ export default function ClassroomSidebar({
                           {title}
                         </span>
                       </div>
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${tagBg}`}
-                      >
-                        {isIpa ? "Lab Sains" : "Kurikulum Merdeka"}
-                      </span>
                     </button>
                   );
                 });

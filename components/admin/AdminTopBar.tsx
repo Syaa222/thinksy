@@ -75,10 +75,8 @@ export default function AdminTopBar({
         </Link>
       </div>
 
-      {/* RIGHT: Language Switcher & Profile Avatar */}
+      {/* RIGHT: Profile Avatar */}
       <div className="flex items-center gap-1.5 sm:gap-2.5">
-        <LanguageToggle className="mx-1 shrink-0" />
-
         <div className="relative ml-1" ref={profileMenuRef}>
           <button
             type="button" onClick={() => setIsProfileMenuOpen((prev) => !prev)}

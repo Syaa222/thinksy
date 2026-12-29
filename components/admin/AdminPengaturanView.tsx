@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import LanguageToggle from "@/components/layout/LanguageToggle";
 import {
   Building2,
   Save,
@@ -124,15 +125,21 @@ export default function AdminPengaturanView() {
           onSubmit={handleSaveSettings}
           className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4"
         >
-          <div className="pb-3 border-b border-slate-100 flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#5574EA] flex items-center justify-center">
-              <Building2 className="w-5 h-5" />
+          <div className="pb-3 border-b border-slate-100 flex items-center justify-between gap-2.5 flex-wrap">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#5574EA] flex items-center justify-center">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900"> Pengaturan Identitas &amp; Akademik Sekolah
+                </h2>
+                <p className="text-xs text-slate-500"> Atur nama sekolah, tahun ajaran, semester aktif, dan KKM standar.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900"> Pengaturan Identitas &amp; Akademik Sekolah
-              </h2>
-              <p className="text-xs text-slate-500"> Atur nama sekolah, tahun ajaran, semester aktif, dan KKM standar.
-              </p>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-bold text-slate-500">Bahasa:</span>
+              <LanguageToggle />
             </div>
           </div>
 
