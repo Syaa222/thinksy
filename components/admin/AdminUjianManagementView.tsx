@@ -113,6 +113,7 @@ interface StudentOption {
   id: string;
   nama_lengkap: string;
   nisn: string;
+  foto_url?: string | null;
   nama_kelas: string;
   tingkat: 10 | 11 | 12;
   jurusan_kode: string;
@@ -910,8 +911,341 @@ export default function AdminUjianManagementView() {
           </div>
       ) : activeTab === "ruangan" ? (
         /* ============================================================== */
-        /* TAB 3: RUANGAN & INPUT PESERTA SISWA                           */
+        /* TAB 3: RUANGAN & PESERTA (NORMAL SCREEN DETAIL + CARD PROFIL)  */
         /* ============================================================== */
+        editingRoom ? (() => {
+          const q = roomSearch.trim().toLowerCase();
+          const selectedStudents = students.filter((st) =>
+            roomSelectedIds.includes(st.id)
+          );
+          const candidates = students.filter((st) => {
+            if (roomTingkatFilter !== "all" && st.tingkat !== roomTingkatFilter)
+              return false;
+            if (roomJurusanFilter !== "SEMUA" && st.jurusan_kode !== roomJurusanFilter)
+              return false;
+            if (!q) return true;
+            return (
+              st.nama_lengkap.toLowerCase().includes(q) ||
+              st.nisn.toLowerCase().includes(q) ||
+              st.nama_kelas.toLowerCase().includes(q)
+            );
+          });
+          const toggleId = (sid: string) => {
+            setRoomSelectedIds((prev) =>
+              prev.includes(sid) ? prev.filter((x) => x !== sid) : [...prev, sid]
+            );
+          };
+          const cap = Math.max(1, editingRoom.kapasitas || 36);
+          const activeCardsCount = selectedStudents.filter(
+            (s) => s.kartu_ujian_aktif
+          ).length;
+
+          return (
+            <div className="space-y-5">
+              {/* Header Normal Screen Ruangan */}
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setEditingRoom(null)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Kembali</span>
+                  </button>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-base sm:text-lg font-black text-slate-900 truncate">
+                        {editingRoom.nama_ruangan}
+                      </h2>
+                      <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#5574EA] border border-blue-200 text-[11px] font-black">
+                        {roomSelectedIds.length} / {cap} Siswa
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+                        {activeCardsCount} Kartu Aktif
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {editingRoom.gedung ? `${editingRoom.gedung} • ` : ""}
+                      Daftar peserta yang dipisahkan ke ruangan ini beserta status kartu ujiannya.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                    <button
+                      type="button"
+                      onClick={() => setRoomModalTab("terdaftar")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        roomModalTab === "terdaftar"
+                          ? "bg-white text-[#5574EA] shadow-2xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      Peserta Ruangan ({roomSelectedIds.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRoomModalTab("tambah")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        roomModalTab === "tambah"
+                          ? "bg-white text-[#5574EA] shadow-2xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      + Tambah / Pilih Siswa
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={roomSaving}
+                    onClick={handleSaveRoomStudents}
+                    className="px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center gap-2 shadow-xs transition cursor-pointer disabled:opacity-50"
+                  >
+                    {roomSaving ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Check className="w-3.5 h-3.5" />
+                    )}
+                    <span>Simpan Perubahan</span>
+                  </button>
+                </div>
+              </div>
+
+              {roomModalTab === "terdaftar" ? (
+                selectedStudents.length === 0 ? (
+                  <div className="bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center space-y-3">
+                    <Users className="w-10 h-10 text-slate-300 mx-auto" />
+                    <p className="text-sm font-bold text-slate-700">
+                      Belum ada siswa di {editingRoom.nama_ruangan}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Klik tombol di bawah untuk memilih siswa dari database sekolah.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setRoomModalTab("tambah")}
+                      className="px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold cursor-pointer"
+                    >
+                      + Pilih Siswa Sekarang
+                    </button>
+                  </div>
+                ) : (
+                  /* GRID CARD PROFIL SISWA (NORMAL SCREEN) */
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {selectedStudents.map((st, idx) => {
+                      const initials = (st.nama_lengkap || "S")
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((w) => w[0])
+                        .join("")
+                        .toUpperCase();
+
+                      return (
+                        <div
+                          key={st.id}
+                          className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs hover:shadow-sm transition flex flex-col justify-between gap-3.5 relative"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleId(st.id)}
+                            title="Keluarkan dari ruangan"
+                            className="absolute top-3 right-3 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+
+                          <div className="flex items-center gap-3 pr-6">
+                            <div className="w-13 h-13 rounded-2xl overflow-hidden bg-blue-50 border border-blue-200 shrink-0 flex items-center justify-center shadow-2xs">
+                              {st.foto_url ? (
+                                <img
+                                  src={st.foto_url}
+                                  alt={st.nama_lengkap}
+                                  className="w-full h-full object-cover object-top"
+                                />
+                              ) : (
+                                <span className="w-full h-full bg-[#5574EA] text-white font-black text-sm flex items-center justify-center">
+                                  {initials}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[10px] font-bold text-slate-400">
+                                Peserta #{idx + 1}
+                              </div>
+                              <h3 className="text-sm font-extrabold text-slate-900 truncate">
+                                {st.nama_lengkap}
+                              </h3>
+                              <div className="text-[11px] font-mono font-semibold text-slate-500 truncate mt-0.5">
+                                NISN: {st.nisn}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">
+                              {st.nama_kelas}
+                            </span>
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-[10px] font-black border ${
+                                st.kartu_ujian_aktif
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-rose-50 text-rose-700 border-rose-200"
+                              }`}
+                            >
+                              {st.kartu_ujian_aktif ? "Kartu Aktif" : "Belum Aktif"}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
+              ) : (
+                /* PANEL PILIH / TAMBAH SISWA (NORMAL SCREEN) */
+                <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input
+                      type="text"
+                      value={roomSearch}
+                      onChange={(e) => setRoomSearch(e.target.value)}
+                      placeholder="Cari nama / NISN / kelas..."
+                      className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    />
+                    <select
+                      value={String(roomTingkatFilter)}
+                      onChange={(e) =>
+                        setRoomTingkatFilter(
+                          e.target.value === "all"
+                            ? "all"
+                            : (Number(e.target.value) as 10 | 11 | 12)
+                        )
+                      }
+                      className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer"
+                    >
+                      <option value="all">Semua Tingkat (X–XII)</option>
+                      <option value="10">Kelas X</option>
+                      <option value="11">Kelas XI</option>
+                      <option value="12">Kelas XII</option>
+                    </select>
+                    <select
+                      value={roomJurusanFilter}
+                      onChange={(e) => setRoomJurusanFilter(e.target.value)}
+                      className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer"
+                    >
+                      <option value="SEMUA">Semua Jurusan</option>
+                      <option value="TKR">TKR</option>
+                      <option value="TSM">TSM</option>
+                      <option value="RPL">RPL</option>
+                      <option value="DKV">DKV</option>
+                      <option value="ANIMASI">ANIMASI</option>
+                      <option value="PBS">PBS</option>
+                    </select>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span className="text-slate-500">
+                      Menampilkan {candidates.length} siswa dari database sekolah
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRoomSelectedIds((prev) =>
+                            Array.from(new Set([...prev, ...candidates.map((c) => c.id)]))
+                          )
+                        }
+                        className="text-[#5574EA] hover:underline cursor-pointer"
+                      >
+                        Pilih Semua ({candidates.length})
+                      </button>
+                      {roomSelectedIds.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setRoomSelectedIds([])}
+                          className="text-rose-600 hover:underline cursor-pointer"
+                        >
+                          Kosongkan
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {candidates.length === 0 ? (
+                    <p className="py-10 text-center text-xs text-slate-400">
+                      Tidak ada siswa yang cocok dengan filter ini.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {candidates.map((st) => {
+                        const checked = roomSelectedIds.includes(st.id);
+                        const initials = (st.nama_lengkap || "S")
+                          .split(/\s+/)
+                          .slice(0, 2)
+                          .map((w) => w[0])
+                          .join("")
+                          .toUpperCase();
+
+                        return (
+                          <label
+                            key={st.id}
+                            className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-xs cursor-pointer transition ${
+                              checked
+                                ? "bg-blue-50 border-[#5574EA] text-slate-900 shadow-2xs"
+                                : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleId(st.id)}
+                                className="w-4 h-4 accent-[#5574EA] cursor-pointer shrink-0"
+                              />
+                              <div className="w-10 h-10 rounded-xl overflow-hidden bg-blue-50 border border-slate-200 shrink-0 flex items-center justify-center">
+                                {st.foto_url ? (
+                                  <img
+                                    src={st.foto_url}
+                                    alt={st.nama_lengkap}
+                                    className="w-full h-full object-cover object-top"
+                                  />
+                                ) : (
+                                  <span className="w-full h-full bg-[#5574EA] text-white font-black text-xs flex items-center justify-center">
+                                    {initials}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="truncate font-extrabold text-slate-900">
+                                  {st.nama_lengkap}
+                                </div>
+                                <div className="text-[10px] text-slate-500 font-mono">
+                                  NISN: {st.nisn} • {st.nama_kelas}
+                                </div>
+                              </div>
+                            </div>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[9px] font-black border shrink-0 ${
+                                st.kartu_ujian_aktif
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-rose-50 text-rose-700 border-rose-200"
+                              }`}
+                            >
+                              {st.kartu_ujian_aktif ? "Aktif" : "Belum"}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })() : (
         <div className="space-y-4">
           <div className="bg-white rounded-2xl p-4 border border-slate-200/90 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1024,6 +1358,7 @@ export default function AdminUjianManagementView() {
             </div>
           )}
         </div>
+        )
       ) : activeTab === "pengawas" ? (
         /* ============================================================== */
         /* TAB 4: PENUGASAN GURU PENGAWAS UJIAN                           */
@@ -1256,266 +1591,6 @@ export default function AdminUjianManagementView() {
           </div>
         </div>
       ) : null}
-
-      {/* MODAL INPUT / ATUR SISWA KE RUANGAN */}
-      {editingRoom && (() => {
-        const q = roomSearch.trim().toLowerCase();
-        const candidates = students.filter((st) => {
-          if (roomTingkatFilter !== "all" && st.tingkat !== roomTingkatFilter)
-            return false;
-          if (roomJurusanFilter !== "SEMUA" && st.jurusan_kode !== roomJurusanFilter)
-            return false;
-          if (!q) return true;
-          return (
-            st.nama_lengkap.toLowerCase().includes(q) ||
-            st.nisn.toLowerCase().includes(q) ||
-            st.nama_kelas.toLowerCase().includes(q)
-          );
-        });
-        const toggleId = (sid: string) => {
-          setRoomSelectedIds((prev) => prev.includes(sid) ? prev.filter((x) => x !== sid) : [...prev, sid]
-          );
-        };
-
-        return (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <div>
-                  <h2 className="text-base font-black text-slate-900"> Input Siswa — {editingRoom.nama_ruangan}
-                  </h2>
-                  <p className="text-xs text-slate-500"> Terpilih: <strong>{roomSelectedIds.length}</strong> / Kapasitas{" "}
-                    {editingRoom.kapasitas || 36} siswa
-                  </p>
-                </div>
-                <button
-                  type="button" onClick={() => setEditingRoom(null)}
-                  className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="px-5 pt-3 pb-3 border-b border-slate-100 shrink-0 bg-white flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRoomModalTab("terdaftar")}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                    roomModalTab === "terdaftar"
-                      ? "bg-[#5574EA] text-white shadow-2xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
-                >
-                  Peserta Ruangan Ini ({roomSelectedIds.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRoomModalTab("tambah")}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                    roomModalTab === "tambah"
-                      ? "bg-[#5574EA] text-white shadow-2xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
-                >
-                  + Tambah / Pilih Siswa
-                </button>
-              </div>
-
-              {roomModalTab === "terdaftar" ? (
-                <div className="flex-1 overflow-y-auto p-5 space-y-2">
-                  {roomSelectedIds.length === 0 ? (
-                    <div className="py-10 text-center space-y-2.5">
-                      <p className="text-xs font-semibold text-slate-500">
-                        Belum ada siswa yang dipisahkan ke ruangan ini.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setRoomModalTab("tambah")}
-                        className="px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold cursor-pointer"
-                      >
-                        + Pilih Siswa Sekarang
-                      </button>
-                    </div>
-                  ) : (
-                    students
-                      .filter((st) => roomSelectedIds.includes(st.id))
-                      .map((st, idx) => (
-                        <div
-                          key={st.id}
-                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-[10px] font-black flex items-center justify-center shrink-0">
-                              {idx + 1}
-                            </span>
-                            <div className="min-w-0">
-                              <div className="font-extrabold text-slate-900 truncate">
-                                {st.nama_lengkap}
-                              </div>
-                              <div className="text-[10px] text-slate-500">
-                                NISN:{" "}
-                                <span className="font-mono font-semibold text-slate-700">
-                                  {st.nisn}
-                                </span>{" "}
-                                • <span className="font-bold text-slate-700">{st.nama_kelas}</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span
-                              className={`px-2 py-0.5 rounded-full text-[9px] font-black border ${
-                                st.kartu_ujian_aktif
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  : "bg-rose-50 text-rose-700 border-rose-200"
-                              }`}
-                            >
-                              {st.kartu_ujian_aktif ? "Kartu Aktif" : "Belum Aktif"}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => toggleId(st.id)}
-                              title="Keluarkan dari ruangan"
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      ))
-                  )}
-                </div>
-              ) : (
-                <>
-                  <div className="p-5 space-y-3 border-b border-slate-100 shrink-0 bg-slate-50/60">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <input
-                        type="text" value={roomSearch}
-                        onChange={(e) => setRoomSearch(e.target.value)}
-                        placeholder="Cari nama / NISN / kelas..." className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                      />
-                      <select
-                        value={String(roomTingkatFilter)}
-                        onChange={(e) => setRoomTingkatFilter(
-                            e.target.value === "all"
-                              ? "all"
-                              : (Number(e.target.value) as 10 | 11 | 12)
-                          )
-                        }
-                        className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer"
-                      >
-                        <option value="all">Semua Tingkat (X–XII)</option>
-                        <option value="10">Kelas X</option>
-                        <option value="11">Kelas XI</option>
-                        <option value="12">Kelas XII</option>
-                      </select>
-                      <select
-                        value={roomJurusanFilter}
-                        onChange={(e) => setRoomJurusanFilter(e.target.value)}
-                        className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer"
-                      >
-                        <option value="SEMUA">Semua Jurusan</option>
-                        <option value="TKR">TKR</option>
-                        <option value="TSM">TSM</option>
-                        <option value="RPL">RPL</option>
-                        <option value="DKV">DKV</option>
-                        <option value="ANIMASI">ANIMASI</option>
-                        <option value="PBS">PBS</option>
-                      </select>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[11px] font-bold">
-                      <span className="text-slate-500"> Menampilkan {candidates.length} siswa dari database sekolah
-                      </span>
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button" onClick={() => setRoomSelectedIds((prev) => Array.from(new Set([...prev, ...candidates.map((c) => c.id)]))
-                            )
-                          }
-                          className="text-blue-700 hover:underline cursor-pointer"
-                        > Pilih Semua ({candidates.length})
-                        </button>
-                        {roomSelectedIds.length > 0 && (
-                          <button
-                            type="button" onClick={() => setRoomSelectedIds([])}
-                            className="text-rose-600 hover:underline cursor-pointer"
-                          > Kosongkan
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex-1 overflow-y-auto p-5 space-y-1.5">
-                    {candidates.length === 0 ? (
-                      <p className="py-10 text-center text-xs text-slate-400"> Tidak ada siswa yang cocok dengan filter ini.
-                      </p>
-                    ) : (
-                      candidates.map((st) => {
-                        const checked = roomSelectedIds.includes(st.id);
-                        return (
-                          <label
-                            key={st.id}
-                            className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs cursor-pointer transition ${
-                              checked
-                                ? "bg-blue-50 border-blue-300 text-blue-950 font-bold"
-                                : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <input
-                                type="checkbox" checked={checked}
-                                onChange={() => toggleId(st.id)}
-                                className="w-4 h-4 accent-blue-600 cursor-pointer"
-                              />
-                              <div className="min-w-0">
-                                <div className="truncate font-bold">{st.nama_lengkap}</div>
-                                <div className="text-[10px] font-normal text-slate-500">
-                                  NISN: <span className="font-mono font-semibold text-slate-700">{st.nisn}</span>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-[9px] font-black border ${
-                                  st.kartu_ujian_aktif
-                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                    : "bg-rose-50 text-rose-700 border-rose-200"
-                                }`}
-                              >
-                                {st.kartu_ujian_aktif ? "Kartu Aktif" : "Belum Aktif"}
-                              </span>
-                              <span className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">
-                                {st.nama_kelas}
-                              </span>
-                            </div>
-                          </label>
-                        );
-                      })
-                    )}
-                  </div>
-                </>
-              )}
-
-              <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
-                <button
-                  type="button" onClick={() => setEditingRoom(null)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                > Batal
-                </button>
-                <button
-                  type="button" disabled={roomSaving}
-                  onClick={handleSaveRoomStudents}
-                  className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  {roomSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>Simpan Peserta ({roomSelectedIds.length})</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
 
       {/* MODAL ACAK & PUBLISH ROOM UJIAN */}
       {publishingSub && (

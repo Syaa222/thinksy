@@ -128,6 +128,7 @@ export async function GET() {
       ),
       pool.query(
         `SELECT DISTINCT ON (p.id) p.id, p.nama_lengkap, COALESCE(p.nisn, '-') AS nisn,
+                p.foto_url,
                 COALESCE(p.status_pembayaran_ujian, 'belum_lunas') AS status_pembayaran_ujian,
                 COALESCE(k.nama_kelas, 'X UMUM') AS nama_kelas,
                 COALESCE(k.tingkat, 10) AS tingkat,
@@ -161,6 +162,7 @@ export async function GET() {
         id: String(st.id),
         nama_lengkap: String(st.nama_lengkap || "Siswa"),
         nisn: String(st.nisn || "-"),
+        foto_url: st.foto_url ? String(st.foto_url) : null,
         nama_kelas: namaKelas,
         tingkat: derivedTingkat as 10 | 11 | 12,
         jurusan_kode: derivedJur,
