@@ -305,7 +305,7 @@ export default function MathMiniGameModal({ isOpen, onClose }: MathMiniGameModal
         {/* Header Bar */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50/80">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-blue-500 text-white flex items-center justify-center shadow-xs">
               <Gamepad2 className="w-4 h-4" />
             </div>
             <div>
@@ -344,7 +344,7 @@ export default function MathMiniGameModal({ isOpen, onClose }: MathMiniGameModal
           {/* STATE 1: IDLE / START SCREEN */}
           {gameState === "idle" && (
             <div className="text-center space-y-5 py-4">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shadow-sm">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shadow-sm">
                 <Zap className="w-8 h-8 animate-pulse" />
               </div>
 
@@ -354,14 +354,14 @@ export default function MathMiniGameModal({ isOpen, onClose }: MathMiniGameModal
                 </h4>
                 <p className="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed">
                   Jawab sebanyak mungkin soal aritmatika, pola bilangan, dan aljabar dalam{" "}
-                  <span className="font-extrabold text-amber-600">30 detik</span>. Raih combo streak tertinggi!
+                  <span className="font-extrabold text-blue-600">30 detik</span>. Raih combo streak tertinggi!
                 </p>
               </div>
 
               {/* Highscore & Info pill */}
               <div className="flex items-center justify-center gap-3">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
-                  <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                  <Trophy className="w-3.5 h-3.5 text-blue-500" />
                   <span>Skor Terbaik: {highScore} pts</span>
                 </div>
               </div>
@@ -370,7 +370,7 @@ export default function MathMiniGameModal({ isOpen, onClose }: MathMiniGameModal
                 onClick={startGame}
                 className="w-full py-3 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-sm shadow-md transition duration-200 flex items-center justify-center gap-2 cursor-pointer group"
               >
-                <Sparkles className="w-4 h-4 text-amber-400 group-hover:rotate-12 transition-transform" />
+                <Sparkles className="w-4 h-4 text-blue-400 group-hover:rotate-12 transition-transform" />
                 <span>Mulai Main Sekarang (30s)</span>
               </button>
             </div>
@@ -415,7 +415,7 @@ export default function MathMiniGameModal({ isOpen, onClose }: MathMiniGameModal
               <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all duration-1000 ${
-                    timeLeft <= 5 ? "bg-rose-500" : "bg-amber-500"
+                    timeLeft <= 5 ? "bg-rose-500" : "bg-blue-500"
                   }`}
                   style={{ width: `${(timeLeft / 30) * 100}%` }}
                 />
@@ -510,8 +510,8 @@ export default function MathMiniGameModal({ isOpen, onClose }: MathMiniGameModal
 
               {/* Highscore Callout */}
               {score >= highScore && score > 0 && (
-                <div className="py-2 px-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex items-center justify-center gap-1.5 animate-pulse">
-                  <Trophy className="w-4 h-4 text-amber-600" />
+                <div className="py-2 px-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold flex items-center justify-center gap-1.5 animate-pulse">
+                  <Trophy className="w-4 h-4 text-blue-600" />
                   <span>Rekor Baru Tercapai! 🎉</span>
                 </div>
               )}

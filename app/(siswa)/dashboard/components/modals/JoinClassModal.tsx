@@ -113,7 +113,7 @@ export default function JoinClassModal({
                 if (errorMessage) setErrorMessage(null);
               }}
               placeholder="Masukkan kode mapel"
-              className="w-full sm:w-64 px-3.5 py-3 rounded-lg border border-[#747775] bg-white text-sm font-normal text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#0B57D0] focus:ring-1 focus:ring-[#0B57D0] transition"
+              className="w-full sm:w-64 px-3.5 py-3 rounded-lg border border-[#747775] bg-white text-sm font-normal text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#5574EA] focus:ring-1 focus:ring-[#5574EA] transition"
             />
 
             {errorMessage && (
@@ -141,7 +141,7 @@ export default function JoinClassModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#0B57D0] hover:bg-slate-200/60 transition cursor-pointer"
+            className="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#5574EA] hover:bg-slate-200/60 transition cursor-pointer"
           >
             Cancel
           </button>
@@ -151,7 +151,7 @@ export default function JoinClassModal({
             disabled={!classCode.trim() || isLoading}
             className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 ${
               classCode.trim() && !isLoading
-                ? "bg-[#0B57D0] text-white hover:bg-[#0842A0] shadow-xs active:scale-95"
+                ? "bg-[#5574EA] text-white hover:bg-[#4361D6] shadow-xs active:scale-95"
                 : "text-slate-400 bg-transparent cursor-not-allowed"
             }`}
           >

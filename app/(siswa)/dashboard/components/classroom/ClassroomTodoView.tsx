@@ -65,7 +65,7 @@ export default function ClassroomTodoView({
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Link
           href="/ujian"
-          className="px-3.5 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition"
+          className="px-3.5 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold transition"
         >
           Buka Ruang Ujian →
         </Link>
@@ -111,7 +111,7 @@ export default function ClassroomTodoView({
             <button
               type="button"
               onClick={onOpenJoinClass}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
             >
               <span>Gabung ke Mapel</span>
             </button>
@@ -140,7 +140,7 @@ export default function ClassroomTodoView({
                       <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px] border border-blue-200/70">
                         {visibleActivity.mapel || "Mapel"}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold text-[10px] border border-amber-200/70">
+                      <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px] border border-blue-200/70">
                         {t.inProgress}
                       </span>
                     </div>
@@ -163,7 +163,7 @@ export default function ClassroomTodoView({
           {/* Section: Ulangan & Ujian Mendatang */}
           <div className="space-y-3 pt-2">
             <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
-              <Layers className="w-4 h-4 text-purple-600" />
+              <Layers className="w-4 h-4 text-blue-600" />
               <span>{t.activeExamsCount} ({activeExams.length})</span>
             </h2>
 
@@ -179,13 +179,13 @@ export default function ClassroomTodoView({
                   const isKeseluruhan = !isUjian && !isPerBab;
 
                   const colorClass = isUjian
-                    ? "border-purple-300 bg-purple-50/20 hover:border-purple-500"
+                    ? "border-blue-300 bg-blue-50/20 hover:border-blue-500"
                     : isKeseluruhan
                     ? "border-emerald-300 bg-emerald-50/20 hover:border-emerald-500"
                     : "border-blue-300 bg-blue-50/20 hover:border-blue-500";
 
                   const badgeClass = isUjian
-                    ? "bg-purple-100 text-purple-800 border-purple-200"
+                    ? "bg-blue-100 text-blue-800 border-blue-200"
                     : isKeseluruhan
                     ? "bg-emerald-100 text-emerald-800 border-emerald-200"
                     : "bg-blue-100 text-blue-800 border-blue-200";
@@ -197,7 +197,7 @@ export default function ClassroomTodoView({
                     : "Ulangan Per Bab";
 
                   const btnClass = isUjian
-                    ? "bg-purple-600 hover:bg-purple-700"
+                    ? "bg-blue-600 hover:bg-blue-700"
                     : isKeseluruhan
                     ? "bg-emerald-600 hover:bg-emerald-700"
                     : "bg-blue-600 hover:bg-blue-700";

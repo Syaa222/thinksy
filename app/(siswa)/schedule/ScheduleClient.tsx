@@ -179,7 +179,7 @@ export default function ScheduleClient({
           <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h3 className="text-base font-extrabold text-[#0F172A] flex items-center gap-2">
-                <CalendarIcon className="w-5 h-5 text-amber-500" /> Timeline Hari Ini
+                <CalendarIcon className="w-5 h-5 text-blue-500" /> Timeline Hari Ini
               </h3>
               <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-xl">
                 {now ? now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Hari Ini"}
@@ -269,7 +269,7 @@ export default function ScheduleClient({
                 >
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h3 className="text-base font-extrabold text-[#0F172A] flex items-center gap-2">
-                      <CalendarIcon className="w-4 h-4 text-amber-500" /> {dayName}
+                      <CalendarIcon className="w-4 h-4 text-blue-500" /> {dayName}
                     </h3>
                     <span className="text-xs font-bold text-slate-400">
                       {daySchedules.length} Sesi Terjadwal
@@ -287,7 +287,7 @@ export default function ScheduleClient({
                         >
                           <div className="flex items-center justify-between text-xs font-mono font-bold text-[#0F172A] mb-2">
                             <span>{item.time}</span>
-                            <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-bold">
+                            <span className="text-[10px] text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full font-bold">
                               {item.room}
                             </span>
                           </div>

@@ -527,8 +527,8 @@ export default function AkuLulusControlWidget() {
                           <span>Ulangan Formatif</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
-                          <Clock className="w-3 h-3 text-amber-600" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-800 border border-blue-200/80">
+                          <Clock className="w-3 h-3 text-blue-600" />
                           <span>Ujian Sumatif (PTS)</span>
                         </span>
                       )}

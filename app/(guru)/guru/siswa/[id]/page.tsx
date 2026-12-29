@@ -52,7 +52,7 @@ export default function GuruDetailSiswaPage({
       date: "Hari Ini",
       topic: "Persamaan Kuadrat Lanjut",
       type: "Kuis",
-      typeColor: "bg-amber-100 text-amber-900 border-amber-200",
+      typeColor: "bg-blue-100 text-blue-900 border-blue-200",
       score: 85,
       duration: "45m",
       status: "Selesai",
@@ -203,7 +203,7 @@ export default function GuruDetailSiswaPage({
               type="button"
               onClick={handleGenerateAIDiagnosis}
               disabled={isGeneratingDiagnosis}
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-2 shadow-md transition cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-slate-950 text-xs font-extrabold flex items-center gap-2 shadow-md transition cursor-pointer disabled:opacity-50"
             >
               {isGeneratingDiagnosis ? (
                 <>
@@ -228,7 +228,7 @@ export default function GuruDetailSiswaPage({
         {aiDiagnosis && (
           <div className="bg-[#090D16] text-white p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-300 relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-amber-400 text-xs font-extrabold uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-blue-400 text-xs font-extrabold uppercase tracking-wider">
                 <Sparkles className="w-4 h-4" />
                 <span>Hasil Asesmen Diagnostik & Intervensi AI</span>
               </div>
@@ -309,7 +309,7 @@ export default function GuruDetailSiswaPage({
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
                 <path
-                  className="text-amber-400"
+                  className="text-blue-400"
                   strokeDasharray="82, 100"
                   strokeWidth="3.5"
                   strokeLinecap="round"
@@ -506,7 +506,7 @@ export default function GuruDetailSiswaPage({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center font-bold">
-                    <FileText className="w-5 h-5 text-amber-400" />
+                    <FileText className="w-5 h-5 text-blue-400" />
                   </div>
                   <div>
                     <h3 className="text-sm font-extrabold text-[#0F172A]">
@@ -611,9 +611,9 @@ export default function GuruDetailSiswaPage({
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl">
+              <div className="flex items-center justify-between p-4 bg-blue-500/10 border border-blue-500/30 rounded-2xl">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold">
+                  <div className="w-10 h-10 rounded-xl bg-blue-500 text-slate-950 flex items-center justify-center font-extrabold">
                     <Bot className="w-5 h-5" />
                   </div>
                   <div>
@@ -641,7 +641,7 @@ export default function GuruDetailSiswaPage({
                       >
                         <div
                           className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-                            isUser ? "bg-[#0F172A] text-white" : "bg-amber-500 text-slate-950"
+                            isUser ? "bg-[#0F172A] text-white" : "bg-blue-500 text-slate-950"
                           }`}
                         >
                           {isUser ? "S" : <Bot className="w-4 h-4" />}
@@ -666,11 +666,11 @@ export default function GuruDetailSiswaPage({
               ) : (
                 <div className="space-y-3 p-4 bg-slate-50 rounded-2xl border border-slate-200">
                   <div className="flex gap-3 max-w-2xl mr-auto">
-                    <div className="w-8 h-8 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center text-xs font-bold shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-blue-500 text-slate-950 flex items-center justify-center text-xs font-bold shrink-0">
                       <Bot className="w-4 h-4" />
                     </div>
                     <div className="p-4 rounded-2xl text-xs font-medium bg-white text-slate-800 border border-slate-200 shadow-xs rounded-tl-none space-y-1">
-                      <div className="flex items-center justify-between gap-4 text-[10px] text-amber-700 font-bold mb-1">
+                      <div className="flex items-center justify-between gap-4 text-[10px] text-blue-700 font-bold mb-1">
                         <span>Tutor AI Sokratik</span>
                         <span>08:15 WIB</span>
                       </div>
@@ -692,11 +692,11 @@ export default function GuruDetailSiswaPage({
                   </div>
 
                   <div className="flex gap-3 max-w-2xl mr-auto">
-                    <div className="w-8 h-8 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center text-xs font-bold shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-blue-500 text-slate-950 flex items-center justify-center text-xs font-bold shrink-0">
                       <Bot className="w-4 h-4" />
                     </div>
                     <div className="p-4 rounded-2xl text-xs font-medium bg-white text-slate-800 border border-slate-200 shadow-xs rounded-tl-none space-y-1">
-                      <div className="flex items-center justify-between gap-4 text-[10px] text-amber-700 font-bold mb-1">
+                      <div className="flex items-center justify-between gap-4 text-[10px] text-blue-700 font-bold mb-1">
                         <span>Tutor AI Sokratik</span>
                         <span>08:17 WIB</span>
                       </div>

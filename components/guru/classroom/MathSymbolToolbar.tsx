@@ -43,11 +43,11 @@ export default function MathSymbolToolbar({
           type="button"
           onClick={() => onInsert(item.insert)}
           title={`Sisipkan ${item.label} (${item.insert.trim()})`}
-          className={`inline-flex items-center gap-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-[#0B57D0] transition cursor-pointer ${
+          className={`inline-flex items-center gap-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-[#5574EA] transition cursor-pointer ${
             compact ? "px-2 py-1 text-[11px]" : "px-2.5 py-1 text-xs"
           }`}
         >
-          <span className="font-black font-mono text-[#0B57D0]">
+          <span className="font-black font-mono text-[#5574EA]">
             {item.symbol}
           </span>
           {!compact && (

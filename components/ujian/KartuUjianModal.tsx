@@ -144,7 +144,7 @@ export default function KartuUjianModal({
         <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-              <IdCard className="w-5 h-5 text-amber-300" />
+              <IdCard className="w-5 h-5 text-blue-300" />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-base font-black tracking-tight uppercase truncate">
@@ -226,7 +226,7 @@ export default function KartuUjianModal({
             <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
-                  <Key className="w-3.5 h-3.5 text-amber-400" />
+                  <Key className="w-3.5 h-3.5 text-blue-400" />
                   <span>Password Kartu Ujian (Pribadi)</span>
                 </span>
                 <button
@@ -242,7 +242,7 @@ export default function KartuUjianModal({
                   <span>{copied ? "Tersalin" : "Salin"}</span>
                 </button>
               </div>
-              <div className="text-center py-1 font-mono text-xl sm:text-2xl font-black tracking-[0.18em] sm:tracking-[0.25em] text-amber-300 break-all">
+              <div className="text-center py-1 font-mono text-xl sm:text-2xl font-black tracking-[0.18em] sm:tracking-[0.25em] text-blue-300 break-all">
                 {card.password_ujian}
               </div>
               <p className="text-[11px] text-slate-300 text-center">
@@ -276,7 +276,7 @@ export default function KartuUjianModal({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-xs cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Cetak Kartu Ujian</span>

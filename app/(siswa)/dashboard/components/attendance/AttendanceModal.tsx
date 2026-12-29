@@ -351,7 +351,7 @@ export default function AttendanceModal({
 
             {cameraError ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-slate-950 text-white space-y-3 z-20 animate-in fade-in duration-200">
-                <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/30 text-amber-400 flex items-center justify-center shadow-lg shadow-amber-500/10">
+                <div className="w-14 h-14 rounded-2xl bg-blue-500/20 border border-blue-400/30 text-blue-400 flex items-center justify-center shadow-lg shadow-blue-500/10">
                   <CameraOff className="w-7 h-7" />
                 </div>
                 <div className="space-y-1 max-w-xs">
@@ -368,7 +368,7 @@ export default function AttendanceModal({
                     {cameraError.message}
                   </p>
                   {cameraError.details && (
-                    <p className="text-[10px] text-amber-300/90 bg-amber-950/50 px-2.5 py-1.5 rounded-lg border border-amber-500/30 mt-1">
+                    <p className="text-[10px] text-blue-300/90 bg-blue-950/50 px-2.5 py-1.5 rounded-lg border border-blue-500/30 mt-1">
                       💡 {cameraError.details}
                     </p>
                   )}
@@ -430,7 +430,7 @@ export default function AttendanceModal({
                       isLivenessPassed
                         ? "bg-emerald-500 text-white border-emerald-300 shadow-emerald-500/30 ring-4 ring-emerald-400/30 scale-105"
                         : livenessStatus?.hasFace
-                        ? "bg-amber-500 text-slate-950 border-amber-300 shadow-amber-500/30 animate-pulse"
+                        ? "bg-blue-500 text-slate-950 border-blue-300 shadow-blue-500/30 animate-pulse"
                         : "bg-slate-900/90 text-white border-white/20"
                     }`}
                   >
@@ -466,7 +466,7 @@ export default function AttendanceModal({
                         isLivenessPassed
                           ? "border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.7)]"
                           : livenessStatus?.hasFace
-                          ? "border-amber-400"
+                          ? "border-blue-400"
                           : "border-white/30"
                       }`}
                     />
@@ -475,7 +475,7 @@ export default function AttendanceModal({
                         isLivenessPassed
                           ? "border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.7)]"
                           : livenessStatus?.hasFace
-                          ? "border-amber-400"
+                          ? "border-blue-400"
                           : "border-white/30"
                       }`}
                     />
@@ -486,7 +486,7 @@ export default function AttendanceModal({
                         isLivenessPassed
                           ? "border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.7)]"
                           : livenessStatus?.hasFace
-                          ? "border-amber-400"
+                          ? "border-blue-400"
                           : "border-white/30"
                       }`}
                     />
@@ -495,7 +495,7 @@ export default function AttendanceModal({
                         isLivenessPassed
                           ? "border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.7)]"
                           : livenessStatus?.hasFace
-                          ? "border-amber-400"
+                          ? "border-blue-400"
                           : "border-white/30"
                       }`}
                     />
@@ -546,13 +546,13 @@ export default function AttendanceModal({
           <div
             className={`px-3 py-1 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 ${
               isLate
-                ? "bg-amber-50 border border-amber-200 text-amber-800"
+                ? "bg-blue-50 border border-blue-200 text-blue-800"
                 : "bg-emerald-50 border border-emerald-200 text-emerald-800"
             }`}
           >
             {isLate ? (
               <>
-                <Clock className="w-3.5 h-3.5 text-amber-600" />
+                <Clock className="w-3.5 h-3.5 text-blue-600" />
                 <span>Status: Terlambat</span>
               </>
             ) : (

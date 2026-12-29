@@ -299,7 +299,7 @@ export default function GuruKelolaSiswaPage() {
                       label: `${sb.babJudul} - ${sb.materiJudul}`,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold transition shrink-0 self-start sm:self-auto cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 text-[11px] font-bold transition shrink-0 self-start sm:self-auto cursor-pointer disabled:opacity-50"
                 >
                   {isResetting ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -565,7 +565,7 @@ export default function GuruKelolaSiswaPage() {
         {/* Reminder Toast */}
         {reminderToast && (
           <div className="fixed bottom-8 right-8 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 text-xs font-bold flex items-center gap-3 animate-in slide-in-from-bottom-4 duration-200">
-            <Bell className="w-4 h-4 text-amber-400 animate-bounce" />
+            <Bell className="w-4 h-4 text-blue-400 animate-bounce" />
             <span>{reminderToast}</span>
           </div>
         )}
@@ -809,7 +809,7 @@ export default function GuruKelolaSiswaPage() {
                     {/* Avatar & Identitas Siswa (Full Width, Nama Tidak Terpotong) */}
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={`w-11 h-11 rounded-2xl text-white font-black text-sm flex items-center justify-center shrink-0 shadow-xs ${
-                        isDone ? "bg-gradient-to-br from-blue-600 to-indigo-700" : "bg-slate-400"
+                        isDone ? "bg-[#5574EA] " : "bg-slate-400"
                       }`}>
                         {st.foto ? (
                           <img src={st.foto} alt={st.nama} className="w-full h-full object-cover rounded-2xl" />
@@ -841,7 +841,7 @@ export default function GuruKelolaSiswaPage() {
                         <span className="text-[10px] text-slate-400 font-medium block">Rata-rata Nilai</span>
                         <div className="font-extrabold mt-0.5">
                           {isDone ? (
-                            <span className={st.rataRataNilai >= 75 ? "text-emerald-700" : "text-amber-700"}>
+                            <span className={st.rataRataNilai >= 75 ? "text-emerald-700" : "text-blue-700"}>
                               {st.rataRataNilai} / 100 ({st.statusKetuntasan})
                             </span>
                           ) : (
@@ -953,7 +953,7 @@ export default function GuruKelolaSiswaPage() {
                       ? "bg-slate-200 text-slate-600 border-slate-300"
                       : selectedStudent.rataRataNilai >= 75
                       ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-                      : "bg-amber-100 text-amber-800 border-amber-300"
+                      : "bg-blue-100 text-blue-800 border-blue-300"
                   }`}
                 >
                   {selectedStudent.statusKetuntasan}
@@ -1005,7 +1005,7 @@ export default function GuruKelolaSiswaPage() {
                   }}
                   className={`px-4 py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer ${
                     activeCategoryTab === "ujian"
-                      ? "bg-purple-600 text-white shadow-xs"
+                      ? "bg-blue-600 text-white shadow-xs"
                       : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200"
                   }`}
                 >
@@ -1138,7 +1138,7 @@ export default function GuruKelolaSiswaPage() {
                                     onClick={() => handleSendReminder(selectedStudent.nama, a.judul)}
                                     className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-300 transition flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-2xs cursor-pointer"
                                   >
-                                    <Bell className="w-3.5 h-3.5 text-amber-500" />
+                                    <Bell className="w-3.5 h-3.5 text-blue-500" />
                                     <span>Kirim Reminder</span>
                                   </button>
                                 </div>
@@ -1208,7 +1208,7 @@ export default function GuruKelolaSiswaPage() {
                                             });
                                           }
                                         }}
-                                        className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition flex items-center gap-1.5 border border-amber-300 shadow-2xs cursor-pointer disabled:opacity-50"
+                                        className="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition flex items-center gap-1.5 border border-blue-300 shadow-2xs cursor-pointer disabled:opacity-50"
                                         title={`Reset hasil & izinkan siswa mengulang ${a.tipe === "kuis_bab" ? "kuis bab" : "asesmen"} ini`}
                                       >
                                         {resettingKey ===
@@ -1346,9 +1346,9 @@ export default function GuruKelolaSiswaPage() {
 
                                           {/* Analisis Miskonsepsi Jika Salah */}
                                           {!q.isBenar && q.miskonsepsi && (
-                                            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-1">
-                                              <span className="font-black flex items-center gap-1 text-[11px] text-amber-800">
-                                                <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
+                                            <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 space-y-1">
+                                              <span className="font-black flex items-center gap-1 text-[11px] text-blue-800">
+                                                <AlertCircle className="w-3.5 h-3.5 text-blue-600" />
                                                 <span>Analisis Miskonsepsi Jawaban Siswa:</span>
                                               </span>
                                               <p className="leading-relaxed font-medium">{q.miskonsepsi}</p>
@@ -1596,7 +1596,7 @@ export default function GuruKelolaSiswaPage() {
           <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150 overflow-y-auto">
             <div className="bg-white rounded-3xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
               {/* Modal Header */}
-              <div className="p-4 sm:p-5 bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="p-4 sm:p-5 bg-[#5574EA]  text-white flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shrink-0 shadow-inner">
                     <Edit3 className="w-5 h-5" />
@@ -1626,7 +1626,7 @@ export default function GuruKelolaSiswaPage() {
                 <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
                     <span className="font-bold text-slate-700 flex items-center gap-1.5 text-[11px]">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                      <Sparkles className="w-3.5 h-3.5 text-blue-500" />
                       Sisipkan Rumus Matematika Cepat:
                     </span>
                     <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">

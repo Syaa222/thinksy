@@ -24,7 +24,7 @@ export default function HelpCenterModal({
         </button>
 
         <div className="flex items-center space-x-3 border-b border-slate-200 pb-4">
-          <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center">
             <HelpCircle className="w-5 h-5" />
           </div>
           <div>
@@ -38,11 +38,11 @@ export default function HelpCenterModal({
         </div>
 
         <div className="space-y-4 text-xs">
-          <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 space-y-2">
-            <h4 className="font-extrabold text-indigo-900 text-sm flex items-center gap-2">
+          <div className="p-4 rounded-2xl bg-blue-50 border border-blue-100 space-y-2">
+            <h4 className="font-extrabold text-blue-900 text-sm flex items-center gap-2">
               <span>🤖 Cara Kerja Tutor AI Sokratik</span>
             </h4>
-            <p className="text-indigo-800 leading-relaxed font-medium">
+            <p className="text-blue-800 leading-relaxed font-medium">
               Tutor AI THINKSY memandu Anda dengan pertanyaan bertahap (*metode Sokratik*). AI tidak memberikan jawaban akhir secara instan agar pemahaman konsep matematika Anda terbentuk secara mandiri.
             </p>
           </div>

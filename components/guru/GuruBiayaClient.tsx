@@ -95,7 +95,7 @@ export default function GuruBiayaClient({
       case "generate_soal":
         return {
           label: "Generator Soal Pembelajaran",
-          bg: "bg-purple-50 text-purple-700 border-purple-200",
+          bg: "bg-blue-50 text-blue-700 border-blue-200",
           icon: ListOrdered,
         };
       default:
@@ -186,7 +186,7 @@ export default function GuruBiayaClient({
             <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
               Token Keluar (Output)
             </span>
-            <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center font-bold shadow-2xs">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold shadow-2xs">
               <ArrowUpRight className="w-5 h-5" />
             </div>
           </div>
@@ -196,7 +196,7 @@ export default function GuruBiayaClient({
             </div>
             <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
               <span>Hari ini:</span>
-              <strong className="text-purple-700 font-bold">+{formatNumber(summary.todayCompletionTokens)} tokens</strong>
+              <strong className="text-blue-700 font-bold">+{formatNumber(summary.todayCompletionTokens)} tokens</strong>
             </div>
           </div>
         </div>
@@ -207,7 +207,7 @@ export default function GuruBiayaClient({
             <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
               Akumulasi Total Token
             </span>
-            <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold shadow-2xs">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold shadow-2xs">
               <Cpu className="w-5 h-5" />
             </div>
           </div>
@@ -217,7 +217,7 @@ export default function GuruBiayaClient({
             </div>
             <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
               <span>Biaya Global:</span>
-              <strong className="text-amber-700 font-bold">${summary.totalBiayaUsd.toFixed(4)} USD</strong>
+              <strong className="text-blue-700 font-bold">${summary.totalBiayaUsd.toFixed(4)} USD</strong>
             </div>
           </div>
         </div>

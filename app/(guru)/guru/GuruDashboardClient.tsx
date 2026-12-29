@@ -101,7 +101,7 @@ export default function GuruDashboardClient({
     return (
       <div className="space-y-6 animate-in fade-in duration-150 max-w-2xl">
         <div className="flex items-center gap-3 pb-2 border-b border-slate-200/80">
-          <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200 text-[#0B57D0] flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200 text-[#5574EA] flex items-center justify-center font-bold">
             <Settings className="w-5 h-5" />
           </div>
           <div>

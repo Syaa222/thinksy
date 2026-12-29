@@ -291,8 +291,8 @@ export default function AiQuestionGeneratorModal({
                     id: "sulit",
                     title: "Sulit (HOTS)",
                     desc: "C4–C6: Analisis, penalaran & soal cerita kontekstual",
-                    color: "border-purple-200 bg-purple-50/40 text-purple-800",
-                    activeRing: "ring-2 ring-purple-500 border-purple-500 bg-purple-50/80",
+                    color: "border-blue-200 bg-blue-50/40 text-blue-800",
+                    activeRing: "ring-2 ring-blue-500 border-blue-500 bg-blue-50/80",
                   },
                 ].map((item) => {
                   const isActive = tingkatKesulitan === item.id;
@@ -425,7 +425,7 @@ export default function AiQuestionGeneratorModal({
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <Sparkles className="w-4 h-4 text-blue-300" />
                   <span>Generate Soal Sekarang</span>
                 </>
               )}

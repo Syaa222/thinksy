@@ -511,7 +511,7 @@ export default function ClassroomProfileView({
               {/* Asal Sekolah (Ditetapkan Resmi: SMK Muhammadiyah 1) */}
               <div className="space-y-1 sm:col-span-2">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <School className="w-3.5 h-3.5 text-indigo-500" />
+                  <School className="w-3.5 h-3.5 text-blue-500" />
                   Asal Sekolah
                 </span>
                 <p className="font-bold text-slate-800">
@@ -544,7 +544,7 @@ export default function ClassroomProfileView({
               {/* NISN Resmi */}
               <div className="space-y-1">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-purple-500" />
+                  <CreditCard className="w-3.5 h-3.5 text-blue-500" />
                   NISN Resmi
                 </span>
                 <p className="font-bold text-slate-800">
@@ -555,7 +555,7 @@ export default function ClassroomProfileView({
               {/* Tahun Ajaran */}
               <div className="space-y-1">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-amber-500" />
+                  <BookOpen className="w-3.5 h-3.5 text-blue-500" />
                   Tahun Ajaran
                 </span>
                 <p className="font-bold text-slate-800">
@@ -810,7 +810,7 @@ export default function ClassroomProfileView({
                     <button
                       type="button"
                       onClick={onOpenJoinClass}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-semibold transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-semibold transition cursor-pointer"
                     >
                       <span>Gabung ke Mapel</span>
                     </button>
@@ -827,7 +827,7 @@ export default function ClassroomProfileView({
                         : bab.status === "selesai"
                         ? "bg-slate-50/70 border-slate-200/80"
                         : bab.status === "coming_soon"
-                        ? "bg-amber-50/50 border-amber-200/80"
+                        ? "bg-blue-50/50 border-blue-200/80"
                         : "bg-slate-50/30 border-slate-200/40 opacity-70"
                     }`}
                   >
@@ -839,7 +839,7 @@ export default function ClassroomProfileView({
                             : bab.status === "sedang"
                             ? "bg-blue-600 text-white"
                             : bab.status === "coming_soon"
-                            ? "bg-amber-100 text-amber-800"
+                            ? "bg-blue-100 text-blue-800"
                             : "bg-slate-200 text-slate-600"
                         }`}
                       >
@@ -870,7 +870,7 @@ export default function ClassroomProfileView({
                             : bab.status === "sedang"
                             ? "bg-blue-50 text-blue-700 border-blue-200 animate-pulse"
                             : bab.status === "coming_soon"
-                            ? "bg-amber-100 text-amber-800 border-amber-300"
+                            ? "bg-blue-100 text-blue-800 border-blue-300"
                             : "bg-slate-100 text-slate-500 border-slate-200"
                         }`}
                       >

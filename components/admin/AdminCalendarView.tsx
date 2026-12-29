@@ -882,7 +882,7 @@ export default function AdminCalendarView({
       <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#0B57D0] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-11 h-11 rounded-2xl bg-[#5574EA] text-white flex items-center justify-center shrink-0 shadow-xs">
               <CalendarIcon className="w-6 h-6" />
             </div>
             <div>
@@ -1014,7 +1014,7 @@ export default function AdminCalendarView({
                     }}
                     className={`py-1.5 rounded-lg text-[11px] font-black border transition cursor-pointer ${
                       active
-                        ? "bg-[#0B57D0] text-white border-[#0B57D0]"
+                        ? "bg-[#5574EA] text-white border-[#5574EA]"
                         : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
@@ -1142,8 +1142,8 @@ export default function AdminCalendarView({
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
               <span>Event / Agenda Sekolah</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200">
-              <span className="w-2 h-2 rounded-full bg-purple-600" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">
+              <span className="w-2 h-2 rounded-full bg-blue-600" />
               <span>Agenda Siswa Khusus</span>
             </span>
           </div>
@@ -1198,7 +1198,7 @@ export default function AdminCalendarView({
                   onClick={() => setSelectedDateStr(cell.isoDate)}
                   className={`min-h-[88px] sm:min-h-[106px] p-2 rounded-2xl border text-left flex flex-col justify-between transition cursor-pointer ${
                     isSelected
-                      ? "bg-blue-50/80 border-[#0B57D0] ring-2 ring-[#0B57D0]/30 shadow-xs"
+                      ? "bg-blue-50/80 border-[#5574EA] ring-2 ring-[#5574EA]/30 shadow-xs"
                       : cell.isToday
                       ? "bg-sky-50/50 border-blue-300"
                       : cell.isCurrentMonth
@@ -1210,7 +1210,7 @@ export default function AdminCalendarView({
                     <span
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
                         cell.isToday
-                          ? "bg-[#0B57D0] text-white"
+                          ? "bg-[#5574EA] text-white"
                           : !cell.isCurrentMonth
                           ? "text-slate-300"
                           : !cell.isWeekdayKbm
@@ -1236,7 +1236,7 @@ export default function AdminCalendarView({
                           pill.type === "kbm"
                             ? "bg-sky-100 text-sky-900 border border-sky-200"
                             : pill.type === "student"
-                            ? "bg-purple-100 text-purple-900 border border-purple-200"
+                            ? "bg-blue-100 text-blue-900 border border-blue-200"
                             : "bg-emerald-100 text-emerald-900 border border-emerald-200"
                         }`}
                         title={pill.label}
@@ -1259,7 +1259,7 @@ export default function AdminCalendarView({
         {/* RIGHT 1/3: SELECTED DATE DETAILS & PRIMARY ACTION BUTTONS */}
         <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
           <div className="pb-3 border-b border-slate-100 space-y-2.5">
-            <div className="text-[11px] font-extrabold text-[#0B57D0] uppercase tracking-wider">
+            <div className="text-[11px] font-extrabold text-[#5574EA] uppercase tracking-wider">
               Rincian Tanggal Terpilih
             </div>
             <h3 className="text-base sm:text-lg font-black text-slate-900">
@@ -1274,7 +1274,7 @@ export default function AdminCalendarView({
                   onClick={() =>
                     openCreateKbmModal(selectedDateDayName as KbmDayName)
                   }
-                  className="flex-1 py-2 px-3 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  className="flex-1 py-2 px-3 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>+ Jadwal Mapel ({selectedDateDayName})</span>
@@ -1597,7 +1597,7 @@ export default function AdminCalendarView({
                       <button
                         type="button"
                         onClick={handleAddKbmRow}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#0B57D0] hover:text-blue-800 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#5574EA] hover:text-blue-800 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Tambah Baris Guru & Mapel</span>
@@ -1774,7 +1774,7 @@ export default function AdminCalendarView({
                             </select>
                             {row.guruId &&
                               mapelsBySelectedGuru.length === 0 && (
-                                <p className="text-[10px] text-amber-700 font-medium mt-1">
+                                <p className="text-[10px] text-blue-700 font-medium mt-1">
                                   Guru terpilih belum memiliki mapel aktif di
                                   tabel kelas_aktif_mapel.
                                 </p>
@@ -1874,7 +1874,7 @@ export default function AdminCalendarView({
                 <button
                   type="submit"
                   disabled={savingKbm}
-                  className="px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold shadow-xs flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold shadow-xs flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
                 >
                   {savingKbm ? (
                     <>

@@ -509,7 +509,7 @@ export default function AdminManagementClassView({
             <button
               type="button"
               onClick={openCreateJurusanModal}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
             >
               <Plus className="w-4 h-4" />
               <span>Tambah Jurusan</span>
@@ -557,7 +557,7 @@ export default function AdminManagementClassView({
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                   tingkatFilter === null
-                    ? "bg-[#0B57D0] text-white"
+                    ? "bg-[#5574EA] text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -575,7 +575,7 @@ export default function AdminManagementClassView({
                     onClick={() => setTingkatFilter(tOpt.value)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                       tingkatFilter === tOpt.value
-                        ? "bg-[#0B57D0] text-white"
+                        ? "bg-[#5574EA] text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
@@ -631,7 +631,7 @@ export default function AdminManagementClassView({
                     className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between"
                   >
                     <div
-                      className="p-5 bg-[#0B57D0] text-white"
+                      className="p-5 bg-[#5574EA] text-white"
                       style={
                         gc.themeColor
                           ? { backgroundColor: gc.themeColor }
@@ -673,7 +673,7 @@ export default function AdminManagementClassView({
                         <span className="font-semibold">
                           Ruang: <strong className="text-slate-800">{gc.room || "Ruang Kelas"}</strong>
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-[#0B57D0] font-bold text-[11px]">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-[#5574EA] font-bold text-[11px]">
                           <Users className="w-3.5 h-3.5" />
                           <span>{gc.studentCount ?? 0} Siswa</span>
                         </span>
@@ -703,7 +703,7 @@ export default function AdminManagementClassView({
               <button
                 type="button"
                 onClick={openCreateJurusanModal}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B57D0] text-white text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5574EA] text-white text-xs font-bold cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah Jurusan Pertama</span>
@@ -720,7 +720,7 @@ export default function AdminManagementClassView({
                   <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 text-[#0B57D0] border border-blue-200 text-xs font-black">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 text-[#5574EA] border border-blue-200 text-xs font-black">
                           {j.kode}
                         </span>
                         <span className="text-[11px] font-semibold text-slate-500">
@@ -822,7 +822,7 @@ export default function AdminManagementClassView({
                               handleQuickAddKelas(j.id, tOpt.value, 1)
                             }
                             disabled={isAdding}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-[#0B57D0] text-[11px] font-bold transition cursor-pointer shrink-0 self-start sm:self-center disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-[#5574EA] text-[11px] font-bold transition cursor-pointer shrink-0 self-start sm:self-center disabled:opacity-50"
                           >
                             {isAdding ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
@@ -860,7 +860,7 @@ export default function AdminManagementClassView({
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                   tingkatFilter === null
-                    ? "bg-[#0B57D0] text-white"
+                    ? "bg-[#5574EA] text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -878,7 +878,7 @@ export default function AdminManagementClassView({
                     onClick={() => setTingkatFilter(tOpt.value)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                       tingkatFilter === tOpt.value
-                        ? "bg-[#0B57D0] text-white"
+                        ? "bg-[#5574EA] text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
@@ -917,7 +917,7 @@ export default function AdminManagementClassView({
               <button
                 type="button"
                 onClick={() => setJurusanFilter("all")}
-                className="text-xs font-bold text-[#0B57D0] hover:underline cursor-pointer"
+                className="text-xs font-bold text-[#5574EA] hover:underline cursor-pointer"
               >
                 Reset Filter Jurusan
               </button>
@@ -968,7 +968,7 @@ export default function AdminManagementClassView({
                       <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
                         <label className="text-[11px] font-bold text-slate-600 flex items-center justify-between">
                           <span className="flex items-center gap-1.5">
-                            <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
+                            <UserCheck className="w-3.5 h-3.5 text-blue-600" />
                             <span>Wali Kelas (Akses Presensi Penuh)</span>
                           </span>
                           {isSaving && (
@@ -1040,7 +1040,7 @@ export default function AdminManagementClassView({
                     <button
                       type="button"
                       onClick={() => onOpenScheduleForClass(kls.id)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-2xs"
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-2xs"
                     >
                       <Calendar className="w-3.5 h-3.5" />
                       <span>Atur Grid Jadwal Kelas {kls.nama_kelas}</span>
@@ -1198,7 +1198,7 @@ export default function AdminManagementClassView({
                 <button
                   type="submit"
                   disabled={submittingJurusan}
-                  className="px-5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {submittingJurusan && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />

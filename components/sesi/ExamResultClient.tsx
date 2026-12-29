@@ -131,15 +131,15 @@ export default function ExamResultClient({
             </div>
 
             {/* Notice Kerahasiaan Nilai, Benar & Salah */}
-            <div className="p-5 rounded-2xl bg-amber-50/90 border border-amber-200 text-left flex items-start gap-3.5 shadow-2xs">
-              <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-sm shrink-0">
+            <div className="p-5 rounded-2xl bg-blue-50/90 border border-blue-200 text-left flex items-start gap-3.5 shadow-2xs">
+              <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-sm shrink-0">
                 🔒
               </div>
               <div className="space-y-1">
-                <h4 className="text-xs font-bold text-amber-950 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-blue-950 uppercase tracking-wider">
                   Kerahasiaan Nilai, Butir Soal Benar & Salah
                 </h4>
-                <p className="text-xs text-amber-900 leading-relaxed font-medium">
+                <p className="text-xs text-blue-900 leading-relaxed font-medium">
                   Sesuai ketentuan tata tertib pelaksanaan ulangan dan ujian sekolah, <strong>skor nilai akhir serta rincian butir soal benar dan salah hanya dapat dilihat dan diperiksa oleh Guru</strong> melalui Dashboard Guru. Pengumuman nilai akan disampaikan langsung oleh Guru pengampu.
                 </p>
               </div>
@@ -255,9 +255,9 @@ export default function ExamResultClient({
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/70">
-              <div className="text-[11px] font-bold text-amber-800">Poin Belajar</div>
-              <div className="text-xl font-black text-amber-900 mt-0.5">+{activePoinEarned} XP</div>
+            <div className="p-4 rounded-2xl bg-blue-50/80 border border-blue-200/70">
+              <div className="text-[11px] font-bold text-blue-800">Poin Belajar</div>
+              <div className="text-xl font-black text-blue-900 mt-0.5">+{activePoinEarned} XP</div>
             </div>
           </div>
         </section>
@@ -266,22 +266,22 @@ export default function ExamResultClient({
         {/* ANALISIS TOPIK YANG LEMAH */}
         {/* ========================================================= */}
         {incorrectReviews.length > 0 && (
-          <section className="bg-amber-50/60 border border-amber-200/80 rounded-3xl p-6 sm:p-7 space-y-3.5 shadow-2xs">
-            <div className="flex items-center gap-2 text-amber-950 font-bold text-sm">
+          <section className="bg-blue-50/60 border border-blue-200/80 rounded-3xl p-6 sm:p-7 space-y-3.5 shadow-2xs">
+            <div className="flex items-center gap-2 text-blue-950 font-bold text-sm">
               <span>⚠️ Analisis Kelemahan & Topik Perlu Ditingkatkan</span>
             </div>
-            <p className="text-xs text-amber-900/90 leading-relaxed">
+            <p className="text-xs text-blue-900/90 leading-relaxed">
               Berdasarkan hasil pengerjaan, berikut adalah nomor soal dan konsep yang perlu Anda pelajari kembali sebelum melanjutkan ke bab berikutnya:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               {incorrectReviews.map((inc) => (
                 <div
                   key={inc.id}
-                  className="bg-white border border-amber-200/80 rounded-2xl p-4 text-xs space-y-1.5 shadow-xs"
+                  className="bg-white border border-blue-200/80 rounded-2xl p-4 text-xs space-y-1.5 shadow-xs"
                 >
                   <div className="flex items-center justify-between font-bold text-slate-900">
                     <span>Soal #{inc.id}</span>
-                    <span className="text-[10px] text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full font-bold">
+                    <span className="text-[10px] text-blue-800 bg-blue-100/80 px-2.5 py-0.5 rounded-full font-bold">
                       Perlu Remedial
                     </span>
                   </div>
@@ -372,7 +372,7 @@ export default function ExamResultClient({
 
                       {/* PART 3: Exact Badge Esai Sementara */}
                       {isPendingTeacher ? (
-                        <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/90 shadow-2xs">
+                        <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200/90 shadow-2xs">
                           Skor esai sementara — menunggu konfirmasi guru
                         </span>
                       ) : (

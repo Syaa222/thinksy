@@ -480,7 +480,7 @@ export default function LiveMonitorClient({
                 KKM: {ujian.passing_grade}
               </span>
               {ruanganName && (
-                <span className="text-xs font-black px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                <span className="text-xs font-black px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
                   Ruang Pengawas: {ruanganName}
                 </span>
               )}
@@ -659,7 +659,7 @@ export default function LiveMonitorClient({
                       className="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-3 shadow-2xs hover:border-slate-300 transition"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-full bg-[#0B57D0] text-white font-black text-xs flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#5574EA] text-white font-black text-xs flex items-center justify-center shrink-0">
                           {st.nama_lengkap.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">
@@ -917,7 +917,7 @@ export default function LiveMonitorClient({
                               <button
                                 type="button"
                                 onClick={() => handleReinviteCycle(st.id, st.name)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-[11px] transition shadow-2xs cursor-pointer animate-pulse"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] transition shadow-2xs cursor-pointer animate-pulse"
                                 title={`Hapus nama dan invit ulang ${st.name} untuk membuka kunci ujian resmi`}
                               >
                                 <RotateCcw className="w-3.5 h-3.5" />
@@ -927,10 +927,10 @@ export default function LiveMonitorClient({
                               <button
                                 type="button"
                                 onClick={() => setStudentToReset(st)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-bold text-[11px] transition cursor-pointer border bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-bold text-[11px] transition cursor-pointer border bg-blue-50 hover:bg-blue-100 border-blue-300 text-blue-900"
                                 title={`Reset pengerjaan untuk ${st.name}`}
                               >
-                                <RotateCcw className="w-3.5 h-3.5 text-amber-700" />
+                                <RotateCcw className="w-3.5 h-3.5 text-blue-700" />
                                 <span>Reset</span>
                               </button>
                             )}
@@ -1148,7 +1148,7 @@ export default function LiveMonitorClient({
                               isCorrect
                                 ? "bg-emerald-50/20 border-emerald-200"
                                 : isPartial
-                                ? "bg-amber-50/20 border-amber-200"
+                                ? "bg-blue-50/20 border-blue-200"
                                 : "bg-rose-50/20 border-rose-200"
                             }`}
                           >
@@ -1161,7 +1161,7 @@ export default function LiveMonitorClient({
                                   isCorrect
                                     ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
                                     : isPartial
-                                    ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                    ? "bg-blue-100 text-blue-800 border border-blue-200"
                                     : "bg-rose-100 text-rose-800 border border-rose-200"
                                 }`}
                               >
@@ -1251,9 +1251,9 @@ export default function LiveMonitorClient({
 
                             {/* Explanation */}
                             {q.pembahasan && (
-                              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 space-y-1">
-                                <div className="font-black flex items-center gap-1.5 text-amber-950">
-                                  <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
+                              <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900 space-y-1">
+                                <div className="font-black flex items-center gap-1.5 text-blue-950">
+                                  <Lightbulb className="w-3.5 h-3.5 text-blue-600" />
                                   <span>Petunjuk & Pembahasan Guru:</span>
                                 </div>
                                 <div className="leading-relaxed font-medium">
@@ -1278,11 +1278,11 @@ export default function LiveMonitorClient({
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
                   <RotateCcw className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-blue-800 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
                     Opsi Pengawas Ujian
                   </span>
                   <h3 className="text-lg font-black text-slate-900 mt-0.5">

@@ -252,7 +252,7 @@ export default function AnnouncementComposerModal({
           </div>
 
           {/* TEXT AREA WITH FORMATTING TOOLBAR AT THE BOTTOM (Matches Screenshot 2) */}
-          <div className="border border-slate-200 rounded-2xl focus-within:border-[#1a73e8] focus-within:ring-2 focus-within:ring-blue-500/15 overflow-hidden transition bg-white shadow-2xs">
+          <div className="border border-slate-200 rounded-2xl focus-within:border-[#5574EA] focus-within:ring-2 focus-within:ring-blue-500/15 overflow-hidden transition bg-white shadow-2xs">
             <textarea
               ref={textareaRef}
               rows={4}
@@ -404,7 +404,7 @@ export default function AnnouncementComposerModal({
                 title="Tambahkan dari Google Drive"
                 className="w-9 h-9 rounded-full border border-slate-300 hover:border-slate-400 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition cursor-pointer"
               >
-                <Triangle className="w-4 h-4 text-amber-600 fill-amber-500/20" />
+                <Triangle className="w-4 h-4 text-blue-600 fill-blue-500/20" />
               </button>
 
               {/* YouTube */}
@@ -453,7 +453,7 @@ export default function AnnouncementComposerModal({
                 <button
                   type="submit"
                   disabled={!text.trim()}
-                  className="px-6 py-2 rounded-l-full bg-[#1a73e8] hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+                  className="px-6 py-2 rounded-l-full bg-[#5574EA] hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
                 >
                   {editingPost ? "Save changes" : "Post"}
                 </button>
@@ -461,7 +461,7 @@ export default function AnnouncementComposerModal({
                   type="button"
                   disabled={!text.trim()}
                   onClick={() => setIsPostMenuOpen(!isPostMenuOpen)}
-                  className="px-2.5 py-2 rounded-r-full bg-[#1557b0] hover:bg-blue-800 disabled:bg-slate-300 disabled:text-slate-400 text-white transition cursor-pointer border-l border-white/20"
+                  className="px-2.5 py-2 rounded-r-full bg-[#4361D6] hover:bg-blue-800 disabled:bg-slate-300 disabled:text-slate-400 text-white transition cursor-pointer border-l border-white/20"
                   title="Opsi Publikasi"
                 >
                   <ChevronDown className="w-3.5 h-3.5" />

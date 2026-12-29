@@ -528,7 +528,7 @@ export default function AdminUjianManagementView() {
           <Shuffle className="w-4 h-4" />
           <span>Kiriman Soal Guru ({submissions.length})</span>
           {pendingCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">
+            <span className="px-1.5 py-0.5 rounded-full bg-blue-400 text-slate-950 text-[10px] font-black">
               {pendingCount} Baru
             </span>
           )}
@@ -581,7 +581,7 @@ export default function AdminUjianManagementView() {
         <AdminRuangUjianLivePanel onToast={showToast} />
       ) : loading ? (
         <div className="py-16 text-center space-y-2.5 bg-white rounded-3xl border border-slate-200/80">
-          <Loader2 className="w-7 h-7 text-indigo-600 animate-spin mx-auto" />
+          <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />
           <p className="text-xs font-bold text-slate-500">
             Memuat data kiriman soal, room ujian, dan jadwal pengawas...
           </p>
@@ -600,12 +600,12 @@ export default function AdminUjianManagementView() {
                 {
                   tingkat: 11 as const,
                   roman: "XI",
-                  activeClass: "bg-purple-600 text-white border-purple-600 shadow-2xs",
+                  activeClass: "bg-blue-600 text-white border-blue-600 shadow-2xs",
                 },
                 {
                   tingkat: 12 as const,
                   roman: "XII",
-                  activeClass: "bg-emerald-600 text-white border-emerald-600 shadow-2xs",
+                  activeClass: "bg-blue-600 text-white border-blue-600 shadow-2xs",
                 },
               ]).map((r) => {
                 const roomSubs = submissions.filter(
@@ -633,7 +633,7 @@ export default function AdminUjianManagementView() {
                         className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                           isActive
                             ? "bg-white/20 text-white"
-                            : "bg-amber-100 text-amber-900 border border-amber-200"
+                            : "bg-blue-100 text-blue-900 border border-blue-200"
                         }`}
                       >
                         {waiting} Menunggu
@@ -705,7 +705,7 @@ export default function AdminUjianManagementView() {
                                 ? "bg-emerald-100 text-emerald-800"
                                 : isRevisi
                                 ? "bg-rose-100 text-rose-800"
-                                : "bg-amber-100 text-amber-900"
+                                : "bg-blue-100 text-blue-900"
                             }`}
                           >
                             {isPublished
@@ -736,7 +736,7 @@ export default function AdminUjianManagementView() {
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200">
                               <Key className="w-3 h-3" /> Token: {sub.ujian_token}
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-800">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-800">
                               <Shuffle className="w-3 h-3" />
                               {sub.ujian_acak_soal ? "Soal Acak" : "Urut"} •{" "}
                               {sub.ujian_acak_opsi ? "Opsi Acak" : "Opsi Tetap"}
@@ -760,7 +760,7 @@ export default function AdminUjianManagementView() {
                             <button
                               type="button"
                               onClick={() => openPublishModal(sub)}
-                              className="px-3.5 py-1.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                              className="px-3.5 py-1.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                             >
                               <Shuffle className="w-3.5 h-3.5" />
                               <span>Acak & Publish Ujian</span>
@@ -768,7 +768,7 @@ export default function AdminUjianManagementView() {
                             <button
                               type="button"
                               onClick={() => openRevisionModal(sub)}
-                              className="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                               <span>Minta Revisi</span>
@@ -854,7 +854,7 @@ export default function AdminUjianManagementView() {
                               }
                               className={`px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${
                                 ex.acak_soal
-                                  ? "bg-indigo-50 text-indigo-800 border-indigo-200"
+                                  ? "bg-blue-50 text-blue-800 border-blue-200"
                                   : "bg-slate-50 text-slate-500 border-slate-200"
                               }`}
                             >
@@ -869,7 +869,7 @@ export default function AdminUjianManagementView() {
                               }
                               className={`px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${
                                 ex.acak_opsi
-                                  ? "bg-indigo-50 text-indigo-800 border-indigo-200"
+                                  ? "bg-blue-50 text-blue-800 border-blue-200"
                                   : "bg-slate-50 text-slate-500 border-slate-200"
                               }`}
                             >
@@ -1051,7 +1051,7 @@ export default function AdminUjianManagementView() {
                     <button
                       type="button"
                       onClick={() => openRoomStudentsModal(room)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-xs cursor-pointer"
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-xs cursor-pointer"
                     >
                       <Users className="w-3.5 h-3.5" />
                       <span>
@@ -1215,7 +1215,7 @@ export default function AdminUjianManagementView() {
             <button
               type="submit"
               disabled={procSaving || publishedExams.length === 0}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
             >
               {procSaving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -1488,7 +1488,7 @@ export default function AdminUjianManagementView() {
                   type="button"
                   disabled={roomSaving}
                   onClick={handleSaveRoomStudents}
-                  className="px-5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {roomSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Simpan Peserta ({roomSelectedIds.length})</span>
@@ -1588,7 +1588,7 @@ export default function AdminUjianManagementView() {
                         setPubToken(`${prefix}-${rnd}`);
                       }}
                       title="Acak Token Ujian baru"
-                      className="px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 transition"
+                      className="px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 transition"
                     >
                       <Shuffle className="w-3.5 h-3.5" />
                       <span>Acak</span>
@@ -1645,9 +1645,9 @@ export default function AdminUjianManagementView() {
               </div>
 
               {/* Pengaturan Pengacakan Soal & Opsi */}
-              <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
-                <div className="text-xs font-black text-indigo-900 flex items-center gap-1.5">
-                  <Shuffle className="w-4 h-4 text-indigo-600" />
+              <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5">
+                <div className="text-xs font-black text-blue-900 flex items-center gap-1.5">
+                  <Shuffle className="w-4 h-4 text-blue-600" />
                   <span>Pengacakan Otomatis Per Siswa</span>
                 </div>
                 <label className="flex items-center gap-2.5 text-xs font-bold text-slate-800 cursor-pointer">
@@ -1655,7 +1655,7 @@ export default function AdminUjianManagementView() {
                     type="checkbox"
                     checked={pubAcakSoal}
                     onChange={(e) => setPubAcakSoal(e.target.checked)}
-                    className="w-4 h-4 rounded accent-indigo-600"
+                    className="w-4 h-4 rounded accent-blue-600"
                   />
                   <span>Acak Urutan Soal untuk setiap siswa</span>
                 </label>
@@ -1664,11 +1664,11 @@ export default function AdminUjianManagementView() {
                     type="checkbox"
                     checked={pubAcakOpsi}
                     onChange={(e) => setPubAcakOpsi(e.target.checked)}
-                    className="w-4 h-4 rounded accent-indigo-600"
+                    className="w-4 h-4 rounded accent-blue-600"
                   />
                   <span>Acak Urutan Pilihan Ganda (A/B/C/D) untuk setiap siswa</span>
                 </label>
-                <label className="flex items-center gap-2.5 text-xs font-bold text-slate-800 cursor-pointer pt-1 border-t border-indigo-200/70">
+                <label className="flex items-center gap-2.5 text-xs font-bold text-slate-800 cursor-pointer pt-1 border-t border-blue-200/70">
                   <input
                     type="checkbox"
                     checked={pubTampilkanNilai}
@@ -1682,8 +1682,8 @@ export default function AdminUjianManagementView() {
                     </span>
                   </span>
                 </label>
-                <div className="pt-1.5 border-t border-indigo-200/70 text-[11px] font-semibold text-indigo-800 flex items-center gap-1.5">
-                  <Shuffle className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                <div className="pt-1.5 border-t border-blue-200/70 text-[11px] font-semibold text-blue-800 flex items-center gap-1.5">
+                  <Shuffle className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                   <span>Token ujian juga otomatis diacak setiap 5 menit (dan bisa diacak manual di tab Ruang Ujian &amp; Token Live).</span>
                 </div>
               </div>
@@ -1699,7 +1699,7 @@ export default function AdminUjianManagementView() {
                 <button
                   type="submit"
                   disabled={pubSaving}
-                  className="px-5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {pubSaving ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1746,7 +1746,7 @@ export default function AdminUjianManagementView() {
                   value={revisiNote}
                   onChange={(e) => setRevisiNote(e.target.value)}
                   placeholder="Tuliskan bagian soal yang perlu diperbaiki oleh guru..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div className="flex items-center justify-end gap-2">
@@ -1760,7 +1760,7 @@ export default function AdminUjianManagementView() {
                 <button
                   type="submit"
                   disabled={revisiSaving}
-                  className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {revisiSaving ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />

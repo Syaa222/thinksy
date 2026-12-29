@@ -188,8 +188,8 @@ export default function ReviewSoalEksplorasiPage() {
       <div className="space-y-6">
         {/* Toast Notification */}
         {notification && (
-          <div className="fixed top-5 right-5 z-50 flex items-center gap-3 bg-[#0F172A] text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-amber-500/40 animate-in fade-in slide-in-from-top duration-200">
-            <CheckCircle2 className="w-5 h-5 text-amber-400 shrink-0" />
+          <div className="fixed top-5 right-5 z-50 flex items-center gap-3 bg-[#0F172A] text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-blue-500/40 animate-in fade-in slide-in-from-top duration-200">
+            <CheckCircle2 className="w-5 h-5 text-blue-400 shrink-0" />
             <span className="text-xs font-bold">{notification}</span>
             <button onClick={() => setNotification(null)} className="text-slate-400 hover:text-white ml-2">
               <X className="w-4 h-4" />
@@ -201,8 +201,8 @@ export default function ReviewSoalEksplorasiPage() {
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center font-bold">
-                <Bot className="w-5 h-5 text-amber-600" />
+              <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-700 flex items-center justify-center font-bold">
+                <Bot className="w-5 h-5 text-blue-600" />
               </div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
                 Antrean Review Soal Eksplorasi
@@ -301,7 +301,7 @@ export default function ReviewSoalEksplorasiPage() {
               <div className="flex-1 space-y-5">
                 {/* Badges Bar */}
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200 uppercase tracking-wider">
+                  <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-200 uppercase tracking-wider">
                     {currentQ.bab}
                   </span>
                   <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-mono">
@@ -311,7 +311,7 @@ export default function ReviewSoalEksplorasiPage() {
                     ● {currentQ.kesulitan}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#0F172A]/10 text-[#0F172A] border border-[#0F172A]/20">
-                    <Sparkles className="w-3 h-3 text-amber-500" />
+                    <Sparkles className="w-3 h-3 text-blue-500" />
                     <span>AI GENERATED</span>
                   </span>
                 </div>
@@ -347,7 +347,7 @@ export default function ReviewSoalEksplorasiPage() {
                         </div>
 
                         {option.benar && (
-                          <span className="text-[9px] bg-[#0F172A] text-amber-400 font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1 uppercase tracking-wider">
+                          <span className="text-[9px] bg-[#0F172A] text-blue-400 font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1 uppercase tracking-wider">
                             <Check className="w-3 h-3 stroke-[3]" /> KUNCI JAWABAN
                           </span>
                         )}
@@ -363,7 +363,7 @@ export default function ReviewSoalEksplorasiPage() {
                     className="w-full p-4 bg-slate-50 hover:bg-slate-100/80 flex items-center justify-between text-xs font-extrabold text-[#0F172A] transition cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-500" />
+                      <Sparkles className="w-4 h-4 text-blue-500" />
                       <span>Pembahasan Langkah-demi-Langkah</span>
                     </span>
                     {isExplanationOpen ? (
@@ -399,7 +399,7 @@ export default function ReviewSoalEksplorasiPage() {
                         onClick={() => handlePublish(currentQ.id)}
                         className="w-full py-3 px-4 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-amber-400" />
+                        <CheckCircle2 className="w-4 h-4 text-blue-400" />
                         <span>Terbitkan</span>
                       </button>
 
@@ -514,7 +514,7 @@ export default function ReviewSoalEksplorasiPage() {
                   type="submit"
                   className="flex-1 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-extrabold flex items-center justify-center gap-2"
                 >
-                  <Save className="w-4 h-4 text-amber-400" />
+                  <Save className="w-4 h-4 text-blue-400" />
                   <span>Simpan Revisi</span>
                 </button>
               </div>

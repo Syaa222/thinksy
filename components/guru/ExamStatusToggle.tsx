@@ -92,7 +92,7 @@ export default function ExamStatusToggle({
             onClick={() => handleUpdateStatus("draft")}
             className={`px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${
               status === "draft"
-                ? "bg-amber-600 text-white shadow-2xs font-black"
+                ? "bg-blue-600 text-white shadow-2xs font-black"
                 : "text-slate-600 hover:text-slate-900"
             }`}
             title="Draf: Disembunyikan dari siswa agar guru bisa mengedit soal, KKM & waktu"

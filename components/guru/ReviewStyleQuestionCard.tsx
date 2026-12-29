@@ -94,8 +94,8 @@ export default function ReviewStyleQuestionCard({
     q.tipeSoal === "pilihan_ganda"
       ? "bg-blue-100 text-blue-800 border-blue-200"
       : q.tipeSoal === "isian_singkat"
-      ? "bg-purple-100 text-purple-800 border-purple-200"
-      : "bg-amber-100 text-amber-800 border-amber-200";
+      ? "bg-blue-100 text-blue-800 border-blue-200"
+      : "bg-blue-100 text-blue-800 border-blue-200";
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:border-slate-300 transition duration-150 overflow-hidden">
@@ -122,10 +122,10 @@ export default function ReviewStyleQuestionCard({
               type="button"
               onClick={onAiVariasi}
               disabled={isGeneratingVariasi}
-              className="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center gap-1.5 transition border border-indigo-200 cursor-pointer disabled:opacity-50"
+              className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs flex items-center gap-1.5 transition border border-blue-200 cursor-pointer disabled:opacity-50"
               title="Buat variasi soal serupa menggunakan AI"
             >
-              <Sparkles className={`w-3.5 h-3.5 text-indigo-600 ${isGeneratingVariasi ? "animate-spin" : ""}`} />
+              <Sparkles className={`w-3.5 h-3.5 text-blue-600 ${isGeneratingVariasi ? "animate-spin" : ""}`} />
               <span>{isGeneratingVariasi ? "Membuat Variasi..." : "Variasikan AI"}</span>
             </button>
           )}
@@ -319,8 +319,8 @@ export default function ReviewStyleQuestionCard({
                     {/* Analisis Miskonsepsi jika opsi salah */}
                     {showMisconceptions && !isCorrect && (
                       <div className="pt-2 border-t border-slate-100 space-y-1">
-                        <span className="text-[10px] font-bold text-amber-700 flex items-center gap-1">
-                          <AlertCircle className="w-3 h-3 text-amber-500" />
+                        <span className="text-[10px] font-bold text-blue-700 flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3 text-blue-500" />
                           <span>Alasan Miskonsepsi (Jika siswa pilih {letter}):</span>
                         </span>
                         <input
@@ -328,7 +328,7 @@ export default function ReviewStyleQuestionCard({
                           value={opt.alasanSalah || ""}
                           onChange={(e) => handleUpdateOptionAlasan(oIdx, e.target.value)}
                           placeholder="Contoh: Siswa menjumlahkan pangkat pada pembagian..."
-                          className="w-full px-2.5 py-1 text-[11px] rounded-lg border border-amber-200 bg-amber-50/40 text-amber-900 focus:outline-none focus:border-amber-400"
+                          className="w-full px-2.5 py-1 text-[11px] rounded-lg border border-blue-200 bg-blue-50/40 text-blue-900 focus:outline-none focus:border-blue-400"
                         />
                       </div>
                     )}
@@ -365,7 +365,7 @@ export default function ReviewStyleQuestionCard({
         <div className="p-4 rounded-2xl bg-blue-50/40 border border-blue-200/70 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-blue-900 flex items-center gap-1.5">
-              <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+              <Lightbulb className="w-3.5 h-3.5 text-blue-500" />
               <span>Pembahasan Konseptual & Langkah Solusi:</span>
             </span>
             {!isEditing && (

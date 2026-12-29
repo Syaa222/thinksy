@@ -782,7 +782,7 @@ export default function DaftarMateriClient({
     }
 
     const colorClasses = {
-      yellow: "bg-yellow-200/90 dark:bg-yellow-400/30 text-yellow-950 dark:text-yellow-100",
+      yellow: "bg-blue-200/90 dark:bg-blue-400/30 text-blue-950 dark:text-blue-100",
       green: "bg-emerald-200/90 dark:bg-emerald-400/30 text-emerald-950 dark:text-emerald-100",
       pink: "bg-pink-200/90 dark:bg-pink-400/30 text-pink-950 dark:text-pink-100",
       blue: "bg-sky-200/90 dark:bg-sky-400/30 text-sky-950 dark:text-sky-100",
@@ -1028,7 +1028,7 @@ export default function DaftarMateriClient({
                 }`}
                 title="Tampilkan Jurnal Halaman per Halaman"
               >
-                <BookOpen className={`w-3.5 h-3.5 ${viewMode === "journal" ? "text-white" : "text-amber-500"}`} />
+                <BookOpen className={`w-3.5 h-3.5 ${viewMode === "journal" ? "text-white" : "text-blue-500"}`} />
                 <span className="hidden sm:inline">Jurnal Belajar</span>
                 <span className="sm:hidden">Jurnal</span>
               </button>
@@ -1062,7 +1062,7 @@ export default function DaftarMateriClient({
                 }`}
                 title="Blok teks di artikel untuk memberi Stabilo (Merah/Kuning/Hijau), Bold, atau Garis Bawah. Klik teks bertanda untuk menghapus."
               >
-                <Highlighter className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <Highlighter className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                 <span className="hidden md:inline">Tanda Teks</span>
                 <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700">
                   {textMarks.length}
@@ -1121,7 +1121,7 @@ export default function DaftarMateriClient({
                     <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                       {mapel} • {displayKelas}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
                       Bab {urutanBab}
                     </span>
                   </div>
@@ -1237,17 +1237,17 @@ export default function DaftarMateriClient({
               </div>
 
               {/* Bottom Call to Action Card: Kuis Keseluruhan Bab (Mencakup 3 Sub-Bab) */}
-              <div className="p-5 sm:p-6 rounded-2xl border border-blue-200/80 bg-linear-to-r from-blue-50/70 via-indigo-50/40 to-slate-50 dark:from-slate-900 dark:via-blue-950/20 dark:to-slate-900 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5 transition-all">
+              <div className="p-5 sm:p-6 rounded-2xl border border-blue-200/80 bg-linear-to-r from-blue-50/70 via-blue-50/40 to-slate-50 dark:from-slate-900 dark:via-blue-950/20 dark:to-slate-900 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5 transition-all">
                 <div className="space-y-2 text-left max-w-xl">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold shadow-2xs">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                      <Sparkles className="w-3.5 h-3.5 text-blue-300" />
                       <span>Ulangan Bab {urutanBab}</span>
                     </span>
                     <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-300/60 dark:bg-blue-950 dark:text-blue-200">
                       15 Soal Terpadu
                     </span>
-                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300">
+                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300">
                       Mencakup {effectiveListMateri.length} Sub-Bab
                     </span>
                     {effectiveListMateri.every((m) => readMateriIds.has(String(m.id)) || readMateriIds.has(m.id)) ? (
@@ -1276,11 +1276,11 @@ export default function DaftarMateriClient({
                       <span>10 Pilihan Ganda</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-2xs">
-                      <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                      <span className="w-2 h-2 rounded-full bg-blue-500" />
                       <span>3 Isian Singkat</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-2xs">
-                      <span className="w-2 h-2 rounded-full bg-amber-500" />
+                      <span className="w-2 h-2 rounded-full bg-blue-500" />
                       <span>2 Esai & Penalaran</span>
                     </span>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px]">
@@ -1315,7 +1315,7 @@ export default function DaftarMateriClient({
                       href={`/quiz/${babId}?mode=inclass&babId=${babId}`}
                       className="w-full md:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs hover:shadow-md transition active:scale-98 cursor-pointer"
                     >
-                      <Sparkles className="w-4 h-4 text-amber-300" />
+                      <Sparkles className="w-4 h-4 text-blue-300" />
                       <span>Mulai Ulangan Bab (15 Soal) →</span>
                     </Link>
                   )}
@@ -1387,7 +1387,7 @@ export default function DaftarMateriClient({
                   onClick={() => setViewMode("journal")}
                   className="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-semibold text-xs flex items-center justify-center gap-2 transition shadow-2xs cursor-pointer"
                 >
-                  <BookOpen className="w-4 h-4 text-amber-300" />
+                  <BookOpen className="w-4 h-4 text-blue-300" />
                   <span>Buka Jurnal Digital</span>
                 </button>
               </div>
@@ -1397,7 +1397,7 @@ export default function DaftarMateriClient({
             <div className="space-y-3.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
-                  <List className="w-4 h-4 text-indigo-500" />
+                  <List className="w-4 h-4 text-blue-500" />
                   <span>Modul Pembelajaran Bab Ini</span>
                 </h2>
                 <span className="text-xs text-slate-500 font-medium">
@@ -1508,7 +1508,7 @@ export default function DaftarMateriClient({
                 e.stopPropagation();
                 handleApplyTextMark("highlight-yellow");
               }}
-              className="w-5 h-5 rounded-md bg-amber-300 hover:scale-115 active:scale-95 transition shadow-xs cursor-pointer border border-amber-200/50"
+              className="w-5 h-5 rounded-md bg-blue-300 hover:scale-115 active:scale-95 transition shadow-xs cursor-pointer border border-blue-200/50"
               title="Stabilo Kuning"
             />
             <button
@@ -1542,7 +1542,7 @@ export default function DaftarMateriClient({
             className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1 transition cursor-pointer shadow-xs active:scale-95"
             title="Tebalkan (Bold) teks yang diblok"
           >
-            <Bold className="w-3.5 h-3.5 text-amber-300" />
+            <Bold className="w-3.5 h-3.5 text-blue-300" />
             <span className="hidden sm:inline">Bold</span>
           </button>
 
@@ -1577,10 +1577,10 @@ export default function DaftarMateriClient({
               e.stopPropagation();
               handleAskThinksySelectedText();
             }}
-            className="px-3 py-1.5 rounded-lg bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black flex items-center gap-1.5 shadow-md hover:shadow-lg transition cursor-pointer active:scale-95"
+            className="px-3 py-1.5 rounded-lg bg-linear-to-r from-blue-600 to-blue-600 hover:bg-[#4361D6] text-white text-xs font-black flex items-center gap-1.5 shadow-md hover:shadow-lg transition cursor-pointer active:scale-95"
             title="Tanya Thinksy AI untuk menjelaskan bagian ini secara otomatis"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0 animate-pulse" />
+            <Sparkles className="w-3.5 h-3.5 text-blue-300 shrink-0 animate-pulse" />
             <span>Tanya Thinksy</span>
           </button>
 
@@ -1609,7 +1609,7 @@ export default function DaftarMateriClient({
             {/* Drawer Header */}
             <div className="p-5 bg-[#090D16] border-b border-slate-800 text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-500 flex items-center justify-center">
                   <MessageSquarePlus className="w-5 h-5 text-white" />
                 </div>
                 <div>
@@ -1631,10 +1631,10 @@ export default function DaftarMateriClient({
             {/* Drawer Content Body */}
             <div className="flex-1 overflow-y-auto p-5 space-y-6">
               {/* Form Tambah Catatan */}
-              <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-slate-800/80 border border-amber-200 dark:border-slate-700 space-y-3">
+              <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-slate-800/80 border border-blue-200 dark:border-slate-700 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-                    <Plus className="w-4 h-4 text-amber-600" /> Tulis Catatan Baru
+                  <span className="text-xs font-black text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
+                    <Plus className="w-4 h-4 text-blue-600" /> Tulis Catatan Baru
                   </span>
                   <span className="text-[10px] text-slate-500">Tersimpan lokal & otomatis</span>
                 </div>
@@ -1644,7 +1644,7 @@ export default function DaftarMateriClient({
                   value={newNoteTitle}
                   onChange={(e) => setNewNoteTitle(e.target.value)}
                   placeholder="Judul Catatan / Topik (Opsional)..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-amber-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold"
+                  className="w-full px-3.5 py-2 rounded-xl border border-blue-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold"
                 />
 
                 <textarea
@@ -1652,13 +1652,13 @@ export default function DaftarMateriClient({
                   onChange={(e) => setNewNoteContent(e.target.value)}
                   placeholder="Tulis ringkasan rumus, poin penting, atau konsep yang ingin diingat sebelum quiz..."
                   rows={3}
-                  className="w-full px-3.5 py-2 rounded-xl border border-amber-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed"
+                  className="w-full px-3.5 py-2 rounded-xl border border-blue-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed"
                 />
 
                 <button
                   onClick={handleAddNote}
                   disabled={!newNoteContent.trim()}
-                  className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-50 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-50 cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   <span>Simpan Catatan Belajar</span>
@@ -1671,7 +1671,7 @@ export default function DaftarMateriClient({
                   <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
                     Daftar Catatan Rangkuman
                   </h4>
-                  <span className="text-xs font-bold text-amber-600">{notesList.length} Tersimpan</span>
+                  <span className="text-xs font-bold text-blue-600">{notesList.length} Tersimpan</span>
                 </div>
 
                 {notesList.length === 0 ? (
@@ -1711,7 +1711,7 @@ export default function DaftarMateriClient({
                 <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                      <Highlighter className="w-3.5 h-3.5 text-amber-500" /> Kutipan Distabilo
+                      <Highlighter className="w-3.5 h-3.5 text-blue-500" /> Kutipan Distabilo
                     </h4>
                     <span className="text-xs font-bold text-blue-600">{highlights.length} Klip</span>
                   </div>
@@ -1720,7 +1720,7 @@ export default function DaftarMateriClient({
                     {highlights.map((hl) => {
                       const colorBg =
                         hl.color === "yellow"
-                          ? "bg-amber-50 border-amber-200 text-amber-950"
+                          ? "bg-blue-50 border-blue-200 text-blue-950"
                           : hl.color === "green"
                           ? "bg-emerald-50 border-emerald-200 text-emerald-950"
                           : hl.color === "pink"
@@ -1782,7 +1782,7 @@ export default function DaftarMateriClient({
       {/* ===================================================================== */}
       {toastMessage && (
         <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 bg-[#0F172A] text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 text-xs font-bold flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-3 duration-200">
-          <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
+          <Sparkles className="w-4 h-4 text-blue-400 animate-spin" />
           <span>{toastMessage}</span>
         </div>
       )}

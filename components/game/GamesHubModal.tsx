@@ -433,11 +433,11 @@ export default function GamesHubModal({
         <div className="relative bg-[#090D16] text-white px-6 py-5 border-b border-slate-800">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-xl shadow-md">
+              <div className="w-10 h-10 rounded-2xl bg-blue-400 text-slate-950 flex items-center justify-center font-black text-xl shadow-md">
                 <Gamepad2 className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                <span className="text-[10px] font-black uppercase tracking-widest text-blue-400">
                   THINKSY GAME HUB
                 </span>
                 <h3 className="text-lg font-black text-white">
@@ -509,14 +509,14 @@ export default function GamesHubModal({
                 {/* English Game Card */}
                 <div
                   onClick={() => startGame("english")}
-                  className="p-4 rounded-2xl border border-purple-200 hover:border-purple-500 bg-white hover:shadow-md transition-all cursor-pointer flex items-center justify-between group"
+                  className="p-4 rounded-2xl border border-blue-200 hover:border-blue-500 bg-white hover:shadow-md transition-all cursor-pointer flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform">
                       🇬🇧
                     </div>
                     <div>
-                      <div className="text-xs font-black uppercase tracking-wide text-purple-700">
+                      <div className="text-xs font-black uppercase tracking-wide text-blue-700">
                         Bahasa Inggris
                       </div>
                       <div className="text-sm font-black text-[#0F172A]">
@@ -527,7 +527,7 @@ export default function GamesHubModal({
                       </div>
                     </div>
                   </div>
-                  <div className="px-3.5 py-2 rounded-xl bg-purple-600 group-hover:bg-purple-700 text-white font-black text-xs transition flex items-center gap-1">
+                  <div className="px-3.5 py-2 rounded-xl bg-blue-600 group-hover:bg-blue-700 text-white font-black text-xs transition flex items-center gap-1">
                     <span>Main</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </div>
@@ -579,8 +579,8 @@ export default function GamesHubModal({
 
                 <div className="flex items-center gap-3">
                   {/* Streak */}
-                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-black">
-                    <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-black">
+                    <Flame className="w-3.5 h-3.5 text-blue-500 fill-blue-500" />
                     <span>Streak {streak}x</span>
                   </div>
 
@@ -654,7 +654,7 @@ export default function GamesHubModal({
           {/* ============================================================ */}
           {isGameOver && (
             <div className="text-center space-y-5 py-2">
-              <div className="w-16 h-16 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-500 flex items-center justify-center mx-auto text-3xl shadow-inner animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-blue-400/20 border border-blue-400/50 text-blue-500 flex items-center justify-center mx-auto text-3xl shadow-inner animate-bounce">
                 🏆
               </div>
 
@@ -692,7 +692,7 @@ export default function GamesHubModal({
                   <div className="text-[10px] font-bold text-slate-400 uppercase">
                     Max Streak
                   </div>
-                  <div className="text-lg font-black text-amber-600 mt-0.5">
+                  <div className="text-lg font-black text-blue-600 mt-0.5">
                     {maxStreak}x
                   </div>
                 </div>
@@ -704,9 +704,9 @@ export default function GamesHubModal({
                   <button
                     onClick={handleClaimReward}
                     disabled={isClaiming || score === 0}
-                    className="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full py-3.5 rounded-2xl bg-blue-500 hover:bg-blue-400 text-slate-950 font-black text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
-                    <Award className="w-5 h-5 text-amber-200" />
+                    <Award className="w-5 h-5 text-blue-200" />
                     <span>
                       {isClaiming
                         ? "Menyimpan ke Akun..."

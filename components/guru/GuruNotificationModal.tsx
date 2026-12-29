@@ -382,7 +382,7 @@ export default function GuruNotificationModal({
                   <div className="grid grid-cols-4 gap-1.5">
                     {[
                       { id: "info", label: "Informasi", badge: "bg-zinc-100 text-zinc-800 border-zinc-300" },
-                      { id: "warning", label: "Peringatan", badge: "bg-amber-100 text-amber-900 border-amber-300" },
+                      { id: "warning", label: "Peringatan", badge: "bg-blue-100 text-blue-900 border-blue-300" },
                       { id: "urgent", label: "Mendesak", badge: "bg-red-100 text-red-900 border-red-300" },
                       { id: "success", label: "Apresiasi", badge: "bg-emerald-100 text-emerald-900 border-emerald-300" },
                     ].map((c) => (
@@ -538,7 +538,7 @@ export default function GuruNotificationModal({
                             tpl.type === "urgent"
                               ? "bg-red-50 text-red-800 border-red-200"
                               : tpl.type === "warning"
-                              ? "bg-amber-50 text-amber-800 border-amber-200"
+                              ? "bg-blue-50 text-blue-800 border-blue-200"
                               : tpl.type === "success"
                               ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                               : "bg-zinc-100 text-zinc-800 border-zinc-300"

@@ -381,7 +381,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3.5 py-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
                   active
-                    ? "bg-[#0B57D0] text-white shadow-xs"
+                    ? "bg-[#5574EA] text-white shadow-xs"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
@@ -597,7 +597,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                           code === "H"
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : code === "T"
-                            ? "bg-amber-50 text-amber-700 border-amber-200"
+                            ? "bg-blue-50 text-blue-700 border-blue-200"
                             : code === "S" || code === "I"
                             ? "bg-sky-50 text-sky-700 border-sky-200"
                             : code === "A"
@@ -626,7 +626,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                       <td className="px-3 py-3 text-center font-bold text-emerald-700">
                         {st.presensi.hadir}
                       </td>
-                      <td className="px-3 py-3 text-center font-bold text-amber-700">
+                      <td className="px-3 py-3 text-center font-bold text-blue-700">
                         {st.presensi.terlambat}
                       </td>
                       <td className="px-3 py-3 text-center font-bold text-sky-700">

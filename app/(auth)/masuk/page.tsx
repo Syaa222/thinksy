@@ -169,12 +169,12 @@ function LoginForm() {
 
       {/* Notifikasi akun belum terdaftar -> Wajib daftar untuk membuat profil */}
       {state?.notRegistered && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2.5 animate-in fade-in duration-200">
+        <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs space-y-2.5 animate-in fade-in duration-200">
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" />
+            <AlertCircle className="w-5 h-5 shrink-0 text-blue-600 mt-0.5" />
             <div className="space-y-1">
-              <p className="font-bold text-sm text-amber-900">Akun Belum Terdaftar</p>
-              <p className="text-amber-800 leading-relaxed text-xs">
+              <p className="font-bold text-sm text-blue-900">Akun Belum Terdaftar</p>
+              <p className="text-blue-800 leading-relaxed text-xs">
                 Email <strong>{state.email}</strong> belum memiliki akun di sistem. Anda harus mendaftar terlebih dahulu yang berfungsi untuk membuat dan menyesuaikan data profil Anda.
               </p>
             </div>
@@ -190,12 +190,12 @@ function LoginForm() {
 
       {/* Notifikasi profil belum lengkap */}
       {state?.incompleteProfile && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2.5 animate-in fade-in duration-200">
+        <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs space-y-2.5 animate-in fade-in duration-200">
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" />
+            <AlertCircle className="w-5 h-5 shrink-0 text-blue-600 mt-0.5" />
             <div className="space-y-1">
-              <p className="font-bold text-sm text-amber-900">Profil Belum Lengkap</p>
-              <p className="text-amber-800 leading-relaxed text-xs">
+              <p className="font-bold text-sm text-blue-900">Profil Belum Lengkap</p>
+              <p className="text-blue-800 leading-relaxed text-xs">
                 Akun ditemukan, namun data profil resmi belum dibuat. Silakan lengkapi formulir pendaftaran untuk membentuk profil Anda.
               </p>
             </div>

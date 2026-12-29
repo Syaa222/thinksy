@@ -493,10 +493,10 @@ export default function TabBelajar({
   // Helper styling for Subject Badges with distinct harmonious palettes
   const getMapelBadgeStyle = (mapel: string) => {
     const m = (mapel || "").toLowerCase();
-    if (m.includes("matematika")) return "bg-indigo-100 text-indigo-800 border-indigo-200";
+    if (m.includes("matematika")) return "bg-blue-100 text-blue-800 border-blue-200";
     if (m.includes("indonesia")) return "bg-emerald-100 text-emerald-800 border-emerald-200";
     if (m.includes("inggris")) return "bg-sky-100 text-sky-800 border-sky-200";
-    if (m.includes("ipa")) return "bg-amber-100 text-amber-800 border-amber-200";
+    if (m.includes("ipa")) return "bg-blue-100 text-blue-800 border-blue-200";
     if (m.includes("ips")) return "bg-orange-100 text-orange-800 border-orange-200";
     if (m.includes("informatika")) return "bg-cyan-100 text-cyan-800 border-cyan-200";
     if (m.includes("pancasila") || m.includes("ppkn")) return "bg-rose-100 text-rose-800 border-rose-200";
@@ -753,7 +753,7 @@ export default function TabBelajar({
                     d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                   />
                   <path
-                    className="text-indigo-600 transition-all duration-500"
+                    className="text-blue-600 transition-all duration-500"
                     strokeDasharray={`${learningProgressPercent}, 100`}
                     strokeWidth="3.5"
                     strokeLinecap="round"
@@ -898,8 +898,8 @@ export default function TabBelajar({
                             </span>
 
                             {!isReleased ? (
-                              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100/90 text-amber-800 border border-amber-200 flex items-center gap-1">
-                                <Lock className="w-2.5 h-2.5 text-amber-700" />
+                              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-blue-100/90 text-blue-800 border border-blue-200 flex items-center gap-1">
+                                <Lock className="w-2.5 h-2.5 text-blue-700" />
                                 <span>Terkunci • Rilis {dateInfo.remainingText}</span>
                               </span>
                             ) : (
@@ -964,7 +964,7 @@ export default function TabBelajar({
                           <span className="font-bold text-xs sm:text-sm text-slate-900 truncate">
                             {item.judul}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider">
+                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-blue-100 text-blue-900 border border-blue-300 uppercase tracking-wider">
                             {item.kategori === "bab_coming_soon" ? "Bab Coming Soon" : item.kategori}
                           </span>
                         </div>
@@ -1068,7 +1068,7 @@ export default function TabBelajar({
                             : isToday
                             ? "border-2 border-blue-600 bg-blue-50 text-blue-700 font-black"
                             : hasScheduleInfo
-                            ? "bg-amber-50/90 border border-amber-300 text-amber-950 font-black hover:bg-amber-100"
+                            ? "bg-blue-50/90 border border-blue-300 text-blue-950 font-black hover:bg-blue-100"
                             : dayObj.isCurrentMonth
                             ? "hover:bg-slate-100 text-slate-700 font-semibold"
                             : "text-slate-300 hover:text-slate-400"
@@ -1080,8 +1080,8 @@ export default function TabBelajar({
                           <span
                             className={`absolute bottom-1 w-1.5 h-1.5 rounded-full transition-colors ${
                               isHovered || isSelected
-                                ? "bg-amber-400 ring-1 ring-white"
-                                : "bg-amber-500"
+                                ? "bg-blue-400 ring-1 ring-white"
+                                : "bg-blue-500"
                             }`}
                           />
                         )}
@@ -1142,11 +1142,11 @@ export default function TabBelajar({
                                   <span
                                     className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 ${
                                       item.kategori === "ulangan"
-                                        ? "bg-indigo-100 text-indigo-800 border border-indigo-200"
+                                        ? "bg-blue-100 text-blue-800 border border-blue-200"
                                         : item.kategori === "ujian"
                                         ? "bg-rose-100 text-rose-800 border border-rose-200"
                                         : item.kategori === "tugas"
-                                        ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                        ? "bg-blue-100 text-blue-800 border border-blue-200"
                                         : "bg-emerald-100 text-emerald-800 border border-emerald-200"
                                     }`}
                                   >
@@ -1231,7 +1231,7 @@ export default function TabBelajar({
             ) : (
               <div className="flex items-center justify-between w-full text-slate-400 font-medium">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block" />
                   <span className="text-[10px] font-bold text-slate-600">
                     Ada Jadwal
                   </span>
@@ -1277,7 +1277,7 @@ export default function TabBelajar({
               <button
                 type="button"
                 onClick={onOpenJoinClass}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer active:scale-95"
               >
                 <Plus className="w-4 h-4" />
                 <span>Gabung ke Mapel</span>
@@ -1294,8 +1294,8 @@ export default function TabBelajar({
             const isCoding = rawName.includes("coding") || rawSubj.includes("coding") || rawName.includes("informatika");
             const isMath = !isIpa && !isCoding && (rawName.includes("mat") || (!cls.mata_pelajaran));
 
-            const cardColor = cls.banner_color || (cls as any).themeColor || (isIpa ? "#0F9D58" : isCoding ? "#2563EB" : mathTheme.themeColor || "#1967D2");
-            const cardGradient = (cls as any).bgGradient || (isIpa ? "from-emerald-600 via-teal-700 to-slate-950" : isCoding ? "from-blue-600 via-indigo-600 to-slate-950" : mathTheme.bgGradient || "from-blue-700 via-indigo-700 to-slate-900");
+            const cardColor = cls.banner_color || (cls as any).themeColor || (isIpa ? "#0F9D58" : isCoding ? "#5574EA" : mathTheme.themeColor || "#1967D2");
+            const cardGradient = (cls as any).bgGradient || (isIpa ? "from-emerald-600 via-teal-700 to-slate-950" : isCoding ? "from-blue-600 via-blue-600 to-slate-950" : mathTheme.bgGradient || "from-blue-700 via-blue-700 to-slate-900");
             const cardBannerType = (cls as any).bannerPhotoUrl ? "photo" : ((cls as any).bannerType || (isIpa ? "illustration" : isCoding ? "illustration" : mathTheme.bannerType || "illustration"));
             const cardIllustration = cls.banner_pattern || (cls as any).bannerIllustration || (isIpa ? "science" : isCoding ? "tech" : mathTheme.bannerIllustration || "math");
             const cardPhotoUrl = (cls as any).bannerPhotoUrl || (!isIpa && !isCoding ? mathTheme.bannerPhotoUrl : "");
@@ -1335,7 +1335,7 @@ export default function TabBelajar({
                 ? (nameParts[0][0] + nameParts[1][0]).toUpperCase()
                 : (nameParts[0][0] || "G").toUpperCase();
 
-            const avatarBg = isIpa ? "bg-emerald-600" : "bg-indigo-600";
+            const avatarBg = isIpa ? "bg-emerald-600" : "bg-blue-600";
             const isPendingUnenroll =
               pendingUnenrollClassIds.includes(cls.id) ||
               (cls.kode_kelas ? pendingUnenrollClassIds.includes(cls.kode_kelas) : false);
@@ -1352,7 +1352,7 @@ export default function TabBelajar({
                   {/* Clipped Background Gradient & Graphic */}
                   <div
                     style={{ backgroundColor: cardColor }}
-                    className={`absolute inset-0 bg-gradient-to-r ${cardGradient} p-4 flex flex-col justify-between overflow-hidden rounded-t-2xl`}
+                    className={`absolute inset-0 bg-[#5574EA] ${cardGradient} p-4 flex flex-col justify-between overflow-hidden rounded-t-2xl`}
                   >
                     {/* Class Banner Graphic: Foto Kustom Guru atau Ilustrasi SVG Google Classroom */}
                     <ClassBannerGraphic
@@ -1408,7 +1408,7 @@ export default function TabBelajar({
                   <div className="space-y-1">
                     <div className="text-xs font-semibold text-slate-700 flex items-center justify-between">
                       <span>Progres Ruang Belajar</span>
-                      <span className={`${isIpa ? "text-emerald-600" : "text-indigo-600"} font-bold`}>
+                      <span className={`${isIpa ? "text-emerald-600" : "text-blue-600"} font-bold`}>
                         {babCount === 0 ? "0%" : isIpa ? "40%" : `${Math.round(learningProgressPercent)}%`}
                       </span>
                     </div>
@@ -1454,7 +1454,7 @@ export default function TabBelajar({
                   {/* Progress Bar */}
                   <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-3">
                     <div
-                      className={`${isIpa ? "bg-emerald-600" : "bg-indigo-600"} h-full rounded-full transition-all duration-300`}
+                      className={`${isIpa ? "bg-emerald-600" : "bg-blue-600"} h-full rounded-full transition-all duration-300`}
                       style={{
                         width: babCount === 0 ? "0%" : `${isIpa ? "40%" : Math.max(5, Math.min(100, learningProgressPercent))}%`,
                       }}
@@ -1463,9 +1463,9 @@ export default function TabBelajar({
 
                   {/* Status Pending Konfirmasi Guru Keluar Kelas */}
                   {isPendingUnenroll && (
-                    <div className="mt-2.5 p-2 px-2.5 rounded-xl bg-amber-50/95 border border-amber-200/90 text-amber-900 flex items-center justify-between text-xs animate-in fade-in duration-150">
+                    <div className="mt-2.5 p-2 px-2.5 rounded-xl bg-blue-50/95 border border-blue-200/90 text-blue-900 flex items-center justify-between text-xs animate-in fade-in duration-150">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse shrink-0" />
                         <span className="font-semibold text-[11px] truncate">
                           {t.leaveClassPendingBadge || "Menunggu Persetujuan Guru"}
                         </span>
@@ -1476,7 +1476,7 @@ export default function TabBelajar({
                           e.stopPropagation();
                           handleCancelLeave(cls.id);
                         }}
-                        className="text-[10px] font-bold text-amber-700 hover:text-amber-950 underline shrink-0 cursor-pointer transition ml-2"
+                        className="text-[10px] font-bold text-blue-700 hover:text-blue-950 underline shrink-0 cursor-pointer transition ml-2"
                       >
                         {t.leaveClassCancelBtn || "Batalkan"}
                       </button>
@@ -1540,7 +1540,7 @@ export default function TabBelajar({
                             if (onOpenClass) onOpenClass(cls.id, subjectKey);
                             else onNavigateToCourses();
                           }}
-                          className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition cursor-pointer block font-semibold ${isIpa ? "text-emerald-600" : "text-indigo-600"}`}
+                          className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition cursor-pointer block font-semibold ${isIpa ? "text-emerald-600" : "text-blue-600"}`}
                         >
                           {t.openStudyRoom || "Buka Ruang Belajar"}
                         </button>
@@ -1558,8 +1558,8 @@ export default function TabBelajar({
                         <div className="border-t border-slate-100 my-1" />
                         {isPendingUnenroll ? (
                           <>
-                            <div className="px-4 py-2 bg-amber-50 text-amber-800 text-[11px] flex items-center gap-1.5 font-semibold">
-                              <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                            <div className="px-4 py-2 bg-blue-50 text-blue-800 text-[11px] flex items-center gap-1.5 font-semibold">
+                              <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                               <span className="truncate">
                                 {t.leaveClassWaitingTeacher || "Menunggu Konfirmasi"}
                               </span>

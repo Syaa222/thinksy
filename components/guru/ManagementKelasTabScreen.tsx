@@ -130,7 +130,7 @@ const EMPTY_SUBJECT_FALLBACK: ClassroomSubject = {
   room: "Ruang Kelas",
   subjectCode: "-",
   themeColor: "#1967D2",
-  bgGradient: "from-blue-700 via-indigo-700 to-slate-900",
+  bgGradient: "from-blue-700 via-blue-700 to-slate-900",
   bannerType: "illustration",
   bannerIllustration: "tech",
   teacher: {
@@ -236,7 +236,7 @@ export default function ManagementKelasTabScreen({
         room: c.room || c.ruang || "Ruang Kelas",
         subjectCode: c.subjectCode || c.kode_kelas || "token",
         themeColor: c.themeColor || "#1967D2",
-        bgGradient: c.bgGradient || "from-blue-700 via-indigo-700 to-slate-900",
+        bgGradient: c.bgGradient || "from-blue-700 via-blue-700 to-slate-900",
         bannerType: c.bannerType || (c.bannerPhotoUrl ? "photo" : "illustration"),
         bannerIllustration:
           c.bannerIllustration && c.bannerIllustration !== "math"
@@ -1419,7 +1419,7 @@ export default function ManagementKelasTabScreen({
             {/* Keyboard base */}
             <path d="M300 195 L590 195 L570 215 L320 215 Z" fill="#CBD5E1" />
             {/* Laptop screen code bars */}
-            <rect x="360" y="70" width="170" height="14" rx="3" fill="#1D4ED8" />
+            <rect x="360" y="70" width="170" height="14" rx="3" fill="#4361D6" />
             <rect x="360" y="92" width="130" height="10" rx="2" fill="#93C5FD" />
             <rect x="360" y="108" width="150" height="10" rx="2" fill="#93C5FD" />
             <rect x="360" y="124" width="100" height="10" rx="2" fill="#93C5FD" />
@@ -1436,7 +1436,7 @@ export default function ManagementKelasTabScreen({
       return (
         <div className="absolute right-0 top-0 bottom-0 w-2/3 pointer-events-none opacity-85 overflow-hidden flex items-center justify-end pr-8">
           <svg viewBox="0 0 500 240" className="h-full max-h-[220px] w-auto">
-            <circle cx="380" cy="110" r="85" fill="#2563EB" opacity="0.3" />
+            <circle cx="380" cy="110" r="85" fill="#5574EA" opacity="0.3" />
             <polygon points="260,180 430,180 430,50" fill="none" stroke="#60A5FA" strokeWidth="5" />
             <text x="320" y="210" fill="#93C5FD" fontSize="24" fontWeight="bold">a² + b² = c²</text>
             <text x="445" y="120" fill="#FBBF24" fontSize="26" fontWeight="bold">f(x)</text>
@@ -1614,7 +1614,7 @@ export default function ManagementKelasTabScreen({
         <div className="space-y-6 w-full">
           {/* A. HERO BANNER PERSIS DENGAN GAMBAR 1 */}
           <div
-            className={`relative rounded-3xl bg-gradient-to-r ${currentSubject.bgGradient} text-white p-6 sm:p-8 overflow-hidden shadow-sm min-h-[170px] sm:min-h-[210px] flex flex-col justify-between`}
+            className={`relative rounded-3xl bg-[#5574EA] ${currentSubject.bgGradient} text-white p-6 sm:p-8 overflow-hidden shadow-sm min-h-[170px] sm:min-h-[210px] flex flex-col justify-between`}
             style={{ backgroundColor: currentSubject.themeColor }}
           >
             {/* Banner Background Graphic (Photo or Classroom-style SVG Illustration) */}
@@ -1732,9 +1732,9 @@ export default function ManagementKelasTabScreen({
                             handleResetClassCode();
                             setClassCodeMenuOpen(false);
                           }}
-                          className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 cursor-pointer transition text-amber-600"
+                          className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 cursor-pointer transition text-blue-600"
                         >
-                          <RefreshCw className="w-3.5 h-3.5 text-amber-500" />
+                          <RefreshCw className="w-3.5 h-3.5 text-blue-500" />
                           <span>Reset code</span>
                         </button>
                       </div>
@@ -1843,7 +1843,7 @@ export default function ManagementKelasTabScreen({
                           target_type: "class",
                           target_class_ids: [currentSubject.id],
                         }}
-                        className="px-2 py-0.5 rounded-md bg-white hover:bg-slate-50 border border-blue-200 text-[#0B57D0] text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2 py-0.5 rounded-md bg-white hover:bg-slate-50 border border-blue-200 text-[#5574EA] text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
                       />
                     </div>
                   </div>
@@ -2069,7 +2069,7 @@ export default function ManagementKelasTabScreen({
                                     >
                                       <div className="flex items-center gap-2 truncate pr-2">
                                         {mat.type === "quiz" ? (
-                                          <CheckSquare className="w-3 h-3 text-amber-600 shrink-0" />
+                                          <CheckSquare className="w-3 h-3 text-blue-600 shrink-0" />
                                         ) : mat.type === "assignment" ? (
                                           <FileText className="w-3 h-3 text-blue-600 shrink-0" />
                                         ) : (
@@ -2271,7 +2271,7 @@ export default function ManagementKelasTabScreen({
                                 }}
                                 className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
                               >
-                                <CheckSquare className="w-3.5 h-3.5 text-amber-600" />
+                                <CheckSquare className="w-3.5 h-3.5 text-blue-600" />
                                 <span>Kelola Soal Kuis Bab</span>
                               </button>
                               <button
@@ -2328,7 +2328,7 @@ export default function ManagementKelasTabScreen({
                             <div className="flex items-center gap-3.5">
                               <div
                                 className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${mat.type === "quiz"
-                                    ? "bg-amber-50 text-amber-600 border border-amber-200"
+                                    ? "bg-blue-50 text-blue-600 border border-blue-200"
                                     : mat.type === "assignment"
                                       ? "bg-blue-50 text-blue-600 border border-blue-200"
                                       : "bg-emerald-50 text-emerald-600 border border-emerald-200"
@@ -2691,7 +2691,7 @@ export default function ManagementKelasTabScreen({
                   { id: "tech", label: "Technology & Code", color: "bg-slate-800" },
                   { id: "math", label: "Mathematics & Geometri", color: "bg-blue-800" },
                   { id: "literature", label: "Bahasa & Sastra", color: "bg-emerald-800" },
-                  { id: "english", label: "English & World", color: "bg-amber-800" },
+                  { id: "english", label: "English & World", color: "bg-blue-800" },
                 ].map((th) => (
                   <button
                     key={th.id}
@@ -3164,7 +3164,7 @@ export default function ManagementKelasTabScreen({
                     type="checkbox"
                     name="alsoScheduleCalendar"
                     defaultChecked
-                    className="rounded border-slate-300 text-[#0B57D0]"
+                    className="rounded border-slate-300 text-[#5574EA]"
                   />
                   <span>Agendakan juga ke Kalender Akademik kelas ini</span>
                 </label>

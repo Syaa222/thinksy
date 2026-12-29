@@ -199,7 +199,7 @@ export default async function DetailUjianPage({
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto text-2xl shadow-inner">
+          <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center mx-auto text-2xl shadow-inner">
             🔒
           </div>
           <div className="space-y-2">
@@ -474,12 +474,12 @@ export default async function DetailUjianPage({
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-left space-y-2 text-xs">
-                <div className="flex items-center gap-2 font-bold text-amber-900">
-                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
+              <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-left space-y-2 text-xs">
+                <div className="flex items-center gap-2 font-bold text-blue-900">
+                  <span className="w-2 h-2 rounded-full bg-blue-500 animate-ping" />
                   <span>Petunjuk untuk Siswa:</span>
                 </div>
-                <p className="text-amber-800 leading-relaxed">
+                <p className="text-blue-800 leading-relaxed">
                   Silakan lapor kepada <strong>Guru Pengawas</strong> di ruang kelas/ujian. Pengawas dapat membuka kunci sesi atau mereset ujian Anda melalui <strong>Dashboard Guru (Live Monitor)</strong>.
                 </p>
               </div>

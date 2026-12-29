@@ -160,22 +160,22 @@ const ROOM_CONFIGS = [
     roman: "XI",
     title: "Room Ujian Kelas XI",
     subtitle: "Tingkat 11 (Fase F)",
-    accentBg: "bg-purple-50",
-    accentBorder: "border-purple-200",
-    accentBadge: "bg-purple-600 text-white",
-    accentBtn: "bg-purple-600 hover:bg-purple-700 text-white",
-    accentText: "text-purple-700",
+    accentBg: "bg-blue-50",
+    accentBorder: "border-blue-200",
+    accentBadge: "bg-blue-600 text-white",
+    accentBtn: "bg-blue-600 hover:bg-blue-700 text-white",
+    accentText: "text-blue-700",
   },
   {
     tingkat: 12 as const,
     roman: "XII",
     title: "Room Ujian Kelas XII",
     subtitle: "Tingkat 12 (Fase F)",
-    accentBg: "bg-emerald-50",
-    accentBorder: "border-emerald-200",
-    accentBadge: "bg-emerald-600 text-white",
-    accentBtn: "bg-emerald-600 hover:bg-emerald-700 text-white",
-    accentText: "text-emerald-700",
+    accentBg: "bg-blue-50",
+    accentBorder: "border-blue-200",
+    accentBadge: "bg-blue-600 text-white",
+    accentBtn: "bg-blue-600 hover:bg-blue-700 text-white",
+    accentText: "text-blue-700",
   },
 ];
 
@@ -282,7 +282,7 @@ export default function GuruUjianGridClient({
             onClick={() => setActiveTab("kuis")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === "kuis"
-                ? "bg-[#0B57D0] text-white shadow-2xs"
+                ? "bg-[#5574EA] text-white shadow-2xs"
                 : "text-slate-600 hover:bg-slate-100"
             }`}
           >
@@ -311,7 +311,7 @@ export default function GuruUjianGridClient({
             onClick={() => setActiveTab("kiriman")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === "kiriman"
-                ? "bg-purple-700 text-white shadow-2xs"
+                ? "bg-blue-700 text-white shadow-2xs"
                 : "text-slate-600 hover:bg-slate-100"
             }`}
           >
@@ -343,9 +343,9 @@ export default function GuruUjianGridClient({
           </Link>
           <Link
             href="/guru/ujian/kirim-soal"
-            className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-amber-300" />
+            <Sparkles className="w-4 h-4 text-blue-300" />
             <span>Generate & Kirim Soal Ujian</span>
           </Link>
         </div>
@@ -394,7 +394,7 @@ export default function GuruUjianGridClient({
                     onClick={() => setSelectedTingkat(t.val)}
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                       selectedTingkat === t.val
-                        ? "bg-[#0B57D0] text-white shadow-2xs"
+                        ? "bg-[#5574EA] text-white shadow-2xs"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
@@ -410,7 +410,7 @@ export default function GuruUjianGridClient({
                   <select
                     value={selectedJurusan}
                     onChange={(e) => setSelectedJurusan(e.target.value)}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer focus:outline-none focus:border-[#0B57D0]"
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer focus:outline-none focus:border-[#5574EA]"
                   >
                     {JURUSAN_OPTIONS.map((j) => (
                       <option key={j.code} value={j.code}>
@@ -427,7 +427,7 @@ export default function GuruUjianGridClient({
                     value={quizSearchQuery}
                     onChange={(e) => setQuizSearchQuery(e.target.value)}
                     placeholder="Cari nama siswa..."
-                    className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#0B57D0] w-44 sm:w-56"
+                    className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#5574EA] w-44 sm:w-56"
                   />
                 </div>
               </div>
@@ -437,7 +437,7 @@ export default function GuruUjianGridClient({
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
               <div className="font-bold text-slate-700">
                 Daftar Siswa{" "}
-                <span className="text-[#0B57D0]">
+                <span className="text-[#5574EA]">
                   Kelas {selectedTingkat === 12 ? "XII" : selectedTingkat === 11 ? "XI" : "X"}
                 </span>{" "}
                 •{" "}
@@ -458,7 +458,7 @@ export default function GuruUjianGridClient({
             {/* List Nama Semua Siswa */}
             {loadingQuizStudents ? (
               <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center">
-                <Loader2 className="w-6 h-6 animate-spin text-[#0B57D0] mx-auto" />
+                <Loader2 className="w-6 h-6 animate-spin text-[#5574EA] mx-auto" />
                 <p className="text-xs font-semibold text-slate-500 mt-2">
                   Memuat data pengerjaan kuis siswa...
                 </p>
@@ -530,7 +530,7 @@ export default function GuruUjianGridClient({
                                 onClick={() =>
                                   setExpandedStudentId(isExpanded ? null : st.id)
                                 }
-                                className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-[#0B57D0] flex items-center gap-1 transition cursor-pointer"
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-[#5574EA] flex items-center gap-1 transition cursor-pointer"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>Pratinjau</span>
@@ -585,7 +585,7 @@ export default function GuruUjianGridClient({
                                     className={`inline-block px-2.5 py-1 rounded-lg text-xs font-black ${
                                       sub.skor >= 75
                                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                        : "bg-amber-50 text-amber-800 border border-amber-200"
+                                        : "bg-blue-50 text-blue-800 border border-blue-200"
                                     }`}
                                   >
                                     Skor {sub.skor}
@@ -625,7 +625,7 @@ export default function GuruUjianGridClient({
 
           {loadingWorkflow ? (
             <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center">
-              <Loader2 className="w-7 h-7 text-purple-600 animate-spin mx-auto" />
+              <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />
               <p className="text-xs font-bold text-slate-500 mt-2">
                 Memuat Room Ujian Kelas X, XI, dan XII...
               </p>
@@ -760,7 +760,7 @@ export default function GuruUjianGridClient({
                                         ? "bg-emerald-100 text-emerald-800"
                                         : isRev
                                         ? "bg-rose-100 text-rose-800"
-                                        : "bg-amber-100 text-amber-900"
+                                        : "bg-blue-100 text-blue-900"
                                     }`}
                                   >
                                     {isPub
@@ -783,7 +783,7 @@ export default function GuruUjianGridClient({
                                 </div>
 
                                 {sub.catatan_admin && (
-                                  <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-900">
+                                  <div className="p-2 rounded-lg bg-blue-50 border border-blue-200 text-[10px] font-semibold text-blue-900">
                                     Admin: {sub.catatan_admin}
                                   </div>
                                 )}
@@ -794,7 +794,7 @@ export default function GuruUjianGridClient({
                                       <Key className="w-2.5 h-2.5" />{" "}
                                       {sub.ujian_token}
                                     </span>
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-800">
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-800">
                                       <Shuffle className="w-2.5 h-2.5" />
                                       {sub.ujian_acak_soal ? "Acak" : "Urut"}
                                     </span>
@@ -837,7 +837,7 @@ export default function GuruUjianGridClient({
                           href={`/guru/ujian/kirim-soal?tingkat=${room.tingkat}`}
                           className={`w-full py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition shadow-xs ${room.accentBtn}`}
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                          <Sparkles className="w-3.5 h-3.5 text-blue-300" />
                           <span>Generate & Upload Soal Kelas {room.roman}</span>
                         </Link>
                       ) : (
@@ -1050,7 +1050,7 @@ export default function GuruUjianGridClient({
                         <Key className="w-3 h-3" /> Token: {duty.ujian_token}
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">
                       <Shuffle className="w-3 h-3" />
                       {duty.ujian_acak_soal ? "Soal Acak" : "Urut"} •{" "}
                       {duty.ujian_acak_opsi ? "Opsi Acak" : "Tetap"}

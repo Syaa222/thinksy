@@ -157,7 +157,7 @@ export default function ClassroomClassDetailView({
 
       {/* Classroom Hero Banner (Sinkron 100% dengan Dashboard Guru) */}
       <div
-        className={`rounded-3xl bg-gradient-to-r ${classTheme.bgGradient || "from-blue-700 via-indigo-700 to-slate-900"} text-white p-6 sm:p-8 relative overflow-hidden shadow-sm`}
+        className={`rounded-3xl bg-[#5574EA] ${classTheme.bgGradient || "from-blue-700 via-blue-700 to-slate-900"} text-white p-6 sm:p-8 relative overflow-hidden shadow-sm`}
         style={{ backgroundColor: classTheme.themeColor || "#1967D2" }}
       >
         {/* Class Banner Graphic (Foto Kustom Guru atau Ilustrasi SVG Google Classroom) */}
@@ -332,7 +332,7 @@ export default function ClassroomClassDetailView({
             </h3>
             <div className="divide-y divide-slate-100 pt-1">
               <div className="flex items-center gap-3 py-2.5">
-                <div className="w-8 h-8 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
                   {studentName.charAt(0)}
                 </div>
                 <div className="text-xs font-bold text-slate-800">

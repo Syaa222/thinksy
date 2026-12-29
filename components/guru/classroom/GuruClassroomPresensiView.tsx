@@ -75,7 +75,7 @@ const STATUS_OPTIONS: Array<{
   {
     key: "sakit",
     label: "Sakit",
-    activeClass: "bg-amber-500 text-white border-amber-500 shadow-xs",
+    activeClass: "bg-blue-500 text-white border-blue-500 shadow-xs",
   },
   {
     key: "alpha",
@@ -303,10 +303,10 @@ export default function GuruClassroomPresensiView({
       {/* Informasi Pengaturan Presensi Hari Ini */}
       <div className="bg-blue-50/70 border border-blue-200/80 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700">
         <div className="flex items-start sm:items-center gap-2.5">
-          <Info className="w-4 h-4 text-[#0B57D0] shrink-0 mt-0.5 sm:mt-0" />
+          <Info className="w-4 h-4 text-[#5574EA] shrink-0 mt-0.5 sm:mt-0" />
           <span>
             Pengaturan presensi ini <strong>hanya berlaku untuk hari ini ({todayFormatted})</strong>. Untuk melihat rekap presensi harian atau mengunduh data, gunakan menu{" "}
-            <Link href="/guru/rekapan" className="font-semibold text-[#0B57D0] underline underline-offset-2 hover:text-blue-800">
+            <Link href="/guru/rekapan" className="font-semibold text-[#5574EA] underline underline-offset-2 hover:text-blue-800">
               Rekapan
             </Link>{" "}
             di sidebar.
@@ -350,7 +350,7 @@ export default function GuruClassroomPresensiView({
                 </span>
                 {(selectedKelasObj.accessReason === "wali_kelas" ||
                   selectedKelasObj.accessReason === "wali_dan_jadwal_hari_ini") && (
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
                     Wali Kelas
                   </span>
                 )}
@@ -467,7 +467,7 @@ export default function GuruClassroomPresensiView({
                               {st.nama_lengkap}
                             </div>
                             {st.is_terlambat && (
-                              <div className="text-[11px] text-amber-700 font-semibold flex items-center gap-1 mt-0.5">
+                              <div className="text-[11px] text-blue-700 font-semibold flex items-center gap-1 mt-0.5">
                                 <Clock className="w-3 h-3 shrink-0" />
                                 <span>Terlambat masuk</span>
                               </div>
@@ -491,7 +491,7 @@ export default function GuruClassroomPresensiView({
                                 Izin
                               </span>
                             ) : st.status === "sakit" ? (
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
                                 Sakit
                               </span>
                             ) : (

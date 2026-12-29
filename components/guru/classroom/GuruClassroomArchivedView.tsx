@@ -93,7 +93,7 @@ export default function GuruClassroomArchivedView({
           <button
             type="button"
             onClick={onBackToTeaching}
-            className="mt-2 px-5 py-2.5 rounded-full bg-[#0B57D0] hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
+            className="mt-2 px-5 py-2.5 rounded-full bg-[#5574EA] hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
           >
             Buka Mapel Aktif (Teaching)
           </button>
@@ -160,9 +160,9 @@ export default function GuruClassroomArchivedView({
                               onRestoreClass(cls.id);
                               setOpenMenuClassId(null);
                             }}
-                            className="w-full px-4 py-2.5 text-left hover:bg-blue-50 flex items-center gap-2.5 transition cursor-pointer text-xs font-semibold text-[#0B57D0]"
+                            className="w-full px-4 py-2.5 text-left hover:bg-blue-50 flex items-center gap-2.5 transition cursor-pointer text-xs font-semibold text-[#5574EA]"
                           >
-                            <RotateCcw className="w-4 h-4 text-[#0B57D0]" />
+                            <RotateCcw className="w-4 h-4 text-[#5574EA]" />
                             <span>Restore (Pulihkan)</span>
                           </button>
 
@@ -219,7 +219,7 @@ export default function GuruClassroomArchivedView({
                     <button
                       type="button"
                       onClick={() => onRestoreClass(cls.id)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0B57D0] font-bold text-xs transition cursor-pointer border border-blue-200"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#5574EA] font-bold text-xs transition cursor-pointer border border-blue-200"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Pulihkan ke Teaching</span>

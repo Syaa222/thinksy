@@ -365,14 +365,14 @@ export default function GuruClassroomCalendarView({
         <div
           className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold transition-all animate-in slide-in-from-bottom-5 duration-200 ${
             toastMessage.type === "success"
-              ? "bg-[#0B57D0] text-white border border-blue-400"
+              ? "bg-[#5574EA] text-white border border-blue-400"
               : "bg-slate-900 text-white border border-slate-700"
           }`}
         >
           {toastMessage.type === "success" ? (
             <CheckCircle2 className="w-5 h-5 text-emerald-300 shrink-0" />
           ) : (
-            <Bell className="w-5 h-5 text-amber-300 shrink-0" />
+            <Bell className="w-5 h-5 text-blue-300 shrink-0" />
           )}
           <span>{toastMessage.text}</span>
           <button onClick={() => setToastMessage(null)} className="ml-2 hover:opacity-80 cursor-pointer">
@@ -384,7 +384,7 @@ export default function GuruClassroomCalendarView({
       {/* HEADER SECTION */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200/80">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#0B57D0] text-white flex items-center justify-center font-bold shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#5574EA] text-white flex items-center justify-center font-bold shadow-xs">
             <CalendarIcon className="w-6 h-6" />
           </div>
           <div>
@@ -409,7 +409,7 @@ export default function GuruClassroomCalendarView({
           <button
             type="button"
             onClick={() => handleOpenCreateModal(selectedDateStr || todayStr)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Buat Jadwal</span>
@@ -529,7 +529,7 @@ export default function GuruClassroomCalendarView({
                 onClick={() => setSelectedDateStr(cell.isoDate)}
                 className={`min-h-[75px] sm:min-h-[95px] p-2 sm:p-2.5 transition-all cursor-pointer relative flex flex-col justify-between group ${
                   isSelected
-                    ? "bg-blue-50/70 ring-2 ring-inset ring-[#0B57D0]"
+                    ? "bg-blue-50/70 ring-2 ring-inset ring-[#5574EA]"
                     : "hover:bg-slate-50 hover:shadow-2xs"
                 }`}
                 title={`Klik tanggal ${cell.dayNum} untuk melihat rincian atau menambah event`}
@@ -538,10 +538,10 @@ export default function GuruClassroomCalendarView({
                   <span
                     className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black transition ${
                       cell.isToday
-                        ? "bg-[#0B57D0] text-white shadow-xs"
+                        ? "bg-[#5574EA] text-white shadow-xs"
                         : isSelected
-                        ? "text-[#0B57D0] font-black"
-                        : "text-slate-700 group-hover:text-[#0B57D0]"
+                        ? "text-[#5574EA] font-black"
+                        : "text-slate-700 group-hover:text-[#5574EA]"
                     }`}
                   >
                     {cell.dayNum}
@@ -588,8 +588,8 @@ export default function GuruClassroomCalendarView({
                           a.kategori === "kbm"
                             ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
                             : a.kategori === "tugas"
-                            ? "bg-amber-100 text-amber-900 hover:bg-amber-200"
-                            : "bg-indigo-100 text-indigo-900 hover:bg-indigo-200"
+                            ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
+                            : "bg-blue-100 text-blue-900 hover:bg-blue-200"
                         }`}
                         title={`${a.judul} (${a.jam})`}
                       >
@@ -693,8 +693,8 @@ export default function GuruClassroomCalendarView({
                       item.kategori === "kbm"
                         ? "bg-blue-600 text-white"
                         : item.kategori === "tugas"
-                        ? "bg-amber-500 text-white"
-                        : "bg-indigo-600 text-white"
+                        ? "bg-blue-500 text-white"
+                        : "bg-blue-600 text-white"
                     }`}
                   >
                     {item.kategori === "kbm" ? (
@@ -707,7 +707,7 @@ export default function GuruClassroomCalendarView({
                   </div>
 
                   <div className="space-y-1">
-                    <span className="font-bold text-slate-900 text-sm group-hover:text-[#0B57D0] transition block">
+                    <span className="font-bold text-slate-900 text-sm group-hover:text-[#5574EA] transition block">
                       {item.judul}
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 font-medium">
@@ -872,8 +872,8 @@ export default function GuruClassroomCalendarView({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium flex items-start gap-2.5">
-              <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-medium flex items-start gap-2.5">
+              <Lock className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
               <span>
                 Jadwal mapel Senin–Jumat dikelola terpusat oleh{" "}
                 <strong>Admin Sekolah</strong>. Hubungi Admin Sekolah apabila

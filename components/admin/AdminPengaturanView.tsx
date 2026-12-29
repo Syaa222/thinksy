@@ -125,7 +125,7 @@ export default function AdminPengaturanView() {
           className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4"
         >
           <div className="pb-3 border-b border-slate-100 flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#0B57D0] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#5574EA] flex items-center justify-center">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
@@ -140,7 +140,7 @@ export default function AdminPengaturanView() {
 
           {loading ? (
             <div className="py-10 text-center">
-              <Loader2 className="w-6 h-6 animate-spin text-[#0B57D0] mx-auto" />
+              <Loader2 className="w-6 h-6 animate-spin text-[#5574EA] mx-auto" />
             </div>
           ) : (
             <div className="space-y-4">
@@ -153,7 +153,7 @@ export default function AdminPengaturanView() {
                   required
                   value={nama}
                   onChange={(e) => setNama(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#0B57D0]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5574EA]"
                 />
               </div>
 
@@ -167,7 +167,7 @@ export default function AdminPengaturanView() {
                     value={tahunAjaran}
                     onChange={(e) => setTahunAjaran(e.target.value)}
                     placeholder="2026/2027"
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#0B57D0]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#5574EA]"
                   />
                 </div>
 
@@ -209,7 +209,7 @@ export default function AdminPengaturanView() {
                   value={alamat}
                   onChange={(e) => setAlamat(e.target.value)}
                   placeholder="Jl. Pendidikan No. 1..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#0B57D0] resize-none"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#5574EA] resize-none"
                 />
               </div>
 
@@ -217,7 +217,7 @@ export default function AdminPengaturanView() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   <span>Simpan Pengaturan</span>
@@ -233,7 +233,7 @@ export default function AdminPengaturanView() {
           className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4"
         >
           <div className="pb-3 border-b border-slate-100 flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
               <Megaphone className="w-5 h-5" />
             </div>
             <div>
@@ -263,7 +263,7 @@ export default function AdminPengaturanView() {
                     onClick={() => setAnnounceTarget(opt.id as any)}
                     className={`py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                       announceTarget === opt.id
-                        ? "bg-white text-[#0B57D0] shadow-2xs"
+                        ? "bg-white text-[#5574EA] shadow-2xs"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
@@ -283,7 +283,7 @@ export default function AdminPengaturanView() {
                 value={announceTitle}
                 onChange={(e) => setAnnounceTitle(e.target.value)}
                 placeholder="Contoh: Jadwal PTS Semester Ganjil"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0B57D0]"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#5574EA]"
               />
             </div>
 
@@ -297,7 +297,7 @@ export default function AdminPengaturanView() {
                 value={announceMsg}
                 onChange={(e) => setAnnounceMsg(e.target.value)}
                 placeholder="Tulis informasi resmi yang ingin dikirim ke notifikasi..."
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs leading-relaxed focus:outline-none focus:border-[#0B57D0] resize-none"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs leading-relaxed focus:outline-none focus:border-[#5574EA] resize-none"
               />
             </div>
 

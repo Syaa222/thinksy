@@ -203,7 +203,7 @@ function PenilaianSiswaInner() {
         {/* PAGE HEADER BAR */}
         <div className="bg-[#090D16] text-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-black">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs font-black">
               <GraduationCap className="w-4 h-4" />
               <span>Portal Penilaian & Rapor Seluruh Guru</span>
             </div>
@@ -220,7 +220,7 @@ function PenilaianSiswaInner() {
               href="/guru"
               className="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-2 transition border border-slate-700 shadow-sm"
             >
-              <ArrowLeft className="w-4 h-4 text-amber-400" />
+              <ArrowLeft className="w-4 h-4 text-blue-400" />
               <span>Dashboard Utama</span>
             </Link>
           </div>
@@ -317,7 +317,7 @@ function PenilaianSiswaInner() {
             <div className="space-y-3">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                 <div className="text-xs font-black text-[#0F172A] flex items-center gap-1.5">
-                  <GraduationCap className="w-4 h-4 text-amber-500" />
+                  <GraduationCap className="w-4 h-4 text-blue-500" />
                   <span>Langkah 2: Pilih Nama Siswa ({filteredStudents.length})</span>
                 </div>
               </div>
@@ -373,8 +373,8 @@ function PenilaianSiswaInner() {
                           <div className={`text-xs font-black px-2.5 py-0.5 rounded-full ${st.skorRataRata >= 70 ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}>
                             {st.skorRataRata}%
                           </div>
-                          <div className="text-[9px] font-bold text-amber-600 mt-1 flex items-center justify-end gap-1">
-                            <Flame className="w-3 h-3 fill-amber-500 text-amber-500" />
+                          <div className="text-[9px] font-bold text-blue-600 mt-1 flex items-center justify-end gap-1">
+                            <Flame className="w-3 h-3 fill-blue-500 text-blue-500" />
                             <span>{st.streakHari} Hari</span>
                           </div>
                         </div>
@@ -395,7 +395,7 @@ function PenilaianSiswaInner() {
                 {/* Student Summary Top Card */}
                 <div className="bg-[#090D16] text-white p-5 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-base font-black shadow-md shrink-0">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-500 text-slate-950 flex items-center justify-center text-base font-black shadow-md shrink-0">
                       {selectedStudent.initials}
                     </div>
                     <div>
@@ -414,7 +414,7 @@ function PenilaianSiswaInner() {
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="bg-slate-800/80 px-3.5 py-2 rounded-xl text-center border border-slate-700">
                       <div className="text-[10px] text-slate-400 font-bold uppercase">Rata-rata</div>
-                      <div className="text-sm font-black text-amber-400">{selectedStudent.skorRataRata}%</div>
+                      <div className="text-sm font-black text-blue-400">{selectedStudent.skorRataRata}%</div>
                     </div>
                     <div className="bg-slate-800/80 px-3.5 py-2 rounded-xl text-center border border-slate-700">
                       <div className="text-[10px] text-slate-400 font-bold uppercase">Streak</div>
@@ -476,7 +476,7 @@ function PenilaianSiswaInner() {
                         : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
                     }`}
                   >
-                    <Award className="w-4 h-4 text-amber-400" />
+                    <Award className="w-4 h-4 text-blue-400" />
                     <span>💎 Poin & Lencana</span>
                   </button>
 
@@ -488,7 +488,7 @@ function PenilaianSiswaInner() {
                         : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
                     }`}
                   >
-                    <Bot className="w-4 h-4 text-amber-300" />
+                    <Bot className="w-4 h-4 text-blue-300" />
                     <span>🤖 Diagnostik AI & Remedial</span>
                   </button>
                 </div>
@@ -561,7 +561,7 @@ function PenilaianSiswaInner() {
                         <div className="text-xs font-black text-[#0F172A]">Bab 4: Pemfaktoran Kuadrat</div>
                         <div className="text-xs text-slate-500">8 Kuis Dikerjakan • Akurasi 65%</div>
                         <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                          <div className="bg-amber-500 h-full w-[65%]"></div>
+                          <div className="bg-blue-500 h-full w-[65%]"></div>
                         </div>
                       </div>
                     </div>
@@ -571,7 +571,7 @@ function PenilaianSiswaInner() {
                 {/* CATEGORY 3: STREAK BELAJAR */}
                 {activeCategory === "streak" && (
                   <div className="space-y-4 animate-in fade-in">
-                    <div className="p-6 rounded-2xl bg-[#090D16] border border-amber-500/30 text-white space-y-3 shadow-sm">
+                    <div className="p-6 rounded-2xl bg-[#090D16] border border-blue-500/30 text-white space-y-3 shadow-sm">
                       <div className="flex items-center gap-3">
                         <Flame className="w-8 h-8 fill-white text-white" />
                         <div>
@@ -588,13 +588,13 @@ function PenilaianSiswaInner() {
                   <div className="space-y-4 animate-in fade-in">
                     <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <Award className="w-8 h-8 text-amber-500" />
+                        <Award className="w-8 h-8 text-blue-500" />
                         <div>
                           <div className="text-sm font-black text-[#0F172A]">Level 12 — Master Aljabar</div>
                           <div className="text-xs text-slate-500">Total Akumulasi XP: {selectedStudent.poinXP} XP</div>
                         </div>
                       </div>
-                      <span className="text-xs font-extrabold px-3 py-1 bg-amber-100 text-amber-900 rounded-full">
+                      <span className="text-xs font-extrabold px-3 py-1 bg-blue-100 text-blue-900 rounded-full">
                         {selectedStudent.lencanaCount} Lencana Diraih
                       </span>
                     </div>
@@ -689,12 +689,12 @@ function PenilaianSiswaInner() {
                     </div>
 
                     {/* Key Solution & Pembahasan */}
-                    <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
-                      <div className="text-xs font-black text-amber-900 flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-amber-600" />
+                    <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
+                      <div className="text-xs font-black text-blue-900 flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-blue-600" />
                         <span>Kunci Jawaban & Pembahasan KaTeX:</span>
                       </div>
-                      <div className="text-xs text-amber-950 font-medium">
+                      <div className="text-xs text-blue-950 font-medium">
                         <MarkdownRenderer content={q.pembahasan} />
                       </div>
                     </div>

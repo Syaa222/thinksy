@@ -56,7 +56,7 @@ export default function TeacherHelpModal({
     {
       id: "bank_soal",
       icon: FileText,
-      iconColor: "text-indigo-600 bg-indigo-50 border-indigo-200",
+      iconColor: "text-blue-600 bg-blue-50 border-blue-200",
       title: "Bank Soal & Generator AI",
       desc: "Kurasi soal, filter bab Kurikulum Merdeka, dan terbitkan soal",
       items: [
@@ -90,7 +90,7 @@ export default function TeacherHelpModal({
     {
       id: "presensi",
       icon: UserCheck,
-      iconColor: "text-amber-600 bg-amber-50 border-amber-200",
+      iconColor: "text-blue-600 bg-blue-50 border-blue-200",
       title: "Presensi & Kehadiran Siswa",
       desc: "Verifikasi kehadiran harian dan rekap status presensi",
       items: [
@@ -198,7 +198,7 @@ export default function TeacherHelpModal({
           })}
 
           {/* Kontak Bantuan Teknis */}
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/70 flex items-center justify-between gap-4 mt-4">
+          <div className="p-4 rounded-2xl bg-[#5574EA]  border border-blue-200/70 flex items-center justify-between gap-4 mt-4">
             <div className="space-y-0.5">
               <div className="font-bold text-slate-900 text-xs">
                 Butuh Bantuan Kendala Akun / Kurikulum?

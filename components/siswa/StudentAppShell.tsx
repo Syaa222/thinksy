@@ -1066,7 +1066,7 @@ export default function StudentAppShell({
         banner_color:
           newClass.banner_color ||
           newClass.themeColor ||
-          (isIpa ? "#0F9D58" : isCoding ? "#2563EB" : "#1967D2"),
+          (isIpa ? "#0F9D58" : isCoding ? "#5574EA" : "#1967D2"),
         banner_pattern:
           newClass.banner_pattern ||
           newClass.bannerIllustration ||
@@ -1076,8 +1076,8 @@ export default function StudentAppShell({
           (isIpa
             ? "from-emerald-600 via-teal-700 to-slate-950"
             : isCoding
-            ? "from-blue-600 via-indigo-600 to-slate-950"
-            : "from-blue-700 via-indigo-700 to-slate-900"),
+            ? "from-blue-600 via-blue-600 to-slate-950"
+            : "from-blue-700 via-blue-700 to-slate-900"),
         bannerPhotoUrl: newClass.bannerPhotoUrl || "",
         bannerType: newClass.bannerPhotoUrl
           ? "photo"

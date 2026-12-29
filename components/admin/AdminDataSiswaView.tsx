@@ -337,8 +337,8 @@ export default function AdminDataSiswaView() {
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                       selectedTingkat === "__none__"
-                        ? "bg-amber-600 text-white"
-                        : "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+                        ? "bg-blue-600 text-white"
+                        : "bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100"
                     }`}
                   >
                     Belum Punya Kelas ({students.filter((st) => !st.kelas_id).length})
@@ -391,7 +391,7 @@ export default function AdminDataSiswaView() {
 
           {loading ? (
             <div className="py-12 text-center space-y-2">
-              <Loader2 className="w-6 h-6 animate-spin text-[#0B57D0] mx-auto" />
+              <Loader2 className="w-6 h-6 animate-spin text-[#5574EA] mx-auto" />
               <p className="text-xs text-slate-500">Memuat data siswa dari database...</p>
             </div>
           ) : filteredStudents.length === 0 ? (
@@ -457,7 +457,7 @@ export default function AdminDataSiswaView() {
                             {st.nama_kelas.replace(/^(X|XI|XII|10|11|12)\s+/i, "").trim() || st.jurusan || st.nama_kelas}
                           </span>
                         ) : (
-                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold text-[11px]">
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-semibold text-[11px]">
                             Belum diatur
                           </span>
                         )}
@@ -513,7 +513,7 @@ export default function AdminDataSiswaView() {
           <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
             <div className="space-y-1">
               <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <CalendarDays className="w-4 h-4 text-[#0B57D0]" />
+                <CalendarDays className="w-4 h-4 text-[#5574EA]" />
                 <span>Jadwal &amp; Alur Presensi Harian Siswa</span>
               </h2>
               <p className="text-xs text-slate-500">
@@ -570,7 +570,7 @@ export default function AdminDataSiswaView() {
 
           {loadingConfig ? (
             <div className="py-8 text-center">
-              <Loader2 className="w-6 h-6 animate-spin text-[#0B57D0] mx-auto" />
+              <Loader2 className="w-6 h-6 animate-spin text-[#5574EA] mx-auto" />
             </div>
           ) : (
             <>
@@ -595,12 +595,12 @@ export default function AdminDataSiswaView() {
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl border border-amber-200/80 bg-amber-50/40 space-y-2">
+                <div className="p-4 rounded-2xl border border-blue-200/80 bg-blue-50/40 space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-extrabold text-amber-900">
+                    <label className="text-xs font-extrabold text-blue-900">
                       2. Batas Tepat Waktu
                     </label>
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
                   </div>
                   <input
                     type="time"
@@ -609,7 +609,7 @@ export default function AdminDataSiswaView() {
                       setConfig((prev) => ({ ...prev, jam_terlambat: e.target.value }))
                     }
                     required
-                    className="w-full px-3.5 py-2 rounded-xl border border-amber-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-amber-500"
+                    className="w-full px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-500"
                   />
                   <p className="text-[11px] text-slate-600">
                     Absen s/d jam ini <strong>Tepat Waktu (+10 Poin)</strong>. Lewat jam ini ditandai <strong>Terlambat</strong>.
@@ -645,7 +645,7 @@ export default function AdminDataSiswaView() {
                   ✓ Tepat Waktu: s/d {config.jam_terlambat} WIB (+10 Poin)
                 </span>
                 <span className="text-slate-400">→</span>
-                <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+                <span className="px-2.5 py-1 rounded-full bg-blue-100 text-blue-900">
                   ⏱ Terlambat: {config.jam_terlambat}–{config.jam_tutup} WIB (+3 Poin)
                 </span>
                 <span className="text-slate-400">→</span>
@@ -686,7 +686,7 @@ export default function AdminDataSiswaView() {
                 <button
                   type="submit"
                   disabled={savingConfig}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
                 >
                   {savingConfig ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -914,7 +914,7 @@ export default function AdminDataSiswaView() {
               <button
                 type="submit"
                 disabled={savingStudent}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {savingStudent ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

@@ -135,8 +135,8 @@ export default function MarkdownRenderer({
             <blockquote
               className={
                 isCompact
-                  ? "p-3 my-2 rounded-xl bg-amber-50/60 text-amber-900/80 dark:text-amber-200/90 text-xs italic leading-relaxed border-0 [&>p]:italic [&>p]:text-xs [&>p]:mb-1 last:[&>p]:mb-0"
-                  : "p-4 my-3.5 rounded-xl bg-amber-50/60 text-amber-900/80 dark:text-amber-200/90 text-xs sm:text-sm italic leading-relaxed border-0 [&>p]:italic [&>p]:text-xs [&>p]:sm:text-sm [&>p]:mb-1.5 last:[&>p]:mb-0"
+                  ? "p-3 my-2 rounded-xl bg-blue-50/60 text-blue-900/80 dark:text-blue-200/90 text-xs italic leading-relaxed border-0 [&>p]:italic [&>p]:text-xs [&>p]:mb-1 last:[&>p]:mb-0"
+                  : "p-4 my-3.5 rounded-xl bg-blue-50/60 text-blue-900/80 dark:text-blue-200/90 text-xs sm:text-sm italic leading-relaxed border-0 [&>p]:italic [&>p]:text-xs [&>p]:sm:text-sm [&>p]:mb-1.5 last:[&>p]:mb-0"
               }
               {...props}
             />
@@ -185,8 +185,8 @@ export default function MarkdownRenderer({
               <code
                 className={
                   isCompact
-                    ? "px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400"
-                    : "px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400"
+                    ? "px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-xs font-semibold text-blue-600 dark:text-blue-400"
+                    : "px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 font-mono text-xs font-bold text-blue-600 dark:text-blue-400"
                 }
                 {...props}
               >

@@ -76,7 +76,7 @@ export default function AdminTopBar({
           <span className="text-[20px] font-black text-[#0F172A] tracking-tight font-sans">
             THINKSY
           </span>
-          <span className="hidden sm:inline-flex text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0B57D0] border border-blue-200">
+          <span className="hidden sm:inline-flex text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#5574EA] border border-blue-200">
             Admin
           </span>
         </Link>

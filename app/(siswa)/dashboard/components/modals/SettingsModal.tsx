@@ -585,7 +585,7 @@ export default function SettingsModal({
                   onClose();
                   onOpenProfileCard();
                 }}
-                className="px-4 py-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-black transition flex items-center gap-2 cursor-pointer shadow-xs"
+                className="px-4 py-2.5 rounded-2xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-black transition flex items-center gap-2 cursor-pointer shadow-xs"
               >
                 <Layers className="w-4 h-4" />
                 <span>Lihat Kartu Pelajar</span>
@@ -631,7 +631,7 @@ export default function SettingsModal({
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
-            <Palette className="w-4 h-4 text-amber-500" />
+            <Palette className="w-4 h-4 text-blue-500" />
             <span>{dict.tabTampilan}</span>
           </button>
 
@@ -644,7 +644,7 @@ export default function SettingsModal({
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
-            <Sparkles className="w-4 h-4 text-amber-600" />
+            <Sparkles className="w-4 h-4 text-blue-600" />
             <span>{dict.tabAi}</span>
           </button>
         </div>
@@ -958,9 +958,9 @@ export default function SettingsModal({
                     </div>
 
                     {/* Cap Resmi Sekolah Overlay */}
-                    <div className="absolute -bottom-3 -right-3 w-16 h-16 rounded-full border-2 border-indigo-700/80 bg-indigo-50/30 backdrop-blur-[0.5px] -rotate-12 flex flex-col items-center justify-center text-[7px] font-black text-indigo-900 pointer-events-none shadow-xs">
+                    <div className="absolute -bottom-3 -right-3 w-16 h-16 rounded-full border-2 border-blue-700/80 bg-blue-50/30 backdrop-blur-[0.5px] -rotate-12 flex flex-col items-center justify-center text-[7px] font-black text-blue-900 pointer-events-none shadow-xs">
                       <span className="leading-tight text-center px-1 font-bold">SMK MUH 1</span>
-                      <span className="text-[8px] text-indigo-800 font-extrabold">★ CAP ★</span>
+                      <span className="text-[8px] text-blue-800 font-extrabold">★ CAP ★</span>
                       <span className="leading-tight text-center px-1 font-bold">TERDAFTAR</span>
                     </div>
                   </div>
@@ -1076,7 +1076,7 @@ export default function SettingsModal({
                   <h3 className="text-base font-black text-[#0F172A] dark:text-white flex items-center gap-2">
                     <span>2. Informasi & Biodata Kartu Tanda Pelajar</span>
                     {isProfileLockedByGuru && (
-                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300">
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300">
                         Dikelola Guru
                       </span>
                     )}
@@ -1090,11 +1090,11 @@ export default function SettingsModal({
               </div>
 
               {isProfileLockedByGuru && (
-                <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
                     <Shield className="w-4 h-4" />
                   </div>
-                  <div className="space-y-0.5 text-xs text-amber-900 dark:text-amber-200">
+                  <div className="space-y-0.5 text-xs text-blue-900 dark:text-blue-200">
                     <span className="font-extrabold block">Pengaturan Profil Resmi Dikunci oleh Guru</span>
                     <p className="font-medium opacity-90 leading-relaxed">
                       Sesuai kebijakan sekolah, pengeditan data resmi Kartu Pelajar dipindahkan ke Dashboard Guru agar data terstandar. Untuk perubahan data resmi, silakan hubungi wali kelas.
@@ -1306,7 +1306,7 @@ export default function SettingsModal({
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
                       <Sun className="w-5 h-5" />
                     </div>
                     {themeMode === "light" && (
@@ -1332,7 +1332,7 @@ export default function SettingsModal({
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-slate-900 text-blue-400 flex items-center justify-center">
                       <Moon className="w-5 h-5" />
                     </div>
                     {themeMode === "dark" && (
@@ -1379,7 +1379,7 @@ export default function SettingsModal({
             <div className="saas-card rounded-3xl p-6 sm:p-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
               <div className="space-y-0.5 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                  <Palette className="w-4.5 h-4.5 text-amber-500" />
+                  <Palette className="w-4.5 h-4.5 text-blue-500" />
                   <h3 className="text-base font-black text-[#0F172A] dark:text-white">
                     2. Pilihan Berbagai Macam Warna Tema (Color Palette)
                   </h3>
@@ -1468,7 +1468,7 @@ export default function SettingsModal({
                   key={opt.id}
                   className={`p-4 rounded-2xl border-2 flex items-start gap-3.5 cursor-pointer transition ${
                     guidanceLevel === opt.id
-                      ? "border-amber-500 bg-amber-50/40 dark:bg-amber-950/20"
+                      ? "border-blue-500 bg-blue-50/40 dark:bg-blue-950/20"
                       : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40"
                   }`}
                 >
@@ -1478,7 +1478,7 @@ export default function SettingsModal({
                     value={opt.id}
                     checked={guidanceLevel === opt.id}
                     onChange={(e) => setGuidanceLevel(e.target.value)}
-                    className="mt-1 w-4 h-4 text-amber-600 focus:ring-amber-500 cursor-pointer"
+                    className="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer"
                   />
                   <div>
                     <div className="text-xs font-black text-[#0F172A] dark:text-white">
@@ -1515,7 +1515,7 @@ export default function SettingsModal({
               type="button"
               onClick={handleSaveAll}
               disabled={saveSuccess}
-              className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-[#0F172A] dark:bg-amber-500 hover:bg-slate-800 dark:hover:bg-amber-600 text-white dark:text-slate-950 font-black text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-75"
+              className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-[#0F172A] dark:bg-blue-500 hover:bg-slate-800 dark:hover:bg-blue-600 text-white dark:text-slate-950 font-black text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-75"
             >
               {saveSuccess ? (
                 <>
@@ -1524,7 +1524,7 @@ export default function SettingsModal({
                 </>
               ) : (
                 <>
-                  <Save className="w-4 h-4 text-amber-400 dark:text-slate-950" />
+                  <Save className="w-4 h-4 text-blue-400 dark:text-slate-950" />
                   <span>Simpan Semua Pengaturan</span>
                 </>
               )}

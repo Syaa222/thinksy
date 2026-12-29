@@ -775,7 +775,7 @@ export default function SubMateriNormalEditorScreen({
                   className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 ${
                     isOpen
                       ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                      : "bg-amber-50 text-amber-800 border border-amber-200"
+                      : "bg-blue-50 text-blue-800 border border-blue-200"
                   }`}
                 >
                   {isOpen ? "✓ Terbuka untuk Siswa" : "🔒 Terkunci Sementara"}
@@ -819,10 +819,10 @@ export default function SubMateriNormalEditorScreen({
                 setAiTopik(judul || babJudul || "");
                 setIsAiModalOpen(true);
               }}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-[#5574EA]  hover:bg-[#4361D6] text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
               title="Generate materi pembelajaran terstruktur dengan AI"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+              <Sparkles className="w-3.5 h-3.5 text-blue-300 animate-pulse" />
               <span className="hidden sm:inline">Susun dengan AI</span>
               <span className="sm:hidden">AI</span>
             </button>
@@ -890,13 +890,13 @@ export default function SubMateriNormalEditorScreen({
                     className={`px-3 py-1 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
                       isOpen
                         ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
-                        : "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
+                        : "bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100"
                     }`}
                   >
                     {isOpen ? (
                       <Unlock className="w-3.5 h-3.5 text-emerald-600" />
                     ) : (
-                      <Lock className="w-3.5 h-3.5 text-amber-600" />
+                      <Lock className="w-3.5 h-3.5 text-blue-600" />
                     )}
                     <span>{isOpen ? "Terbuka" : "Terkunci"}</span>
                   </button>
@@ -1069,10 +1069,10 @@ export default function SubMateriNormalEditorScreen({
                       setAiTopik(judul || babJudul || "");
                       setIsAiModalOpen(true);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#5574EA]  hover:bg-[#4361D6] text-white text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
                     title="Generate materi ini dengan AI"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+                    <Sparkles className="w-3.5 h-3.5 text-blue-300 animate-pulse" />
                     <span>Generate AI</span>
                   </button>
 
@@ -1417,7 +1417,7 @@ export default function SubMateriNormalEditorScreen({
                         "\n\n> 💡 **Tips Penalaran Siswa:**\n> Ingat bahwa sifat perkalian eksponen hanya berlaku jika basis bilangannya sama!\n"
                       )
                     }
-                    className="text-[11px] font-bold text-amber-700 hover:text-amber-900 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200/60"
+                    className="text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-blue-50 px-2 py-1 rounded-lg border border-blue-200/60"
                   >
                     + Callout Tips
                   </button>
@@ -1471,7 +1471,7 @@ export default function SubMateriNormalEditorScreen({
                       });
                       markDirty();
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold transition cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold transition cursor-pointer"
                   >
                     + Tambah 1 Kuis Manual
                   </button>
@@ -1526,7 +1526,7 @@ export default function SubMateriNormalEditorScreen({
                         setIsGeneratingMiniQuiz(false);
                       }
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                    className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
                   >
                     {isGeneratingMiniQuiz ? "Membuat Kuis AI..." : "✨ Generate 1 Kuis AI"}
                   </button>
@@ -1596,8 +1596,8 @@ export default function SubMateriNormalEditorScreen({
                     })}
                   </div>
 
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/80">
-                    <span className="text-xs font-bold text-amber-800 shrink-0">
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-200/80">
+                    <span className="text-xs font-bold text-blue-800 shrink-0">
                       💡 Petunjuk:
                     </span>
                     <input
@@ -1608,7 +1608,7 @@ export default function SubMateriNormalEditorScreen({
                         setMiniQuiz({ ...miniQuiz, petunjuk: e.target.value });
                         markDirty();
                       }}
-                      className="flex-1 text-xs font-medium bg-transparent focus:outline-none text-amber-950"
+                      className="flex-1 text-xs font-medium bg-transparent focus:outline-none text-blue-950"
                     />
                   </div>
 
@@ -1752,10 +1752,10 @@ export default function SubMateriNormalEditorScreen({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 bg-gradient-to-r from-blue-50/80 via-indigo-50/50 to-slate-50">
+            <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 bg-[#5574EA] ">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1967D2] to-indigo-600 text-white flex items-center justify-center shadow-md">
-                  <Sparkles className="w-5 h-5 text-amber-300" />
+                <div className="w-10 h-10 rounded-2xl bg-[#5574EA]  text-white flex items-center justify-center shadow-md">
+                  <Sparkles className="w-5 h-5 text-blue-300" />
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -2019,7 +2019,7 @@ export default function SubMateriNormalEditorScreen({
                   type="button"
                   onClick={handleGenerateAi}
                   disabled={isGeneratingAi}
-                  className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-md transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-2xl bg-[#5574EA]  hover:bg-[#4361D6] text-white text-xs font-bold shadow-md transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isGeneratingAi ? (
                     <>
@@ -2028,7 +2028,7 @@ export default function SubMateriNormalEditorScreen({
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4 text-amber-300" />
+                      <Sparkles className="w-4 h-4 text-blue-300" />
                       <span>✨ Mulai Susun Materi dengan AI</span>
                     </>
                   )}

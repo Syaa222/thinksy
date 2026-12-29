@@ -558,7 +558,7 @@ function DaftarFormContent() {
           className="fixed top-4 right-4 left-4 sm:left-auto sm:w-[380px] z-50 bg-white border border-slate-200 shadow-lg rounded-xl p-4 animate-in fade-in slide-in-from-top-2 duration-200"
         >
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
+            <AlertCircle className="w-4 h-4 shrink-0 text-blue-600 mt-0.5" />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold text-slate-900">
                 Akun Belum Terdaftar
@@ -583,9 +583,9 @@ function DaftarFormContent() {
       {/* ======================================================== */}
       {/* SISI KIRI: BRANDING & ILUSTRASI HERO THINKSY             */}
       {/* ======================================================== */}
-      <div className="lg:w-1/2 min-h-full relative flex flex-col justify-between p-8 sm:p-12 lg:p-16 bg-gradient-to-br from-[#0B1A2E] via-[#0D2342] to-[#071324] text-white overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-800/80">
+      <div className="lg:w-1/2 min-h-full relative flex flex-col justify-between p-8 sm:p-12 lg:p-16 bg-[#5574EA]  text-white overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-800/80">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 right-10 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(#1E3A8A_1px,transparent_1px)] [background-size:24px_24px] opacity-20 pointer-events-none" />
 
         {/* Header Logo Thinksy */}
@@ -610,7 +610,7 @@ function DaftarFormContent() {
               alt="Mulai Perjalanan Belajarmu - Thinksy"
               className="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1A2E]/80 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-[#5574EA]  pointer-events-none" />
           </div>
 
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white mb-3">
@@ -658,12 +658,12 @@ function DaftarFormContent() {
 
           {/* Notifikasi: Akun Sudah Terdaftar */}
           {alreadyRegisteredUser && (
-            <div className="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-3">
+            <div className="mb-5 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs space-y-3">
               <div className="flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
+                <AlertCircle className="w-4 h-4 shrink-0 text-blue-600 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-semibold text-sm text-amber-900">Akun Sudah Terdaftar</p>
-                  <p className="text-amber-800 leading-relaxed">
+                  <p className="font-semibold text-sm text-blue-900">Akun Sudah Terdaftar</p>
+                  <p className="text-blue-800 leading-relaxed">
                     Email <strong>{alreadyRegisteredUser}</strong> sudah memiliki profil aktif.
                     Silakan masuk menggunakan halaman login.
                   </p>
@@ -983,7 +983,7 @@ function DaftarFormContent() {
                     required
                     placeholder="siswa@sekolah.sch.id"
                     className={`${INPUT_BASE_CLASS} pr-10 ${
-                      alreadyRegisteredUser ? "border-amber-400" : ""
+                      alreadyRegisteredUser ? "border-blue-400" : ""
                     }`}
                   />
                   {isCheckingAccount && (

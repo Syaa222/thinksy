@@ -57,7 +57,7 @@ export default function StudentNotesModal({
         </button>
 
         <div className="flex items-center space-x-3 border-b border-slate-100 pb-4">
-          <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-700 border border-amber-200 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-blue-500/15 text-blue-700 border border-blue-200 flex items-center justify-center">
             <FileText className="w-5 h-5" />
           </div>
           <div>
@@ -72,7 +72,7 @@ export default function StudentNotesModal({
 
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
           <div className="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5">
-            <Plus className="w-4 h-4 text-amber-500" />
+            <Plus className="w-4 h-4 text-blue-500" />
             <span>+ Buat Catatan Baru</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -81,12 +81,12 @@ export default function StudentNotesModal({
               placeholder="Judul Catatan..."
               value={noteTitle}
               onChange={(e) => setNoteTitle(e.target.value)}
-              className="sm:col-span-2 px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              className="sm:col-span-2 px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
             <select
               value={noteSubject}
               onChange={(e) => setNoteSubject(e.target.value)}
-              className="px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white font-bold text-slate-700 focus:ring-2 focus:ring-amber-500 focus:outline-none cursor-pointer"
+              className="px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white font-bold text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
             >
               <option value="Umum">Umum</option>
               <option value="Produktif">Produktif / Kejuruan</option>
@@ -100,7 +100,7 @@ export default function StudentNotesModal({
             value={noteContent}
             onChange={(e) => setNoteContent(e.target.value)}
             rows={3}
-            className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none"
+            className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
           />
           <div className="pt-0.5">
             <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer select-none">
@@ -149,7 +149,7 @@ export default function StudentNotesModal({
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
                         {note.mata_pelajaran}
                       </span>
                       <span className="text-[10px] text-slate-400 font-semibold">

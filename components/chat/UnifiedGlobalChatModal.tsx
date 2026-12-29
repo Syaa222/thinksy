@@ -229,7 +229,7 @@ export default function UnifiedGlobalChatModal({
   const getRoleBadge = (peran?: string) => {
     switch (peran) {
       case "guru":
-        return <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Guru</span>;
+        return <span className="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[10px] font-extrabold">Guru</span>;
       default:
         return <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Siswa</span>;
     }
@@ -255,7 +255,7 @@ export default function UnifiedGlobalChatModal({
           {/* Header */}
           <div className="p-4 border-b border-slate-200 bg-white">
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-xl bg-[#0F172A] text-amber-400 flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-xl bg-[#0F172A] text-blue-400 flex items-center justify-center font-bold">
                 <MessageSquare className="w-4 h-4" />
               </div>
               <div>
@@ -495,7 +495,7 @@ export default function UnifiedGlobalChatModal({
                 {isSending ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
-                  <Send className="w-4 h-4 text-amber-300" />
+                  <Send className="w-4 h-4 text-blue-300" />
                 )}
                 <span className="hidden sm:inline">Kirim</span>
               </button>

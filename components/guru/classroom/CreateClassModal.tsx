@@ -57,8 +57,8 @@ const MAPEL_PRESETS = [
   {
     mapel: "Matematika",
     prefix: "mtk",
-    color: "#2563EB",
-    bgGradient: "from-blue-600 via-indigo-600 to-slate-950",
+    color: "#5574EA",
+    bgGradient: "from-blue-600 via-blue-600 to-slate-950",
     illustration: "math",
     defaultRoom: "Ruang TKR",
     icon: "📐",
@@ -80,7 +80,7 @@ const MAPEL_PRESETS = [
     mapel: "Bahasa Indonesia",
     prefix: "bin",
     color: "#7C3AED",
-    bgGradient: "from-violet-600 via-purple-700 to-indigo-950",
+    bgGradient: "from-blue-600 via-blue-700 to-blue-950",
     illustration: "book",
     defaultRoom: "Ruang RPL",
     icon: "📚",
@@ -113,7 +113,7 @@ const MAPEL_PRESETS = [
     mapel: "IPS (Ilmu Pengetahuan Sosial)",
     prefix: "ips",
     color: "#D97706",
-    bgGradient: "from-amber-500 via-orange-600 to-stone-950",
+    bgGradient: "from-blue-500 via-orange-600 to-stone-950",
     illustration: "social",
     defaultRoom: "Ruang PBS",
     icon: "🌍",
@@ -124,7 +124,7 @@ const MAPEL_PRESETS = [
     mapel: "Pendidikan Pancasila (PPKn)",
     prefix: "ppk",
     color: "#4F46E5",
-    bgGradient: "from-indigo-600 via-blue-700 to-slate-950",
+    bgGradient: "from-blue-600 via-blue-700 to-slate-950",
     illustration: "civics",
     defaultRoom: "Ruang TKR",
     icon: "🏛️",
@@ -135,7 +135,7 @@ const MAPEL_PRESETS = [
     mapel: "Seni Budaya",
     prefix: "sbd",
     color: "#DB2777",
-    bgGradient: "from-pink-500 via-rose-600 to-purple-950",
+    bgGradient: "from-pink-500 via-rose-600 to-blue-950",
     illustration: "art",
     defaultRoom: "Ruang Kesenian",
     icon: "🎨",
@@ -157,7 +157,7 @@ const MAPEL_PRESETS = [
     mapel: "PJOK (Pendidikan Jasmani & Olahraga)",
     prefix: "pjk",
     color: "#EA580C",
-    bgGradient: "from-orange-500 via-amber-600 to-slate-950",
+    bgGradient: "from-orange-500 via-blue-600 to-slate-950",
     illustration: "sport",
     defaultRoom: "Lapangan Olahraga",
     icon: "⚽",
@@ -170,11 +170,11 @@ const MAPEL_PRESETS = [
 export const THEME_COLORS = [
   {
     id: "sapphire",
-    color: "#2563EB",
+    color: "#5574EA",
     label: "Sapphire Royal",
     accent: "Biru Samudra",
-    gradient: "from-blue-600 via-indigo-600 to-slate-950",
-    swatchBg: "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
+    gradient: "from-blue-600 via-blue-600 to-slate-950",
+    swatchBg: "linear-gradient(135deg, #3B82F6 0%, #4361D6 100%)",
   },
   {
     id: "emerald",
@@ -189,7 +189,7 @@ export const THEME_COLORS = [
     color: "#7C3AED",
     label: "Electric Violet",
     accent: "Ungu Neon",
-    gradient: "from-violet-600 via-purple-700 to-indigo-950",
+    gradient: "from-blue-600 via-blue-700 to-blue-950",
     swatchBg: "linear-gradient(135deg, #A855F7 0%, #6D28D9 100%)",
   },
   {
@@ -213,7 +213,7 @@ export const THEME_COLORS = [
     color: "#D97706",
     label: "Cosmic Amber",
     accent: "Kuning Emas",
-    gradient: "from-amber-500 via-orange-600 to-stone-950",
+    gradient: "from-blue-500 via-orange-600 to-stone-950",
     swatchBg: "linear-gradient(135deg, #FBBF24 0%, #EA580C 100%)",
   },
   {
@@ -221,7 +221,7 @@ export const THEME_COLORS = [
     color: "#DB2777",
     label: "Fuchsia Dream",
     accent: "Pink Magenta",
-    gradient: "from-pink-500 via-rose-600 to-purple-950",
+    gradient: "from-pink-500 via-rose-600 to-blue-950",
     swatchBg: "linear-gradient(135deg, #F472B6 0%, #C026D3 100%)",
   },
   {
@@ -288,8 +288,8 @@ export default function CreateClassModal({
       })
       .catch(() => {});
   }, [isOpen]);
-  const [themeColor, setThemeColor] = useState<string>("#2563EB");
-  const [bgGradient, setBgGradient] = useState<string>("from-blue-600 via-indigo-600 to-slate-950");
+  const [themeColor, setThemeColor] = useState<string>("#5574EA");
+  const [bgGradient, setBgGradient] = useState<string>("from-blue-600 via-blue-600 to-slate-950");
   const [isCopied, setIsCopied] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -518,7 +518,7 @@ export default function CreateClassModal({
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 bg-slate-50/70">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#0B57D0]/10 text-[#0B57D0] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#5574EA]/10 text-[#5574EA] flex items-center justify-center">
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
@@ -559,9 +559,9 @@ export default function CreateClassModal({
                 <button
                   type="button"
                   onClick={() => setShowRecommendations((prev) => !prev)}
-                  className="text-[11px] font-bold text-[#0B57D0] hover:text-blue-800 flex items-center gap-1 cursor-pointer transition"
+                  className="text-[11px] font-bold text-[#5574EA] hover:text-blue-800 flex items-center gap-1 cursor-pointer transition"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <Sparkles className="w-3.5 h-3.5 text-blue-500" />
                   <span>{showRecommendations ? "Tutup Rekomendasi" : "Lihat Rekomendasi"}</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform ${
@@ -586,7 +586,7 @@ export default function CreateClassModal({
                   onFocus={() => setShowRecommendations(true)}
                   placeholder="Ketik untuk mencari mata pelajaran, misal: Matematika, IPA, Bahasa..."
                   required
-                  className="w-full pl-10 pr-10 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] transition shadow-2xs placeholder:font-normal placeholder:text-slate-400"
+                  className="w-full pl-10 pr-10 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5574EA]/20 focus:border-[#5574EA] transition shadow-2xs placeholder:font-normal placeholder:text-slate-400"
                 />
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <BookOpen className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -595,9 +595,9 @@ export default function CreateClassModal({
               {/* DROPDOWN REKOMENDASI PENCARIAN (MUNCUL KETIKA GURU SEARCHING / FOCUS) */}
               {showRecommendations && (
                 <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-2xl z-30 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-                  <div className="px-4 py-2.5 bg-gradient-to-r from-blue-50/90 to-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-600">
-                    <span className="flex items-center gap-1.5 text-[#0B57D0]">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <div className="px-4 py-2.5 bg-[#5574EA]  border-b border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-600">
+                    <span className="flex items-center gap-1.5 text-[#5574EA]">
+                      <Sparkles className="w-3.5 h-3.5 text-blue-500" />
                       <span>Rekomendasi Mata Pelajaran ({filteredPresets.length})</span>
                     </span>
                     <span className="text-[10px] text-slate-400 font-normal">
@@ -619,7 +619,7 @@ export default function CreateClassModal({
                               {preset.icon}
                             </span>
                             <div className="min-w-0">
-                              <span className="text-xs font-bold text-slate-800 group-hover:text-[#0B57D0] transition block truncate">
+                              <span className="text-xs font-bold text-slate-800 group-hover:text-[#5574EA] transition block truncate">
                                 {preset.mapel}
                               </span>
                               <span className="text-[10px] text-slate-500 font-medium block truncate">
@@ -634,7 +634,7 @@ export default function CreateClassModal({
                               style={{ backgroundColor: preset.color }}
                               title={`Warna tema: ${preset.mapel}`}
                             />
-                            <span className="text-[10px] font-bold text-[#0B57D0] bg-blue-100/70 group-hover:bg-[#0B57D0] group-hover:text-white px-2.5 py-1 rounded-md transition shadow-2xs">
+                            <span className="text-[10px] font-bold text-[#5574EA] bg-blue-100/70 group-hover:bg-[#5574EA] group-hover:text-white px-2.5 py-1 rounded-md transition shadow-2xs">
                               Pilih
                             </span>
                           </div>
@@ -665,7 +665,7 @@ export default function CreateClassModal({
                     const v = Number(e.target.value);
                     setSelectedTingkat(v === 11 ? 11 : v === 12 ? 12 : 10);
                   }}
-                  className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] transition cursor-pointer"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5574EA]/20 focus:border-[#5574EA] transition cursor-pointer"
                 >
                   <option value={10}>Kelas X (Tingkat 10)</option>
                   <option value={11}>Kelas XI (Tingkat 11)</option>
@@ -680,7 +680,7 @@ export default function CreateClassModal({
                 <select
                   value={selectedJurusan}
                   onChange={(e) => setSelectedJurusan(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] transition cursor-pointer"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5574EA]/20 focus:border-[#5574EA] transition cursor-pointer"
                 >
                   <option value="SEMUA">Semua Jurusan</option>
                   {jurusanOptions.map((j) => (
@@ -704,7 +704,7 @@ export default function CreateClassModal({
                     value={section}
                     onChange={(e) => setSection(e.target.value)}
                     placeholder="Misal: Kelas X • Kurikulum Merdeka"
-                    className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] transition"
+                    className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5574EA]/20 focus:border-[#5574EA] transition"
                   />
                   <Layers className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
@@ -720,7 +720,7 @@ export default function CreateClassModal({
                     value={room}
                     onChange={(e) => setRoom(e.target.value)}
                     placeholder="Misal: Ruang RPL atau Lab"
-                    className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] transition"
+                    className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5574EA]/20 focus:border-[#5574EA] transition"
                   />
                   <MapPin className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
@@ -731,7 +731,7 @@ export default function CreateClassModal({
           {/* 3. TOKEN / KODE GABUNG KELAS OTOMATIS */}
           <div className="p-4.5 rounded-3xl bg-blue-50/70 border-2 border-blue-200 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#0B57D0] uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#5574EA] uppercase tracking-wider">
                 <ShieldCheck className="w-4 h-4" />
                 <span>Token Gabung Mapel Siswa</span>
               </div>
@@ -747,7 +747,7 @@ export default function CreateClassModal({
                   value={classToken}
                   onChange={(e) => setClassToken(e.target.value.toLowerCase())}
                   placeholder="token-mapel"
-                  className="font-mono text-lg sm:text-xl font-black text-[#0B57D0] tracking-wider bg-transparent outline-none w-full"
+                  className="font-mono text-lg sm:text-xl font-black text-[#5574EA] tracking-wider bg-transparent outline-none w-full"
                 />
               </div>
 
@@ -755,7 +755,7 @@ export default function CreateClassModal({
               <button
                 type="button"
                 onClick={handleRegenerateToken}
-                className="p-3 rounded-2xl bg-white border border-blue-200 text-slate-600 hover:text-[#0B57D0] hover:bg-blue-100/50 transition cursor-pointer shadow-2xs active:scale-95"
+                className="p-3 rounded-2xl bg-white border border-blue-200 text-slate-600 hover:text-[#5574EA] hover:bg-blue-100/50 transition cursor-pointer shadow-2xs active:scale-95"
                 title="Acak Ulang Token"
               >
                 <RefreshCw className="w-4 h-4" />
@@ -768,7 +768,7 @@ export default function CreateClassModal({
                 className={`px-4 py-3 rounded-2xl font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-2xs active:scale-95 ${
                   isCopied
                     ? "bg-emerald-600 text-white"
-                    : "bg-[#0B57D0] text-white hover:bg-blue-700"
+                    : "bg-[#5574EA] text-white hover:bg-blue-700"
                 }`}
                 title="Salin Token ke Clipboard"
               >
@@ -806,7 +806,7 @@ export default function CreateClassModal({
 
             {/* LIVE BANNER PREVIEW CARD WITH CLASS BANNER GRAPHIC */}
             <div
-              className={`relative rounded-2xl bg-gradient-to-r ${bgGradient} text-white p-4.5 overflow-hidden shadow-sm transition-all duration-300 border border-white/15 min-h-[140px] flex flex-col justify-between`}
+              className={`relative rounded-2xl bg-[#5574EA] ${bgGradient} text-white p-4.5 overflow-hidden shadow-sm transition-all duration-300 border border-white/15 min-h-[140px] flex flex-col justify-between`}
               style={{ backgroundColor: themeColor }}
             >
               {/* Graphic Component (Photo or Google Classroom-style SVG Illustration) */}
@@ -863,7 +863,7 @@ export default function CreateClassModal({
                 onClick={() => setBannerType("illustration")}
                 className={`flex-1 py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer ${
                   bannerType === "illustration"
-                    ? "bg-blue-50 text-[#0B57D0] border border-blue-200"
+                    ? "bg-blue-50 text-[#5574EA] border border-blue-200"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -881,7 +881,7 @@ export default function CreateClassModal({
                 }}
                 className={`flex-1 py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer ${
                   bannerType === "photo"
-                    ? "bg-blue-50 text-[#0B57D0] border border-blue-200"
+                    ? "bg-blue-50 text-[#5574EA] border border-blue-200"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -895,7 +895,7 @@ export default function CreateClassModal({
               <div className="space-y-3 p-3 rounded-2xl bg-white border border-slate-200 animate-in fade-in duration-150">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-[#0B57D0] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-[#5574EA] flex items-center justify-center shrink-0">
                       <Upload className="w-4 h-4" />
                     </div>
                     <div>
@@ -919,7 +919,7 @@ export default function CreateClassModal({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-[#0B57D0] hover:bg-blue-100 font-bold text-xs transition cursor-pointer shadow-2xs whitespace-nowrap"
+                    className="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-[#5574EA] hover:bg-blue-100 font-bold text-xs transition cursor-pointer shadow-2xs whitespace-nowrap"
                   >
                     Pilih File Foto
                   </button>
@@ -946,7 +946,7 @@ export default function CreateClassModal({
                           onClick={() => setBannerPhotoUrl(p.url)}
                           className={`relative rounded-xl overflow-hidden aspect-video border text-left transition cursor-pointer ${
                             isSelected
-                              ? "border-[#0B57D0] ring-2 ring-blue-500/30 scale-102"
+                              ? "border-[#5574EA] ring-2 ring-blue-500/30 scale-102"
                               : "border-slate-200 opacity-75 hover:opacity-100"
                           }`}
                           title={p.title}
@@ -956,7 +956,7 @@ export default function CreateClassModal({
                             alt={p.title}
                             className="w-full h-full object-cover"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
+                          <div className="absolute inset-0 bg-[#5574EA] " />
                           <span className="absolute bottom-1 left-1.5 right-1.5 text-[8px] font-bold text-white truncate">
                             {p.title}
                           </span>
@@ -1014,16 +1014,16 @@ export default function CreateClassModal({
           </div>
 
           {/* 4.5. JADWAL RILIS KELAS (DUE SOON) */}
-          <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">
+          <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
                   <Clock className="w-4 h-4" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     Jadwalkan Rilis Mapel (Due Soon)
-                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-amber-100 text-amber-700">
+                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-blue-100 text-blue-700">
                       Opsional
                     </span>
                   </h4>
@@ -1040,22 +1040,22 @@ export default function CreateClassModal({
                   onChange={(e) => setIsScheduled(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-9 h-5 bg-slate-300 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600"></div>
+                <div className="w-9 h-5 bg-slate-300 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
               </label>
             </div>
 
             {isScheduled && (
-              <div className="pt-2 border-t border-amber-200/60 space-y-2.5 animate-in fade-in slide-in-from-top-1 duration-150">
+              <div className="pt-2 border-t border-blue-200/60 space-y-2.5 animate-in fade-in slide-in-from-top-1 duration-150">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <label className="text-[11px] font-bold text-slate-700 sm:w-28 shrink-0 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-amber-600" />
+                    <Calendar className="w-3.5 h-3.5 text-blue-600" />
                     Waktu Rilis:
                   </label>
                   <input
                     type="datetime-local"
                     value={dueSoonDate}
                     onChange={(e) => setDueSoonDate(e.target.value)}
-                    className="flex-1 px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-amber-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition shadow-2xs"
+                    className="flex-1 px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-blue-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition shadow-2xs"
                   />
                 </div>
 
@@ -1073,7 +1073,7 @@ export default function CreateClassModal({
                       const dy = String(d.getDate()).padStart(2, "0");
                       setDueSoonDate(`${yr}-${mo}-${dy}T07:30`);
                     }}
-                    className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-amber-100/80 text-amber-900 border border-amber-200 transition cursor-pointer"
+                    className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-blue-100/80 text-blue-900 border border-blue-200 transition cursor-pointer"
                   >
                     Besok 07:30
                   </button>
@@ -1088,7 +1088,7 @@ export default function CreateClassModal({
                       const dy = String(d.getDate()).padStart(2, "0");
                       setDueSoonDate(`${yr}-${mo}-${dy}T08:00`);
                     }}
-                    className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-amber-100/80 text-amber-900 border border-amber-200 transition cursor-pointer"
+                    className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-blue-100/80 text-blue-900 border border-blue-200 transition cursor-pointer"
                   >
                     3 Hari Lagi 08:00
                   </button>
@@ -1103,7 +1103,7 @@ export default function CreateClassModal({
                       const dy = String(d.getDate()).padStart(2, "0");
                       setDueSoonDate(`${yr}-${mo}-${dy}T07:30`);
                     }}
-                    className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-amber-100/80 text-amber-900 border border-amber-200 transition cursor-pointer"
+                    className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-blue-100/80 text-blue-900 border border-blue-200 transition cursor-pointer"
                   >
                     1 Pekan Lagi
                   </button>
@@ -1114,7 +1114,7 @@ export default function CreateClassModal({
                     type="checkbox"
                     checked={scheduleToCalendar}
                     onChange={(e) => setScheduleToCalendar(e.target.checked)}
-                    className="rounded border-slate-300 text-[#0B57D0]"
+                    className="rounded border-slate-300 text-[#5574EA]"
                   />
                   <span>Agendakan juga rilis mapel ini ke Kalender Akademik</span>
                 </label>
@@ -1135,7 +1135,7 @@ export default function CreateClassModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#0B57D0] hover:bg-blue-700 transition shadow-sm active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#5574EA] hover:bg-blue-700 transition shadow-sm active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <GraduationCap className="w-4 h-4" />
               <span>{isSubmitting ? "Membuat Mapel..." : "Buat Mapel & Aktifkan Token"}</span>

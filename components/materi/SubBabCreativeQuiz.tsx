@@ -423,16 +423,16 @@ export default function SubBabCreativeQuiz({
             onClick={() => setShowHints(!showHints)}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-blue-400 hover:text-blue-800 py-1.5 px-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/50 hover:bg-blue-100 transition cursor-pointer border border-blue-200/60 dark:border-blue-800/50"
           >
-            <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <Lightbulb className="w-3.5 h-3.5 text-blue-500 shrink-0" />
             <span>{showHints ? "Tutup Petunjuk Penalaran" : "💡 Butuh Bantuan? Buka Petunjuk Bertahap"}</span>
             {showHints ? <ChevronUp className="w-3.5 h-3.5 ml-0.5" /> : <ChevronDown className="w-3.5 h-3.5 ml-0.5" />}
           </button>
 
           {showHints && (
-            <div className="mt-2.5 p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 space-y-2.5 text-xs animate-in fade-in duration-150">
-              <div className="font-bold text-amber-900 dark:text-amber-300 flex items-center justify-between">
+            <div className="mt-2.5 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-900/40 space-y-2.5 text-xs animate-in fade-in duration-150">
+              <div className="font-bold text-blue-900 dark:text-blue-300 flex items-center justify-between">
                 <span>Panduan Berpikir Langkah demi Langkah:</span>
-                <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-400">
+                <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-400">
                   Petunjuk 1 sampai {revealedHintCount} dari {quiz.hints.length}
                 </span>
               </div>
@@ -440,7 +440,7 @@ export default function SubBabCreativeQuiz({
               <div className="space-y-1.5">
                 {quiz.hints.slice(0, revealedHintCount).map((hint, hIdx) => (
                   <div key={hIdx} className="flex items-start gap-2 text-slate-700 dark:text-slate-300">
-                    <span className="w-5 h-5 rounded-full bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-200 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-5 h-5 rounded-full bg-blue-200 dark:bg-blue-900 text-blue-900 dark:text-blue-200 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {hIdx + 1}
                     </span>
                     <div className="leading-relaxed flex-1">
@@ -450,12 +450,12 @@ export default function SubBabCreativeQuiz({
                 ))}
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/60 dark:border-amber-900/40">
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-blue-200/60 dark:border-blue-900/40">
                 {revealedHintCount < quiz.hints.length && (
                   <button
                     type="button"
                     onClick={() => setRevealedHintCount((prev) => Math.min(quiz.hints.length, prev + 1))}
-                    className="text-[11px] font-bold text-amber-800 dark:text-amber-300 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-bold text-blue-800 dark:text-blue-300 hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Buka Langkah Petunjuk Berikutnya ({revealedHintCount + 1}) →</span>
                   </button>
@@ -584,9 +584,9 @@ export default function SubBabCreativeQuiz({
               </div>
             ) : (
               effectiveSelectedIdx !== null && (
-                <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-100 space-y-2">
-                  <div className="flex items-center gap-2 font-bold text-amber-800 dark:text-amber-300">
-                    <Lightbulb className="w-4 h-4 text-amber-600" />
+                <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-100 space-y-2">
+                  <div className="flex items-center gap-2 font-bold text-blue-800 dark:text-blue-300">
+                    <Lightbulb className="w-4 h-4 text-blue-600" />
                     <span>Petunjuk Bimbingan Berpikir:</span>
                   </div>
                   <div className="leading-relaxed">
@@ -596,7 +596,7 @@ export default function SubBabCreativeQuiz({
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="inline-flex items-center gap-1.5 py-1 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 py-1 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] transition cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Coba Pikirkan & Pilih Ulang</span>

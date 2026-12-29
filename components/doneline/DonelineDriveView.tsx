@@ -55,7 +55,7 @@ interface DonelineFile {
 }
 
 const FOLDER_COLORS = [
-  "#2563EB",
+  "#5574EA",
   "#059669",
   "#7C3AED",
   "#D97706",
@@ -89,15 +89,15 @@ function getFileBadgeMeta(kategori: string) {
     case "ppt":
       return { label: "PPT", bg: "bg-orange-50 text-orange-700 border-orange-200", Icon: Presentation };
     case "image":
-      return { label: "Gambar", bg: "bg-purple-50 text-purple-700 border-purple-200", Icon: ImageIcon };
+      return { label: "Gambar", bg: "bg-blue-50 text-blue-700 border-blue-200", Icon: ImageIcon };
     case "google_docs":
       return { label: "Google Docs", bg: "bg-blue-50 text-blue-700 border-blue-200", Icon: FileText };
     case "google_sheets":
       return { label: "Google Sheets", bg: "bg-emerald-50 text-emerald-700 border-emerald-200", Icon: FileSpreadsheet };
     case "google_slides":
-      return { label: "Google Slides", bg: "bg-amber-50 text-amber-800 border-amber-200", Icon: Presentation };
+      return { label: "Google Slides", bg: "bg-blue-50 text-blue-800 border-blue-200", Icon: Presentation };
     case "google_forms":
-      return { label: "Google Forms", bg: "bg-purple-50 text-purple-700 border-purple-200", Icon: FileText };
+      return { label: "Google Forms", bg: "bg-blue-50 text-blue-700 border-blue-200", Icon: FileText };
     case "google_drive":
       return { label: "Google Drive", bg: "bg-sky-50 text-sky-700 border-sky-200", Icon: HardDrive };
     default:
@@ -123,7 +123,7 @@ export default function DonelineDriveView() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [newFolderDesc, setNewFolderDesc] = useState("");
-  const [newFolderColor, setNewFolderColor] = useState("#2563EB");
+  const [newFolderColor, setNewFolderColor] = useState("#5574EA");
   const [submittingCreate, setSubmittingCreate] = useState(false);
 
   const [isJoinOpen, setIsJoinOpen] = useState(false);
@@ -530,7 +530,7 @@ export default function DonelineDriveView() {
               <button
                 type="button"
                 onClick={() => setIsCreateOpen(true)}
-                className="px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <FolderPlus className="w-4 h-4" />
                 <span>Buat Folder</span>
@@ -549,7 +549,7 @@ export default function DonelineDriveView() {
                 type="button"
                 disabled={uploadingFile}
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
               >
                 {uploadingFile ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -607,7 +607,7 @@ export default function DonelineDriveView() {
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className="w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0 shadow-2xs"
-                        style={{ backgroundColor: folder.warna || "#2563EB" }}
+                        style={{ backgroundColor: folder.warna || "#5574EA" }}
                       >
                         <Folder className="w-5 h-5" />
                       </div>
@@ -747,7 +747,7 @@ export default function DonelineDriveView() {
                         href={item.file_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-[#0B57D0] inline-flex items-center gap-1 transition"
+                        className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-[#5574EA] inline-flex items-center gap-1 transition"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Buka</span>
@@ -860,7 +860,7 @@ export default function DonelineDriveView() {
               <button
                 type="submit"
                 disabled={submittingCreate}
-                className="px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {submittingCreate ? "Membuat..." : "Buat Folder"}
               </button>
@@ -918,7 +918,7 @@ export default function DonelineDriveView() {
               <button
                 type="submit"
                 disabled={submittingJoin}
-                className="px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {submittingJoin ? "Memproses..." : "Gabung"}
               </button>
@@ -1005,7 +1005,7 @@ export default function DonelineDriveView() {
               <button
                 type="submit"
                 disabled={submittingLink}
-                className="px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {submittingLink ? "Menyimpan..." : "Simpan Tautan"}
               </button>

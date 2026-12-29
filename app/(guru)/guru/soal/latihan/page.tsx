@@ -82,7 +82,7 @@ export default function BankSoalManualPage() {
             bab: s.bab?.judul || "Matematika",
             tipe: s.tipe_soal === "pilihan_ganda" ? "Pilihan Ganda" : s.tipe_soal === "esai" ? "Esai" : "Isian",
             kesulitan: s.tingkat_soal === "mudah" ? "Mudah" : s.tingkat_soal === "sulit" ? "Sulit" : "Sedang",
-            kesulitanColor: s.tingkat_soal === "mudah" ? "bg-emerald-500" : s.tingkat_soal === "sulit" ? "bg-red-500" : "bg-amber-500",
+            kesulitanColor: s.tingkat_soal === "mudah" ? "bg-emerald-500" : s.tingkat_soal === "sulit" ? "bg-red-500" : "bg-blue-500",
           }));
           setQuestions(formatted);
         }
@@ -104,7 +104,7 @@ export default function BankSoalManualPage() {
                 bab: newQ.bab || "Matematika",
                 tipe: newQ.tipeSoal === "pilihan_ganda" ? "Pilihan Ganda" : newQ.tipeSoal === "esai" ? "Esai" : "Isian",
                 kesulitan: newQ.kesulitan === "mudah" ? "Mudah" : newQ.kesulitan === "sulit" ? "Sulit" : "Sedang",
-                kesulitanColor: newQ.kesulitan === "mudah" ? "bg-emerald-500" : newQ.kesulitan === "sulit" ? "bg-red-500" : "bg-amber-500",
+                kesulitanColor: newQ.kesulitan === "mudah" ? "bg-emerald-500" : newQ.kesulitan === "sulit" ? "bg-red-500" : "bg-blue-500",
               }
             : q
         )
@@ -118,7 +118,7 @@ export default function BankSoalManualPage() {
         bab: newQ.bab || "Matematika",
         tipe: newQ.tipeSoal === "pilihan_ganda" ? "Pilihan Ganda" : newQ.tipeSoal === "esai" ? "Esai" : "Isian",
         kesulitan: newQ.kesulitan === "mudah" ? "Mudah" : newQ.kesulitan === "sulit" ? "Sulit" : "Sedang",
-        kesulitanColor: newQ.kesulitan === "mudah" ? "bg-emerald-500" : newQ.kesulitan === "sulit" ? "bg-red-500" : "bg-amber-500",
+        kesulitanColor: newQ.kesulitan === "mudah" ? "bg-emerald-500" : newQ.kesulitan === "sulit" ? "bg-red-500" : "bg-blue-500",
       };
       setQuestions((prev) => [newItem, ...prev]);
       setNotification(`Soal baru ${newItem.id} berhasil ditambahkan!`);
@@ -151,8 +151,8 @@ export default function BankSoalManualPage() {
       <div className="space-y-6">
         {/* Notification Toast */}
         {notification && (
-          <div className="fixed top-5 right-5 z-50 flex items-center gap-3 bg-[#0F172A] text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-amber-500/40 animate-in fade-in slide-in-from-top duration-200">
-            <CheckCircle2 className="w-5 h-5 text-amber-400 shrink-0" />
+          <div className="fixed top-5 right-5 z-50 flex items-center gap-3 bg-[#0F172A] text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-blue-500/40 animate-in fade-in slide-in-from-top duration-200">
+            <CheckCircle2 className="w-5 h-5 text-blue-400 shrink-0" />
             <span className="text-xs font-bold">{notification}</span>
             <button onClick={() => setNotification(null)} className="text-slate-400 hover:text-white ml-2">
               <X className="w-4 h-4" />
@@ -164,7 +164,7 @@ export default function BankSoalManualPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight flex items-center gap-2">
-              <FileText className="w-6 h-6 text-amber-500" />
+              <FileText className="w-6 h-6 text-blue-500" />
               <span>Bank Soal Latihan (Manual)</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 font-medium">
@@ -179,7 +179,7 @@ export default function BankSoalManualPage() {
             }}
             className="px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs shadow-xs transition flex items-center gap-2 cursor-pointer shrink-0"
           >
-            <Plus className="w-4 h-4 text-amber-400" />
+            <Plus className="w-4 h-4 text-blue-400" />
             <span>Tambah Soal Baru</span>
           </button>
         </div>

@@ -359,7 +359,7 @@ export default function AdminDataGuruView() {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50 self-start sm:self-auto"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${loadingTeachers || loadingStaff ? "animate-spin text-[#0B57D0]" : ""}`}
+              className={`w-3.5 h-3.5 ${loadingTeachers || loadingStaff ? "animate-spin text-[#5574EA]" : ""}`}
             />
             <span>Muat Ulang</span>
           </button>
@@ -437,7 +437,7 @@ export default function AdminDataGuruView() {
 
           {loadingTeachers ? (
             <div className="py-12 text-center space-y-2">
-              <Loader2 className="w-6 h-6 animate-spin text-[#0B57D0] mx-auto" />
+              <Loader2 className="w-6 h-6 animate-spin text-[#5574EA] mx-auto" />
               <p className="text-xs text-slate-500">Memuat data guru dari database...</p>
             </div>
           ) : filteredTeachers.length === 0 ? (
@@ -514,7 +514,7 @@ export default function AdminDataGuruView() {
                               className={`font-semibold ${
                                 guru.completeness.percent === 100
                                   ? "text-emerald-700"
-                                  : "text-amber-700"
+                                  : "text-blue-700"
                               }`}
                             >
                               {guru.completeness.percent === 100
@@ -530,7 +530,7 @@ export default function AdminDataGuruView() {
                               className={`h-full rounded-full ${
                                 guru.completeness.percent === 100
                                   ? "bg-emerald-600"
-                                  : "bg-amber-500"
+                                  : "bg-blue-500"
                               }`}
                               style={{ width: `${guru.completeness.percent}%` }}
                             />
@@ -587,14 +587,14 @@ export default function AdminDataGuruView() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama guru..."
-                className="pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium w-52 focus:outline-none focus:border-[#0B57D0]"
+                className="pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium w-52 focus:outline-none focus:border-[#5574EA]"
               />
             </div>
           </div>
 
           {loadingTeachers ? (
             <div className="p-12 text-center">
-              <Loader2 className="w-6 h-6 animate-spin text-[#0B57D0] mx-auto" />
+              <Loader2 className="w-6 h-6 animate-spin text-[#5574EA] mx-auto" />
             </div>
           ) : filteredTeachers.length === 0 ? (
             <div className="p-12 text-center text-xs text-slate-500">
@@ -620,7 +620,7 @@ export default function AdminDataGuruView() {
                       </div>
 
                       {assigns.length === 0 ? (
-                        <div className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-lg inline-block">
+                        <div className="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-lg inline-block">
                           Belum ada penugasan tingkat &amp; mapel (Room Ujian X/XI/XII sementara terbuka semua)
                         </div>
                       ) : (
@@ -645,7 +645,7 @@ export default function AdminDataGuruView() {
                         setEditingTeacher({ ...t });
                         setEditModalTab("penugasan");
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                      className="px-3.5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Atur Penugasan</span>
@@ -672,7 +672,7 @@ export default function AdminDataGuruView() {
             {/* 1. FIXED HEADER */}
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-[#0B57D0] text-white font-black text-sm flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+                <div className="w-10 h-10 rounded-2xl bg-[#5574EA] text-white font-black text-sm flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
                   {editingTeacher.foto_url ? (
                     <img
                       src={editingTeacher.foto_url}
@@ -900,7 +900,7 @@ export default function AdminDataGuruView() {
                           onClick={() => setEditWaliTingkat(t)}
                           className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 ${
                             editWaliTingkat === t
-                              ? "bg-[#0B57D0] text-white border-[#0B57D0] shadow-2xs"
+                              ? "bg-[#5574EA] text-white border-[#5574EA] shadow-2xs"
                               : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                           }`}
                         >
@@ -954,7 +954,7 @@ export default function AdminDataGuruView() {
                               selected
                                 ? "bg-slate-900 text-white border-slate-900 shadow-xs"
                                 : heldByOther
-                                ? "bg-amber-50/80 text-amber-950 border-amber-200 hover:bg-amber-100/70"
+                                ? "bg-blue-50/80 text-blue-950 border-blue-200 hover:bg-blue-100/70"
                                 : "bg-white text-slate-800 border-slate-200 hover:border-slate-400 hover:bg-slate-50"
                             }`}
                           >
@@ -971,7 +971,7 @@ export default function AdminDataGuruView() {
                                 selected
                                   ? "text-slate-300"
                                   : heldByOther
-                                  ? "text-amber-700 font-semibold"
+                                  ? "text-blue-700 font-semibold"
                                   : "text-slate-400"
                               }`}
                             >
@@ -993,7 +993,7 @@ export default function AdminDataGuruView() {
                       Dipilih untuk guru ini
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-blue-400" />
                       Sudah dipegang guru lain
                     </span>
                   </div>
@@ -1179,7 +1179,7 @@ export default function AdminDataGuruView() {
                 <button
                   type="submit"
                   disabled={savingTeacher}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {savingTeacher ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />

@@ -773,7 +773,7 @@ export default function EditUjianPage({
                           <button
                             type="button"
                             onClick={() => setShowMisconceptions(!showMisconceptions)}
-                            className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 transition cursor-pointer"
+                            className="text-[11px] font-bold text-blue-600 hover:text-blue-800 transition cursor-pointer"
                           >
                             {showMisconceptions
                               ? "Sembunyikan Analisis Miskonsepsi"
@@ -854,7 +854,7 @@ export default function EditUjianPage({
                               {/* Analisis Miskonsepsi Opsi Salah */}
                               {showMisconceptions && !isCorrect && (
                                 <div className="mt-1 pl-10 pr-2 pt-2 border-t border-slate-100 flex items-center gap-2">
-                                  <span className="text-[10px] font-bold text-amber-700 shrink-0">
+                                  <span className="text-[10px] font-bold text-blue-700 shrink-0">
                                     Miskonsepsi AI:
                                   </span>
                                   <input
@@ -862,7 +862,7 @@ export default function EditUjianPage({
                                     value={opt.alasanSalah || ""}
                                     onChange={(e) => handleUpdateOptionAlasan(optIdx, e.target.value)}
                                     placeholder="Jelaskan kekeliruan konsep siswa jika memilih opsi ini..."
-                                    className="flex-1 px-3 py-1 text-[11px] rounded-lg border border-amber-200 bg-amber-50/50 text-amber-950 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                                    className="flex-1 px-3 py-1 text-[11px] rounded-lg border border-blue-200 bg-blue-50/50 text-blue-950 focus:outline-none focus:ring-1 focus:ring-blue-400"
                                   />
                                 </div>
                               )}
@@ -871,8 +871,8 @@ export default function EditUjianPage({
                         })}
                       </div>
                     ) : currentQ.tipeSoal === "isian_singkat" ? (
-                      <div className="space-y-3 p-5 rounded-2xl bg-purple-50/40 border border-purple-200/80">
-                        <label className="text-xs font-bold text-purple-950 block">
+                      <div className="space-y-3 p-5 rounded-2xl bg-blue-50/40 border border-blue-200/80">
+                        <label className="text-xs font-bold text-blue-950 block">
                           Kunci Jawaban Isian Singkat:
                         </label>
                         <input
@@ -880,15 +880,15 @@ export default function EditUjianPage({
                           value={currentQ.kunciJawaban}
                           onChange={(e) => handleUpdateCurrentQuestion({ kunciJawaban: e.target.value })}
                           placeholder="Masukkan kata kunci atau angka jawaban siswa yang benar..."
-                          className="w-full p-3.5 rounded-2xl bg-white border border-purple-200 text-xs sm:text-sm font-bold text-purple-950 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                          className="w-full p-3.5 rounded-2xl bg-white border border-blue-200 text-xs sm:text-sm font-bold text-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-400"
                         />
-                        <p className="text-[11px] text-purple-700">
+                        <p className="text-[11px] text-blue-700">
                           *Siswa akan mengisi jawaban dalam satu baris teks singkat.
                         </p>
                       </div>
                     ) : (
-                      <div className="space-y-3 p-5 rounded-2xl bg-amber-50/40 border border-amber-200/80">
-                        <label className="text-xs font-bold text-amber-950 block">
+                      <div className="space-y-3 p-5 rounded-2xl bg-blue-50/40 border border-blue-200/80">
+                        <label className="text-xs font-bold text-blue-950 block">
                           Kunci Jawaban Lengkap & Pedoman Penskoran Esai:
                         </label>
                         <textarea
@@ -896,7 +896,7 @@ export default function EditUjianPage({
                           value={currentQ.kunciJawaban}
                           onChange={(e) => handleUpdateCurrentQuestion({ kunciJawaban: e.target.value })}
                           placeholder="Tuliskan kunci langkah penyelesaian, rumus yang digunakan, atau rubrik penilaian..."
-                          className="w-full p-4 rounded-2xl bg-white border border-amber-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition resize-y"
+                          className="w-full p-4 rounded-2xl bg-white border border-blue-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 transition resize-y"
                         />
                       </div>
                     )}
@@ -914,7 +914,7 @@ export default function EditUjianPage({
                       }
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-blue-600 transition cursor-pointer"
                     >
-                      <Lightbulb className="w-4 h-4 text-amber-500" />
+                      <Lightbulb className="w-4 h-4 text-blue-500" />
                       <span>Petunjuk & Pembahasan Konsep</span>
                       {openPetunjuk[currentQ.id] !== false ? (
                         <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
@@ -924,7 +924,7 @@ export default function EditUjianPage({
                     </button>
 
                     {openPetunjuk[currentQ.id] !== false && (
-                      <div className="mt-2.5 p-4 sm:p-5 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-xs sm:text-sm text-amber-950 leading-relaxed animate-in fade-in duration-150 space-y-2">
+                      <div className="mt-2.5 p-4 sm:p-5 rounded-2xl bg-blue-50/80 border border-blue-200/90 text-xs sm:text-sm text-blue-950 leading-relaxed animate-in fade-in duration-150 space-y-2">
                         {isPreviewMode ? (
                           <MarkdownRenderer content={currentQ.pembahasan || "Belum ada petunjuk konsep."} />
                         ) : (
@@ -936,11 +936,11 @@ export default function EditUjianPage({
                                 handleUpdateCurrentQuestion({ pembahasan: e.target.value })
                               }
                               placeholder="Tuliskan petunjuk sokratik atau pembahasan konsep di sini..."
-                              className="w-full p-3 rounded-xl bg-white border border-amber-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                              className="w-full p-3 rounded-xl bg-white border border-blue-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                             />
-                            <div className="text-[11px] text-amber-900 font-medium">
+                            <div className="text-[11px] text-blue-900 font-medium">
                               Pratinjau Petunjuk Siswa:
-                              <div className="mt-1 p-2 bg-white/70 rounded-lg border border-amber-200/60">
+                              <div className="mt-1 p-2 bg-white/70 rounded-lg border border-blue-200/60">
                                 <MarkdownRenderer content={currentQ.pembahasan || "..."} />
                               </div>
                             </div>
@@ -999,9 +999,9 @@ export default function EditUjianPage({
                     <button
                       type="button"
                       onClick={() => setIsAiModalOpen(true)}
-                      className="px-5 py-2.5 rounded-2xl bg-[#0B57D0] hover:bg-[#0842a0] text-white font-extrabold text-xs flex items-center gap-2 shadow-xs transition"
+                      className="px-5 py-2.5 rounded-2xl bg-[#5574EA] hover:bg-[#4361D6] text-white font-extrabold text-xs flex items-center gap-2 shadow-xs transition"
                     >
-                      <Sparkles className="w-4 h-4 text-amber-300" />
+                      <Sparkles className="w-4 h-4 text-blue-300" />
                       <span>Generate Soal</span>
                     </button>
                     <button
@@ -1039,11 +1039,11 @@ export default function EditUjianPage({
                     <span>PG ({pgCount})</span>
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block" />
                     <span>Isian ({isianCount})</span>
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block" />
                     <span>Esai ({esaiCount})</span>
                   </span>
                 </div>
@@ -1084,8 +1084,8 @@ export default function EditUjianPage({
                               : isPg
                               ? "bg-blue-500"
                               : isIsian
-                              ? "bg-purple-500"
-                              : "bg-amber-500"
+                              ? "bg-blue-500"
+                              : "bg-blue-500"
                           }`}
                         />
                       </button>
@@ -1114,10 +1114,10 @@ export default function EditUjianPage({
                     <button
                       type="button"
                       onClick={() => setIsAiModalOpen(true)}
-                      className="py-2.5 px-3 rounded-2xl bg-[#0B57D0] hover:bg-[#0842a0] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-98 cursor-pointer"
+                      className="py-2.5 px-3 rounded-2xl bg-[#5574EA] hover:bg-[#4361D6] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-98 cursor-pointer"
                       title="Generate butir soal baru otomatis menggunakan AI"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                      <Sparkles className="w-3.5 h-3.5 text-blue-300" />
                       <span>Generate Soal</span>
                     </button>
                   </div>

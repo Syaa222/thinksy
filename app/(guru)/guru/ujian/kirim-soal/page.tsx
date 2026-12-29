@@ -462,7 +462,7 @@ function GuruKirimSoalUjianContent() {
             type="button"
             onClick={handleSubmitToAdmin}
             disabled={submitting || soalList.length === 0}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-[#0842a0] text-white text-xs font-black transition shadow-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-black transition shadow-sm cursor-pointer disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -516,7 +516,7 @@ function GuruKirimSoalUjianContent() {
 
         {loadingInit ? (
           <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center">
-            <Loader2 className="w-7 h-7 text-purple-600 animate-spin mx-auto" />
+            <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />
           </div>
         ) : (
           <>
@@ -704,13 +704,13 @@ function GuruKirimSoalUjianContent() {
             </div>
 
             {/* SECTION 2: GENERATE SOAL OTOMATIS DARI MATERI KELAS (AI) */}
-            <div className="bg-purple-50/60 rounded-3xl border border-purple-200 p-6 space-y-4">
+            <div className="bg-blue-50/60 rounded-3xl border border-blue-200 p-6 space-y-4">
               <div>
-                <h2 className="text-sm font-black text-purple-950 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-600" />
+                <h2 className="text-sm font-black text-blue-950 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-blue-600" />
                   <span>2. Generate Soal Otomatis dari Materi Kelas (AI)</span>
                 </h2>
-                <p className="text-xs text-purple-900/75 mt-0.5">
+                <p className="text-xs text-blue-900/75 mt-0.5">
                   Pilih materi dari kelas yang sudah Anda buat di sidebar{" "}
                   <strong>Teaching</strong> atau tempel ringkasan materinya, lalu
                   generate soal secara instan.
@@ -725,7 +725,7 @@ function GuruKirimSoalUjianContent() {
                   <select
                     value={selectedMaterialId}
                     onChange={(e) => handleSelectMaterial(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
                   >
                     <option value="">— Pilih Materi / Bab (Opsional) —</option>
                     {materials.map((m) => (
@@ -745,7 +745,7 @@ function GuruKirimSoalUjianContent() {
                     value={aiTopik}
                     onChange={(e) => setAiTopik(e.target.value)}
                     placeholder="Mis. Algoritma Dasar & Percabangan"
-                    className="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-bold text-slate-900"
+                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-slate-900"
                   />
                 </div>
               </div>
@@ -759,13 +759,13 @@ function GuruKirimSoalUjianContent() {
                   value={aiMateriContext}
                   onChange={(e) => setAiMateriContext(e.target.value)}
                   placeholder="Tempel poin-poin materi dari kelas Anda agar soal yang dibuat AI persis sesuai dengan yang diajarkan..."
-                  className="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs text-slate-800"
+                  className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs text-slate-800"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-white border border-purple-200/80">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-white border border-blue-200/80">
                 <div className="flex items-center gap-2 min-w-0">
-                  <FileText className="w-4 h-4 text-purple-600 shrink-0" />
+                  <FileText className="w-4 h-4 text-blue-600 shrink-0" />
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800 truncate">
                       {uploadedFile
@@ -788,7 +788,7 @@ function GuruKirimSoalUjianContent() {
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold cursor-pointer transition">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-900 text-xs font-bold cursor-pointer transition">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploadedFile ? "Ganti File" : "Upload PDF/Foto"}</span>
                     <input
@@ -809,7 +809,7 @@ function GuruKirimSoalUjianContent() {
                   <select
                     value={aiJumlah}
                     onChange={(e) => setAiJumlah(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
                   >
                     <option value={3}>3 Soal</option>
                     <option value={5}>5 Soal</option>
@@ -825,7 +825,7 @@ function GuruKirimSoalUjianContent() {
                   <select
                     value={aiTipe}
                     onChange={(e) => setAiTipe(e.target.value as any)}
-                    className="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
                   >
                     <option value="pilihan_ganda">Pilihan Ganda</option>
                     <option value="campuran">Campuran (PG & Esai)</option>
@@ -840,7 +840,7 @@ function GuruKirimSoalUjianContent() {
                   <select
                     value={aiDifficulty}
                     onChange={(e) => setAiDifficulty(e.target.value as any)}
-                    className="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
                   >
                     <option value="mudah">Mudah</option>
                     <option value="sedang">Sedang</option>
@@ -852,12 +852,12 @@ function GuruKirimSoalUjianContent() {
                   type="button"
                   onClick={handleGenerateAi}
                   disabled={generatingAi}
-                  className="py-2 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+                  className="py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
                 >
                   {generatingAi ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <Sparkles className="w-4 h-4 text-amber-300" />
+                    <Sparkles className="w-4 h-4 text-blue-300" />
                   )}
                   <span>{generatingAi ? "Menyusun..." : "Generate AI"}</span>
                 </button>
@@ -1036,7 +1036,7 @@ function GuruKirimSoalUjianContent() {
                     type="button"
                     onClick={handleSubmitToAdmin}
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black transition shadow-sm cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black transition shadow-sm cursor-pointer disabled:opacity-50"
                   >
                     {submitting ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

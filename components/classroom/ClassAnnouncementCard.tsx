@@ -116,7 +116,7 @@ export default function ClassAnnouncementCard({
       id={`post-${post.id}`}
       className={`bg-white rounded-2xl sm:rounded-3xl border transition-all duration-200 p-5 sm:p-6 space-y-4 shadow-2xs hover:shadow-xs relative ${
         post.isPinned
-          ? "border-blue-300 ring-1 ring-blue-100 bg-gradient-to-b from-blue-50/20 to-white"
+          ? "border-blue-300 ring-1 ring-blue-100 bg-[#5574EA] "
           : "border-slate-200/90"
       }`}
     >
@@ -126,7 +126,7 @@ export default function ClassAnnouncementCard({
           {/* Circular Avatar with Initial Letter */}
           <div
             className={`w-10 h-10 rounded-full ${
-              post.authorAvatarColor || "bg-[#1a73e8]"
+              post.authorAvatarColor || "bg-[#5574EA]"
             } text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs select-none`}
           >
             {post.authorAvatarText || post.authorName?.charAt(0) || "S"}
@@ -265,7 +265,7 @@ export default function ClassAnnouncementCard({
               {att.type === "youtube" ? (
                 <Play className="w-3.5 h-3.5 text-red-600 fill-red-600" />
               ) : att.type === "drive" ? (
-                <Triangle className="w-3.5 h-3.5 text-amber-600 fill-amber-600" />
+                <Triangle className="w-3.5 h-3.5 text-blue-600 fill-blue-600" />
               ) : att.type === "file" ? (
                 <FileText className="w-3.5 h-3.5 text-blue-600" />
               ) : (
@@ -312,7 +312,7 @@ export default function ClassAnnouncementCard({
                     <div
                       className={`w-7 h-7 rounded-full ${
                         cm.avatarColor ||
-                        (cm.authorRole === "Guru" ? "bg-[#1a73e8]" : "bg-purple-600")
+                        (cm.authorRole === "Guru" ? "bg-[#5574EA]" : "bg-blue-600")
                       } text-white flex items-center justify-center text-[10px] font-bold shrink-0 shadow-2xs select-none`}
                     >
                       {cm.avatarText || cm.authorName.charAt(0)}

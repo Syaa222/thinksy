@@ -33,7 +33,7 @@ export function ClassBannerGraphic({
           className="w-full h-full object-cover opacity-85 scale-105"
         />
         {/* Gradient overlay to guarantee readability of title & text */}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/50 to-transparent" />
+        <div className="absolute inset-0 bg-[#5574EA] " />
       </div>
     );
   }
@@ -103,7 +103,7 @@ function renderIllustrationSvg(type: string, isCompact: boolean) {
         {/* Blue Speech Bubble "Great!" */}
         <path
           d="M365 135 Q395 115 440 135 Q470 155 440 178 L430 200 L420 178 Q365 178 365 135 Z"
-          fill="#2563EB"
+          fill="#5574EA"
           stroke="#93C5FD"
           strokeWidth="2"
         />
@@ -119,7 +119,7 @@ function renderIllustrationSvg(type: string, isCompact: boolean) {
     return (
       <svg viewBox="0 0 500 240" className={`h-full ${scale} w-auto drop-shadow-md`}>
         {/* Geometry Circle & Grid */}
-        <circle cx="390" cy="115" r="80" fill="#1D4ED8" opacity="0.25" stroke="#93C5FD" strokeWidth="2" />
+        <circle cx="390" cy="115" r="80" fill="#4361D6" opacity="0.25" stroke="#93C5FD" strokeWidth="2" />
         <polygon points="270,185 435,185 435,65" fill="none" stroke="#60A5FA" strokeWidth="4" />
         <rect x="420" y="170" width="15" height="15" fill="none" stroke="#93C5FD" strokeWidth="2" />
 

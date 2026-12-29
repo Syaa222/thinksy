@@ -693,7 +693,7 @@ export default function QuizAssessmentClient({
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-2xl font-black">
+          <div className="w-16 h-16 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center mx-auto text-2xl font-black">
             🔒
           </div>
           <div>
@@ -779,11 +779,11 @@ export default function QuizAssessmentClient({
                       onClick={handleToggleFlag}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                         flagged[currentQ.id]
-                          ? "bg-amber-100 text-amber-800 border border-amber-300"
+                          ? "bg-blue-100 text-blue-800 border border-blue-300"
                           : "bg-slate-50 hover:bg-slate-100 text-slate-600"
                       }`}
                     >
-                      <Flag className={`w-3.5 h-3.5 ${flagged[currentQ.id] ? "fill-amber-600 text-amber-600" : ""}`} />
+                      <Flag className={`w-3.5 h-3.5 ${flagged[currentQ.id] ? "fill-blue-600 text-blue-600" : ""}`} />
                       <span>{flagged[currentQ.id] ? "Ditandai Ragu" : "Ragu-ragu"}</span>
                     </button>
                   </div>
@@ -917,12 +917,12 @@ export default function QuizAssessmentClient({
                               </div>
 
                               {/* Alasan Singkat & Konsep Materi */}
-                              <div className="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/90 space-y-1.5 shadow-2xs">
-                                <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900">
-                                  <BookOpen className="w-4 h-4 text-amber-700" />
+                              <div className="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/90 space-y-1.5 shadow-2xs">
+                                <div className="flex items-center gap-1.5 text-xs font-bold text-blue-900">
+                                  <BookOpen className="w-4 h-4 text-blue-700" />
                                   <span>Alasan Singkat & Pembahasan:</span>
                                 </div>
-                                <div className="text-xs sm:text-sm text-slate-800 leading-relaxed font-normal bg-white/70 p-2.5 rounded-lg border border-amber-100">
+                                <div className="text-xs sm:text-sm text-slate-800 leading-relaxed font-normal bg-white/70 p-2.5 rounded-lg border border-blue-100">
                                   <MarkdownRenderer
                                     content={
                                       currentQ.pembahasan ||
@@ -1014,7 +1014,7 @@ export default function QuizAssessmentClient({
                       }
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
                     >
-                      <Lightbulb className="w-4 h-4 text-amber-500" />
+                      <Lightbulb className="w-4 h-4 text-blue-500" />
                       <span>Petunjuk</span>
                       {openPetunjuk[currentQ.id] ? (
                         <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
@@ -1024,7 +1024,7 @@ export default function QuizAssessmentClient({
                     </button>
 
                     {openPetunjuk[currentQ.id] && (
-                      <div className="mt-2.5 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-xs sm:text-sm text-amber-950 leading-relaxed animate-in fade-in duration-150">
+                      <div className="mt-2.5 p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200/80 text-xs sm:text-sm text-blue-950 leading-relaxed animate-in fade-in duration-150">
                         <MarkdownRenderer content={currentQ.hintSokratik} isCompact />
                       </div>
                     )}
@@ -1094,7 +1094,7 @@ export default function QuizAssessmentClient({
                   <span>Dijawab</span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-md bg-amber-400 inline-block" />
+                  <span className="w-2.5 h-2.5 rounded-md bg-blue-400 inline-block" />
                   <span>Ragu</span>
                 </span>
                 <span className="flex items-center gap-1">
@@ -1112,7 +1112,7 @@ export default function QuizAssessmentClient({
 
                   let btnStyle = "bg-slate-50 text-slate-700 hover:bg-slate-100";
                   if (isAnswered) btnStyle = "bg-emerald-600 text-white font-bold shadow-xs";
-                  if (isFlag) btnStyle = "bg-amber-400 text-amber-950 font-bold ring-2 ring-amber-200";
+                  if (isFlag) btnStyle = "bg-blue-400 text-blue-950 font-bold ring-2 ring-blue-200";
 
                   return (
                     <button
@@ -1124,7 +1124,7 @@ export default function QuizAssessmentClient({
                     >
                       <span>{idx + 1}</span>
                       {isFlag && (
-                        <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-600" />
+                        <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-blue-600" />
                       )}
                     </button>
                   );
@@ -1171,7 +1171,7 @@ export default function QuizAssessmentClient({
                       Ujian Murni (AI Nonaktif)
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300/30 bg-amber-400/10 text-amber-200">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-300/30 bg-blue-400/10 text-blue-200">
                       Kuota Kuis: {quizTokensLeft}/{maxQuizTokens}
                     </span>
                   )}
@@ -1194,8 +1194,8 @@ export default function QuizAssessmentClient({
                 <div className="p-4 space-y-3.5">
                   {aiQuizMode === "disabled" ? (
                     <div className="p-6 text-center space-y-2.5">
-                      <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto">
-                        <ShieldAlert className="w-5 h-5 text-amber-700" />
+                      <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center mx-auto">
+                        <ShieldAlert className="w-5 h-5 text-blue-700" />
                       </div>
                       <div className="text-xs font-bold text-slate-900">Mode Ujian Murni (Tanpa AI)</div>
                       <p className="text-[11px] text-slate-500 leading-relaxed max-w-xs mx-auto">
@@ -1206,8 +1206,8 @@ export default function QuizAssessmentClient({
                     <>
                       {/* Warning Banner When Quiz Tokens are Exhausted */}
                       {quizTokensLeft <= 0 && (
-                        <div className="px-3 py-2 bg-amber-500/10 border border-amber-500/20 text-amber-800 text-xs rounded-xl flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                        <div className="px-3 py-2 bg-blue-500/10 border border-blue-500/20 text-blue-800 text-xs rounded-xl flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-blue-600 shrink-0" />
                           <span>Kuota bantuan AI kuis ini telah habis ({maxQuizTokens}/{maxQuizTokens}). Silakan selesaikan sisa soal secara mandiri!</span>
                         </div>
                       )}
@@ -1338,7 +1338,7 @@ export default function QuizAssessmentClient({
         <button
           onClick={handleToggleFlag}
           className={`px-3 py-3 rounded-xl text-xs font-bold ${
-            flagged[currentQ?.id || ""] ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"
+            flagged[currentQ?.id || ""] ? "bg-blue-100 text-blue-800" : "bg-slate-100 text-slate-600"
           }`}
         >
           <Flag className="w-4 h-4" />
@@ -1377,7 +1377,7 @@ export default function QuizAssessmentClient({
                 Anda telah menjawab <strong className="text-slate-800">{answeredCount}</strong> dari total{" "}
                 <strong className="text-slate-800">{activeQuestions.length}</strong> butir soal.
                 {!isAllAnswered && (
-                  <span className="block text-amber-600 font-bold mt-1">
+                  <span className="block text-blue-600 font-bold mt-1">
                     ⚠️ Terdapat {Math.max(0, activeQuestions.length - answeredCount)} soal yang belum dijawab.
                   </span>
                 )}

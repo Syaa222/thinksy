@@ -239,7 +239,7 @@ export default function LatihanSatuSoalClient({
           "bg-rose-50/80 border-rose-500 text-slate-900",
         badgeCorrect: "bg-emerald-100 text-emerald-800",
         badgeIncorrect: "bg-rose-100 text-rose-800",
-        petunjukBox: "bg-amber-50/60 border-amber-200 text-slate-700",
+        petunjukBox: "bg-blue-50/60 border-blue-200 text-slate-700",
         footerBg: "bg-white border-slate-200",
       };
 
@@ -540,7 +540,7 @@ export default function LatihanSatuSoalClient({
                   className={`mt-2.5 p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed transition-all ${theme.petunjukBox}`}
                 >
                   <div className="flex items-start gap-2">
-                    <Lightbulb className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <Lightbulb className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
                     <div>
                       <p className="font-medium">
                         {currentQ.petunjuk ||
@@ -557,8 +557,8 @@ export default function LatihanSatuSoalClient({
               <div
                 className={`p-4 rounded-2xl border flex items-center justify-between text-xs sm:text-sm ${
                   isDarkMode
-                    ? "bg-amber-950/30 border-amber-800 text-amber-200"
-                    : "bg-amber-50 border-amber-200 text-amber-900"
+                    ? "bg-blue-950/30 border-blue-800 text-blue-200"
+                    : "bg-blue-50 border-blue-200 text-blue-900"
                 }`}
               >
                 <span>
@@ -566,7 +566,7 @@ export default function LatihanSatuSoalClient({
                 </span>
                 <button
                   onClick={() => setIsTutorOpen(true)}
-                  className="ml-3 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold shrink-0 transition"
+                  className="ml-3 px-3 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-black font-bold shrink-0 transition"
                 >
                   Tanya Tutor
                 </button>

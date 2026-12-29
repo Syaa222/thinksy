@@ -455,12 +455,12 @@ export default function DaftarUjianClient({
     if (exam.tipe === "ujian" || (!/ulangan|formatif/i.test(exam.judul) && exam.tipe !== "ulangan")) {
       return {
         typeLabel: "Ujian Resmi (PTS/PAS)",
-        borderColor: "border-purple-300 hover:border-purple-500",
-        bgTint: "bg-purple-50/20",
-        badgeBg: "bg-purple-100 text-purple-800 border-purple-200",
-        iconBoxBg: "bg-purple-600 text-white",
-        accentTextColor: "text-purple-700",
-        btnClass: "bg-purple-600 hover:bg-purple-700 text-white shadow-xs shadow-purple-500/20",
+        borderColor: "border-blue-300 hover:border-blue-500",
+        bgTint: "bg-blue-50/20",
+        badgeBg: "bg-blue-100 text-blue-800 border-blue-200",
+        iconBoxBg: "bg-blue-600 text-white",
+        accentTextColor: "text-blue-700",
+        btnClass: "bg-blue-600 hover:bg-blue-700 text-white shadow-xs shadow-blue-500/20",
       };
     }
 
@@ -539,8 +539,8 @@ export default function DaftarUjianClient({
                   <span>Terkunci (Perlu Reset Guru)</span>
                 </span>
               ) : isInProgress ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1 animate-pulse">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300 flex items-center gap-1 animate-pulse">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                   <span>Sedang Dikerjakan</span>
                 </span>
               ) : isDone ? (
@@ -626,7 +626,7 @@ export default function DaftarUjianClient({
           ) : isInProgress ? (
             <button
               onClick={() => handleOpenExam(exam)}
-              className="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer"
             >
               <PlayCircle className="w-4 h-4" />
               <span>Lanjutkan Pengerjaan</span>
@@ -699,7 +699,7 @@ export default function DaftarUjianClient({
               className={`inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full border transition shadow-2xs cursor-pointer ${
                 myExamCard?.eligible
                   ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200"
-                  : "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
+                  : "bg-blue-50 hover:bg-blue-100 text-blue-800 border-blue-200"
               }`}
             >
               <IdCard className="w-3.5 h-3.5" />
@@ -774,7 +774,7 @@ export default function DaftarUjianClient({
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
                   <Award className="w-4 h-4" />
                 </div>
                 <div>
@@ -812,8 +812,8 @@ export default function DaftarUjianClient({
                     onClick={() => setUjianTingkatTab(tab.key)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border ${
                       ujianTingkatTab === tab.key
-                        ? "bg-purple-600 text-white border-purple-600 shadow-2xs"
-                        : "bg-white text-slate-600 border-slate-200 hover:bg-purple-50 hover:text-purple-700"
+                        ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
+                        : "bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700"
                     }`}
                   >
                     {tab.label} ({tab.count})
@@ -942,7 +942,7 @@ export default function DaftarUjianClient({
                         if (e.key === "Enter") handleVerifyTokenAndProceed();
                       }}
                       placeholder="CONTOH: THK-4821"
-                      className="w-full text-center font-mono text-base font-extrabold tracking-widest px-4 py-3 rounded-xl border border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-600 transition placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400"
+                      className="w-full text-center font-mono text-base font-extrabold tracking-widest px-4 py-3 rounded-xl border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400"
                     />
                     <button
                       type="button"

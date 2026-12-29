@@ -240,8 +240,8 @@ export default function DaftarSoalGuruPage() {
               onClick={() => setStatusFilter("review")}
               className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                 statusFilter === "review"
-                  ? "bg-amber-600 text-white"
-                  : "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200"
+                  ? "bg-blue-600 text-white"
+                  : "bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200"
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
@@ -312,7 +312,7 @@ export default function DaftarSoalGuruPage() {
                         </span>
 
                         {isReview && (
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
                             <Clock className="w-3 h-3" />
                             <span>Perlu Review (Review Gate)</span>
                           </span>

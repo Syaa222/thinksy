@@ -57,27 +57,27 @@ const CATEGORY_CONFIG: Record<
 > = {
   ujian: {
     label: "Ujian / Ulangan",
-    pillClass: "bg-indigo-100 text-indigo-900 border border-indigo-300",
-    selectedPillClass: "bg-indigo-300 text-indigo-950 font-bold",
-    dotClass: "bg-indigo-600",
-    cardClass: "bg-indigo-50/70 border-indigo-200/90",
-    badgeClass: "bg-indigo-600 text-white",
+    pillClass: "bg-blue-100 text-blue-900 border border-blue-300",
+    selectedPillClass: "bg-blue-300 text-blue-950 font-bold",
+    dotClass: "bg-blue-600",
+    cardClass: "bg-blue-50/70 border-blue-200/90",
+    badgeClass: "bg-blue-600 text-white",
   },
   ulangan: {
     label: "Ujian / Ulangan",
-    pillClass: "bg-indigo-100 text-indigo-900 border border-indigo-300",
-    selectedPillClass: "bg-indigo-300 text-indigo-950 font-bold",
-    dotClass: "bg-indigo-600",
-    cardClass: "bg-indigo-50/70 border-indigo-200/90",
-    badgeClass: "bg-indigo-600 text-white",
+    pillClass: "bg-blue-100 text-blue-900 border border-blue-300",
+    selectedPillClass: "bg-blue-300 text-blue-950 font-bold",
+    dotClass: "bg-blue-600",
+    cardClass: "bg-blue-50/70 border-blue-200/90",
+    badgeClass: "bg-blue-600 text-white",
   },
   tugas: {
     label: "Tugas & Tenggat",
-    pillClass: "bg-amber-100 text-amber-900 border border-amber-300",
-    selectedPillClass: "bg-amber-300 text-amber-950 font-bold",
-    dotClass: "bg-amber-500",
-    cardClass: "bg-amber-50/70 border-amber-200/90",
-    badgeClass: "bg-amber-500 text-white",
+    pillClass: "bg-blue-100 text-blue-900 border border-blue-300",
+    selectedPillClass: "bg-blue-300 text-blue-950 font-bold",
+    dotClass: "bg-blue-500",
+    cardClass: "bg-blue-50/70 border-blue-200/90",
+    badgeClass: "bg-blue-500 text-white",
   },
   kbm: {
     label: "Tatap Muka / KBM",
@@ -533,13 +533,13 @@ export default function ClassroomCalendarView({
             }
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
               categoryFilter === "ujian"
-                ? "bg-indigo-600 text-white border-indigo-600"
-                : "bg-indigo-50 border-indigo-200 text-indigo-800 hover:bg-indigo-100"
+                ? "bg-blue-600 text-white border-blue-600"
+                : "bg-blue-50 border-blue-200 text-blue-800 hover:bg-blue-100"
             }`}
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                categoryFilter === "ujian" ? "bg-white" : "bg-indigo-600"
+                categoryFilter === "ujian" ? "bg-white" : "bg-blue-600"
               }`}
             />
             <span>Ujian / Ulangan</span>
@@ -551,13 +551,13 @@ export default function ClassroomCalendarView({
             }
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
               categoryFilter === "tugas"
-                ? "bg-amber-500 text-white border-amber-500"
-                : "bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100"
+                ? "bg-blue-500 text-white border-blue-500"
+                : "bg-blue-50 border-blue-200 text-blue-800 hover:bg-blue-100"
             }`}
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                categoryFilter === "tugas" ? "bg-white" : "bg-amber-500"
+                categoryFilter === "tugas" ? "bg-white" : "bg-blue-500"
               }`}
             />
             <span>Tugas &amp; Tenggat</span>
@@ -633,7 +633,7 @@ export default function ClassroomCalendarView({
               <div
                 key={name}
                 className={`py-1 ${
-                  i === 5 ? "text-amber-500" : i === 6 ? "text-rose-500" : ""
+                  i === 5 ? "text-blue-500" : i === 6 ? "text-rose-500" : ""
                 }`}
               >
                 {name}
@@ -801,7 +801,7 @@ export default function ClassroomCalendarView({
                     {/* Audience / Target Badge */}
                     <div className="flex flex-wrap items-center gap-1.5">
                       {ev.target_type === "student" ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
                           <UserCheck className="w-3 h-3" />
                           <span>Agenda Khusus Anda</span>
                         </span>
@@ -865,7 +865,7 @@ export default function ClassroomCalendarView({
                     {ev.source === "exam_deadline" && (
                       <Link
                         href="/ujian"
-                        className="w-full py-2 rounded-xl bg-white hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full py-2 rounded-xl bg-white hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <CalendarIcon className="w-3.5 h-3.5" />
                         <span>Buka Halaman Ujian →</span>

@@ -343,7 +343,7 @@ export default function SessionQuizClient({
                   resultData.skorAkhir >= 70
                     ? "text-emerald-600"
                     : resultData.skorAkhir >= 50
-                    ? "text-amber-600"
+                    ? "text-blue-600"
                     : "text-red-600"
                 }`}
               >
@@ -453,13 +453,13 @@ export default function SessionQuizClient({
 
           <div className="flex items-center gap-4">
             {isTimedSession ? (
-              <div className="flex items-center gap-1.5 bg-amber-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-mono font-extrabold shadow-sm border border-amber-400">
+              <div className="flex items-center gap-1.5 bg-blue-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-mono font-extrabold shadow-sm border border-blue-400">
                 <Clock className="w-4 h-4 text-white animate-pulse" />
                 <span>{formatTimer(timeLeftSeconds)}</span>
               </div>
             ) : (
               <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-mono font-bold text-[#193446] border border-slate-200">
-                <Clock className="w-4 h-4 text-amber-600 animate-pulse" />
+                <Clock className="w-4 h-4 text-blue-600 animate-pulse" />
                 <span>{formatTimer(secondsElapsed)}</span>
               </div>
             )}

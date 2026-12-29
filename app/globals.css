@@ -8,10 +8,24 @@
   --font-plus-jakarta: "Plus Jakarta Sans";
   --background: #f8fafc;
   --foreground: #0f172a;
-  --primary: #0F172A;
+  --primary: #5574EA;
   --primary-foreground: #ffffff;
-  --accent: #F59E0B;
-  --accent-foreground: #0F172A;
+  --accent: #5574EA;
+  --accent-foreground: #ffffff;
+}
+
+@theme {
+  --color-blue-50: #EEF1FD;
+  --color-blue-100: #DCE3FB;
+  --color-blue-200: #BDC9F8;
+  --color-blue-300: #95ABF3;
+  --color-blue-400: #708DEE;
+  --color-blue-500: #5574EA;
+  --color-blue-600: #5574EA;
+  --color-blue-700: #4361D6;
+  --color-blue-800: #334BB8;
+  --color-blue-900: #25378A;
+  --color-blue-950: #182359;
 }
 
 @theme inline {
@@ -52,17 +66,17 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 /* Color Accent Palettes */
 :root {
-  --theme-accent: #059669;
-  --theme-accent-hover: #047857;
-  --theme-accent-bg: #ECFDF5;
-  --theme-accent-border: #A7F3D0;
+  --theme-accent: #5574EA;
+  --theme-accent-hover: #4361D6;
+  --theme-accent-bg: #EEF1FD;
+  --theme-accent-border: #BDC9F8;
 }
 
 [data-accent="blue"] {
-  --theme-accent: #2563EB;
-  --theme-accent-hover: #1D4ED8;
-  --theme-accent-bg: #EFF6FF;
-  --theme-accent-border: #BFDBFE;
+  --theme-accent: #5574EA;
+  --theme-accent-hover: #4361D6;
+  --theme-accent-bg: #EEF1FD;
+  --theme-accent-border: #BDC9F8;
 }
 
 [data-accent="purple"] {

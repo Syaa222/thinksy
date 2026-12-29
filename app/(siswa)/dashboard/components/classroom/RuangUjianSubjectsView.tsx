@@ -223,7 +223,7 @@ export default function RuangUjianSubjectsView({
               <span>Waktu Terpantau Server</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <KeyRound className="w-4 h-4 text-amber-400" />
+              <KeyRound className="w-4 h-4 text-blue-400" />
               <span>Akses Token Pengawas Ruang</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -436,7 +436,7 @@ export default function RuangUjianSubjectsView({
                     }}
                     placeholder="Masukkan password kartu ujian (mis. THK-4821)"
                     disabled={isVerifying}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-100 font-mono text-center font-bold tracking-widest text-sm transition text-slate-900"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 font-mono text-center font-bold tracking-widest text-sm transition text-slate-900"
                   />
                   <button
                     type="button"

@@ -960,7 +960,7 @@ export function ScheduleAgendaFormModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-50"
             >
               {isSaving ? (
                 <>
@@ -1026,7 +1026,7 @@ export function ScheduleToCalendarButton({
           </>
         ) : (
           <>
-            <CalendarPlus className="w-3.5 h-3.5 text-[#0B57D0]" />
+            <CalendarPlus className="w-3.5 h-3.5 text-[#5574EA]" />
             <span>{label}</span>
           </>
         )}

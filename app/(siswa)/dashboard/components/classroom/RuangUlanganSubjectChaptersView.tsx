@@ -146,7 +146,7 @@ export default function RuangUlanganSubjectChaptersView({
               <span>Total: <strong className="text-white">{semesterChapters.length} Bab Ulangan</strong></span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Award className="w-4 h-4 text-amber-400" />
+              <Award className="w-4 h-4 text-blue-400" />
               <span>Standar Kelulusan: <strong className="text-white">KKM 75</strong></span>
             </div>
             <div className="flex items-center gap-1.5">

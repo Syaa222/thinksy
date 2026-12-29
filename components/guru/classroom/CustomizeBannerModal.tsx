@@ -97,8 +97,8 @@ export default function CustomizeBannerModal({
   initialType = "illustration",
   initialIllustration = "math",
   initialPhotoUrl = "",
-  initialThemeColor = "#2563EB",
-  initialBgGradient = "from-blue-600 via-indigo-600 to-slate-950",
+  initialThemeColor = "#5574EA",
+  initialBgGradient = "from-blue-600 via-blue-600 to-slate-950",
   onSave,
 }: CustomizeBannerModalProps) {
   const [activeTab, setActiveTab] = useState<"illustration" | "photo">(
@@ -167,7 +167,7 @@ export default function CustomizeBannerModal({
         {/* Header Modal */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/80">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#0B57D0]/10 text-[#0B57D0] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-2xl bg-[#5574EA]/10 text-[#5574EA] flex items-center justify-center font-bold">
               <Palette className="w-5 h-5" />
             </div>
             <div>
@@ -193,7 +193,7 @@ export default function CustomizeBannerModal({
           {/* LIVE BANNER PREVIEW */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
-              <span className="flex items-center gap-1.5 uppercase tracking-wider text-[11px] text-[#0B57D0]">
+              <span className="flex items-center gap-1.5 uppercase tracking-wider text-[11px] text-[#5574EA]">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Pratinjau Banner Langsung (Live Preview)</span>
               </span>
@@ -204,7 +204,7 @@ export default function CustomizeBannerModal({
 
             {/* Banner Mockup Box */}
             <div
-              className={`relative rounded-3xl bg-gradient-to-r ${bgGradient} text-white p-6 sm:p-7 overflow-hidden shadow-md min-h-[160px] sm:min-h-[190px] flex flex-col justify-between border border-white/20`}
+              className={`relative rounded-3xl bg-[#5574EA] ${bgGradient} text-white p-6 sm:p-7 overflow-hidden shadow-md min-h-[160px] sm:min-h-[190px] flex flex-col justify-between border border-white/20`}
               style={{ backgroundColor: themeColor }}
             >
               {/* Class Graphic Component */}
@@ -248,7 +248,7 @@ export default function CustomizeBannerModal({
               onClick={() => setActiveTab("illustration")}
               className={`flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
                 activeTab === "illustration"
-                  ? "bg-white text-[#0B57D0] shadow-xs"
+                  ? "bg-white text-[#5574EA] shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -261,7 +261,7 @@ export default function CustomizeBannerModal({
               onClick={() => setActiveTab("photo")}
               className={`flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
                 activeTab === "photo"
-                  ? "bg-white text-[#0B57D0] shadow-xs"
+                  ? "bg-white text-[#5574EA] shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -287,7 +287,7 @@ export default function CustomizeBannerModal({
                       onClick={() => setSelectedIllustration(illu.id)}
                       className={`p-3 rounded-2xl border text-left transition flex items-center gap-3 cursor-pointer ${
                         isSelected
-                          ? "bg-blue-50/90 border-[#0B57D0] ring-2 ring-blue-500/20 shadow-xs"
+                          ? "bg-blue-50/90 border-[#5574EA] ring-2 ring-blue-500/20 shadow-xs"
                           : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50"
                       }`}
                     >
@@ -300,7 +300,7 @@ export default function CustomizeBannerModal({
                             {illu.name}
                           </span>
                           {isSelected && (
-                            <Check className="w-4 h-4 text-[#0B57D0] stroke-[3]" />
+                            <Check className="w-4 h-4 text-[#5574EA] stroke-[3]" />
                           )}
                         </div>
                         <p className="text-[11px] text-slate-500 truncate">
@@ -320,7 +320,7 @@ export default function CustomizeBannerModal({
               {/* Tombol Unggah File Sendiri */}
               <div className="p-4 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 hover:bg-blue-50/70 transition flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#0B57D0] text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-xl bg-[#5574EA] text-white flex items-center justify-center shrink-0 shadow-xs">
                     <Upload className="w-5 h-5" />
                   </div>
                   <div>
@@ -375,7 +375,7 @@ export default function CustomizeBannerModal({
                         }}
                         className={`group relative rounded-2xl overflow-hidden border-2 text-left transition cursor-pointer aspect-video ${
                           isSelected
-                            ? "border-[#0B57D0] ring-2 ring-blue-500/30 shadow-md scale-[1.02]"
+                            ? "border-[#5574EA] ring-2 ring-blue-500/30 shadow-md scale-[1.02]"
                             : "border-slate-200 hover:border-slate-400 opacity-80 hover:opacity-100"
                         }`}
                       >
@@ -384,14 +384,14 @@ export default function CustomizeBannerModal({
                           alt={preset.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+                        <div className="absolute inset-0 bg-[#5574EA] " />
                         <div className="absolute bottom-1.5 left-2 right-2">
                           <p className="text-[10px] font-bold text-white truncate drop-shadow-xs">
                             {preset.title}
                           </p>
                         </div>
                         {isSelected && (
-                          <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#0B57D0] text-white flex items-center justify-center shadow-xs">
+                          <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#5574EA] text-white flex items-center justify-center shadow-xs">
                             <Check className="w-3.5 h-3.5 stroke-[3]" />
                           </div>
                         )}
@@ -470,7 +470,7 @@ export default function CustomizeBannerModal({
           <button
             type="button"
             onClick={handleSave}
-            className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#0B57D0] hover:bg-blue-700 transition shadow-sm active:scale-95 flex items-center gap-2 cursor-pointer"
+            className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#5574EA] hover:bg-blue-700 transition shadow-sm active:scale-95 flex items-center gap-2 cursor-pointer"
           >
             <Check className="w-4 h-4" />
             <span>Terapkan Banner ke Mapel</span>

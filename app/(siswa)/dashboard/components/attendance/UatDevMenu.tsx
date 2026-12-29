@@ -95,7 +95,7 @@ export default function UatDevMenu({
           onClick={() => handleToggleMinimize(false)}
           className={`group flex items-center gap-2 px-3 py-2 rounded-full border shadow-xl backdrop-blur-md transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 ${
             mockTime
-              ? "bg-amber-950/90 text-amber-200 border-amber-500/60 shadow-amber-950/40 ring-2 ring-amber-400/30"
+              ? "bg-blue-950/90 text-blue-200 border-blue-500/60 shadow-blue-950/40 ring-2 ring-blue-400/30"
               : "bg-[#0F172A]/90 hover:bg-[#0F172A] text-slate-200 border-slate-700/80 hover:border-slate-500 shadow-slate-950/50"
           }`}
           title="Klik untuk membuka Pengaturan Simulasi Jam Presensi (UAT)"
@@ -103,12 +103,12 @@ export default function UatDevMenu({
           <div className="relative flex items-center justify-center">
             <Timer
               className={`w-4 h-4 shrink-0 transition-transform group-hover:rotate-12 ${
-                mockTime ? "text-amber-400 animate-pulse" : "text-emerald-400"
+                mockTime ? "text-blue-400 animate-pulse" : "text-emerald-400"
               }`}
             />
             <span
               className={`absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full ${
-                mockTime ? "bg-amber-400 animate-ping" : "bg-emerald-400"
+                mockTime ? "bg-blue-400 animate-ping" : "bg-emerald-400"
               }`}
             />
           </div>
@@ -116,7 +116,7 @@ export default function UatDevMenu({
           <div className="flex items-center gap-1.5 text-xs font-semibold">
             {mockTime ? (
               <>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-amber-400">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-blue-400">
                   UAT:
                 </span>
                 <span className="text-white font-extrabold">{mockTime} WIB</span>
@@ -139,7 +139,7 @@ export default function UatDevMenu({
           {/* Header Card dengan Tombol Minimize */}
           <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0">
                 <Timer className="w-3.5 h-3.5" />
               </div>
               <div>
@@ -203,14 +203,14 @@ export default function UatDevMenu({
                 value={customTime}
                 onChange={(e) => setCustomTime(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleApplyCustomTime()}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-7 pr-2 py-1 text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-7 pr-2 py-1 text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
               />
             </div>
             <button
               type="button"
               onClick={handleApplyCustomTime}
               disabled={!customTime.trim()}
-              className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold text-[10px] transition-colors cursor-pointer disabled:pointer-events-none"
+              className="px-2.5 py-1 rounded-lg bg-blue-500 hover:bg-blue-400 disabled:opacity-40 text-slate-950 font-bold text-[10px] transition-colors cursor-pointer disabled:pointer-events-none"
             >
               Set
             </button>
@@ -220,8 +220,8 @@ export default function UatDevMenu({
           <div className="flex items-center justify-between pt-1 border-t border-slate-800 text-[11px]">
             {mockTime ? (
               <>
-                <span className="flex items-center gap-1.5 text-amber-300 font-extrabold text-[11px]">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                <span className="flex items-center gap-1.5 text-blue-300 font-extrabold text-[11px]">
+                  <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
                   Simulasi: {mockTime} WIB
                 </span>
                 <button

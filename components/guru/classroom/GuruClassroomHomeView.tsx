@@ -197,7 +197,7 @@ export default function GuruClassroomHomeView({
           <button
             type="button"
             onClick={onCreateClassClick}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B57D0] hover:bg-blue-700 text-white font-bold text-xs shadow-xs hover:shadow-md transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#5574EA] hover:bg-blue-700 text-white font-bold text-xs shadow-xs hover:shadow-md transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             <span>Buat Mapel Baru & Token</span>
@@ -230,7 +230,7 @@ export default function GuruClassroomHomeView({
               <button
                 type="button"
                 onClick={onViewArchived}
-                className="px-5 py-2.5 rounded-full bg-[#0B57D0] hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
+                className="px-5 py-2.5 rounded-full bg-[#5574EA] hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
               >
                 Lihat Mapel di Arsip
               </button>
@@ -241,7 +241,7 @@ export default function GuruClassroomHomeView({
               className={`px-5 py-2.5 rounded-full font-bold text-xs transition cursor-pointer ${
                 effectiveArchived.length > 0
                   ? "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
-                  : "bg-[#0B57D0] hover:bg-blue-700 text-white shadow-xs"
+                  : "bg-[#5574EA] hover:bg-blue-700 text-white shadow-xs"
               }`}
             >
               Buat Mapel Baru
@@ -269,7 +269,7 @@ export default function GuruClassroomHomeView({
                 >
                   {/* Background Gradient & Illustration (clipped safely to rounded-t-3xl) */}
                   <div
-                    className={`absolute inset-0 rounded-t-3xl overflow-hidden bg-gradient-to-r ${cls.bgGradient || "from-blue-700 via-indigo-700 to-slate-900"} pointer-events-none`}
+                    className={`absolute inset-0 rounded-t-3xl overflow-hidden bg-[#5574EA] ${cls.bgGradient || "from-blue-700 via-blue-700 to-slate-900"} pointer-events-none`}
                   >
                     <ClassBannerGraphic
                       bannerType={cls.bannerType || (cls.bannerPhotoUrl ? "photo" : "illustration")}
@@ -320,9 +320,9 @@ export default function GuruClassroomHomeView({
                               setOpenMenuClassId(null);
                               setCustomizingClass(cls);
                             }}
-                            className="w-full px-4 py-2.5 text-left hover:bg-blue-50 flex items-center gap-3 transition cursor-pointer text-xs font-bold text-[#0B57D0]"
+                            className="w-full px-4 py-2.5 text-left hover:bg-blue-50 flex items-center gap-3 transition cursor-pointer text-xs font-bold text-[#5574EA]"
                           >
-                            <Palette className="w-4 h-4 text-[#0B57D0]" />
+                            <Palette className="w-4 h-4 text-[#5574EA]" />
                             <span>Sesuaikan Banner & Foto</span>
                           </button>
 
@@ -417,7 +417,7 @@ export default function GuruClassroomHomeView({
                         if (onOpenGrades) onOpenGrades(cls.id);
                         else onOpenClass(cls.id);
                       }}
-                      className="inline-flex items-center gap-1 font-bold text-[#0B57D0] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 font-bold text-[#5574EA] hover:underline cursor-pointer"
                     >
                       <TrendingUp className="w-3.5 h-3.5" />
                       <span>Buka Mapel</span>
@@ -517,15 +517,15 @@ export default function GuruClassroomHomeView({
               </button>
             </div>
 
-            <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-2">
-              <p className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                <Archive className="w-4 h-4 text-amber-600 shrink-0" />
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-2xl space-y-2">
+              <p className="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+                <Archive className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>Pindahkan Mapel ke Arsip (Archived Subjects)</span>
               </p>
-              <p className="text-[11px] text-amber-800 leading-relaxed">
+              <p className="text-[11px] text-blue-800 leading-relaxed">
                 Apakah Anda yakin ingin membatalkan pengampuan (unenroll) mapel <strong>{selectedClassForUnenroll.name}</strong>?
               </p>
-              <ul className="text-[11px] text-amber-900 list-disc list-inside space-y-1 pt-1">
+              <ul className="text-[11px] text-blue-900 list-disc list-inside space-y-1 pt-1">
                 <li>Mapel akan dipindahkan ke menu <strong>Arsip Mapel</strong>.</li>
                 <li>Data terkait mapel (nilai kuis, ulangan, ujian, dan agenda mapel) ikut disembunyikan sementara (soft delete), <strong>kecuali presensi sekolah tetap terjaga</strong>.</li>
                 <li><strong>Di dashboard siswa, mapel ini seketika tidak akan ada lagi</strong>.</li>
@@ -548,7 +548,7 @@ export default function GuruClassroomHomeView({
                   setIsUnenrollModalOpen(false);
                   showToast(`Mapel ${selectedClassForUnenroll.name} berhasil di-unenroll dan dipindahkan ke Arsip.`);
                 }}
-                className="px-5 py-2.5 rounded-xl bg-[#0B57D0] hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95 flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95 flex items-center gap-1.5"
               >
                 <UserMinus className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>Konfirmasi Unenroll (Masuk ke Arsip)</span>

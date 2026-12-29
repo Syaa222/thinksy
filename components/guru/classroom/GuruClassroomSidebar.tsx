@@ -378,9 +378,9 @@ export default function GuruClassroomSidebar({
                     router.push("/guru?action=create_class");
                   }
                 }}
-                className="w-full py-2 px-3 flex items-center gap-2.5 text-xs font-semibold rounded-xl bg-transparent text-[#0B57D0] hover:bg-blue-50/80 transition-colors duration-150 cursor-pointer text-left focus:outline-none"
+                className="w-full py-2 px-3 flex items-center gap-2.5 text-xs font-semibold rounded-xl bg-transparent text-[#5574EA] hover:bg-blue-50/80 transition-colors duration-150 cursor-pointer text-left focus:outline-none"
               >
-                <Plus className="w-4 h-4 shrink-0 text-[#0B57D0]" />
+                <Plus className="w-4 h-4 shrink-0 text-[#5574EA]" />
                 <span>Buat Mapel Baru</span>
               </button>
             </div>

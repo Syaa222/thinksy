@@ -241,16 +241,16 @@ export default function PenilaianEsaiPage() {
           <button
             onClick={handleBatchAiGrading}
             disabled={isBatchGrading}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-lg hover:shadow-indigo-500/20 transition cursor-pointer disabled:opacity-50 shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-lg hover:shadow-blue-500/20 transition cursor-pointer disabled:opacity-50 shrink-0"
           >
             {isBatchGrading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-amber-300" />
+                <Loader2 className="w-4 h-4 animate-spin text-blue-300" />
                 <span>AI Sedang Mengoreksi Seluruh Siswa...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+                <Sparkles className="w-4 h-4 text-blue-300 animate-pulse" />
                 <span>Koreksi Otomatis AI (Seluruh Siswa)</span>
               </>
             )}
@@ -277,7 +277,7 @@ export default function PenilaianEsaiPage() {
                 <span className="text-xs text-slate-500 font-bold">tugas terdaftar</span>
               </div>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
               <FileCheck className="w-6 h-6" />
             </div>
           </div>
@@ -294,25 +294,25 @@ export default function PenilaianEsaiPage() {
                 <span className="text-xs text-slate-400 font-bold">tugas tersimpan</span>
               </div>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 text-amber-400 flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 text-blue-400 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-6 h-6" />
             </div>
           </div>
 
           <button
             onClick={() => setIsRubrikModalOpen(true)}
-            className="bg-white p-6 rounded-3xl border border-slate-200 hover:border-amber-400 shadow-xs flex items-center justify-between transition text-left cursor-pointer group"
+            className="bg-white p-6 rounded-3xl border border-slate-200 hover:border-blue-400 shadow-xs flex items-center justify-between transition text-left cursor-pointer group"
           >
             <div className="space-y-1">
-              <h3 className="text-sm font-extrabold text-[#0F172A] group-hover:text-amber-600 transition flex items-center gap-1.5">
+              <h3 className="text-sm font-extrabold text-[#0F172A] group-hover:text-blue-600 transition flex items-center gap-1.5">
                 Parameter Rubrik AI
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <Sparkles className="w-3.5 h-3.5 text-blue-500" />
               </h3>
               <p className="text-xs text-slate-500 font-medium">
                 Klik untuk sesuaikan bobot & kriteria konsep bab
               </p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <Sliders className="w-6 h-6" />
             </div>
           </button>
@@ -325,7 +325,7 @@ export default function PenilaianEsaiPage() {
             </h2>
             {isLoadingSubmissions && (
               <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-600" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
                 <span>Memuat data dari database...</span>
               </div>
             )}
@@ -492,12 +492,12 @@ export default function PenilaianEsaiPage() {
                             >
                               {isSavingThis ? (
                                 <>
-                                  <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+                                  <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
                                   <span>Menyimpan...</span>
                                 </>
                               ) : (
                                 <>
-                                  <Save className="w-4 h-4 text-amber-400" />
+                                  <Save className="w-4 h-4 text-blue-400" />
                                   <span>Simpan & Setujui Nilai</span>
                                 </>
                               )}
@@ -520,7 +520,7 @@ export default function PenilaianEsaiPage() {
           <div className="bg-white border border-slate-200 rounded-3xl shadow-2xl w-full max-w-lg p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
                   <Sliders className="w-5 h-5" />
                 </div>
                 <div>
@@ -601,7 +601,7 @@ export default function PenilaianEsaiPage() {
                   type="submit"
                   className="flex-1 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-extrabold flex items-center justify-center gap-2"
                 >
-                  <Save className="w-4 h-4 text-amber-400" />
+                  <Save className="w-4 h-4 text-blue-400" />
                   <span>Simpan Rubrik</span>
                 </button>
               </div>

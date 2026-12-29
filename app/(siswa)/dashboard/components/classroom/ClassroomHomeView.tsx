@@ -191,7 +191,7 @@ export default function ClassroomHomeView({
                         className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform ${
                           !isReleased
                             ? "bg-slate-200/90 text-slate-400 border border-slate-300/60"
-                            : "bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-xs group-hover:scale-105"
+                            : "bg-[#5574EA]  text-white shadow-xs group-hover:scale-105"
                         }`}
                       >
                         {!isReleased ? (
@@ -224,8 +224,8 @@ export default function ClassroomHomeView({
 
                           {/* Badges release status */}
                           {!isReleased ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100/90 text-amber-800 border border-amber-200 flex items-center gap-1">
-                              <Lock className="w-3 h-3 text-amber-700" />
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100/90 text-blue-800 border border-blue-200 flex items-center gap-1">
+                              <Lock className="w-3 h-3 text-blue-700" />
                               <span>Terkunci • Rilis {dateInfo.remainingText}</span>
                             </span>
                           ) : (
@@ -365,7 +365,7 @@ export default function ClassroomHomeView({
               className="h-36 sm:h-38 relative select-none overflow-visible z-10"
             >
               {/* Clipped Background Gradient & Graphic */}
-              <div className={`absolute inset-0 bg-gradient-to-r ${mathTheme.bgGradient || "from-blue-700 via-indigo-700 to-slate-900"} p-4 flex flex-col justify-between overflow-hidden rounded-t-2xl`}>
+              <div className={`absolute inset-0 bg-[#5574EA] ${mathTheme.bgGradient || "from-blue-700 via-blue-700 to-slate-900"} p-4 flex flex-col justify-between overflow-hidden rounded-t-2xl`}>
                 {/* Class Banner Graphic: Custom Photo atau Google Classroom Illustration */}
                 <ClassBannerGraphic
                   bannerType={mathTheme.bannerType}
@@ -393,7 +393,7 @@ export default function ClassroomHomeView({
               </div>
 
               {/* Circular Teacher Photo Overlapping Bottom Right (Tampil utuh di depan card) */}
-              <div className="absolute -bottom-8 right-4 w-18 h-18 rounded-full border-2 border-white shadow-md overflow-hidden bg-gradient-to-br from-blue-600 to-indigo-700 z-30 flex items-center justify-center text-white font-bold text-xl select-none">
+              <div className="absolute -bottom-8 right-4 w-18 h-18 rounded-full border-2 border-white shadow-md overflow-hidden bg-[#5574EA]  z-30 flex items-center justify-center text-white font-bold text-xl select-none">
                 {(mathTheme.teacherName || "S").trim().charAt(0).toUpperCase()}
               </div>
             </div>
@@ -444,7 +444,7 @@ export default function ClassroomHomeView({
 
               {/* Subtle Progress Bar */}
               <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-3">
-                <div className="bg-indigo-600 h-full rounded-full" style={{ width: "70%" }} />
+                <div className="bg-blue-600 h-full rounded-full" style={{ width: "70%" }} />
               </div>
             </div>
 
@@ -486,7 +486,7 @@ export default function ClassroomHomeView({
                           setIsMenuOpen(false);
                           onOpenClass("matematika");
                         }}
-                        className="w-full text-left px-4 py-2 hover:bg-slate-50 text-indigo-600 font-semibold cursor-pointer block"
+                        className="w-full text-left px-4 py-2 hover:bg-slate-50 text-blue-600 font-semibold cursor-pointer block"
                       >
                         Buka Ruang Belajar
                       </button>

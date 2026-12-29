@@ -23,7 +23,7 @@ export default function ToastNotification({
         isAlpha
           ? "border-rose-500/70 ring-1 ring-rose-500/40"
           : isWarning
-          ? "border-amber-500/70 ring-1 ring-amber-500/40"
+          ? "border-blue-500/70 ring-1 ring-blue-500/40"
           : "border-emerald-500/50 ring-1 ring-emerald-500/30"
       }`}
     >
@@ -32,14 +32,14 @@ export default function ToastNotification({
           isAlpha
             ? "bg-rose-500/20 text-rose-400 border-rose-500/30"
             : isWarning
-            ? "bg-amber-500/20 text-amber-400 border-amber-500/30"
+            ? "bg-blue-500/20 text-blue-400 border-blue-500/30"
             : "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
         }`}
       >
         {isAlpha ? (
           <TriangleAlert className="w-5 h-5 text-rose-400" />
         ) : isWarning ? (
-          <Bell className="w-5 h-5 text-amber-400 animate-bounce" />
+          <Bell className="w-5 h-5 text-blue-400 animate-bounce" />
         ) : (
           <CheckCircle2 className="w-5 h-5 text-emerald-400" />
         )}
@@ -52,7 +52,7 @@ export default function ToastNotification({
               isAlpha
                 ? "text-rose-300"
                 : isWarning
-                ? "text-amber-300"
+                ? "text-blue-300"
                 : "text-white"
             }`}
           >
@@ -63,7 +63,7 @@ export default function ToastNotification({
               isAlpha
                 ? "text-rose-400"
                 : isWarning
-                ? "text-amber-400"
+                ? "text-blue-400"
                 : "text-emerald-400"
             }`}
           >

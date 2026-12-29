@@ -184,8 +184,8 @@ export default function AIQuestionGeneratorPage() {
             <span>Kembali ke Dashboard Guru</span>
           </Link>
 
-          <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A] bg-amber-100 border border-amber-300 px-3.5 py-1.5 rounded-full">
-            <Sparkles className="w-4 h-4 text-amber-600" />
+          <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A] bg-blue-100 border border-blue-300 px-3.5 py-1.5 rounded-full">
+            <Sparkles className="w-4 h-4 text-blue-600" />
             <span>AI Curriculum & PDF Generator</span>
           </div>
         </div>
@@ -196,7 +196,7 @@ export default function AIQuestionGeneratorPage() {
         <div className="rounded-3xl bg-[#090D16] border border-slate-800 p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
           <div className="relative space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-bold border border-blue-400/30">
-              <Bot className="w-4 h-4 text-amber-300" />
+              <Bot className="w-4 h-4 text-blue-300" />
               <span>Generator Bacaan Bab Panjang & Paket Soal Sokratik</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -391,7 +391,7 @@ export default function AIQuestionGeneratorPage() {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-amber-300" />
+                    <Sparkles className="w-4 h-4 text-blue-300" />
                     <span>
                       {mode === "materi"
                         ? "Generate Modul Bacaan Lengkap"
@@ -489,7 +489,7 @@ export default function AIQuestionGeneratorPage() {
                     <span className="text-[10px] text-slate-500 font-bold">Jawaban Singkat</span>
                   </div>
                   <div className="p-2 bg-white rounded-xl border border-slate-100 shadow-2xs">
-                    <span className="block text-xs font-black text-purple-700">2 Soal</span>
+                    <span className="block text-xs font-black text-blue-700">2 Soal</span>
                     <span className="text-[10px] text-slate-500 font-bold">Jawaban Panjang</span>
                   </div>
                 </div>
@@ -517,7 +517,7 @@ export default function AIQuestionGeneratorPage() {
                                   ? "bg-blue-100 text-blue-800"
                                   : isSingkat
                                   ? "bg-emerald-100 text-emerald-800"
-                                  : "bg-purple-100 text-purple-800"
+                                  : "bg-blue-100 text-blue-800"
                               }`}
                             >
                               {isPG
@@ -572,8 +572,8 @@ export default function AIQuestionGeneratorPage() {
 
                         {/* Kunci Jawaban Singkat / Rubrik */}
                         {(isSingkat || isEsai) && q.kunciJawaban && (
-                          <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 space-y-1">
-                            <span className="font-extrabold block text-[10px] uppercase tracking-wider text-amber-800">
+                          <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900 space-y-1">
+                            <span className="font-extrabold block text-[10px] uppercase tracking-wider text-blue-800">
                               {isSingkat ? "Kunci Jawaban Singkat:" : "Kunci & Rubrik Esai:"}
                             </span>
                             <MarkdownRenderer content={q.kunciJawaban} />
@@ -693,7 +693,7 @@ export default function AIQuestionGeneratorPage() {
                     <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                       Kunci Jawaban:
                     </span>
-                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+                    <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 font-medium">
                       <MarkdownRenderer content={draft.kunciJawaban} isCompact />
                     </div>
                   </div>

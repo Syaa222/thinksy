@@ -163,7 +163,7 @@ export default function TutorChat({
           <div>
             <h3 className="text-xs font-black text-[#E9C77B] flex items-center gap-1 tracking-tight">
               <Sparkles className="w-3 h-3 text-[#E9C77B] animate-spin" style={{ animationDuration: "3s" }} />
-              thinksy AI {mode === "kuis" && <span className="text-[10px] text-amber-200 font-bold ml-1 px-1.5 py-0.2 rounded-md bg-amber-500/30 border border-amber-400/40">KUIS</span>}
+              thinksy AI {mode === "kuis" && <span className="text-[10px] text-blue-200 font-bold ml-1 px-1.5 py-0.2 rounded-md bg-blue-500/30 border border-blue-400/40">KUIS</span>}
             </h3>
             <p className="text-[10px] text-slate-300 font-medium">
               {mode === "kuis" ? "Bimbingan Sokratik Kuis • Anti-Kunci Jawaban" : "Panduan Step-by-Step Tanpa Kunci Jawaban"}
@@ -177,7 +177,7 @@ export default function TutorChat({
               className={`text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all ${
                 quizTokensLeft <= 1
                   ? "bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse"
-                  : "bg-amber-500/20 text-amber-300 border-amber-500/30"
+                  : "bg-blue-500/20 text-blue-300 border-blue-500/30"
               }`}
               title="Kuota bantuan AI dibatasi selama mengerjakan kuis"
             >
@@ -205,8 +205,8 @@ export default function TutorChat({
       <div className="flex-1 p-4 overflow-y-auto space-y-4 max-h-[480px] bg-slate-50/60 custom-scrollbar text-xs">
         {/* Banner Status AI Dimatikan oleh Guru */}
         {isAiDisabled && (
-          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-2.5 shadow-2xs">
-            <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
+          <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-800 flex items-center gap-2.5 shadow-2xs">
+            <ShieldAlert className="w-5 h-5 text-blue-600 shrink-0" />
             <div className="text-[11px] leading-relaxed">
               <strong>Bantuan AI Dinonaktifkan:</strong> Guru pengampu sedang menonaktifkan fitur asisten AI untuk sesi {mode === "kuis" ? "kuis" : "kelas"} ini.
             </div>
@@ -267,11 +267,11 @@ export default function TutorChat({
 
         {/* Token Exhausted Notice in Quiz Mode */}
         {isQuizExhausted && (
-          <div className="p-3 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-amber-900 text-xs flex items-start gap-2 shadow-2xs">
-            <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div className="p-3 rounded-2xl bg-blue-50/90 border border-blue-200/80 text-blue-900 text-xs flex items-start gap-2 shadow-2xs">
+            <ShieldAlert className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Batas Bantuan AI Kuis Tercapai</p>
-              <p className="text-[11px] text-amber-700 mt-0.5">
+              <p className="text-[11px] text-blue-700 mt-0.5">
                 Kamu telah menggunakan {maxQuizTokens}/{maxQuizTokens} token bantuan AI untuk kuis ini. Tunjukkan kemampuan terbaikmu menyelesaikan sisa soal secara mandiri! Semangat! ✨
               </p>
             </div>

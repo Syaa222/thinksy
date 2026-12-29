@@ -23,8 +23,8 @@ export default function GlobalErrorPage({
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 font-sans text-slate-900">
       <div className="max-w-lg w-full bg-white rounded-3xl p-8 sm:p-10 space-y-6 text-center shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-slate-100">
-        <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mx-auto shadow-xs">
-          <AlertTriangle className="w-8 h-8 text-amber-600" />
+        <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center mx-auto shadow-xs">
+          <AlertTriangle className="w-8 h-8 text-blue-600" />
         </div>
 
         <div className="space-y-2">

@@ -79,7 +79,7 @@ function getSubjectMeta(subject: string) {
     name: subject,
     code: subject.slice(0, 3).toUpperCase() + "-8",
     color: "indigo",
-    bgBadge: "bg-indigo-600/20 text-indigo-300 border-indigo-500/30",
+    bgBadge: "bg-blue-600/20 text-blue-300 border-blue-500/30",
     headerBg: "bg-slate-900 border border-slate-800",
     desc: `Materi pembelajaran aktif kurikulum merdeka untuk ${subject}.`,
     icon: BookOpen,
@@ -306,7 +306,7 @@ export default function RuangBelajarSubjectChaptersView({
       text: commentText,
       timeAgo: "Baru saja",
       avatarText: studentAuthor.charAt(0).toUpperCase(),
-      avatarColor: "bg-purple-600",
+      avatarColor: "bg-blue-600",
     };
 
     const updated = announcements.map((post) => {
@@ -490,7 +490,7 @@ export default function RuangBelajarSubjectChaptersView({
 
       {/* Header Banner Ruang Belajar (Sinkron 100% dengan Dashboard Guru) */}
       <div
-        className={`rounded-3xl bg-gradient-to-r ${classTheme.bgGradient || "from-blue-700 via-indigo-700 to-slate-900"} text-white p-6 sm:p-8 shadow-md relative overflow-hidden`}
+        className={`rounded-3xl bg-[#5574EA] ${classTheme.bgGradient || "from-blue-700 via-blue-700 to-slate-900"} text-white p-6 sm:p-8 shadow-md relative overflow-hidden`}
         style={{ backgroundColor: classTheme.themeColor || "#1967D2" }}
       >
         {/* Class Banner Graphic: Foto Kustom Guru atau Ilustrasi SVG Google Classroom */}
@@ -627,7 +627,7 @@ export default function RuangBelajarSubjectChaptersView({
               </p>
             </div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
               <span>Menunggu materi dari guru pengampu</span>
             </div>
           </div>

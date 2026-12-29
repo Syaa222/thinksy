@@ -218,7 +218,7 @@ export default function AdminDashboardHomeView({
             disabled={loading}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50 self-start sm:self-auto"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#0B57D0]" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#5574EA]" : ""}`} />
             <span>Muat Ulang</span>
           </button>
         </div>
@@ -297,7 +297,7 @@ export default function AdminDashboardHomeView({
             <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
               Izin: {presensi.izin}
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
+            <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
               Sakit: {presensi.sakit}
             </span>
             <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">
@@ -368,7 +368,7 @@ export default function AdminDashboardHomeView({
               <button
                 type="button"
                 onClick={() => onNavigateView("calendar")}
-                className="text-xs font-semibold text-[#0B57D0] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-semibold text-[#5574EA] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <span>Buka Calendar</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -434,7 +434,7 @@ export default function AdminDashboardHomeView({
                     item.tone === "rose"
                       ? "bg-rose-50/70 border-rose-200 text-rose-900"
                       : item.tone === "amber"
-                      ? "bg-amber-50/70 border-amber-200 text-amber-900"
+                      ? "bg-blue-50/70 border-blue-200 text-blue-900"
                       : "bg-slate-50 border-slate-200 text-slate-800"
                   }`}
                 >
