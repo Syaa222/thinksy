@@ -552,11 +552,27 @@ export async function updateStudentPaymentStatus(
      SET status_pembayaran_ujian = $1,
          password_ujian = $2,
          nomor_peserta_ujian = $3,
-         periode_kartu_ujian = COALESCE($4, periode_kartu_ujian, 'PTS/PAS 2026/2027'),
+         periode_kartu_ujian = COALESCE($4, periode_kartu_ujian, 'ASESMEN TENGAH SEMESTER (ATS)'),
          pembayaran_diperbarui_pada = now()
      WHERE id = $5::uuid`,
     [safeStatus, finalPass, finalNo, safePeriode, targetRow.id]
   );
+
+  // Kirim notifikasi lonceng otomatis ke siswa saat status berubah menjadi Lunas / Dispensasi
+  if (safeStatus === "lunas" || safeStatus === "dispensasi") {
+    try {
+      const statusText = safeStatus === "lunas" ? "Lunas" : "Dispensasi";
+      await pool.query(
+        `INSERT INTO public.notifikasi (user_id, judul, pesan, tipe, dibaca, link_url)
+         VALUES ($1::uuid, $2, $3, 'info', false, '/ujian?openCard=1')`,
+        [
+          targetRow.id,
+          "Kartu Peserta Ujian Sudah Aktif",
+          `Status administrasi ujian Anda: ${statusText} (No. Peserta: ${finalNo}). Klik untuk melihat Password Kartu Ujian & cetak kartu Anda.`,
+        ]
+      );
+    } catch {}
+  }
 
   return {
     updated: true,

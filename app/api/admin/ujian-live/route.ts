@@ -612,7 +612,7 @@ export async function POST(req: Request) {
       });
     }
 
-    // 4e. Simpan Perubahan Data Kartu Peserta Ujian (Identitas Siswa + Template Kop/TTD Sekolah)
+    // 4e. Simpan Perubahan Data Kartu Peserta Ujian (Satu-satu atau Sekaligus Semuanya)
     if (action === "save_exam_card_data") {
       const pool = getDbPool();
       const studentId = body.studentId ? String(body.studentId).trim() : "";
@@ -635,10 +635,30 @@ export async function POST(req: Request) {
         kepala_sekolah_nbm: body.kepala_sekolah_nbm,
       });
 
+      // Jika edit massal sekaligus untuk semua siswa
+      if (body.applyToAll) {
+        await pool.query(
+          `UPDATE public.profil
+           SET periode_kartu_ujian = $1
+           WHERE peran::text = 'siswa'`,
+          [savedTemplate.judul_ujian]
+        );
+        if (body.resetAllPasswords) {
+          const { rows: allSiswa } = await pool.query(
+            `SELECT id FROM public.profil WHERE peran::text = 'siswa'`
+          );
+          for (const s of allSiswa) {
+            await resetStudentExamPassword(pool, String(s.id));
+          }
+        }
+      }
+
       return NextResponse.json({
         success: true,
         cardTemplate: savedTemplate,
-        message: "Data Kartu Peserta Ujian berhasil disimpan.",
+        message: body.applyToAll
+          ? "Template & data seluruh Kartu Peserta Ujian berhasil diperbarui sekaligus."
+          : "Data Kartu Peserta Ujian berhasil disimpan.",
       });
     }
 

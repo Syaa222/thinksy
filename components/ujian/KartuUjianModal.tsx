@@ -57,6 +57,7 @@ interface KartuUjianModalProps {
   sekolahNama?: string;
   cardTemplate?: ExamCardTemplateData | null;
   viewerRole?: "admin" | "siswa";
+  initialEditMode?: boolean;
   onSaved?: () => void;
 }
 
@@ -239,18 +240,15 @@ export function KartuPesertaCard({
         <div
           className={`${
             compact ? "w-9 h-9" : "w-12 h-12 sm:w-14 sm:h-14"
-          } flex items-center justify-center shrink-0`}
+          } flex items-center justify-center shrink-0 bg-transparent`}
         >
-          <svg
-            viewBox="0 0 64 64"
-            className={compact ? "w-8 h-8" : "w-11 h-11 sm:w-13 sm:h-13"}
-          >
-            <circle cx="32" cy="32" r="29" fill="#1E3A8A" stroke="#0F172A" strokeWidth="2" />
-            <circle cx="32" cy="32" r="22" fill="#FFFFFF" />
-            <polygon points="32,12 48,44 16,44" fill="#5574EA" />
-            <polygon points="32,22 40,40 24,40" fill="#FFFFFF" />
-            <circle cx="32" cy="34" r="3" fill="#10B981" />
-          </svg>
+          <img
+            src="/logo-sekolah.png"
+            alt="Logo Sekolah"
+            className={`${
+              compact ? "w-9 h-9" : "w-12 h-12 sm:w-14 sm:h-14"
+            } object-contain bg-transparent`}
+          />
         </div>
       </div>
 
@@ -421,6 +419,7 @@ export default function KartuUjianModal({
   sekolahNama,
   cardTemplate,
   viewerRole = "siswa",
+  initialEditMode = false,
   onSaved,
 }: KartuUjianModalProps) {
   const [copied, setCopied] = useState(false);
@@ -457,9 +456,9 @@ export default function KartuUjianModal({
     setFNisn(card.nisn || "");
     setFNama(card.nama_lengkap || "");
     setFPassword(card.password_ujian || "");
-    setIsEditing(false);
+    setIsEditing(Boolean(initialEditMode && viewerRole === "admin"));
     setSaveMsg(null);
-  }, [card, cardTemplate, sekolahNama, isOpen]);
+  }, [card, cardTemplate, sekolahNama, isOpen, initialEditMode, viewerRole]);
 
   const qrSeed = card
     ? `THINKSY-CBT|${card.id}|${fNoPeserta}|${fNisn}|${card.nama_kelas}|${card.ruangan_nama}|${fPassword}`
@@ -578,14 +577,8 @@ export default function KartuUjianModal({
               <div class="kop-exam">${fJudulUjian.toUpperCase()}</div>
               <div class="kop-year">${fTahunAjaran.toUpperCase()}</div>
             </div>
-            <div class="kop-logo">
-              <svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="32" cy="32" r="29" fill="#1E3A8A" stroke="#0F172A" stroke-width="2"/>
-                <circle cx="32" cy="32" r="22" fill="#FFFFFF"/>
-                <polygon points="32,12 48,44 16,44" fill="#5574EA"/>
-                <polygon points="32,22 40,40 24,40" fill="#FFFFFF"/>
-                <circle cx="32" cy="34" r="3" fill="#10B981"/>
-              </svg>
+            <div class="kop-logo" style="background:transparent;">
+              <img src="${origin}/logo-sekolah.png" alt="Logo Sekolah" style="width:52px;height:52px;object-fit:contain;background:transparent;" />
             </div>
           </div>
           <div class="body">
@@ -871,15 +864,13 @@ export default function KartuUjianModal({
                   </div>
                 </div>
 
-                {/* Emblem Sekolah Berwarna di Kanan */}
-                <div className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center shrink-0">
-                  <svg viewBox="0 0 64 64" className="w-11 h-11 sm:w-13 sm:h-13">
-                    <circle cx="32" cy="32" r="29" fill="#1E3A8A" stroke="#0F172A" strokeWidth="2" />
-                    <circle cx="32" cy="32" r="22" fill="#FFFFFF" />
-                    <polygon points="32,12 48,44 16,44" fill="#5574EA" />
-                    <polygon points="32,22 40,40 24,40" fill="#FFFFFF" />
-                    <circle cx="32" cy="34" r="3" fill="#10B981" />
-                  </svg>
+                {/* Logo Sekolah Berwarna Transparan di Kanan */}
+                <div className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center shrink-0 bg-transparent">
+                  <img
+                    src="/logo-sekolah.png"
+                    alt="Logo Sekolah"
+                    className="w-12 h-12 sm:w-14 sm:h-14 object-contain bg-transparent"
+                  />
                 </div>
               </div>
 

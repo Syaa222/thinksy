@@ -132,6 +132,13 @@ export default function DaftarUjianClient({
         if (data?.sekolahNama) setMySekolahNama(data.sekolahNama);
       })
       .catch(() => {});
+
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("openCard") === "1") {
+        setIsExamCardModalOpen(true);
+      }
+    }
   }, []);
 
   // Attendance state

@@ -28,6 +28,7 @@ import {
   Printer,
   Webhook,
   CheckCheck,
+  Pencil,
 } from "lucide-react";
 import { TINGKAT_OPTIONS, tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 import KartuUjianModal, {
@@ -169,7 +170,20 @@ export default function AdminRuangUjianLivePanel({
   const [showCardsPanel, setShowCardsPanel] = useState(false);
   const [showWebhookGuide, setShowWebhookGuide] = useState(false);
   const [previewCard, setPreviewCard] = useState<StudentCardRow | null>(null);
+  const [previewEditMode, setPreviewEditMode] = useState(false);
   const [cardTemplate, setCardTemplate] = useState<ExamCardTemplateData | null>(null);
+
+  // Modal Edit Sekaligus Semua Kartu
+  const [isBulkEditCardsOpen, setIsBulkEditCardsOpen] = useState(false);
+  const [bulkYayasan, setBulkYayasan] = useState("MAJELIS PENDIDIKAN DASAR DAN MENENGAH");
+  const [bulkSekolah, setBulkSekolah] = useState("SMK MUHAMMADIYAH PAKEM");
+  const [bulkJudulUjian, setBulkJudulUjian] = useState("ASESMEN TENGAH SEMESTER (ATS)");
+  const [bulkTahunAjaran, setBulkTahunAjaran] = useState("TAHUN AJARAN 2026/2027");
+  const [bulkKotaTanggal, setBulkKotaTanggal] = useState("Pakem, 7 September 2026");
+  const [bulkKepsekNama, setBulkKepsekNama] = useState("Kepala Sekolah");
+  const [bulkKepsekNbm, setBulkKepsekNbm] = useState("NBM -");
+  const [bulkResetAllPass, setBulkResetAllPass] = useState(false);
+  const [savingBulkCards, setSavingBulkCards] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tingkatFilter, setTingkatFilter] = useState<10 | 11 | 12 | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -380,6 +394,51 @@ export default function AdminRuangUjianLivePanel({
       notify(err?.message || "Gagal menyimpan jadwal.");
     } finally {
       setSavingSchedule(false);
+    }
+  };
+
+  const openBulkEditCardsModal = () => {
+    const tpl = cardTemplate;
+    setBulkYayasan(tpl?.yayasan || "MAJELIS PENDIDIKAN DASAR DAN MENENGAH");
+    setBulkSekolah(tpl?.sekolah_nama || "SMK MUHAMMADIYAH PAKEM");
+    setBulkJudulUjian(tpl?.judul_ujian || "ASESMEN TENGAH SEMESTER (ATS)");
+    setBulkTahunAjaran(tpl?.tahun_ajaran || "TAHUN AJARAN 2026/2027");
+    setBulkKotaTanggal(tpl?.kota_tanggal || "Pakem, 7 September 2026");
+    setBulkKepsekNama(tpl?.kepala_sekolah_nama || "Kepala Sekolah");
+    setBulkKepsekNbm(tpl?.kepala_sekolah_nbm || "NBM -");
+    setBulkResetAllPass(false);
+    setIsBulkEditCardsOpen(true);
+  };
+
+  const handleSaveBulkCards = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingBulkCards(true);
+    try {
+      const res = await fetch("/api/admin/ujian-live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_exam_card_data",
+          applyToAll: true,
+          resetAllPasswords: bulkResetAllPass,
+          yayasan: bulkYayasan,
+          sekolah_nama: bulkSekolah,
+          judul_ujian: bulkJudulUjian,
+          tahun_ajaran: bulkTahunAjaran,
+          kota_tanggal: bulkKotaTanggal,
+          kepala_sekolah_nama: bulkKepsekNama,
+          kepala_sekolah_nbm: bulkKepsekNbm,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menyimpan perubahan massal.");
+      notify(data.message || "Seluruh kartu peserta berhasil diperbarui sekaligus.");
+      setIsBulkEditCardsOpen(false);
+      await loadExams(true);
+    } catch (err: any) {
+      notify(err?.message || "Gagal menyimpan perubahan massal.");
+    } finally {
+      setSavingBulkCards(false);
     }
   };
 
@@ -685,6 +744,14 @@ export default function AdminRuangUjianLivePanel({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={openBulkEditCardsModal}
+                className="px-3 py-1.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                <span>Edit Semua Kartu</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowWebhookGuide((v) => !v)}
                 className={`px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
                   showWebhookGuide
@@ -908,12 +975,27 @@ x-api-key: THINKSY-PAY-2026-SECRET
                         </button>
                         <button
                           type="button"
-                          onClick={() => setPreviewCard(st)}
-                          title="Edit Data & Cetak Kartu Peserta"
+                          onClick={() => {
+                            setPreviewEditMode(true);
+                            setPreviewCard(st);
+                          }}
+                          title="Edit Data Kartu Siswa Ini"
+                          className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreviewEditMode(false);
+                            setPreviewCard(st);
+                          }}
+                          title="Lihat & Cetak Kartu Peserta"
                           className="px-2.5 py-1 rounded-lg bg-[#5574EA] hover:bg-[#4361D6] text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Printer className="w-3 h-3" />
-                          <span>Edit &amp; Cetak</span>
+                          <span>Cetak</span>
                         </button>
                       </div>
                     </div>
@@ -925,15 +1007,168 @@ x-api-key: THINKSY-PAY-2026-SECRET
         </div>
       )}
 
-      {/* Modal Preview, Edit & Cetak Kartu Ujian (Admin) */}
+      {/* Modal Preview, Edit Satu-Satu & Cetak Kartu Ujian (Admin) */}
       <KartuUjianModal
         isOpen={Boolean(previewCard)}
-        onClose={() => setPreviewCard(null)}
+        onClose={() => {
+          setPreviewCard(null);
+          setPreviewEditMode(false);
+        }}
         card={previewCard}
         cardTemplate={cardTemplate}
         viewerRole="admin"
+        initialEditMode={previewEditMode}
         onSaved={() => loadExams(true)}
       />
+
+      {/* Modal Edit Sekaligus Semua Kartu Peserta */}
+      {isBulkEditCardsOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+              <div>
+                <h2 className="text-sm sm:text-base font-black">
+                  Edit Sekaligus Semua Kartu Peserta ({studentCards.length} Siswa)
+                </h2>
+                <p className="text-[11px] text-slate-300">
+                  Perubahan kop surat, judul ujian, tanggal, dan kepala sekolah langsung diterapkan ke semua kartu siswa.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBulkEditCardsOpen(false)}
+                className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSaveBulkCards}
+              className="p-5 space-y-3.5 overflow-y-auto"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Lembaga / Majelis
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={bulkYayasan}
+                    onChange={(e) => setBulkYayasan(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Nama Sekolah
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={bulkSekolah}
+                    onChange={(e) => setBulkSekolah(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Judul Asesmen / Ujian
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={bulkJudulUjian}
+                    onChange={(e) => setBulkJudulUjian(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Tahun Ajaran
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={bulkTahunAjaran}
+                    onChange={(e) => setBulkTahunAjaran(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Kota &amp; Tanggal
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={bulkKotaTanggal}
+                    onChange={(e) => setBulkKotaTanggal(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Nama Kepala Sekolah
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={bulkKepsekNama}
+                    onChange={(e) => setBulkKepsekNama(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    NIP / NBM Kepala Sekolah
+                  </label>
+                  <input
+                    type="text"
+                    value={bulkKepsekNbm}
+                    onChange={(e) => setBulkKepsekNbm(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={bulkResetAllPass}
+                  onChange={(e) => setBulkResetAllPass(e.target.checked)}
+                  className="mt-0.5 rounded accent-[#5574EA]"
+                />
+                <span>
+                  Acak ulang password kartu ujian untuk seluruh siswa sekaligus{" "}
+                  <span className="font-normal text-slate-500">
+                    (opsional — biarkan tidak dicentang jika ingin mempertahankan password lama)
+                  </span>
+                </span>
+              </label>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsBulkEditCardsOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingBulkCards}
+                  className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {savingBulkCards && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Terapkan ke Semua Kartu</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Daftar Room Ujian Live */}
       {loading ? (
