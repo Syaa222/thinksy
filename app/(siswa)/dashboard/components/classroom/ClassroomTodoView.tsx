@@ -64,10 +64,8 @@ export default function ClassroomTodoView({
       {/* Filter Pills & Shortcut Ruang Ujian */}
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Link
-          href="/ujian"
-          className="px-3.5 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold transition"
-        >
-          Buka Ruang Ujian →
+          href="/ujian" className="px-3.5 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold transition"
+        > Buka Ruang Ujian →
         </Link>
         <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-full text-xs font-semibold">
           <button
@@ -100,17 +98,14 @@ export default function ClassroomTodoView({
             <BookOpen className="w-7 h-7" />
           </div>
           <div className="space-y-1.5">
-            <h3 className="text-base font-bold text-slate-800">
-              Belum Ada Mapel yang Diikuti
+            <h3 className="text-base font-bold text-slate-800"> Belum Ada Mapel yang Diikuti
             </h3>
-            <p className="text-xs text-slate-500 max-w-md leading-relaxed">
-              Daftar tugas, kuis, ulangan, dan ujian hanya muncul setelah Anda bergabung ke mapel menggunakan kode dari guru.
+            <p className="text-xs text-slate-500 max-w-md leading-relaxed"> Daftar tugas, kuis, ulangan, dan ujian hanya muncul setelah Anda bergabung ke mapel menggunakan kode dari guru.
             </p>
           </div>
           {onOpenJoinClass && (
             <button
-              type="button"
-              onClick={onOpenJoinClass}
+              type="button" onClick={onOpenJoinClass}
               className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
             >
               <span>Gabung ke Mapel</span>

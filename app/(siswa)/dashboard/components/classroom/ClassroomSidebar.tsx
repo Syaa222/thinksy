@@ -10,7 +10,7 @@ import {
   ChevronUp,
   BookOpen,
   UserCircle,
-  Sparkles,
+  Cpu,
   HardDrive,
 } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -128,8 +128,7 @@ export default function ClassroomSidebar({
             {/* Dashboard Siswa (Home) */}
             <button
               key={`home-${activeView === "home" ? "active" : "idle"}`}
-              type="button"
-              aria-current={activeView === "home" ? "page" : undefined}
+              type="button" aria-current={activeView === "home" ? "page" : undefined}
               onClick={() => handleViewClick("home")}
               className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none ${
                 activeView === "home"
@@ -148,8 +147,7 @@ export default function ClassroomSidebar({
             {/* Agenda Akademik */}
             <button
               key={`calendar-${activeView === "calendar" ? "active" : "idle"}`}
-              type="button"
-              aria-current={activeView === "calendar" ? "page" : undefined}
+              type="button" aria-current={activeView === "calendar" ? "page" : undefined}
               onClick={() => handleViewClick("calendar")}
               className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none ${
                 activeView === "calendar"
@@ -172,8 +170,7 @@ export default function ClassroomSidebar({
         {/* =================================================================== */}
         <div>
           <button
-            type="button"
-            onClick={() => setIsStudyRoomOpen(!isStudyRoomOpen)}
+            type="button" onClick={() => setIsStudyRoomOpen(!isStudyRoomOpen)}
             className="w-full px-3 pb-1.5 flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider hover:text-slate-600 transition cursor-pointer"
           >
             <span>{t.studyRoom || "RUANG BELAJAR"}</span>
@@ -190,8 +187,7 @@ export default function ClassroomSidebar({
               {/* Assignments & Tasks (Tugas & Ujian) */}
               <button
                 key={`todo-${activeView === "todo" ? "active" : "idle"}`}
-                type="button"
-                aria-current={activeView === "todo" ? "page" : undefined}
+                type="button" aria-current={activeView === "todo" ? "page" : undefined}
                 onClick={() => handleViewClick("todo")}
                 className={`w-full py-2 px-3 flex items-center justify-between text-xs rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none ${
                   activeView === "todo"
@@ -226,8 +222,7 @@ export default function ClassroomSidebar({
                 const displayList = deduplicateClasses(rawList);
                 if (displayList.length === 0) {
                   return (
-                    <div className="px-3 py-2 text-[11px] text-slate-400 italic">
-                      Belum ada mapel aktif
+                    <div className="px-3 py-2 text-[11px] text-slate-400 italic"> Belum ada mapel aktif
                     </div>
                   );
                 }
@@ -275,8 +270,7 @@ export default function ClassroomSidebar({
                   return (
                     <button
                       key={`${cls.id || idx}-${isSelected ? "active" : "idle"}`}
-                      type="button"
-                      aria-current={isSelected ? "page" : undefined}
+                      type="button" aria-current={isSelected ? "page" : undefined}
                       onClick={() => {
                         closeMobileOnly();
                         if (onSelectSubjectClass) {
@@ -320,14 +314,12 @@ export default function ClassroomSidebar({
         {/* SECTION 2B: RUANG FILE -> DONELINE                                  */}
         {/* =================================================================== */}
         <div>
-          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            RUANG FILE
+          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider"> RUANG FILE
           </div>
           <div className="border-l-2 border-slate-100 dark:border-slate-800 ml-4 pl-2 space-y-1">
             <button
               key={`doneline-${activeView === "doneline" ? "active" : "idle"}`}
-              type="button"
-              aria-current={activeView === "doneline" ? "page" : undefined}
+              type="button" aria-current={activeView === "doneline" ? "page" : undefined}
               onClick={() => handleViewClick("doneline")}
               className={`w-full py-2 px-3 flex items-center gap-2.5 text-xs rounded-xl transition-colors duration-150 cursor-pointer focus:outline-none ${
                 activeView === "doneline"
@@ -357,8 +349,7 @@ export default function ClassroomSidebar({
             {/* Profil Saya */}
             <button
               key={`profil-${activeView === "profil" ? "active" : "idle"}`}
-              type="button"
-              aria-current={activeView === "profil" ? "page" : undefined}
+              type="button" aria-current={activeView === "profil" ? "page" : undefined}
               onClick={() => {
                 handleViewClick("profil");
               }}

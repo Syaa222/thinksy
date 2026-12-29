@@ -14,7 +14,7 @@ import AiQuestionGeneratorModal, {
 import {
   ArrowLeft,
   Plus,
-  Sparkles,
+  Cpu,
   Save,
   Loader2,
   Clock,
@@ -308,8 +308,7 @@ function GuruBuatUjianContent() {
         {/* Navigation & Action */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <Link
-            href="/guru/ujian"
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+            href="/guru/ujian" className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Daftar Ujian</span>
@@ -328,8 +327,7 @@ function GuruBuatUjianContent() {
               className="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs inline-flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
             />
             <button
-              type="submit"
-              disabled={isSaving}
+              type="submit" disabled={isSaving}
               className="px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center gap-2 transition shadow-md cursor-pointer disabled:opacity-50"
             >
               {isSaving ? (
@@ -352,20 +350,17 @@ function GuruBuatUjianContent() {
           <div className="border-b border-slate-100 pb-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200 inline-block mb-1.5">
-                  Kurikulum Merdeka
+                <span className="text-[11px] font-black uppercase tracking-wider text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200 inline-block mb-1.5"> Kurikulum Merdeka
                 </span>
-                <h1 className="text-2xl font-black text-[#0F172A] tracking-tight">
-                  Rancang Lembar Ulangan / Kuis Formatif
+                <h1 className="text-2xl font-black text-[#0F172A] tracking-tight"> Rancang Lembar Ulangan / Kuis Formatif
                 </h1>
               </div>
 
               {/* Arahkan Ujian Resmi (PTS/PAS/US) ke alur Kirim Soal ke Admin */}
               <Link
-                href="/guru/ujian/kirim-soal"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold transition"
+                href="/guru/ujian/kirim-soal" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold transition"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Cpu className="w-3.5 h-3.5" />
                 <span>Buat Soal Ujian Resmi (PTS/PAS) ke Admin →</span>
               </Link>
             </div>
@@ -380,12 +375,9 @@ function GuruBuatUjianContent() {
                 <span>Mata Pelajaran:</span>
               </label>
               <input
-                type="text"
-                list="ulangan-mapel-list"
-                value={mapel}
+                type="text" list="ulangan-mapel-list" value={mapel}
                 onChange={(e) => setMapel(e.target.value)}
-                placeholder="Mis. Matematika, Coding, TKR..."
-                className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Mis. Matematika, Coding, TKR..." className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               <datalist id="ulangan-mapel-list">
                 {teacherMapels.map((m) => (
@@ -435,8 +427,7 @@ function GuruBuatUjianContent() {
                       : `Semua Jurusan Kelas ${tingkatToRoman(selectedTingkat)}`}
                   </option>
                   {kelasList
-                    .filter((k) =>
-                      selectedTingkat === "semua"
+                    .filter((k) => selectedTingkat === "semua"
                         ? true
                         : Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)) ===
                           selectedTingkat
@@ -483,11 +474,9 @@ function GuruBuatUjianContent() {
                 <span>Judul Asesmen / Ulangan:</span>
               </label>
               <input
-                type="text"
-                value={judul}
+                type="text" value={judul}
                 onChange={(e) => setJudul(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Contoh: Ulangan Formatif Bab 1: Bilangan Berpangkat & Bentuk Akar"
+                className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Contoh: Ulangan Formatif Bab 1: Bilangan Berpangkat & Bentuk Akar"
               />
             </div>
 
@@ -498,8 +487,7 @@ function GuruBuatUjianContent() {
                 <span>Durasi Pengerjaan (Menit):</span>
               </label>
               <input
-                type="number"
-                min={10}
+                type="number" min={10}
                 max={240}
                 value={durasiMenit}
                 onChange={(e) => setDurasiMenit(Number(e.target.value))}
@@ -513,8 +501,7 @@ function GuruBuatUjianContent() {
                 <span>Passing Grade / KKM (Skala 100):</span>
               </label>
               <input
-                type="number"
-                min={0}
+                type="number" min={0}
                 max={100}
                 value={passingGrade}
                 onChange={(e) => setPassingGrade(Number(e.target.value))}
@@ -529,8 +516,7 @@ function GuruBuatUjianContent() {
                 <span>Token Akses Masuk Siswa:</span>
               </label>
               <input
-                type="text"
-                value={token}
+                type="text" value={token}
                 onChange={(e) => setToken(e.target.value.toUpperCase())}
                 className="w-full px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
@@ -542,8 +528,7 @@ function GuruBuatUjianContent() {
               <div className="flex items-center gap-4 pt-1.5">
                 <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={acakSoal}
+                    type="checkbox" checked={acakSoal}
                     onChange={(e) => setAcakSoal(e.target.checked)}
                     className="accent-blue-600 w-4 h-4 cursor-pointer"
                   />
@@ -551,8 +536,7 @@ function GuruBuatUjianContent() {
                 </label>
                 <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={acakOpsi}
+                    type="checkbox" checked={acakOpsi}
                     onChange={(e) => setAcakOpsi(e.target.checked)}
                     className="accent-blue-600 w-4 h-4 cursor-pointer"
                   />
@@ -579,8 +563,7 @@ function GuruBuatUjianContent() {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-xl font-black text-[#0F172A]">
-                  Daftar Soal Ujian ({soalList.length} Soal)
+                <h2 className="text-xl font-black text-[#0F172A]"> Daftar Soal Ujian ({soalList.length} Soal)
                 </h2>
                 {isStandar15 ? (
                   <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
@@ -593,24 +576,21 @@ function GuruBuatUjianContent() {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Tampilan editor bergaya Review Lembar Jawaban. Setiap butir soal menampilkan formula KaTeX, opsi distraktor beserta alasan miskonsepsi, dan pembahasan konseptual.
+              <p className="text-xs text-slate-500 mt-1"> Tampilan editor bergaya Review Lembar Jawaban. Setiap butir soal menampilkan formula KaTeX, opsi distraktor beserta alasan miskonsepsi, dan pembahasan konseptual.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <button
-                type="button"
-                onClick={() => setIsAiModalOpen(true)}
+                type="button" onClick={() => setIsAiModalOpen(true)}
                 className="px-4 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm active:scale-98"
               >
-                <Sparkles className="w-4 h-4 text-white" />
+                <Cpu className="w-4 h-4 text-white" />
                 <span>Buat Soal AI Sesuai Bab</span>
               </button>
 
               <button
-                type="button"
-                onClick={handleLoadStandard15}
+                type="button" onClick={handleLoadStandard15}
                 className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer border border-slate-200"
               >
                 <Zap className="w-4 h-4 text-blue-500" />
@@ -618,8 +598,7 @@ function GuruBuatUjianContent() {
               </button>
 
               <button
-                type="button"
-                onClick={handleAddQuestion}
+                type="button" onClick={handleAddQuestion}
                 className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs"
               >
                 <Plus className="w-4 h-4 text-white" />

@@ -134,8 +134,7 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
         <div className="px-5 py-3 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
           <div>
             <h2 className="text-sm font-bold text-zinc-950 uppercase tracking-wide">Editor Soal Baru</h2>
-            <p className="text-[11px] text-zinc-500">
-              Buat soal langsung ke Bank Soal & Dashboard Siswa.
+            <p className="text-[11px] text-zinc-500"> Buat soal langsung ke Bank Soal & Dashboard Siswa.
             </p>
           </div>
           <button
@@ -151,8 +150,7 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
           {/* Bab & Kesulitan */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-                Bab & Materi *
+              <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider"> Bab & Materi *
               </label>
               <select
                 value={bab}
@@ -168,8 +166,7 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-                Tingkat Kesulitan *
+              <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider"> Tingkat Kesulitan *
               </label>
               <select
                 value={kesulitan}
@@ -185,8 +182,7 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
 
           {/* Tipe Soal Tabs */}
           <div className="space-y-1">
-            <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-              Tipe Soal *
+            <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider"> Tipe Soal *
             </label>
             <div className="grid grid-cols-3 gap-1 bg-zinc-100 p-1 border border-zinc-300">
               {[
@@ -196,8 +192,7 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
               ].map((t) => (
                 <button
                   key={t.id}
-                  type="button"
-                  onClick={() => setTipeSoal(t.id as any)}
+                  type="button" onClick={() => setTipeSoal(t.id as any)}
                   className={`py-1.5 text-xs font-bold transition cursor-pointer border ${
                     tipeSoal === t.id
                       ? "bg-zinc-950 text-white border-zinc-950"
@@ -213,11 +208,9 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
           {/* Input Pertanyaan */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-                Pertanyaan *
+              <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider"> Pertanyaan *
               </label>
-              <span className="text-[10px] font-mono text-zinc-600 bg-zinc-100 border border-zinc-300 px-1.5 py-0.2">
-                Markdown & LaTeX
+              <span className="text-[10px] font-mono text-zinc-600 bg-zinc-100 border border-zinc-300 px-1.5 py-0.2"> Markdown & LaTeX
               </span>
             </div>
             {/* Quick Math Formula Shortcuts */}
@@ -236,10 +229,8 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
               ].map((item) => (
                 <button
                   key={item.label}
-                  type="button"
-                  onClick={() => setPertanyaan((prev) => `${prev} ${item.snippet} `)}
-                  className="px-2 py-0.5 text-[10px] font-mono font-bold bg-zinc-100 hover:bg-blue-50 text-zinc-700 hover:text-blue-700 border border-zinc-300 hover:border-blue-400 rounded transition cursor-pointer"
-                  title={item.title}
+                  type="button" onClick={() => setPertanyaan((prev) => `${prev} ${item.snippet} `)}
+                  className="px-2 py-0.5 text-[10px] font-mono font-bold bg-zinc-100 hover:bg-blue-50 text-zinc-700 hover:text-blue-700 border border-zinc-300 hover:border-blue-400 rounded transition cursor-pointer" title={item.title}
                 >
                   {item.label}
                 </button>
@@ -257,11 +248,9 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
           {tipeSoal === "pilihan_ganda" && (
             <div className="space-y-2 pt-2 border-t border-zinc-200">
               <div className="flex items-center justify-between">
-                <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-                  Opsi Jawaban
+                <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider"> Opsi Jawaban
                 </label>
-                <span className="text-[10px] text-zinc-500 font-mono">
-                  Pilih radio button jawaban benar
+                <span className="text-[10px] text-zinc-500 font-mono"> Pilih radio button jawaban benar
                 </span>
               </div>
 
@@ -273,9 +262,7 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
               ].map((item) => (
                 <div key={item.label} className="flex items-center gap-2">
                   <input
-                    type="radio"
-                    name="jawabanBenar"
-                    checked={jawabanBenar === item.label}
+                    type="radio" name="jawabanBenar" checked={jawabanBenar === item.label}
                     onChange={() => setJawabanBenar(item.label as any)}
                     className="w-4 h-4 accent-zinc-950 cursor-pointer"
                   />
@@ -283,8 +270,7 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
                     {item.label}
                   </span>
                   <input
-                    type="text"
-                    value={item.val}
+                    type="text" value={item.val}
                     onChange={(e) => item.set(e.target.value)}
                     className="flex-1 px-2.5 py-1.5 border border-zinc-300 text-xs text-zinc-900 focus:outline-none focus:border-zinc-950 bg-white"
                   />
@@ -296,23 +282,19 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
           {/* Input Kunci Jawaban Singkat */}
           {tipeSoal === "isian" && (
             <div className="space-y-1.5 pt-2 border-t border-zinc-200">
-              <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-                Kunci Jawaban Singkat (Kata / Angka Presisi) *
+              <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider"> Kunci Jawaban Singkat (Kata / Angka Presisi) *
               </label>
               <input
-                type="text"
-                value={kunciJawabanSingkat}
+                type="text" value={kunciJawabanSingkat}
                 onChange={(e) => setKunciJawabanSingkat(e.target.value)}
-                placeholder="Contoh: 35 atau Fotosintesis"
-                className="w-full px-2.5 py-1.5 border border-zinc-300 text-xs text-zinc-900 focus:outline-none focus:border-zinc-950 bg-white"
+                placeholder="Contoh: 35 atau Fotosintesis" className="w-full px-2.5 py-1.5 border border-zinc-300 text-xs text-zinc-900 focus:outline-none focus:border-zinc-950 bg-white"
               />
             </div>
           )}
 
           {/* Pembahasan */}
           <div className="space-y-1 pt-2 border-t border-zinc-200">
-            <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-              Pembahasan Langkah-demi-Langkah
+            <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider"> Pembahasan Langkah-demi-Langkah
             </label>
             <textarea
               rows={3}
@@ -325,8 +307,7 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
           {/* Live Preview Toggle */}
           <div className="pt-1">
             <button
-              type="button"
-              onClick={() => setIsPreview(!isPreview)}
+              type="button" onClick={() => setIsPreview(!isPreview)}
               className="text-xs font-bold text-zinc-950 hover:underline flex items-center gap-1.5 cursor-pointer"
             >
               <Eye className="w-3.5 h-3.5 text-zinc-600" />
@@ -345,16 +326,13 @@ export default function EditorSoalModal({ isOpen, onClose, onSave }: EditorSoalM
         {/* Modal Footer */}
         <div className="p-3 border-t border-zinc-200 bg-zinc-50 flex items-center justify-end gap-2 font-mono">
           <button
-            type="button"
-            onClick={onClose}
+            type="button" onClick={onClose}
             disabled={isSaving}
             className="px-3 py-1.5 border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-700 font-bold text-xs transition cursor-pointer"
-          >
-            Batal
+          > Batal
           </button>
           <button
-            type="button"
-            disabled={isSaving}
+            type="button" disabled={isSaving}
             onClick={handleSubmit}
             className="px-4 py-1.5 bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >

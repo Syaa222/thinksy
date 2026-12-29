@@ -16,7 +16,7 @@ import {
   ExternalLink,
   ChevronRight,
   ArrowRight,
-  Sparkles,
+  Cpu,
 } from "lucide-react";
 import { useRealtimeDashboard } from "@/hooks/useRealtimeDashboard";
 
@@ -121,8 +121,7 @@ export default function DaftarSoalGuruPage() {
         .eq("id", soalId);
 
       if (!error) {
-        setSoalList((prev) =>
-          prev.map((s) => (s.id === soalId ? { ...s, status_soal: "dipublikasi" } : s))
+        setSoalList((prev) => prev.map((s) => (s.id === soalId ? { ...s, status_soal: "dipublikasi" } : s))
         );
         broadcastEvent("SOAL_PUBLISHED", {
           soalId,
@@ -173,18 +172,15 @@ export default function DaftarSoalGuruPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Bank Soal & Review Gate
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900"> Bank Soal & Review Gate
             </h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Kelola daftar soal, tinjau draft hasil generator AI, dan terbitkan soal ke siswa.
+            <p className="text-sm text-slate-500 mt-1"> Kelola daftar soal, tinjau draft hasil generator AI, dan terbitkan soal ke siswa.
             </p>
           </div>
 
           <div className="flex items-center gap-2.5">
             <Link
-              href="/buat-soal"
-              className="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition-colors"
+              href="/buat-soal" className="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Buat Soal Baru</span>
@@ -199,9 +195,7 @@ export default function DaftarSoalGuruPage() {
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                type="text"
-                placeholder="Cari kata kunci soal atau konsep..."
-                value={searchQuery}
+                type="text" placeholder="Cari kata kunci soal atau konsep..." value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900"
               />
@@ -233,8 +227,7 @@ export default function DaftarSoalGuruPage() {
                   ? "bg-slate-900 text-white"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
-            >
-              Semua ({soalList.length})
+            > Semua ({soalList.length})
             </button>
             <button
               onClick={() => setStatusFilter("review")}
@@ -265,20 +258,17 @@ export default function DaftarSoalGuruPage() {
                   ? "bg-slate-700 text-white"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
-            >
-              Draft ({countDraft})
+            > Draft ({countDraft})
             </button>
           </div>
         </div>
 
         {/* Question List */}
         {loading ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
-            Memuat data bank soal...
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500"> Memuat data bank soal...
           </div>
         ) : filteredSoal.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
-            Tidak ada soal yang sesuai dengan kriteria filter saat ini.
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500"> Tidak ada soal yang sesuai dengan kriteria filter saat ini.
           </div>
         ) : (
           <div className="space-y-3">

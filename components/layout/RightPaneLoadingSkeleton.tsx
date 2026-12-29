@@ -7,10 +7,7 @@ export default function RightPaneLoadingSkeleton({
 }) {
   return (
     <div
-      className="w-full space-y-6 py-2 animate-in fade-in duration-150"
-      role="status"
-      aria-live="polite"
-      aria-label={label}
+      className="w-full space-y-6 py-2 animate-in fade-in duration-150" role="status" aria-live="polite" aria-label={label}
     >
       {/* Header Banner Skeleton */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-3">

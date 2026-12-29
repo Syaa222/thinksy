@@ -3,7 +3,7 @@
 import { useState } from "react";
 import MarkdownRenderer from "@/components/materi/MarkdownRenderer";
 import {
-  Sparkles,
+  Cpu,
   Bot,
   Loader2,
   CheckCircle2,
@@ -120,7 +120,7 @@ export default function AIQuestionGeneratorPage() {
       if (data.materiLengkap) {
         setMateriLengkap(data.materiLengkap);
       }
-      setSuccessMsg("✨ Draft berhasil disusun oleh AI sesuai standar kurikulum!");
+      setSuccessMsg(" Draft berhasil disusun oleh AI sesuai standar kurikulum!");
     } catch (err: any) {
       setError(err.message || "Terjadi kesalahan saat pemanggilan AI.");
     } finally {
@@ -177,15 +177,14 @@ export default function AIQuestionGeneratorPage() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3.5">
           <Link
-            href="/guru"
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A] hover:text-blue-600 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition"
+            href="/guru" className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A] hover:text-blue-600 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Dashboard Guru</span>
           </Link>
 
           <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A] bg-blue-100 border border-blue-300 px-3.5 py-1.5 rounded-full">
-            <Sparkles className="w-4 h-4 text-blue-600" />
+            <Cpu className="w-4 h-4 text-blue-600" />
             <span>AI Curriculum & PDF Generator</span>
           </div>
         </div>
@@ -199,11 +198,9 @@ export default function AIQuestionGeneratorPage() {
               <Bot className="w-4 h-4 text-white" />
               <span>Generator Bacaan Bab Panjang & Paket Soal Sokratik</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Susun Bacaan Modul Bab & Bank Soal Otomatis
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight"> Susun Bacaan Modul Bab & Bank Soal Otomatis
             </h1>
-            <p className="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
-              Buat modul pembelajaran bab yang panjang dan terstruktur layaknya buku teks PDF resmi, atau ekstrak langsung materi serta soal ujian dari berkas PDF buku sekolah Anda.
+            <p className="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed"> Buat modul pembelajaran bab yang panjang dan terstruktur layaknya buku teks PDF resmi, atau ekstrak langsung materi serta soal ujian dari berkas PDF buku sekolah Anda.
             </p>
           </div>
         </div>
@@ -223,8 +220,7 @@ export default function AIQuestionGeneratorPage() {
             </div>
             <div>
               <div className="font-extrabold text-xs text-slate-900">Modul Bacaan Bab (PDF)</div>
-              <div className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                Generate teks buku ajar lengkap, apersepsi, teori KaTeX & contoh bertahap
+              <div className="text-[11px] text-slate-500 leading-snug mt-0.5"> Generate teks buku ajar lengkap, apersepsi, teori KaTeX & contoh bertahap
               </div>
             </div>
           </button>
@@ -242,8 +238,7 @@ export default function AIQuestionGeneratorPage() {
             </div>
             <div>
               <div className="font-extrabold text-xs text-slate-900">Paket Soal Kuis (10 Poin)</div>
-              <div className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                Susun soal kuis pilihan ganda / esai dengan rubrik dan penjelasan KaTeX
+              <div className="text-[11px] text-slate-500 leading-snug mt-0.5"> Susun soal kuis pilihan ganda / esai dengan rubrik dan penjelasan KaTeX
               </div>
             </div>
           </button>
@@ -261,8 +256,7 @@ export default function AIQuestionGeneratorPage() {
             </div>
             <div>
               <div className="font-extrabold text-xs text-slate-900">Ekstrak PDF Dokumen Buku</div>
-              <div className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                Unggah berkas PDF / foto halaman buku untuk diekstrak persis menjadi materi
+              <div className="text-[11px] text-slate-500 leading-snug mt-0.5"> Unggah berkas PDF / foto halaman buku untuk diekstrak persis menjadi materi
               </div>
             </div>
           </button>
@@ -291,13 +285,12 @@ export default function AIQuestionGeneratorPage() {
                     disabled
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-slate-100 cursor-not-allowed"
                   >
-                    <option value="Matematika">📐 Matematika</option>
+                    <option value="Matematika"> Matematika</option>
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Pilih Bab Matematika Resmi
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider"> Pilih Bab Matematika Resmi
                   </label>
                   <select
                     value={selectedBabId}
@@ -314,33 +307,26 @@ export default function AIQuestionGeneratorPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Topik & Fokus Pembahasan Bab
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider"> Topik & Fokus Pembahasan Bab
                 </label>
                 <input
-                  type="text"
-                  value={topik}
+                  type="text" value={topik}
                   onChange={(e) => setTopik(e.target.value)}
-                  placeholder="Misal: Teorema Pythagoras, Persamaan Linear Dua Variabel..."
-                  required
+                  placeholder="Misal: Teorema Pythagoras, Persamaan Linear Dua Variabel..." required
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-50 font-medium"
                 />
               </div>
 
               {mode === "pdf_extract" && (
                 <div className="space-y-2 p-4 rounded-2xl bg-blue-50/50 border-2 border-dashed border-blue-200">
-                  <label className="block text-xs font-bold text-blue-900">
-                    Lampirkan Berkas Dokumen PDF / Foto Bab Buku
+                  <label className="block text-xs font-bold text-blue-900"> Lampirkan Berkas Dokumen PDF / Foto Bab Buku
                   </label>
                   <input
-                    type="file"
-                    accept=".pdf,image/*"
-                    onChange={handleFileChange}
+                    type="file" accept=".pdf,image/*" onChange={handleFileChange}
                     className="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700"
                   />
                   {selectedFile && (
-                    <p className="text-[11px] font-bold text-blue-700">
-                      ✓ Berkas terpilih: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(1)} KB)
+                    <p className="text-[11px] font-bold text-blue-700"> Berkas terpilih: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(1)} KB)
                     </p>
                   )}
                 </div>
@@ -348,8 +334,7 @@ export default function AIQuestionGeneratorPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Tingkat Kesulitan
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider"> Tingkat Kesulitan
                   </label>
                   <select
                     value={tingkatSoal}
@@ -363,15 +348,14 @@ export default function AIQuestionGeneratorPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Tipe Evaluasi
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider"> Tipe Evaluasi
                   </label>
                   <select
                     value={tipeSoal}
                     onChange={(e) => setTipeSoal(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-50 font-medium"
                   >
-                    <option value="paket_15">⚡ Paket 15 Soal Standar (10 PG, 3 Singkat, 2 Esai)</option>
+                    <option value="paket_15"> Paket 15 Soal Standar (10 PG, 3 Singkat, 2 Esai)</option>
                     <option value="pilihan_ganda">Pilihan Ganda (4 Opsi)</option>
                     <option value="isian_singkat">Jawaban Singkat (Isian)</option>
                     <option value="esai">Jawaban Panjang / Esai Bertahap</option>
@@ -380,8 +364,7 @@ export default function AIQuestionGeneratorPage() {
               </div>
 
               <button
-                type="submit"
-                disabled={loading}
+                type="submit" disabled={loading}
                 className="w-full mt-3 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 disabled:opacity-75 cursor-pointer"
               >
                 {loading ? (
@@ -391,7 +374,7 @@ export default function AIQuestionGeneratorPage() {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-white" />
+                    <Cpu className="w-4 h-4 text-white" />
                     <span>
                       {mode === "materi"
                         ? "Generate Modul Bacaan Lengkap"
@@ -426,8 +409,7 @@ export default function AIQuestionGeneratorPage() {
               <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-black text-blue-700 bg-blue-100 px-3 py-1 rounded-full uppercase">
-                      📖 Modul Bacaan Bab Terstruktur
+                    <span className="text-xs font-black text-blue-700 bg-blue-100 px-3 py-1 rounded-full uppercase"> Modul Bacaan Bab Terstruktur
                     </span>
                   </div>
 
@@ -452,8 +434,7 @@ export default function AIQuestionGeneratorPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-blue-700 bg-blue-100 px-3 py-1 rounded-full uppercase">
-                        ⚡ Paket Standar 15 Soal Matematika
+                      <span className="text-xs font-black text-blue-700 bg-blue-100 px-3 py-1 rounded-full uppercase"> Paket Standar 15 Soal Matematika
                       </span>
                       <span className="text-xs font-semibold text-slate-500">
                         {soalList.length} Butir Soal Terstandar
@@ -583,8 +564,7 @@ export default function AIQuestionGeneratorPage() {
                         {/* Pembahasan KaTeX */}
                         {q.pembahasan && (
                           <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 space-y-1">
-                            <span className="font-extrabold block text-[10px] uppercase tracking-wider text-slate-400">
-                              Solusi KaTeX:
+                            <span className="font-extrabold block text-[10px] uppercase tracking-wider text-slate-400"> Solusi KaTeX:
                             </span>
                             <MarkdownRenderer content={q.pembahasan} />
                           </div>
@@ -616,8 +596,7 @@ export default function AIQuestionGeneratorPage() {
                     <span className="text-xs font-bold text-[#0F172A] bg-slate-100 px-3 py-1 rounded-full uppercase">
                       {draft.tipeSoal.replace("_", " ")}
                     </span>
-                    <span className="text-xs font-semibold text-slate-500 capitalize">
-                      Tingkat {draft.tingkatSoal}
+                    <span className="text-xs font-semibold text-slate-500 capitalize"> Tingkat {draft.tingkatSoal}
                     </span>
                   </div>
 
@@ -637,8 +616,7 @@ export default function AIQuestionGeneratorPage() {
 
                 {/* Pertanyaan */}
                 <div className="space-y-2">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Pertanyaan Latihan:
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider"> Pertanyaan Latihan:
                   </span>
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900">
                     <MarkdownRenderer content={draft.pertanyaan} />
@@ -648,8 +626,7 @@ export default function AIQuestionGeneratorPage() {
                 {/* Opsi Pilihan Ganda */}
                 {draft.tipeSoal === "pilihan_ganda" && draft.opsiSoal?.length > 0 && (
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                      Opsi Pilihan Ganda:
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider"> Opsi Pilihan Ganda:
                     </span>
                     <div className="space-y-2">
                       {draft.opsiSoal.map((o: any, idx: number) => {
@@ -690,8 +667,7 @@ export default function AIQuestionGeneratorPage() {
                 {/* Pembahasan & Rubrik */}
                 <div className="space-y-3 pt-2 border-t border-slate-100">
                   <div className="space-y-1">
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                      Kunci Jawaban:
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider"> Kunci Jawaban:
                     </span>
                     <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 font-medium">
                       <MarkdownRenderer content={draft.kunciJawaban} isCompact />
@@ -699,8 +675,7 @@ export default function AIQuestionGeneratorPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                      Pembahasan & Solusi KaTeX:
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider"> Pembahasan & Solusi KaTeX:
                     </span>
                     <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800">
                       <MarkdownRenderer content={draft.pembahasan} />
@@ -711,11 +686,9 @@ export default function AIQuestionGeneratorPage() {
             ) : !materiLengkap ? (
               <div className="rounded-3xl border border-dashed border-slate-300 p-12 text-center bg-white space-y-3">
                 <HelpCircle className="w-10 h-10 text-slate-400 mx-auto" />
-                <p className="text-sm font-semibold text-slate-600">
-                  Belum Ada Modul / Soal yang Digenerate
+                <p className="text-sm font-semibold text-slate-600"> Belum Ada Modul / Soal yang Digenerate
                 </p>
-                <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                  Pilih bab matematika di formulir sebelah kiri, lalu klik tombol generate untuk menyusun 15 butir soal standar per bab atau modul pembelajaran.
+                <p className="text-xs text-slate-400 max-w-sm mx-auto"> Pilih bab matematika di formulir sebelah kiri, lalu klik tombol generate untuk menyusun 15 butir soal standar per bab atau modul pembelajaran.
                 </p>
               </div>
             ) : null}

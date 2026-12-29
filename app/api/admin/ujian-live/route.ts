@@ -633,6 +633,7 @@ export async function POST(req: Request) {
         kota_tanggal: body.kota_tanggal,
         kepala_sekolah_nama: body.kepala_sekolah_nama,
         kepala_sekolah_nbm: body.kepala_sekolah_nbm,
+        ttd_kepala_sekolah_url: body.ttd_kepala_sekolah_url,
       });
 
       // Jika edit massal sekaligus untuk semua siswa
@@ -643,14 +644,6 @@ export async function POST(req: Request) {
            WHERE peran::text = 'siswa'`,
           [savedTemplate.judul_ujian]
         );
-        if (body.resetAllPasswords) {
-          const { rows: allSiswa } = await pool.query(
-            `SELECT id FROM public.profil WHERE peran::text = 'siswa'`
-          );
-          for (const s of allSiswa) {
-            await resetStudentExamPassword(pool, String(s.id));
-          }
-        }
       }
 
       return NextResponse.json({

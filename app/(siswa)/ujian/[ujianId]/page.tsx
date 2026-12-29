@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { Lock, ShieldOff } from "lucide-react";
 import ExamRoomClient from "./ExamRoomClient";
 import { seededShuffle } from "@/lib/exam-shuffle";
 import { parseExamLiveConfig } from "@/lib/exam-rolling-token";
@@ -162,23 +163,19 @@ export default async function DetailUjianPage({
       return (
         <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
           <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-5">
-            <div className="w-16 h-16 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto text-2xl shadow-inner">
-              🚫
+            <div className="w-16 h-16 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto shadow-inner">
+              <ShieldOff className="w-8 h-8" />
             </div>
             <div className="space-y-2">
-              <span className="inline-block px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-black uppercase tracking-wider">
-                Tidak Terdaftar
+              <span className="inline-block px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-black uppercase tracking-wider"> Tidak Terdaftar
               </span>
-              <h2 className="text-xl font-black text-[#0F172A]">
-                Akses Ujian Tidak Tersedia
+              <h2 className="text-xl font-black text-[#0F172A]"> Akses Ujian Tidak Tersedia
               </h2>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Nama Anda saat ini tidak terdaftar dalam peserta ujian <strong>&quot;{ujian.judul}&quot;</strong>. Silakan hubungi guru pengampu untuk mendapatkan undangan kembali.
+              <p className="text-xs text-slate-500 leading-relaxed"> Nama Anda saat ini tidak terdaftar dalam peserta ujian <strong>&quot;{ujian.judul}&quot;</strong>. Silakan hubungi guru pengampu untuk mendapatkan undangan kembali.
               </p>
             </div>
             <Link
-              href="/ujian"
-              className="block w-full py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
+              href="/ujian" className="block w-full py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
             >
               ← Kembali ke Ruang Ujian
             </Link>
@@ -199,18 +196,15 @@ export default async function DetailUjianPage({
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center mx-auto text-2xl shadow-inner">
-            🔒
+          <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200 text-[#5574EA] flex items-center justify-center mx-auto shadow-inner">
+            <Lock className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-black uppercase tracking-wider">
-              Akses Dibatasi
+            <span className="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-black uppercase tracking-wider"> Akses Dibatasi
             </span>
-            <h2 className="text-xl font-black text-[#0F172A]">
-              Ujian Belum Tersedia
+            <h2 className="text-xl font-black text-[#0F172A]"> Ujian Belum Tersedia
             </h2>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Ujian/Ulangan <strong>&quot;{ujian.judul}&quot;</strong> belum dibuka oleh Guru pengampu atau waktu pengerjaan telah berakhir. Akses langsung melalui URL dinonaktifkan demi integritas ujian.
+            <p className="text-xs text-slate-500 leading-relaxed"> Ujian/Ulangan <strong>&quot;{ujian.judul}&quot;</strong> belum dibuka oleh Guru pengampu atau waktu pengerjaan telah berakhir. Akses langsung melalui URL dinonaktifkan demi integritas ujian.
             </p>
           </div>
 
@@ -230,8 +224,7 @@ export default async function DetailUjianPage({
           </div>
 
           <Link
-            href="/"
-            className="block w-full py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
+            href="/" className="block w-full py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
           >
             ← Kembali ke Dashboard
           </Link>
@@ -459,18 +452,15 @@ export default async function DetailUjianPage({
         return (
           <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
             <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-red-200 shadow-xl text-center space-y-5">
-              <div className="w-16 h-16 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mx-auto text-3xl shadow-inner">
-                🔒
+              <div className="w-16 h-16 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mx-auto shadow-inner">
+                <Lock className="w-8 h-8" />
               </div>
               <div className="space-y-2">
-                <span className="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-black uppercase tracking-wider">
-                  Ujian Resmi Terkunci
+                <span className="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-black uppercase tracking-wider"> Ujian Resmi Terkunci
                 </span>
-                <h2 className="text-xl font-black text-[#0F172A]">
-                  Sesi Ujian Telah Terkunci
+                <h2 className="text-xl font-black text-[#0F172A]"> Sesi Ujian Telah Terkunci
                 </h2>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Sesi ujian resmi <strong>&quot;{ujian.judul}&quot;</strong> Anda terkunci karena sistem mendeteksi Anda keluar dari ruang ujian. Sesuai tata tertib CBT terstandar, Anda tidak dapat melanjutkan pengerjaan sendiri.
+                <p className="text-xs text-slate-600 leading-relaxed"> Sesi ujian resmi <strong>&quot;{ujian.judul}&quot;</strong> Anda terkunci karena sistem mendeteksi Anda keluar dari ruang ujian. Sesuai tata tertib CBT terstandar, Anda tidak dapat melanjutkan pengerjaan sendiri.
                 </p>
               </div>
 
@@ -479,15 +469,13 @@ export default async function DetailUjianPage({
                   <span className="w-2 h-2 rounded-full bg-blue-500 animate-ping" />
                   <span>Petunjuk untuk Siswa:</span>
                 </div>
-                <p className="text-blue-800 leading-relaxed">
-                  Silakan lapor kepada <strong>Guru Pengawas</strong> di ruang kelas/ujian. Pengawas dapat membuka kunci sesi atau mereset ujian Anda melalui <strong>Dashboard Guru (Live Monitor)</strong>.
+                <p className="text-blue-800 leading-relaxed"> Silakan lapor kepada <strong>Guru Pengawas</strong> di ruang kelas/ujian. Pengawas dapat membuka kunci sesi atau mereset ujian Anda melalui <strong>Dashboard Guru (Live Monitor)</strong>.
                 </p>
               </div>
 
               <div className="pt-2">
                 <Link
-                  href="/ujian"
-                  className="block w-full py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
+                  href="/ujian" className="block w-full py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
                 >
                   ← Kembali ke Ruang Ujian
                 </Link>

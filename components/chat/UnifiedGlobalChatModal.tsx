@@ -9,7 +9,7 @@ import {
   User,
   ShieldCheck,
   GraduationCap,
-  Sparkles,
+  Cpu,
   Users,
   Loader2,
   ChevronLeft,
@@ -259,11 +259,9 @@ export default function UnifiedGlobalChatModal({
                 <MessageSquare className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-[#0F172A] leading-tight">
-                  Unified Global Chat
+                <h3 className="text-sm font-black text-[#0F172A] leading-tight"> Unified Global Chat
                 </h3>
-                <span className="text-[10px] text-slate-400 font-medium">
-                  Siswa • Guru
+                <span className="text-[10px] text-slate-400 font-medium"> Siswa • Guru
                 </span>
               </div>
             </div>
@@ -272,11 +270,9 @@ export default function UnifiedGlobalChatModal({
             <div className="relative">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
-                type="text"
-                value={searchQuery}
+                type="text" value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari Siswa atau Guru..."
-                className="w-full pl-8.5 pr-3 py-2 bg-slate-100 focus:bg-white rounded-xl text-xs font-medium border border-transparent focus:border-blue-500 outline-none transition"
+                placeholder="Cari Siswa atau Guru..." className="w-full pl-8.5 pr-3 py-2 bg-slate-100 focus:bg-white rounded-xl text-xs font-medium border border-transparent focus:border-blue-500 outline-none transition"
               />
               {isSearching && (
                 <Loader2 className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 animate-spin" />
@@ -288,12 +284,10 @@ export default function UnifiedGlobalChatModal({
           <div className="flex-1 overflow-y-auto p-2 space-y-1">
             {searchQuery.trim() ? (
               <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 block pt-1">
-                  Hasil Pencarian ({searchResults.length})
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 block pt-1"> Hasil Pencarian ({searchResults.length})
                 </span>
                 {searchResults.length === 0 && !isSearching ? (
-                  <div className="p-4 text-center text-xs text-slate-400">
-                    User tidak ditemukan.
+                  <div className="p-4 text-center text-xs text-slate-400"> User tidak ditemukan.
                   </div>
                 ) : (
                   searchResults.map((u) => (
@@ -322,8 +316,7 @@ export default function UnifiedGlobalChatModal({
               </div>
             ) : (
               <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 block pt-1">
-                  Percakapan Terbuka
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 block pt-1"> Percakapan Terbuka
                 </span>
                 {rooms.map((r) => {
                   const isActive = activeRoom?.id === r.id;
@@ -389,7 +382,7 @@ export default function UnifiedGlobalChatModal({
                 {activeRoom?.tipe === "channel" ? (
                   <Users className="w-5 h-5 text-blue-600" />
                 ) : (
-                  activeRoom?.nama[0] || "💬"
+                  activeRoom?.nama[0] || ""
                 )}
               </div>
               <div>
@@ -419,8 +412,7 @@ export default function UnifiedGlobalChatModal({
                 <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-300">
                   <MessageSquare className="w-6 h-6" />
                 </div>
-                <p className="text-xs font-medium">
-                  Belum ada pesan dalam percakapan ini. Awali sapaanmu!
+                <p className="text-xs font-medium"> Belum ada pesan dalam percakapan ini. Awali sapaanmu!
                 </p>
               </div>
             ) : (
@@ -474,8 +466,7 @@ export default function UnifiedGlobalChatModal({
           <div className="p-3 sm:p-4 border-t border-slate-200 bg-white">
             <div className="flex items-center gap-2">
               <input
-                type="text"
-                value={messageInput}
+                type="text" value={messageInput}
                 onChange={(e) => setMessageInput(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {

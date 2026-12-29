@@ -16,7 +16,7 @@ import {
   MessageSquare,
   ChevronDown,
   UserCheck,
-  Sparkles,
+  Cpu,
   Loader2,
   Bot,
 } from "lucide-react";
@@ -191,8 +191,7 @@ export default function GuruDetailSiswaPage({
         {/* 1. TOP HEADER NAVIGATION & ACTIONS */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <Link
-            href="/guru/siswa"
-            className="inline-flex items-center gap-2 text-xs font-extrabold text-slate-600 hover:text-[#0F172A] transition"
+            href="/guru/siswa" className="inline-flex items-center gap-2 text-xs font-extrabold text-slate-600 hover:text-[#0F172A] transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>KEMBALI KE DAFTAR KELAS</span>
@@ -200,8 +199,7 @@ export default function GuruDetailSiswaPage({
 
           <div className="flex items-center gap-3">
             <button
-              type="button"
-              onClick={handleGenerateAIDiagnosis}
+              type="button" onClick={handleGenerateAIDiagnosis}
               disabled={isGeneratingDiagnosis}
               className="px-4 py-2 rounded-xl bg-blue-500 hover:bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-extrabold flex items-center gap-2 shadow-md transition cursor-pointer disabled:opacity-50"
             >
@@ -212,7 +210,7 @@ export default function GuruDetailSiswaPage({
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4" />
+                  <Cpu className="w-4 h-4" />
                   <span>Analisis & Remedial AI</span>
                 </>
               )}
@@ -229,14 +227,13 @@ export default function GuruDetailSiswaPage({
           <div className="bg-[#090D16] text-white p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-300 relative overflow-hidden">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-white text-xs font-extrabold uppercase tracking-wider">
-                <Sparkles className="w-4 h-4" />
+                <Cpu className="w-4 h-4" />
                 <span>Hasil Asesmen Diagnostik & Intervensi AI</span>
               </div>
               <button
                 onClick={() => setAiDiagnosis(null)}
                 className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-white/10"
-              >
-                Tutup
+              > Tutup
               </button>
             </div>
             <div className="prose prose-invert prose-sm max-w-none text-slate-200 font-medium">
@@ -251,8 +248,7 @@ export default function GuruDetailSiswaPage({
           <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden">
             {/* Student Avatar */}
             <div className="relative shrink-0">
-              <div className="w-24 h-24 rounded-3xl bg-[#0F172A] text-white flex items-center justify-center font-extrabold text-2xl border-4 border-white shadow-md">
-                AR
+              <div className="w-24 h-24 rounded-3xl bg-[#0F172A] text-white flex items-center justify-center font-extrabold text-2xl border-4 border-white shadow-md"> AR
               </div>
               <span className="absolute bottom-0 right-0 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold border-2 border-white">
                 {studentData.status}
@@ -265,15 +261,13 @@ export default function GuruDetailSiswaPage({
                 <h1 className="text-xl font-extrabold text-[#0F172A]">
                   {studentData.name}
                 </h1>
-                <p className="text-xs text-slate-500 font-semibold mt-0.5">
-                  NIS: {studentData.nis} • {studentData.class}
+                <p className="text-xs text-slate-500 font-semibold mt-0.5"> NIS: {studentData.nis} • {studentData.class}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1">
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                  <div className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">
-                    STATUS KEHADIRAN
+                  <div className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider"> STATUS KEHADIRAN
                   </div>
                   <div className="text-sm font-extrabold text-[#0F172A] mt-0.5">
                     {studentData.attendance}
@@ -281,8 +275,7 @@ export default function GuruDetailSiswaPage({
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                  <div className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">
-                    TARGET KURIKULUM
+                  <div className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider"> TARGET KURIKULUM
                   </div>
                   <div className="text-sm font-extrabold text-[#0F172A] mt-0.5">
                     {studentData.target}
@@ -294,28 +287,17 @@ export default function GuruDetailSiswaPage({
 
           {/* Rata-rata Keseluruhan Chart Gauge Card (5 cols) */}
           <div className="lg:col-span-5 bg-[#0F172A] p-6 sm:p-8 rounded-3xl border border-slate-800 text-white shadow-xs flex flex-col items-center justify-center text-center space-y-4">
-            <div className="text-xs font-extrabold text-slate-300 uppercase tracking-widest">
-              RATA-RATA KESELURUHAN
+            <div className="text-xs font-extrabold text-slate-300 uppercase tracking-widest"> RATA-RATA KESELURUHAN
             </div>
 
             {/* Gauge Circle */}
             <div className="relative w-28 h-28 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                 <path
-                  className="text-slate-800"
-                  strokeWidth="3.5"
-                  stroke="currentColor"
-                  fill="none"
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                  className="text-slate-800" strokeWidth="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
                 <path
-                  className="text-white"
-                  strokeDasharray="82, 100"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  stroke="currentColor"
-                  fill="none"
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                  className="text-white" strokeDasharray="82, 100" strokeWidth="3.5" strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
               </svg>
               <span className="absolute text-2xl font-extrabold text-white">
@@ -323,8 +305,7 @@ export default function GuruDetailSiswaPage({
               </span>
             </div>
 
-            <p className="text-xs text-slate-300 font-semibold">
-              Di atas rata-rata kelas ({studentData.classAverage}%)
+            <p className="text-xs text-slate-300 font-semibold"> Di atas rata-rata kelas ({studentData.classAverage}%)
             </p>
           </div>
         </div>
@@ -340,8 +321,7 @@ export default function GuruDetailSiswaPage({
                   ? "border-[#0F172A] text-[#0F172A]"
                   : "border-transparent text-slate-400 hover:text-slate-700"
               }`}
-            >
-              Riwayat Sesi
+            > Riwayat Sesi
             </button>
             <button
               onClick={() => setActiveTab("jawaban")}
@@ -382,8 +362,7 @@ export default function GuruDetailSiswaPage({
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-extrabold text-slate-400 uppercase">
-                      TOTAL WAKTU BELAJAR
+                    <div className="text-[10px] font-extrabold text-slate-400 uppercase"> TOTAL WAKTU BELAJAR
                     </div>
                     <div className="text-sm font-extrabold text-[#0F172A]">
                       {studentData.totalTime}
@@ -396,8 +375,7 @@ export default function GuruDetailSiswaPage({
                     <BookOpen className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-extrabold text-slate-400 uppercase">
-                      MODUL DISELESAIKAN
+                    <div className="text-[10px] font-extrabold text-slate-400 uppercase"> MODUL DISELESAIKAN
                     </div>
                     <div className="text-sm font-extrabold text-[#0F172A]">
                       {studentData.modulesCompleted} Modul
@@ -410,8 +388,7 @@ export default function GuruDetailSiswaPage({
                     <TrendingUp className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-extrabold text-slate-400 uppercase">
-                      TREN PERFORMA
+                    <div className="text-[10px] font-extrabold text-slate-400 uppercase"> TREN PERFORMA
                     </div>
                     <div className="text-sm font-extrabold text-emerald-700">
                       {studentData.performanceTrend}
@@ -458,8 +435,7 @@ export default function GuruDetailSiswaPage({
                               </span>
                               <div className="w-24 h-1.5 rounded-full bg-slate-100 overflow-hidden">
                                 <div
-                                  className="h-full bg-[#0F172A] rounded-full"
-                                  style={{ width: `${s.score}%` }}
+                                  className="h-full bg-[#0F172A] rounded-full" style={{ width: `${s.score}%` }}
                                 />
                               </div>
                             </div>
@@ -478,8 +454,7 @@ export default function GuruDetailSiswaPage({
                         </td>
                         <td className="px-5 py-4 text-right">
                           <button
-                            type="button"
-                            onClick={() => setActiveTab("jawaban")}
+                            type="button" onClick={() => setActiveTab("jawaban")}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-[#1967D2] hover:bg-blue-100 font-bold text-xs transition cursor-pointer"
                           >
                             <FileText className="w-3.5 h-3.5" />
@@ -509,20 +484,16 @@ export default function GuruDetailSiswaPage({
                     <FileText className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-extrabold text-[#0F172A]">
-                      Lembar Jawaban & Pembahasan: {studentData.name}
+                    <h3 className="text-sm font-extrabold text-[#0F172A]"> Lembar Jawaban & Pembahasan: {studentData.name}
                     </h3>
-                    <p className="text-xs text-slate-500 font-medium">
-                      Rekapitulasi pengerjaan butir soal, kunci jawaban resmi, dan umpan balik sistem
+                    <p className="text-xs text-slate-500 font-medium"> Rekapitulasi pengerjaan butir soal, kunci jawaban resmi, dan umpan balik sistem
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    Benar: {correctAnswersCount} dari {displayedAnswers.length} Soal
+                  <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200"> Benar: {correctAnswersCount} dari {displayedAnswers.length} Soal
                   </span>
-                  <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-[#1967D2] border border-blue-200">
-                    Akurasi: {Math.round((correctAnswersCount / (displayedAnswers.length || 1)) * 100)}%
+                  <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-[#1967D2] border border-blue-200"> Akurasi: {Math.round((correctAnswersCount / (displayedAnswers.length || 1)) * 100)}%
                   </span>
                 </div>
               </div>
@@ -584,8 +555,7 @@ export default function GuruDetailSiswaPage({
                       </div>
 
                       <div className="p-3.5 rounded-xl border bg-slate-50 border-slate-200 text-slate-800">
-                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
-                          Kunci Jawaban Resmi:
+                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5"> Kunci Jawaban Resmi:
                         </div>
                         <div className="font-bold text-xs text-slate-900 leading-relaxed">
                           <MarkdownRenderer content={item.kunci_jawaban} isCompact />
@@ -617,11 +587,9 @@ export default function GuruDetailSiswaPage({
                     <Bot className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-extrabold text-[#0F172A]">
-                      Konsol Log Percakapan AI Sokratik
+                    <h3 className="text-sm font-extrabold text-[#0F172A]"> Konsol Log Percakapan AI Sokratik
                     </h3>
-                    <p className="text-xs text-slate-500 font-medium">
-                      Menampilkan riwayat dialog bimbingan Sokratik antara {studentData.name} dan Tutor AI
+                    <p className="text-xs text-slate-500 font-medium"> Menampilkan riwayat dialog bimbingan Sokratik antara {studentData.name} dan Tutor AI
                     </p>
                   </div>
                 </div>
@@ -679,8 +647,7 @@ export default function GuruDetailSiswaPage({
                   </div>
 
                   <div className="flex gap-3 max-w-2xl ml-auto flex-row-reverse">
-                    <div className="w-8 h-8 rounded-full bg-[#0F172A] text-white flex items-center justify-center text-xs font-bold shrink-0">
-                      S
+                    <div className="w-8 h-8 rounded-full bg-[#0F172A] text-white flex items-center justify-center text-xs font-bold shrink-0"> S
                     </div>
                     <div className="p-4 rounded-2xl text-xs font-medium bg-[#0F172A] text-white rounded-tr-none space-y-1">
                       <div className="flex items-center justify-between gap-4 text-[10px] opacity-75 font-bold mb-1">

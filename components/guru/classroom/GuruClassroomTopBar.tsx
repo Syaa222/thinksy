@@ -122,8 +122,7 @@ export default function GuruClassroomTopBar({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(notifId ? { id: notifId } : { action: "mark_all_read" }),
       });
-      setTeacherDbNotifs((prev) =>
-        prev.map((n) => (!notifId || n.id === notifId ? { ...n, dibaca: true } : n))
+      setTeacherDbNotifs((prev) => prev.map((n) => (!notifId || n.id === notifId ? { ...n, dibaca: true } : n))
       );
     } catch {}
   };
@@ -279,29 +278,23 @@ export default function GuruClassroomTopBar({
       <div className="flex items-center gap-3 sm:gap-4">
         {/* Hamburger Menu Button */}
         <button
-          type="button"
-          onClick={onToggleSidebar}
-          aria-label="Main menu"
-          className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
+          type="button" onClick={onToggleSidebar}
+          aria-label="Main menu" className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         {/* THINKSY Branding */}
         <Link
-          href="/guru"
-          className="flex items-center gap-2.5 hover:opacity-90 transition group"
+          href="/guru" className="flex items-center gap-2.5 hover:opacity-90 transition group"
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 relative shrink-0 flex items-center justify-center">
             <img
-              src="/logo.png"
-              alt="THINKSY Logo"
-              className="w-full h-full object-contain"
+              src="/logo.png" alt="THINKSY Logo" className="w-full h-full object-contain"
             />
           </div>
 
-          <span className="text-[20px] font-black text-[#0F172A] tracking-tight font-sans">
-            THINKSY
+          <span className="text-[20px] font-black text-[#0F172A] tracking-tight font-sans"> THINKSY
           </span>
         </Link>
       </div>
@@ -315,14 +308,12 @@ export default function GuruClassroomTopBar({
         {/* Plus (+) Button Dropdown */}
         <div className="relative" ref={plusMenuRef}>
           <button
-            type="button"
-            onClick={() => {
+            type="button" onClick={() => {
               setIsPlusMenuOpen(!isPlusMenuOpen);
               setIsAppsMenuOpen(false);
               setIsProfileMenuOpen(false);
             }}
-            aria-label="Create class or announcement"
-            className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
+            aria-label="Create class or announcement" className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
           >
             <Plus className="w-5 h-5" />
           </button>
@@ -331,8 +322,7 @@ export default function GuruClassroomTopBar({
             <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
               {/* 1. Buat Kelas Baru & Token */}
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   setIsPlusMenuOpen(false);
                   if (onOpenCreateClass) onOpenCreateClass();
                 }}
@@ -349,8 +339,7 @@ export default function GuruClassroomTopBar({
 
               {/* 2. Buat Tugas / Materi Baru */}
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   setIsPlusMenuOpen(false);
                   if (onOpenCreateTask) {
                     onOpenCreateTask();
@@ -366,8 +355,7 @@ export default function GuruClassroomTopBar({
 
               {/* 3. Generator Soal AI */}
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   setIsPlusMenuOpen(false);
                   router.push("/buat-soal");
                 }}
@@ -379,8 +367,7 @@ export default function GuruClassroomTopBar({
 
               {/* 4. Buat Ruang Ujian Baru */}
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   setIsPlusMenuOpen(false);
                   if (onNavigateMenu) {
                     onNavigateMenu("ujian", "/guru/ujian/create");
@@ -403,27 +390,23 @@ export default function GuruClassroomTopBar({
         {/* Google Apps (9-dot Grid) Icon */}
         <div className="relative" ref={appsMenuRef}>
           <button
-            type="button"
-            onClick={() => {
+            type="button" onClick={() => {
               setIsAppsMenuOpen(!isAppsMenuOpen);
               setIsPlusMenuOpen(false);
               setIsProfileMenuOpen(false);
             }}
-            aria-label="Google apps"
-            className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
+            aria-label="Google apps" className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
           >
             <LayoutGrid className="w-5 h-5" />
           </button>
 
           {isAppsMenuOpen && (
             <div className="absolute right-0 mt-2 w-72 bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 z-50 animate-in fade-in zoom-in-95 duration-150">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-2 mb-2">
-                Aplikasi & Portal Akademik
+              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-2 mb-2"> Aplikasi & Portal Akademik
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     setIsAppsMenuOpen(false);
                     if (onNavigateMenu) {
                       onNavigateMenu("home", "/guru");
@@ -442,8 +425,7 @@ export default function GuruClassroomTopBar({
                 </button>
 
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     setIsAppsMenuOpen(false);
                     if (onNavigateMenu) {
                       onNavigateMenu("kelola_siswa", "/guru/siswa");
@@ -460,8 +442,7 @@ export default function GuruClassroomTopBar({
                 </button>
 
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     setIsAppsMenuOpen(false);
                     if (onNavigateMenu) {
                       onNavigateMenu("presensi", "/guru?view=presensi");
@@ -478,8 +459,7 @@ export default function GuruClassroomTopBar({
                 </button>
 
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     setIsAppsMenuOpen(false);
                     if (onNavigateMenu) {
                       onNavigateMenu("ujian", "/guru/ujian");
@@ -496,8 +476,7 @@ export default function GuruClassroomTopBar({
                 </button>
 
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     setIsAppsMenuOpen(false);
                     setIsHelpModalOpen(true);
                     if (onOpenHelp) onOpenHelp();
@@ -517,8 +496,7 @@ export default function GuruClassroomTopBar({
         {/* Notification Bell (Notifikasi Guru: Permintaan Keluar Kelas Siswa) */}
         <div className="relative" ref={notifMenuRef}>
           <button
-            type="button"
-            onClick={() => {
+            type="button" onClick={() => {
               setIsNotifMenuOpen(!isNotifMenuOpen);
               setIsAppsMenuOpen(false);
               setIsPlusMenuOpen(false);
@@ -567,16 +545,13 @@ export default function GuruClassroomTopBar({
               {teacherDbNotifs.length > 0 && (
                 <div className="mt-3 pb-3 border-b border-slate-100">
                   <div className="flex items-center justify-between mb-2 px-1">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                      Aktivitas Kuis Siswa ({teacherDbNotifs.length})
+                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider"> Aktivitas Kuis Siswa ({teacherDbNotifs.length})
                     </span>
                     {unreadDbNotifsCount > 0 && (
                       <button
-                        type="button"
-                        onClick={() => handleMarkTeacherNotifRead()}
+                        type="button" onClick={() => handleMarkTeacherNotifRead()}
                         className="text-[10px] font-bold text-blue-600 hover:underline cursor-pointer"
-                      >
-                        Tandai semua dibaca
+                      > Tandai semua dibaca
                       </button>
                     )}
                   </div>
@@ -584,8 +559,7 @@ export default function GuruClassroomTopBar({
                     {teacherDbNotifs.slice(0, 8).map((n) => (
                       <button
                         key={n.id}
-                        type="button"
-                        onClick={() => {
+                        type="button" onClick={() => {
                           handleMarkTeacherNotifRead(n.id);
                           setIsNotifMenuOpen(false);
                           router.push(n.link_url || "/guru/ujian?tab=kuis");
@@ -670,8 +644,7 @@ export default function GuruClassroomTopBar({
                         {/* Action Buttons: Setujui & Tolak */}
                         <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-200/60">
                           <button
-                            type="button"
-                            disabled={isProcessing}
+                            type="button" disabled={isProcessing}
                             onClick={() => handleReject(req)}
                             className="px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 hover:text-rose-700 text-[11px] font-semibold transition cursor-pointer flex items-center gap-1 active:scale-95 disabled:opacity-50"
                           >
@@ -679,8 +652,7 @@ export default function GuruClassroomTopBar({
                             <span>{t.reject || "Tolak"}</span>
                           </button>
                           <button
-                            type="button"
-                            disabled={isProcessing}
+                            type="button" disabled={isProcessing}
                             onClick={() => handleApprove(req)}
                             className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition cursor-pointer flex items-center gap-1 shadow-xs active:scale-95 disabled:opacity-50"
                           >
@@ -704,14 +676,12 @@ export default function GuruClassroomTopBar({
         {/* Profile Avatar */}
         <div className="relative ml-1" ref={profileMenuRef}>
           <button
-            type="button"
-            onClick={() => {
+            type="button" onClick={() => {
               setIsProfileMenuOpen(!isProfileMenuOpen);
               setIsAppsMenuOpen(false);
               setIsPlusMenuOpen(false);
             }}
-            aria-label="Profil Guru"
-            className="w-10 h-10 rounded-full bg-white hover:ring-2 hover:ring-blue-400 text-slate-800 flex items-center justify-center font-semibold text-sm shadow-xs transition active:scale-95 cursor-pointer overflow-hidden border border-slate-200"
+            aria-label="Profil Guru" className="w-10 h-10 rounded-full bg-white hover:ring-2 hover:ring-blue-400 text-slate-800 flex items-center justify-center font-semibold text-sm shadow-xs transition active:scale-95 cursor-pointer overflow-hidden border border-slate-200"
           >
             {teacherPhoto ? (
               <img
@@ -730,8 +700,7 @@ export default function GuruClassroomTopBar({
             <div className="absolute right-0 mt-2 w-80 sm:w-84 bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-5 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-900">
               {/* Header */}
               <div className="flex items-center justify-between pb-3">
-                <h3 className="text-base font-bold text-slate-800 font-sans tracking-tight">
-                  Profil Pendidik
+                <h3 className="text-base font-bold text-slate-800 font-sans tracking-tight"> Profil Pendidik
                 </h3>
               </div>
 
@@ -770,8 +739,7 @@ export default function GuruClassroomTopBar({
 
               {/* Informasi Akademik */}
               <div className="space-y-2">
-                <div className="text-xs font-bold text-slate-800">
-                  Peran & Penugasan
+                <div className="text-xs font-bold text-slate-800"> Peran & Penugasan
                 </div>
                 <div className="space-y-1.5 pt-0.5">
                   <div className="flex items-center gap-2.5 text-xs text-slate-700">
@@ -790,8 +758,7 @@ export default function GuruClassroomTopBar({
 
               {/* Button Keluar */}
               <button
-                type="button"
-                onClick={async () => {
+                type="button" onClick={async () => {
                   setIsProfileMenuOpen(false);
                   await logoutAction();
                 }}

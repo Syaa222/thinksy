@@ -34,14 +34,12 @@ export default function MathSymbolToolbar({
 }: MathSymbolToolbarProps) {
   return (
     <div className="flex flex-wrap items-center gap-1 p-2 rounded-xl bg-slate-50 border border-slate-200">
-      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-1.5">
-        Simbol Matematika:
+      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-1.5"> Simbol Matematika:
       </span>
       {MATH_SYMBOLS.map((item) => (
         <button
           key={item.label}
-          type="button"
-          onClick={() => onInsert(item.insert)}
+          type="button" onClick={() => onInsert(item.insert)}
           title={`Sisipkan ${item.label} (${item.insert.trim()})`}
           className={`inline-flex items-center gap-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-[#5574EA] transition cursor-pointer ${
             compact ? "px-2 py-1 text-[11px]" : "px-2.5 py-1 text-xs"

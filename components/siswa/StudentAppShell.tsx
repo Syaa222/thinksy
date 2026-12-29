@@ -276,8 +276,7 @@ export default function StudentAppShell({
     ? `thinksy_pending_unenroll_classes_${userProfile.id}`
     : null;
 
-  const [enrolledClasses, setEnrolledClasses] = useState<any[]>(() =>
-    deduplicateClasses(initialClasses || [])
+  const [enrolledClasses, setEnrolledClasses] = useState<any[]>(() => deduplicateClasses(initialClasses || [])
   );
 
   const studentName =
@@ -473,8 +472,7 @@ export default function StudentAppShell({
 
     const handleClassJoined = (e: any) => {
       if (e.detail?.classData) {
-        setEnrolledClasses((prev) =>
-          deduplicateClasses([e.detail.classData, ...prev])
+        setEnrolledClasses((prev) => deduplicateClasses([e.detail.classData, ...prev])
         );
       }
     };
@@ -744,7 +742,7 @@ export default function StudentAppShell({
       }
       setToastNotification({
         show: true,
-        title: "Presensi Terverifikasi 🎉",
+        title: "Presensi Terverifikasi ",
         message:
           "Kehadiran Anda telah disetujui resmi oleh Guru di dashboard!",
         time: "Baru saja",
@@ -754,7 +752,7 @@ export default function StudentAppShell({
       fetchNotifications();
       setToastNotification({
         show: true,
-        title: "Nilai Tugas Diverifikasi Guru 📝",
+        title: "Nilai Tugas Diverifikasi Guru ",
         message: "Guru telah memeriksa jawaban tugas Anda! Poin bertambah +20.",
         time: "Baru saja",
         type: "success",
@@ -763,7 +761,7 @@ export default function StudentAppShell({
       fetchNotifications();
       setToastNotification({
         show: true,
-        title: "Soal Latihan Baru Diterbitkan! ✨",
+        title: "Soal Latihan Baru Diterbitkan! ",
         message: "Guru baru saja menambahkan soal latihan baru di Bank Soal.",
         time: "Baru saja",
         type: "info",
@@ -778,7 +776,7 @@ export default function StudentAppShell({
       const targetName = payload.studentName || payload.nama_lengkap;
       const targetNisn = payload.nisn;
       const title =
-        payload.judul || payload.title || "🔔 Pengingat Tugas dari Guru";
+        payload.judul || payload.title || " Pengingat Tugas dari Guru";
       const desc =
         payload.pesan ||
         payload.desc ||
@@ -870,8 +868,7 @@ export default function StudentAppShell({
   );
 
   const isPresensiLate = useCallback(
-    () =>
-      getEffectiveMinutes() > getLateMinutes() &&
+    () => getEffectiveMinutes() > getLateMinutes() &&
       getEffectiveMinutes() <= getCutoffMinutes(),
     [getCutoffMinutes, getEffectiveMinutes, getLateMinutes]
   );
@@ -988,7 +985,7 @@ export default function StudentAppShell({
         authorAvatarText: (studentName || "S").charAt(0).toUpperCase(),
         authorAvatarColor: "bg-blue-600",
         timeAgo: "Baru saja",
-        text: `📌 [Catatan Belajar Siswa - ${subject}]\n${title}\n\n${content}`,
+        text: ` [Catatan Belajar Siswa - ${subject}]\n${title}\n\n${content}`,
         subjectTag: "umum",
         comments: [],
       };
@@ -1136,7 +1133,7 @@ export default function StudentAppShell({
 
       setToastNotification({
         show: true,
-        title: "Berhasil Bergabung Selamanya! 🎉",
+        title: "Berhasil Bergabung Selamanya! ",
         message: `Selamat, Anda telah terdaftar secara permanen di mapel ${formattedClass.nama_kelas} (${formattedClass.nama_guru}). Mapel aktif selamanya di dashboard Anda.`,
         time: "Baru saja",
         type: "success",
@@ -1481,8 +1478,7 @@ export default function StudentAppShell({
             enrolledClasses={enrolledClasses}
             selectedSubject={displayedSubject}
             selectedClassId={displayedClassId}
-            onSelectSubjectClass={(classId, subj) =>
-              handleOpenClassSubject(classId, subj)
+            onSelectSubjectClass={(classId, subj) => handleOpenClassSubject(classId, subj)
             }
           />
 
@@ -1498,8 +1494,7 @@ export default function StudentAppShell({
           {isMobileOpen && (
             <div
               onClick={handleCloseMobile}
-              className="fixed inset-0 top-16 bg-black/40 z-20 lg:hidden backdrop-blur-xs transition-opacity cursor-pointer"
-              aria-hidden="true"
+              className="fixed inset-0 top-16 bg-black/40 z-20 lg:hidden backdrop-blur-xs transition-opacity cursor-pointer" aria-hidden="true"
             />
           )}
 

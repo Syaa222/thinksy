@@ -30,8 +30,7 @@ export default async function QuizPage({
     .eq("id", user.id)
     .maybeSingle();
 
-  const isValidUUID = (str?: string) =>
-    Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
+  const isValidUUID = (str?: string) => Boolean(str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str));
 
   const IPA_BABS: Record<string, { id: string; judul: string; mapel: string; kelas: number }> = {
     "ipa-bab-1": {
@@ -262,8 +261,7 @@ export default async function QuizPage({
     for (let i = 0; i < curriculum15.length; i++) {
       const cq = curriculum15[i];
       const alreadyExists = dbSoalList.some(
-        (s) =>
-          s.pertanyaan.trim() === cq.pertanyaan.trim() ||
+        (s) => s.pertanyaan.trim() === cq.pertanyaan.trim() ||
           s.pertanyaan.replace(/^\d+\.\s*/, "").trim() ===
             cq.pertanyaan.replace(/^\d+\.\s*/, "").trim()
       );
@@ -321,8 +319,7 @@ export default async function QuizPage({
   // Pastikan tepat 15 butir soal: 10 PG, 3 Jawaban Singkat, 2 Esai (Semua Mapel)
   const formattedSoalList: CleanQuizQuestion[] = curriculum15.map((cq) => {
     const dbItem = dbSoalList.find(
-      (s) =>
-        s.pertanyaan.trim() === cq.pertanyaan.trim() ||
+      (s) => s.pertanyaan.trim() === cq.pertanyaan.trim() ||
         s.pertanyaan.replace(/^\d+\.\s*/, "").trim() ===
           cq.pertanyaan.replace(/^\d+\.\s*/, "").trim()
     );

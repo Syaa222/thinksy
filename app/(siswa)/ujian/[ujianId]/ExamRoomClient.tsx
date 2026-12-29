@@ -15,7 +15,7 @@ import {
   Loader2,
   Award,
   BookOpen,
-  Sparkles,
+  Cpu,
   HelpCircle,
   Save,
   Check,
@@ -262,8 +262,7 @@ export default function ExamRoomClient({
   // Socratic Guidance State & Quiz Token Control
   const [aiSettings, setAiSettings] = useState(() => getStoredAiSettings());
   const maxQuizTokens = aiSettings.kuis?.tokensPerQuiz || 5;
-  const [quizTokensLeft, setQuizTokensLeft] = useState(() =>
-    getQuizTokensRemaining(ujian.id, maxQuizTokens)
+  const [quizTokensLeft, setQuizTokensLeft] = useState(() => getQuizTokensRemaining(ujian.id, maxQuizTokens)
   );
 
   const [isSocraticDrawerOpen, setIsSocraticDrawerOpen] = useState(false);
@@ -719,14 +718,11 @@ export default function ExamRoomClient({
             <Lock className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-black uppercase tracking-wider">
-              Ujian Resmi Terkunci
+            <span className="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-black uppercase tracking-wider"> Ujian Resmi Terkunci
             </span>
-            <h2 className="text-xl font-black text-[#0F172A]">
-              Sesi Ujian Resmi Terkunci
+            <h2 className="text-xl font-black text-[#0F172A]"> Sesi Ujian Resmi Terkunci
             </h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Anda terdeteksi keluar dari ruang ujian resmi <strong>&quot;{ujian.judul}&quot;</strong>. Demi menjaga standar pengawasan CBT, Anda tidak dapat melanjutkan pengerjaan sendiri.
+            <p className="text-xs text-slate-600 leading-relaxed"> Anda terdeteksi keluar dari ruang ujian resmi <strong>&quot;{ujian.judul}&quot;</strong>. Demi menjaga standar pengawasan CBT, Anda tidak dapat melanjutkan pengerjaan sendiri.
             </p>
           </div>
 
@@ -735,15 +731,13 @@ export default function ExamRoomClient({
               <span className="w-2 h-2 rounded-full bg-blue-500 animate-ping" />
               <span>Instruksi untuk Siswa:</span>
             </div>
-            <p className="text-blue-800 leading-relaxed">
-              Silakan hubungi <strong>Guru Pengawas</strong> di kelas/ruang ujian. Pengawas dapat menghapus nama dan meng-invit kembali Anda melalui <strong>Dashboard Guru (Live Monitor)</strong> untuk membuka kembali akses pengerjaan ujian Anda.
+            <p className="text-blue-800 leading-relaxed"> Silakan hubungi <strong>Guru Pengawas</strong> di kelas/ruang ujian. Pengawas dapat menghapus nama dan meng-invit kembali Anda melalui <strong>Dashboard Guru (Live Monitor)</strong> untuk membuka kembali akses pengerjaan ujian Anda.
             </p>
           </div>
 
           <div className="pt-2">
             <Link
-              href="/ujian"
-              className="block w-full py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
+              href="/ujian" className="block w-full py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
             >
               ← Kembali ke Ruang Ujian
             </Link>
@@ -761,8 +755,7 @@ export default function ExamRoomClient({
       <main className="min-h-screen bg-[#F8FAFC] text-slate-900 pb-16 flex items-center justify-center p-4">
         <div className="max-w-2xl w-full saas-card rounded-3xl p-6 sm:p-8 bg-white border border-slate-200 shadow-xl space-y-6">
           <Link
-            href="/ujian"
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+            href="/ujian" className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Daftar Ujian</span>
@@ -784,27 +777,21 @@ export default function ExamRoomClient({
           {/* Exam Rules Card */}
           <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
             <div className="text-xs font-extrabold text-[#0F172A] uppercase tracking-wider flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-blue-500" />
+              <FileText className="w-4 h-4 text-[#5574EA]" />
               <span>Petunjuk & Peraturan Ujian</span>
             </div>
             <ul className="text-xs text-slate-600 space-y-2 leading-relaxed list-disc list-inside">
-              <li>
-                Durasi waktu pengerjaan: <strong>{ujian.durasi_menit || 60} Menit</strong> (Sesuai pengaturan Guru).
+              <li> Durasi waktu pengerjaan: <strong>{ujian.durasi_menit || 60} Menit</strong> (Sesuai pengaturan Guru).
               </li>
-              <li>
-                Jumlah Soal: <strong>{initialQuestions.length} Butir Soal</strong>.
+              <li> Jumlah Soal: <strong>{initialQuestions.length} Butir Soal</strong>.
               </li>
-              <li>
-                Kriteria Ketuntasan Minimal (KKM): <strong>{ujian.passing_grade || 75} Poin</strong>.
+              <li> Kriteria Ketuntasan Minimal (KKM): <strong>{ujian.passing_grade || 75} Poin</strong>.
               </li>
-              <li>
-                Jawaban Anda akan <strong>otomatis tersimpan</strong> secara berkala.
+              <li> Jawaban Anda akan <strong>otomatis tersimpan</strong> secara berkala.
               </li>
-              <li>
-                Bila waktu habis, lembar jawaban akan <strong>otomatis dikumpulkan</strong> oleh sistem.
+              <li> Bila waktu habis, lembar jawaban akan <strong>otomatis dikumpulkan</strong> oleh sistem.
               </li>
-              <li>
-                Sesuai tata tertib asesmen, <strong>nilai akhir serta rincian benar dan salah hanya dapat dilihat oleh Guru</strong> melalui Dashboard Guru.
+              <li> Sesuai tata tertib asesmen, <strong>nilai akhir serta rincian benar dan salah hanya dapat dilihat oleh Guru</strong> melalui Dashboard Guru.
               </li>
             </ul>
           </div>
@@ -819,14 +806,12 @@ export default function ExamRoomClient({
                     <span>Token Akses Ujian (dari Pengawas / Admin Sekolah)</span>
                   </label>
                   <input
-                    type="text"
-                    value={lobbyToken}
+                    type="text" value={lobbyToken}
                     onChange={(e) => {
                       setLobbyToken(e.target.value.toUpperCase());
                       setLobbyTokenError(null);
                     }}
-                    placeholder="Masukkan token ujian..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-blue-200 text-xs font-mono font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Masukkan token ujian..." className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-blue-200 text-xs font-mono font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               )}
@@ -838,14 +823,12 @@ export default function ExamRoomClient({
                     <span>Password Kartu Ujian (Pribadi Siswa)</span>
                   </label>
                   <input
-                    type="password"
-                    value={lobbyPasswordKartu}
+                    type="password" value={lobbyPasswordKartu}
                     onChange={(e) => {
                       setLobbyPasswordKartu(e.target.value.toUpperCase());
                       setLobbyTokenError(null);
                     }}
-                    placeholder="Contoh: THK-4821"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-blue-200 text-xs font-mono font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Contoh: THK-4821" className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-blue-200 text-xs font-mono font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               )}
@@ -942,9 +925,7 @@ export default function ExamRoomClient({
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs relative">
           <div className="absolute left-3.5 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-10">
             <Link
-              href="/dashboard"
-              className="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer border border-slate-200 shadow-2xs"
-              title="Kembali ke Dashboard"
+              href="/dashboard" className="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer border border-slate-200 shadow-2xs" title="Kembali ke Dashboard"
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden min-[1360px]:inline">Dashboard</span>
@@ -960,23 +941,20 @@ export default function ExamRoomClient({
                   </span>
                   <span className="text-xs font-bold text-slate-400">{examLabel} • CBT Sekolah</span>
                 </div>
-                <h1 className="text-sm sm:text-base font-black text-[#0F172A] line-clamp-1">
-                  Bukti Pengumpulan: {ujian.judul}
+                <h1 className="text-sm sm:text-base font-black text-[#0F172A] line-clamp-1"> Bukti Pengumpulan: {ujian.judul}
                 </h1>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5">
               <Link
-                href="/ujian"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                href="/ujian" className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Daftar Ujian</span>
               </Link>
               <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-black transition shadow-xs"
+                href="/dashboard" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-black transition shadow-xs"
               >
                 <BookOpen className="w-3.5 h-3.5 text-white" />
                 <span>Beranda Siswa</span>
@@ -996,8 +974,7 @@ export default function ExamRoomClient({
                 <div className="text-xs font-black text-emerald-400 uppercase tracking-widest flex items-center gap-2">
                   <span>Status: {examLabel} Telah Dikumpulkan & Terkunci</span>
                 </div>
-                <p className="text-xs text-slate-300 font-medium leading-relaxed">
-                  Lembar jawaban Anda telah tersimpan aman di sistem database sekolah. Di bawah ini adalah rekap jawaban yang telah Anda kirimkan.
+                <p className="text-xs text-slate-300 font-medium leading-relaxed"> Lembar jawaban Anda telah tersimpan aman di sistem database sekolah. Di bawah ini adalah rekap jawaban yang telah Anda kirimkan.
                 </p>
               </div>
             </div>
@@ -1023,8 +1000,7 @@ export default function ExamRoomClient({
                   <Award className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-400">
-                    Nilai Akhir Ujian Resmi
+                  <span className="text-xs font-black uppercase tracking-wider text-slate-400"> Nilai Akhir Ujian Resmi
                   </span>
                   <div className="text-5xl font-black text-[#0F172A] tracking-tight">
                     {scoreValue}
@@ -1044,8 +1020,7 @@ export default function ExamRoomClient({
                     </span>
                   </div>
                 </div>
-                <p className="text-xs text-slate-500 max-w-lg mx-auto">
-                  Ujian resmi tidak menampilkan kunci jawaban maupun pembahasan. Anda dapat meninjau kembali jawaban yang telah Anda pilih di bagian <strong>Preview Jawaban Saya</strong> di bawah ini.
+                <p className="text-xs text-slate-500 max-w-lg mx-auto"> Ujian resmi tidak menampilkan kunci jawaban maupun pembahasan. Anda dapat meninjau kembali jawaban yang telah Anda pilih di bagian <strong>Preview Jawaban Saya</strong> di bawah ini.
                 </p>
               </div>
             ) : (
@@ -1054,14 +1029,11 @@ export default function ExamRoomClient({
                   <ShieldCheck className="w-8 h-8 text-emerald-600" />
                 </div>
                 <div className="space-y-1.5">
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-400">
-                    Konfirmasi Penyerahan Asesmen
+                  <span className="text-xs font-black uppercase tracking-wider text-slate-400"> Konfirmasi Penyerahan Asesmen
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
-                    Lembar Jawaban Berhasil Dikumpulkan
+                  <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight"> Lembar Jawaban Berhasil Dikumpulkan
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto leading-relaxed">
-                    Seluruh butir jawaban untuk <strong className="text-slate-800">&quot;{ujian.judul}&quot;</strong> telah terkirim ke server.
+                  <p className="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto leading-relaxed"> Seluruh butir jawaban untuk <strong className="text-slate-800">&quot;{ujian.judul}&quot;</strong> telah terkirim ke server.
                   </p>
                 </div>
 
@@ -1070,11 +1042,9 @@ export default function ExamRoomClient({
                     <Lock className="w-4 h-4 text-blue-700" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="text-xs font-black text-blue-950 uppercase tracking-wider">
-                      Nilai Menunggu Publikasi Admin Sekolah
+                    <h4 className="text-xs font-black text-blue-950 uppercase tracking-wider"> Nilai Menunggu Publikasi Admin Sekolah
                     </h4>
-                    <p className="text-xs text-blue-900 leading-relaxed font-medium">
-                      Admin Sekolah menonaktifkan tampilan nilai langsung pada ujian ini. Nilai akhir terekam di server dan akan diumumkan secara resmi oleh Admin / Guru pengampu. Ujian resmi tidak menyediakan pembahasan.
+                    <p className="text-xs text-blue-900 leading-relaxed font-medium"> Admin Sekolah menonaktifkan tampilan nilai langsung pada ujian ini. Nilai akhir terekam di server dan akan diumumkan secara resmi oleh Admin / Guru pengampu. Ujian resmi tidak menyediakan pembahasan.
                     </p>
                   </div>
                 </div>
@@ -1084,8 +1054,7 @@ export default function ExamRoomClient({
             {/* Grid Detail Sesi */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-left pt-2">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Status Sesi
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400"> Status Sesi
                 </div>
                 <div className="text-sm font-black text-emerald-700 mt-1 flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -1094,8 +1063,7 @@ export default function ExamRoomClient({
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Soal Terjawab
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400"> Soal Terjawab
                 </div>
                 <div className="text-sm font-black text-slate-900 mt-1">
                   {previewList.filter((p) => p.jawabanSiswa.trim().length > 0).length}{" "}
@@ -1106,11 +1074,9 @@ export default function ExamRoomClient({
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 col-span-2 sm:col-span-1">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Mode Ujian
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400"> Mode Ujian
                 </div>
-                <div className="text-sm font-black text-slate-900 mt-1">
-                  Pure CBT (Tanpa Pembahasan)
+                <div className="text-sm font-black text-slate-900 mt-1"> Pure CBT (Tanpa Pembahasan)
                 </div>
               </div>
             </div>
@@ -1124,8 +1090,7 @@ export default function ExamRoomClient({
                   <FileText className="w-4 h-4 text-blue-600" />
                   <span>Preview Jawaban Saya</span>
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Rekap lengkap jawaban yang Anda pilih saat mengumpulkan ujian (tanpa kunci jawaban &amp; pembahasan).
+                <p className="text-xs text-slate-500 mt-0.5"> Rekap lengkap jawaban yang Anda pilih saat mengumpulkan ujian (tanpa kunci jawaban &amp; pembahasan).
                 </p>
               </div>
               <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
@@ -1154,8 +1119,7 @@ export default function ExamRoomClient({
                           : "bg-slate-50 border-slate-200 text-slate-500 italic"
                       }`}
                     >
-                      <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
-                        Jawaban Anda
+                      <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1"> Jawaban Anda
                       </div>
                       {hasAns ? (
                         <div className="font-bold text-slate-900 text-xs sm:text-sm">
@@ -1174,16 +1138,14 @@ export default function ExamRoomClient({
           {/* Navigation CTAs */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
-              href="/dashboard"
-              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer"
+              href="/dashboard" className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer"
             >
               <BookOpen className="w-4 h-4 text-white" />
               <span>Kembali ke Beranda Siswa</span>
             </Link>
 
             <Link
-              href="/ujian"
-              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+              href="/ujian" className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <FileText className="w-4 h-4 text-slate-600" />
               <span>Lihat Daftar Ujian Lainnya</span>
@@ -1255,12 +1217,10 @@ export default function ExamRoomClient({
                 </span>
               </div>
               <div className="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 hidden sm:flex pt-0.5">
-                <span className="font-semibold text-slate-700">
-                  Soal {currentIndex + 1} dari {initialQuestions.length}
+                <span className="font-semibold text-slate-700"> Soal {currentIndex + 1} dari {initialQuestions.length}
                 </span>
                 <span>•</span>
-                <span>
-                  KKM: <strong className="text-slate-800">{ujian.passing_grade || 75}</strong>
+                <span> KKM: <strong className="text-slate-800">{ujian.passing_grade || 75}</strong>
                 </span>
                 <span>•</span>
                 <span className="text-slate-400">CBT Sekolah</span>
@@ -1294,10 +1254,8 @@ export default function ExamRoomClient({
             {/* Tombol Keluar Ujian Resmi */}
             {isUjianResmi && (
               <button
-                type="button"
-                onClick={() => setIsExitWarningOpen(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-slate-600 text-xs font-bold transition border border-slate-200 cursor-pointer"
-                title="Keluar dari Ruang Ujian Resmi"
+                type="button" onClick={() => setIsExitWarningOpen(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-slate-600 text-xs font-bold transition border border-slate-200 cursor-pointer" title="Keluar dari Ruang Ujian Resmi"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Keluar</span>
@@ -1306,10 +1264,8 @@ export default function ExamRoomClient({
 
             {/* Fullscreen Toggle Button */}
             <button
-              type="button"
-              onClick={toggleFullscreen}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition border border-slate-200 cursor-pointer"
-              title={isFullscreen ? "Keluar Layar Penuh" : "Mode Layar Penuh (Fullscreen)"}
+              type="button" onClick={toggleFullscreen}
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition border border-slate-200 cursor-pointer" title={isFullscreen ? "Keluar Layar Penuh" : "Mode Layar Penuh (Fullscreen)"}
             >
               {isFullscreen ? (
                 <>
@@ -1352,13 +1308,11 @@ export default function ExamRoomClient({
         <div className="sm:hidden flex items-center justify-between px-3.5 py-2 bg-slate-50/95 border-t border-slate-200 text-xs gap-2">
           {/* Quick Palette Trigger */}
           <button
-            type="button"
-            onClick={() => setIsMobilePaletteOpen(true)}
+            type="button" onClick={() => setIsMobilePaletteOpen(true)}
             className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800 shadow-2xs text-[11px]"
           >
             <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-            <span>
-              Soal {currentIndex + 1}/{initialQuestions.length}
+            <span> Soal {currentIndex + 1}/{initialQuestions.length}
             </span>
           </button>
 
@@ -1367,10 +1321,8 @@ export default function ExamRoomClient({
           {/* Mobile Right Actions */}
           <div className="flex items-center gap-2">
             <button
-              type="button"
-              onClick={toggleFullscreen}
-              className="p-1 rounded-lg bg-white border border-slate-200 text-slate-600"
-              title="Fullscreen"
+              type="button" onClick={toggleFullscreen}
+              className="p-1 rounded-lg bg-white border border-slate-200 text-slate-600" title="Fullscreen"
             >
               {isFullscreen ? (
                 <Minimize2 className="w-3.5 h-3.5 text-blue-600" />
@@ -1403,11 +1355,9 @@ export default function ExamRoomClient({
                 {currentQuestion.tipe_soal === "pilihan_ganda" ? (
                   <div className="space-y-3 pt-2 flex-1">
                     <div className="flex items-center justify-between">
-                      <div className="text-[11px] font-black text-slate-400 uppercase tracking-widest">
-                        PILIHAN JAWABAN
+                      <div className="text-[11px] font-black text-slate-400 uppercase tracking-widest"> PILIHAN JAWABAN
                       </div>
-                      <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">
-                        Pilih salah satu jawaban yang paling tepat
+                      <span className="text-[11px] text-slate-400 font-medium hidden sm:inline"> Pilih salah satu jawaban yang paling tepat
                       </span>
                     </div>
 
@@ -1456,28 +1406,23 @@ export default function ExamRoomClient({
                   <div className="space-y-2 pt-2 flex-1">
                     {currentQuestion.tipe_soal === "isian_singkat" ? (
                       <div className="space-y-2">
-                        <label className="text-xs font-extrabold text-blue-600 uppercase tracking-wider">
-                          Jawaban Singkat (Kata / Angka):
+                        <label className="text-xs font-extrabold text-blue-600 uppercase tracking-wider"> Jawaban Singkat (Kata / Angka):
                         </label>
                         <input
-                          type="text"
-                          value={answers[currentQuestion.id]?.jawabanEsai || ""}
+                          type="text" value={answers[currentQuestion.id]?.jawabanEsai || ""}
                           onChange={(e) => handleEssayChange(currentQuestion.id, e.target.value)}
-                          placeholder="Ketikkan jawaban singkat Anda di sini..."
-                          className="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                          placeholder="Ketikkan jawaban singkat Anda di sini..." className="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
                         />
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        <label className="text-xs font-extrabold text-blue-600 uppercase tracking-wider">
-                          Jawaban Panjang (Esai) / Langkah Pengerjaan:
+                        <label className="text-xs font-extrabold text-blue-600 uppercase tracking-wider"> Jawaban Panjang (Esai) / Langkah Pengerjaan:
                         </label>
                         <textarea
                           rows={6}
                           value={answers[currentQuestion.id]?.jawabanEsai || ""}
                           onChange={(e) => handleEssayChange(currentQuestion.id, e.target.value)}
-                          placeholder="Tuliskan jawaban lengkap dan langkah penyelesaian Anda di sini..."
-                          className="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                          placeholder="Tuliskan jawaban lengkap dan langkah penyelesaian Anda di sini..." className="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
                         />
                       </div>
                     )}
@@ -1500,8 +1445,7 @@ export default function ExamRoomClient({
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 ml-auto">
                   {/* Tandai Ragu Button */}
                   <button
-                    type="button"
-                    onClick={() => toggleFlagQuestion(currentQuestion.id)}
+                    type="button" onClick={() => toggleFlagQuestion(currentQuestion.id)}
                     className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 sm:px-3.5 py-2.5 rounded-xl transition cursor-pointer ${
                       flaggedQuestions.has(currentQuestion.id)
                         ? "bg-blue-100 text-blue-900 border border-blue-300 font-extrabold shadow-2xs"
@@ -1523,8 +1467,7 @@ export default function ExamRoomClient({
 
                   <button
                     onClick={saveDraftAnswers}
-                    className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
-                    title="Simpan Jawaban Draft"
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer" title="Simpan Jawaban Draft"
                   >
                     <Save className="w-3.5 h-3.5 text-slate-500" />
                     <span className="hidden sm:inline">Simpan Draft</span>
@@ -1532,8 +1475,7 @@ export default function ExamRoomClient({
 
                   {currentIndex < initialQuestions.length - 1 ? (
                     <button
-                      onClick={() =>
-                        setCurrentIndex((prev) => Math.min(initialQuestions.length - 1, prev + 1))
+                      onClick={() => setCurrentIndex((prev) => Math.min(initialQuestions.length - 1, prev + 1))
                       }
                       className="px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer shrink-0"
                     >
@@ -1636,8 +1578,7 @@ export default function ExamRoomClient({
               </div>
               <div className="h-2 rounded-full bg-slate-100 overflow-hidden p-0.5 border border-slate-200/60">
                 <div
-                  className="h-full bg-blue-600 rounded-full transition-all duration-300"
-                  style={{
+                  className="h-full bg-blue-600 rounded-full transition-all duration-300" style={{
                     width: `${(answeredCount / (initialQuestions.length || 1)) * 100}%`,
                   }}
                 />
@@ -1648,8 +1589,7 @@ export default function ExamRoomClient({
           {/* Card Bantuan Sokratik — hanya tersedia untuk latihan/ulangan, TIDAK tampil saat Ujian Resmi CBT */}
           {!isUjianResmi && (
           <div
-            id="sokratik-card"
-            className="rounded-3xl p-5 sm:p-6 bg-blue-50/40 border border-blue-200/90 shadow-sm flex-1 flex flex-col justify-between space-y-4 transition-all duration-200"
+            id="sokratik-card" className="rounded-3xl p-5 sm:p-6 bg-blue-50/40 border border-blue-200/90 shadow-sm flex-1 flex flex-col justify-between space-y-4 transition-all duration-200"
           >
             {!isSocraticDrawerOpen ? (
               <div className="flex-1 flex flex-col justify-between space-y-4">
@@ -1657,59 +1597,52 @@ export default function ExamRoomClient({
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white flex items-center justify-center shadow-xs font-black">
-                        <Sparkles className="w-4 h-4 text-slate-900" />
+                        <Cpu className="w-4 h-4 text-slate-900" />
                       </div>
                       <div>
-                        <h4 className="text-xs sm:text-sm font-black text-[#0F172A] uppercase tracking-wider">
-                          Bantuan Sokratik AI
+                        <h4 className="text-xs sm:text-sm font-black text-[#0F172A] uppercase tracking-wider"> Bantuan Sokratik AI
                         </h4>
-                        <span className="text-[11px] text-blue-800 font-extrabold block">
-                          Panduan Berpikir Mandiri
+                        <span className="text-[11px] text-blue-800 font-extrabold block"> Panduan Berpikir Mandiri
                         </span>
                       </div>
                     </div>
-                    <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-300">
-                      Tutor AI
+                    <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-300"> Tutor AI
                     </span>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-                    Buntu menyelesaikan butir soal ini? Dapatkan bimbingan penalaran mandiri dan pemantik konsep untuk membantu analisismu.
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium"> Buntu menyelesaikan butir soal ini? Dapatkan bimbingan penalaran mandiri dan pemantik konsep untuk membantu analisismu.
                   </p>
                 </div>
 
                 <div className="space-y-3 pt-2 mt-auto">
                   <button
-                    type="button"
-                    onClick={() => setIsSocraticDrawerOpen(true)}
+                    type="button" onClick={() => setIsSocraticDrawerOpen(true)}
                     className="w-full py-3.5 px-4 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition shadow-sm hover:shadow-md cursor-pointer group"
                   >
-                    <Sparkles className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
+                    <Cpu className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
                     <span>Buka Bantuan Sokratik</span>
                   </button>
 
                   {/* Quick Preset Buttons */}
                   <div className="grid grid-cols-2 gap-2 pt-0.5">
                     <button
-                      type="button"
-                      onClick={() => {
+                      type="button" onClick={() => {
                         setIsSocraticDrawerOpen(true);
                         handleSendSocratic("Beri saya petunjuk konsep inti untuk soal ini");
                       }}
                       className="p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-xs font-bold text-blue-950 transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                     >
-                      <span>💡</span>
+                      
                       <span className="truncate">Petunjuk Konsep</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={() => {
+                      type="button" onClick={() => {
                         setIsSocraticDrawerOpen(true);
                         handleSendSocratic("Bagaimana langkah awal menganalisis soal ini?");
                       }}
                       className="p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-xs font-bold text-blue-950 transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                     >
-                      <span>🔍</span>
+                      
                       <span className="truncate">Langkah Awal</span>
                     </button>
                   </div>
@@ -1725,8 +1658,7 @@ export default function ExamRoomClient({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-[#E9C77B] flex items-center gap-1 tracking-tight">
-                        <Sparkles className="w-3 h-3 text-[#E9C77B] animate-spin" style={{ animationDuration: "3s" }} />
-                        thinksy AI <span className="text-[10px] text-white font-bold ml-1 px-1.5 py-0.2 rounded-md bg-blue-500/30 border border-blue-400/40">KUIS</span>
+                        <Cpu className="w-3 h-3 text-[#E9C77B] animate-spin" style={{ animationDuration: "3s" }} /> thinksy AI <span className="text-[10px] text-white font-bold ml-1 px-1.5 py-0.2 rounded-md bg-blue-500/30 border border-blue-400/40">KUIS</span>
                       </h4>
                       <p className="text-[10px] text-slate-300 font-medium">Bimbingan Sokratik Kuis • Anti-Kunci Jawaban</p>
                     </div>
@@ -1740,15 +1672,12 @@ export default function ExamRoomClient({
                           : "bg-blue-500/20 text-white border-blue-500/30"
                       }`}
                       title="Kuota token AI dibatasi selama kuis berlangsung"
-                    >
-                      Kuota Kuis: {quizTokensLeft}/{maxQuizTokens}
+                    > Kuota Kuis: {quizTokensLeft}/{maxQuizTokens}
                     </span>
 
                     <button
-                      type="button"
-                      onClick={() => setIsSocraticDrawerOpen(false)}
-                      className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer text-xs"
-                      title="Tutup Chat Sokratik"
+                      type="button" onClick={() => setIsSocraticDrawerOpen(false)}
+                      className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer text-xs" title="Tutup Chat Sokratik"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1762,8 +1691,7 @@ export default function ExamRoomClient({
                     <div className="w-7 h-7 rounded-xl bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0 shadow-xs">
                       <img src="/logo.png" alt="AI" className="w-full h-full object-contain" />
                     </div>
-                    <div className="flex-1 p-3 rounded-2xl rounded-tl-xs bg-white border border-slate-200/90 text-slate-800 text-xs leading-relaxed max-w-[94%] shadow-2xs">
-                      Halo! Tanyakan bagian konsep atau langkah yang membuatmu bingung. Ingat, kuota token kuis dibatasi (maksimal {maxQuizTokens} pertanyaan) agar kemampuan berpikirmu terasah optimal! ✨
+                    <div className="flex-1 p-3 rounded-2xl rounded-tl-xs bg-white border border-slate-200/90 text-slate-800 text-xs leading-relaxed max-w-[94%] shadow-2xs"> Halo! Tanyakan bagian konsep atau langkah yang membuatmu bingung. Ingat, kuota token kuis dibatasi (maksimal {maxQuizTokens} pertanyaan) agar kemampuan berpikirmu terasah optimal! 
                     </div>
                   </div>
 
@@ -1773,8 +1701,7 @@ export default function ExamRoomClient({
                       <ShieldAlert className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                       <div>
                         <p className="font-bold">Batas Bantuan AI Kuis Tercapai</p>
-                        <p className="text-[11px] text-blue-700 mt-0.5">
-                          Kamu telah menggunakan semua kesempatan bantuan AI pada kuis ini (0 tersisa). Kerjakan sisa soal secara mandiri dengan kemampuan terbaikmu! Kamu pasti bisa! 💪
+                        <p className="text-[11px] text-blue-700 mt-0.5"> Kamu telah menggunakan semua kesempatan bantuan AI pada kuis ini (0 tersisa). Kerjakan sisa soal secara mandiri dengan kemampuan terbaikmu! Kamu pasti bisa! 
                         </p>
                       </div>
                     </div>
@@ -1834,28 +1761,22 @@ export default function ExamRoomClient({
                 {/* Quick Preset Action Chips */}
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5 custom-scrollbar shrink-0">
                   <button
-                    type="button"
-                    onClick={() => handleSendSocratic("Beri saya petunjuk konsep inti untuk soal ini")}
+                    type="button" onClick={() => handleSendSocratic("Beri saya petunjuk konsep inti untuk soal ini")}
                     disabled={isAskingSocratic || quizTokensLeft <= 0}
                     className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#193446]/40 text-slate-800 text-xs font-semibold shrink-0 transition shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    💡 Petunjuk Konsep
+                  > Petunjuk Konsep
                   </button>
                   <button
-                    type="button"
-                    onClick={() => handleSendSocratic("Bagaimana langkah awal menganalisis soal ini?")}
+                    type="button" onClick={() => handleSendSocratic("Bagaimana langkah awal menganalisis soal ini?")}
                     disabled={isAskingSocratic || quizTokensLeft <= 0}
                     className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#193446]/40 text-slate-800 text-xs font-semibold shrink-0 transition shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    🔍 Langkah Awal
+                  > Langkah Awal
                   </button>
                   <button
-                    type="button"
-                    onClick={() => handleSendSocratic("Jelaskan makna istilah atau kata kunci pada soal ini")}
+                    type="button" onClick={() => handleSendSocratic("Jelaskan makna istilah atau kata kunci pada soal ini")}
                     disabled={isAskingSocratic || quizTokensLeft <= 0}
                     className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#193446]/40 text-slate-800 text-xs font-semibold shrink-0 transition shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    ❓ Kata Kunci
+                  > Kata Kunci
                   </button>
                 </div>
 
@@ -1868,8 +1789,7 @@ export default function ExamRoomClient({
                   className="flex items-center gap-2 pt-1 shrink-0"
                 >
                   <input
-                    type="text"
-                    value={socraticInput}
+                    type="text" value={socraticInput}
                     onChange={(e) => setSocraticInput(e.target.value)}
                     placeholder={
                       quizTokensLeft <= 0
@@ -1880,10 +1800,8 @@ export default function ExamRoomClient({
                     className="flex-1 px-4 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#193446] bg-slate-50/50 shadow-2xs transition disabled:bg-slate-100 disabled:cursor-not-allowed text-slate-800 placeholder-slate-400"
                   />
                   <button
-                    type="submit"
-                    disabled={isAskingSocratic || !socraticInput.trim() || quizTokensLeft <= 0}
-                    className="p-2.5 bg-[#193446] hover:bg-[#132836] text-[#E9C77B] disabled:opacity-40 rounded-xl transition cursor-pointer shadow-xs shrink-0 font-bold"
-                    title="Kirim Pertanyaan"
+                    type="submit" disabled={isAskingSocratic || !socraticInput.trim() || quizTokensLeft <= 0}
+                    className="p-2.5 bg-[#193446] hover:bg-[#132836] text-[#E9C77B] disabled:opacity-40 rounded-xl transition cursor-pointer shadow-xs shrink-0 font-bold" title="Kirim Pertanyaan"
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -1898,12 +1816,10 @@ export default function ExamRoomClient({
       {/* Mobile Question Palette Modal (Quick Navigation on HP / Tablet) */}
       {isMobilePaletteOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150"
-          onClick={() => setIsMobilePaletteOpen(false)}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150" onClick={() => setIsMobilePaletteOpen(false)}
         >
           <div
-            className="bg-white border border-slate-200 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom-5 duration-200"
-            onClick={(e) => e.stopPropagation()}
+            className="bg-white border border-slate-200 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom-5 duration-200" onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -1911,8 +1827,7 @@ export default function ExamRoomClient({
                 <span className="text-xs text-slate-500 font-bold">({answeredCount}/{initialQuestions.length} Terjawab)</span>
               </div>
               <button
-                type="button"
-                onClick={() => setIsMobilePaletteOpen(false)}
+                type="button" onClick={() => setIsMobilePaletteOpen(false)}
                 className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -2014,8 +1929,7 @@ export default function ExamRoomClient({
               <button
                 onClick={() => setIsConfirmModalOpen(false)}
                 className="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer"
-              >
-                Periksa Kembali
+              > Periksa Kembali
               </button>
 
               <button
@@ -2042,15 +1956,13 @@ export default function ExamRoomClient({
       {isExitWarningOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl border border-red-200 shadow-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-12 h-12 rounded-2xl bg-red-100 border border-red-300 text-red-600 flex items-center justify-center mx-auto text-2xl">
-              ⚠️
+            <div className="w-12 h-12 rounded-2xl bg-red-100 border border-red-300 text-red-600 flex items-center justify-center mx-auto">
+              <AlertCircle className="w-6 h-6" />
             </div>
             <div className="text-center space-y-1.5">
-              <h3 className="text-base font-black text-slate-900">
-                Peringatan: Ujian Akan Terkunci!
+              <h3 className="text-base font-black text-slate-900"> Peringatan: Ujian Akan Terkunci!
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Anda sedang mengerjakan ujian resmi <strong>{ujian.judul}</strong>. Jika Anda keluar dari ruang ujian, sesi pengerjaan Anda akan <strong>OTOMATIS TERKUNCI</strong> dan Anda <strong>TIDAK DAPAT melanjutkan pengerjaan</strong> tanpa izin & reset oleh Guru di Dashboard Guru.
+              <p className="text-xs text-slate-600 leading-relaxed"> Anda sedang mengerjakan ujian resmi <strong>{ujian.judul}</strong>. Jika Anda keluar dari ruang ujian, sesi pengerjaan Anda akan <strong>OTOMATIS TERKUNCI</strong> dan Anda <strong>TIDAK DAPAT melanjutkan pengerjaan</strong> tanpa izin & reset oleh Guru di Dashboard Guru.
               </p>
             </div>
 
@@ -2061,16 +1973,13 @@ export default function ExamRoomClient({
 
             <div className="pt-2 flex items-center justify-end gap-2.5">
               <button
-                type="button"
-                disabled={isExiting}
+                type="button" disabled={isExiting}
                 onClick={() => setIsExitWarningOpen(false)}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
-              >
-                Batal (Lanjut)
+              > Batal (Lanjut)
               </button>
               <button
-                type="button"
-                disabled={isExiting}
+                type="button" disabled={isExiting}
                 onClick={handleConfirmExitAndLock}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
               >

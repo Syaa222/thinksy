@@ -11,7 +11,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
+  Cpu,
   ChevronRight,
 } from "lucide-react";
 
@@ -68,7 +68,7 @@ export default function ScheduleClient({
       const remainingMin = endTotalMin - currentTotalMin;
       return {
         status: "SEDANG BERLANGSUNG",
-        label: `🟢 Sedang Berlangsung (${remainingMin}m tersisa)`,
+        label: ` Sedang Berlangsung (${remainingMin}m tersisa)`,
         badgeClass: "bg-emerald-500 text-white shadow-sm font-bold border-emerald-400 animate-pulse",
         isLive: true,
       };
@@ -77,20 +77,20 @@ export default function ScheduleClient({
       if (diffMin <= 60) {
         return {
           status: "BERIKUTNYA",
-          label: `🔵 Akan dimulai dalam ${diffMin} menit`,
+          label: ` Akan dimulai dalam ${diffMin} menit`,
           badgeClass: "bg-blue-500 text-white shadow-xs font-bold border-blue-400",
           isNext: true,
         };
       }
       return {
         status: "BELUM DIMULAI",
-        label: `⚪ Belum Dimulai`,
+        label: ` Belum Dimulai`,
         badgeClass: "bg-slate-100 text-slate-600 border-slate-200 font-semibold",
       };
     } else {
       return {
         status: "SELESAI",
-        label: `✓ Selesai`,
+        label: ` Selesai`,
         badgeClass: "bg-slate-200 text-slate-500 font-medium",
       };
     }
@@ -106,8 +106,7 @@ export default function ScheduleClient({
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-4">
             <div className="flex items-center space-x-3">
               <Link
-                href="/dashboard"
-                className="inline-flex items-center justify-center p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+                href="/dashboard" className="inline-flex items-center justify-center p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
               >
                 <ArrowLeft className="w-5 h-5" />
               </Link>
@@ -116,19 +115,16 @@ export default function ScheduleClient({
                   <img src="/logo.png" alt="Thinksy Logo" className="w-full h-full object-contain" />
                 </div>
                 <div>
-                  <h1 className="text-lg font-extrabold text-[#0F172A] tracking-tight">
-                    Jadwal Saya
+                  <h1 className="text-lg font-extrabold text-[#0F172A] tracking-tight"> Jadwal Saya
                   </h1>
-                  <p className="text-xs text-slate-500 font-medium">
-                    Lihat agenda pembelajaran terintegrasi Thinksy
+                  <p className="text-xs text-slate-500 font-medium"> Lihat agenda pembelajaran terintegrasi Thinksy
                   </p>
                 </div>
               </div>
             </div>
 
             <Link
-              href="/dashboard"
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+              href="/dashboard" className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition shadow-xs cursor-pointer"
             >
               <span>Kembali ke Dashboard</span>
             </Link>
@@ -141,11 +137,9 @@ export default function ScheduleClient({
         {/* Toggle Mode Banner */}
         <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-extrabold text-[#0F172A]">
-              Agenda Pembelajaran Sekolah
+            <h2 className="text-xl font-extrabold text-[#0F172A]"> Agenda Pembelajaran Sekolah
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Jadwal terhubung langsung dengan kelola kelas Guru.
+            <p className="text-xs text-slate-500 mt-1"> Jadwal terhubung langsung dengan kelola kelas Guru.
             </p>
           </div>
 

@@ -204,8 +204,7 @@ export default function ClassroomProfileView({
     }
 
     const enrolledSubjects = enrolledClasses
-      .map((c: any) =>
-        String(c.mata_pelajaran || c.mapel || c.nama_kelas || c.name || "")
+      .map((c: any) => String(c.mata_pelajaran || c.mapel || c.nama_kelas || c.name || "")
           .toLowerCase()
           .trim()
       )
@@ -234,8 +233,7 @@ export default function ClassroomProfileView({
 
       // Cek apakah ada jadwal bab coming soon dari guru
       const matchingAgenda = scheduledAgendas.find(
-        (a) =>
-          a.kategori === "bab_coming_soon" &&
+        (a) => a.kategori === "bab_coming_soon" &&
           (a.judul?.toLowerCase().includes(babTitle.toLowerCase()) ||
             babTitle.toLowerCase().includes(a.judul?.toLowerCase()) ||
             a.judul?.toLowerCase().includes(`bab ${ch.urutan}`))
@@ -449,10 +447,8 @@ export default function ClassroomProfileView({
                   />
                 </div>
                 <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#0B1A2E] text-white flex items-center justify-center shadow-md hover:bg-blue-600 transition cursor-pointer"
-                  title="Ganti Foto Profil"
+                  type="button" onClick={() => fileInputRef.current?.click()}
+                  className="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#0B1A2E] text-white flex items-center justify-center shadow-md hover:bg-blue-600 transition cursor-pointer" title="Ganti Foto Profil"
                 >
                   <Camera className="w-4 h-4" />
                 </button>
@@ -460,23 +456,19 @@ export default function ClassroomProfileView({
 
               {/* Input File Tersembunyi */}
               <input
-                type="file"
-                ref={fileInputRef}
+                type="file" ref={fileInputRef}
                 onChange={handlePhotoUpload}
-                accept="image/*"
-                className="hidden"
+                accept="image/*" className="hidden"
               />
 
               <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
+                type="button" onClick={() => fileInputRef.current?.click()}
                 className="px-4 py-1.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload Photo</span>
               </button>
-              <span className="text-[10px] text-slate-400 mt-1">
-                JPG, PNG or GIF (Max 5MB)
+              <span className="text-[10px] text-slate-400 mt-1"> JPG, PNG or GIF (Max 5MB)
               </span>
             </div>
 
@@ -489,8 +481,7 @@ export default function ClassroomProfileView({
                 <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold uppercase tracking-wider">
                   {displayClass}
                 </span>
-                <span className="text-xs text-slate-500 font-medium">
-                  Siswa Aktif
+                <span className="text-xs text-slate-500 font-medium"> Siswa Aktif
                 </span>
               </div>
             </div>
@@ -500,8 +491,7 @@ export default function ClassroomProfileView({
               {/* Email Akun */}
               <div className="space-y-1 sm:col-span-2">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-blue-500" />
-                  Email Akun Siswa
+                  <Mail className="w-3.5 h-3.5 text-blue-500" /> Email Akun Siswa
                 </span>
                 <p className="font-bold text-slate-800 truncate" title={studentEmail}>
                   {studentEmail}
@@ -511,8 +501,7 @@ export default function ClassroomProfileView({
               {/* Asal Sekolah (Ditetapkan Resmi: SMK Muhammadiyah 1) */}
               <div className="space-y-1 sm:col-span-2">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <School className="w-3.5 h-3.5 text-blue-500" />
-                  Asal Sekolah
+                  <School className="w-3.5 h-3.5 text-blue-500" /> Asal Sekolah
                 </span>
                 <p className="font-bold text-slate-800">
                   {schoolName}
@@ -522,8 +511,7 @@ export default function ClassroomProfileView({
               {/* Kelas Siswa */}
               <div className="space-y-1">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <GraduationCap className="w-3.5 h-3.5 text-blue-600" />
-                  Kelas
+                  <GraduationCap className="w-3.5 h-3.5 text-blue-600" /> Kelas
                 </span>
                 <p className="font-bold text-slate-800">
                   {displayClass}
@@ -533,8 +521,7 @@ export default function ClassroomProfileView({
               {/* Wali Kelas Ditetapkan */}
               <div className="space-y-1">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-emerald-600" />
-                  Wali Kelas
+                  <User className="w-3.5 h-3.5 text-emerald-600" /> Wali Kelas
                 </span>
                 <p className="font-bold text-slate-800 truncate" title={waliKelas}>
                   {waliKelas}
@@ -544,8 +531,7 @@ export default function ClassroomProfileView({
               {/* NISN Resmi */}
               <div className="space-y-1">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-blue-500" />
-                  NISN Resmi
+                  <CreditCard className="w-3.5 h-3.5 text-blue-500" /> NISN Resmi
                 </span>
                 <p className="font-bold text-slate-800">
                   {displayNisn}
@@ -555,19 +541,16 @@ export default function ClassroomProfileView({
               {/* Tahun Ajaran */}
               <div className="space-y-1">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-blue-500" />
-                  Tahun Ajaran
+                  <BookOpen className="w-3.5 h-3.5 text-blue-500" /> Tahun Ajaran
                 </span>
-                <p className="font-bold text-slate-800">
-                  2026/2027 (Kurikulum Merdeka)
+                <p className="font-bold text-slate-800"> 2026/2027 (Kurikulum Merdeka)
                 </p>
               </div>
 
               {/* Tempat Lahir */}
               <div className="space-y-1">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-rose-500" />
-                  Tempat Lahir
+                  <MapPin className="w-3.5 h-3.5 text-rose-500" /> Tempat Lahir
                 </span>
                 <p className="font-bold text-slate-800">
                   {displayTempatLahir}
@@ -577,8 +560,7 @@ export default function ClassroomProfileView({
               {/* Tanggal Lahir */}
               <div className="space-y-1">
                 <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-teal-500" />
-                  Tanggal Lahir
+                  <Calendar className="w-3.5 h-3.5 text-teal-500" /> Tanggal Lahir
                 </span>
                 <p className="font-bold text-slate-800">
                   {displayTanggalLahir}
@@ -589,11 +571,9 @@ export default function ClassroomProfileView({
               <div className="space-y-1 sm:col-span-2 pt-2 border-t border-slate-100 flex items-center justify-between">
                 <div>
                   <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
-                    <CalendarCheck className="w-3.5 h-3.5 text-blue-500" />
-                    Terdaftar Sejak
+                    <CalendarCheck className="w-3.5 h-3.5 text-blue-500" /> Terdaftar Sejak
                   </span>
-                  <p className="font-bold text-slate-800">
-                    Semester Ganjil 2026/2027
+                  <p className="font-bold text-slate-800"> Semester Ganjil 2026/2027
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
@@ -606,8 +586,7 @@ export default function ClassroomProfileView({
           {/* Tombol Aksi di Bawah: Keluar & Kembali ke Beranda */}
           <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
             <button
-              type="button"
-              onClick={onBackToHome}
+              type="button" onClick={onBackToHome}
               className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -615,8 +594,7 @@ export default function ClassroomProfileView({
             </button>
 
             <button
-              type="button"
-              onClick={async () => {
+              type="button" onClick={async () => {
                 await logoutAction();
               }}
               className="py-2.5 px-4 rounded-xl border border-rose-200 bg-rose-50/50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
@@ -637,12 +615,10 @@ export default function ClassroomProfileView({
               <div>
                 <div className="flex items-center gap-2">
                   <TrendingUp className="w-5 h-5 text-emerald-600" />
-                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight font-sans">
-                    Grafik Progres Belajar Siswa
+                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight font-sans"> Grafik Progres Belajar Siswa
                   </h3>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Kurikulum Merdeka • Semester Ganjil 2026/2027
+                <p className="text-xs text-slate-500 mt-0.5"> Kurikulum Merdeka • Semester Ganjil 2026/2027
                 </p>
               </div>
 
@@ -658,8 +634,7 @@ export default function ClassroomProfileView({
                 ].map((btn) => (
                   <button
                     key={btn.id}
-                    type="button"
-                    onClick={() => setSelectedMonth(btn.id)}
+                    type="button" onClick={() => setSelectedMonth(btn.id)}
                     className={`px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                       selectedMonth === btn.id
                         ? "bg-white text-slate-900 shadow-2xs"
@@ -675,8 +650,7 @@ export default function ClassroomProfileView({
             {/* Metrik Capaian Akademik Modul Kerja (Real Time & Tanpa Gamifikasi/Streak) */}
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/90 space-y-1">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                  Ketuntasan Modul Ajar
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block"> Ketuntasan Modul Ajar
                 </span>
                 <div className="text-xl sm:text-2xl font-black text-slate-900">
                   {completedCount} / {totalCount} Bab Tuntas
@@ -691,8 +665,7 @@ export default function ClassroomProfileView({
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/90 space-y-1">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                  Rata-rata Nilai Asesmen
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block"> Rata-rata Nilai Asesmen
                 </span>
                 <div className="text-xl sm:text-2xl font-black text-slate-900">
                   {averageScore !== null ? `${averageScore} / 100` : "- / 100"}
@@ -779,12 +752,10 @@ export default function ClassroomProfileView({
             {/* Rincian Ketuntasan Bab Modul Kerja (Hanya tampil jika siswa sudah mengikuti kelas) */}
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Daftar Bab & Ketuntasan Modul Ajar
+                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider"> Daftar Bab & Ketuntasan Modul Ajar
                 </h4>
                 {displayChapters.length > 0 && (
-                  <span className="text-[11px] text-slate-400 font-medium">
-                    Kelas {displayClass}
+                  <span className="text-[11px] text-slate-400 font-medium"> Kelas {displayClass}
                   </span>
                 )}
               </div>
@@ -808,8 +779,7 @@ export default function ClassroomProfileView({
                   </div>
                   {enrolledClasses.length === 0 && onOpenJoinClass && (
                     <button
-                      type="button"
-                      onClick={onOpenJoinClass}
+                      type="button" onClick={onOpenJoinClass}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-semibold transition cursor-pointer"
                     >
                       <span>Gabung ke Mapel</span>
@@ -886,11 +856,9 @@ export default function ClassroomProfileView({
 
           {/* Footer Card Selaras dengan Bawah Card Kiri */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span className="font-semibold text-slate-700">
-              SMK Muhammadiyah 1 • {displayClass}
+            <span className="font-semibold text-slate-700"> SMK Muhammadiyah 1 • {displayClass}
             </span>
-            <span className="text-[11px] text-slate-400">
-              Sinkronisasi modul ajar terpadu & real-time
+            <span className="text-[11px] text-slate-400"> Sinkronisasi modul ajar terpadu & real-time
             </span>
           </div>
         </div>

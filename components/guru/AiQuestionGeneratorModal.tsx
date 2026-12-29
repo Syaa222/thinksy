@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ReviewQuestionItem } from "./ReviewStyleQuestionCard";
 import {
-  Sparkles,
+  Cpu,
   X,
   Loader2,
   AlertCircle,
@@ -39,8 +39,7 @@ export default function AiQuestionGeneratorModal({
 }: AiQuestionGeneratorModalProps) {
   // Tentukan bab awal dari props
   const initialBab = MATEMATIKA_SMP_BAB_LIST.find(
-    (b) =>
-      b.id === defaultBabId ||
+    (b) => b.id === defaultBabId ||
       (defaultBabJudul && b.judul.toLowerCase().includes(defaultBabJudul.toLowerCase()))
   ) || MATEMATIKA_SMP_BAB_LIST[0];
 
@@ -173,20 +172,16 @@ export default function AiQuestionGeneratorModal({
         {/* Modal Header */}
         <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
           <div>
-            <h2 className="text-lg font-bold text-slate-800 tracking-tight">
-              Generate Soal
+            <h2 className="text-lg font-bold text-slate-800 tracking-tight"> Generate Soal
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Tambah butir soal baru otomatis sesuai standar Kurikulum Merdeka
+            <p className="text-xs text-slate-500 mt-0.5"> Tambah butir soal baru otomatis sesuai standar Kurikulum Merdeka
             </p>
           </div>
 
           <button
-            type="button"
-            onClick={onClose}
+            type="button" onClick={onClose}
             disabled={isGenerating}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer disabled:opacity-40"
-            title="Tutup Form"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer disabled:opacity-40" title="Tutup Form"
           >
             <X className="w-5 h-5" />
           </button>
@@ -230,30 +225,24 @@ export default function AiQuestionGeneratorModal({
                         {b.judul}
                       </option>
                     ))}
-                    <option value="custom">✍️ Tulis Topik / Materi Khusus Lainnya...</option>
+                    <option value="custom"> Tulis Topik / Materi Khusus Lainnya...</option>
                   </select>
                 </div>
               ) : (
                 <div className="space-y-1.5">
                   <div className="flex gap-2">
                     <input
-                      type="text"
-                      value={customBabText}
+                      type="text" value={customBabText}
                       onChange={(e) => setCustomBabText(e.target.value)}
-                      placeholder="Masukkan nama bab atau topik matematika khusus..."
-                      className="flex-1 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-2xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
-                      autoFocus
+                      placeholder="Masukkan nama bab atau topik matematika khusus..." className="flex-1 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-2xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition" autoFocus
                     />
                     <button
-                      type="button"
-                      onClick={() => setIsCustomBab(false)}
+                      type="button" onClick={() => setIsCustomBab(false)}
                       className="px-3.5 py-2 text-xs font-bold rounded-2xl text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer"
-                    >
-                      Batal
+                    > Batal
                     </button>
                   </div>
-                  <span className="text-[11px] text-slate-500">
-                    Contoh: <i>Penerapan Barisan Geometri dalam Pertumbuhan Bakteri</i>
+                  <span className="text-[11px] text-slate-500"> Contoh: <i>Penerapan Barisan Geometri dalam Pertumbuhan Bakteri</i>
                   </span>
                 </div>
               )}
@@ -266,8 +255,7 @@ export default function AiQuestionGeneratorModal({
                   <span>Tingkat Kesulitan Soal</span>
                   <span className="text-rose-500">*</span>
                 </span>
-                <span className="text-[11px] text-slate-400 font-normal">
-                  Standar Taksonomi Bloom
+                <span className="text-[11px] text-slate-400 font-normal"> Standar Taksonomi Bloom
                 </span>
               </label>
 
@@ -299,8 +287,7 @@ export default function AiQuestionGeneratorModal({
                   return (
                     <button
                       key={item.id}
-                      type="button"
-                      onClick={() => setTingkatKesulitan(item.id as any)}
+                      type="button" onClick={() => setTingkatKesulitan(item.id as any)}
                       className={`p-3 rounded-2xl text-left border transition cursor-pointer relative ${
                         isActive
                           ? item.activeRing
@@ -328,8 +315,7 @@ export default function AiQuestionGeneratorModal({
                     <span>Jumlah Soal</span>
                     <span className="text-rose-500">*</span>
                   </span>
-                  <span className="text-[11px] font-bold text-blue-700">
-                    Maks. 5 Soal
+                  <span className="text-[11px] font-bold text-blue-700"> Maks. 5 Soal
                   </span>
                 </label>
 
@@ -339,8 +325,7 @@ export default function AiQuestionGeneratorModal({
                     return (
                       <button
                         key={num}
-                        type="button"
-                        onClick={() => setJumlahSoal(num)}
+                        type="button" onClick={() => setJumlahSoal(num)}
                         className={`py-2 rounded-xl text-xs font-extrabold transition cursor-pointer text-center ${
                           isActive
                             ? "bg-blue-600 text-white shadow-2xs"
@@ -352,8 +337,7 @@ export default function AiQuestionGeneratorModal({
                     );
                   })}
                 </div>
-                <span className="text-[10px] text-slate-400 block px-1">
-                  Pilih antara 1 sampai 5 butir soal per generate.
+                <span className="text-[10px] text-slate-400 block px-1"> Pilih antara 1 sampai 5 butir soal per generate.
                 </span>
               </div>
 
@@ -374,8 +358,7 @@ export default function AiQuestionGeneratorModal({
                   <option value="esai">Soal Esai & Uraian (Rubrik Bertahap)</option>
                   <option value="campuran">Campuran (Proporsional PG, Isian & Esai)</option>
                 </select>
-                <span className="text-[10px] text-slate-400 block px-1">
-                  Format disesuaikan dengan jenis asesmen ujian.
+                <span className="text-[10px] text-slate-400 block px-1"> Format disesuaikan dengan jenis asesmen ujian.
                 </span>
               </div>
             </div>
@@ -384,8 +367,7 @@ export default function AiQuestionGeneratorModal({
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
                 <span>Instruksi / Catatan Tambahan</span>
-                <span className="text-[11px] text-slate-400 font-normal">
-                  Opsional
+                <span className="text-[11px] text-slate-400 font-normal"> Opsional
                 </span>
               </label>
 
@@ -393,11 +375,9 @@ export default function AiQuestionGeneratorModal({
                 rows={3}
                 value={instruksiTambahan}
                 onChange={(e) => setInstruksiTambahan(e.target.value)}
-                placeholder="Contoh: Fokus pada soal cerita kontekstual bertema pasar tradisional, sertakan perbandingan pecahan, gunakan angka bulat yang mudah dihitung siswa..."
-                className="w-full p-3.5 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition resize-none placeholder:text-slate-400"
+                placeholder="Contoh: Fokus pada soal cerita kontekstual bertema pasar tradisional, sertakan perbandingan pecahan, gunakan angka bulat yang mudah dihitung siswa..." className="w-full p-3.5 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition resize-none placeholder:text-slate-400"
               />
-              <span className="text-[11px] text-slate-500">
-                💡 AI secara otomatis memformat semua rumus matematika dengan standar KaTeX ($...$).
+              <span className="text-[11px] text-slate-500"> AI secara otomatis memformat semua rumus matematika dengan standar KaTeX ($...$).
               </span>
             </div>
           </div>
@@ -405,17 +385,14 @@ export default function AiQuestionGeneratorModal({
           {/* Modal Footer Actions */}
           <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
             <button
-              type="button"
-              onClick={onClose}
+              type="button" onClick={onClose}
               disabled={isGenerating}
               className="px-5 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-200/70 border border-slate-200 bg-white transition cursor-pointer disabled:opacity-40"
-            >
-              Batal
+            > Batal
             </button>
 
             <button
-              type="submit"
-              disabled={isGenerating}
+              type="submit" disabled={isGenerating}
               className="px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-sm shadow-blue-500/20 transition active:scale-98 cursor-pointer disabled:opacity-50"
             >
               {isGenerating ? (
@@ -425,7 +402,7 @@ export default function AiQuestionGeneratorModal({
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-white" />
+                  <Cpu className="w-4 h-4 text-white" />
                   <span>Generate Soal Sekarang</span>
                 </>
               )}

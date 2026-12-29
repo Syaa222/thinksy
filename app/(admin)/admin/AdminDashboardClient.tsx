@@ -95,8 +95,7 @@ export default function AdminDashboardClient({
         adminName={adminProfile.nama_lengkap}
         adminEmail={adminProfile.email}
         adminPhoto={adminProfile.foto_url}
-        adminRoleLabel="Admin Sekolah"
-        schoolName={adminProfile.sekolahNama || "SMK Muhammadiyah 1"}
+        adminRoleLabel="Admin Sekolah" schoolName={adminProfile.sekolahNama || "SMK Muhammadiyah 1"}
         onLogoClick={() => handleSelectView("dashboard")}
       />
 
@@ -119,8 +118,7 @@ export default function AdminDashboardClient({
         {isMobileOpen && (
           <div
             onClick={() => setIsMobileOpen(false)}
-            className="fixed inset-0 top-16 bg-black/40 z-20 lg:hidden backdrop-blur-xs transition-opacity cursor-pointer"
-            aria-hidden="true"
+            className="fixed inset-0 top-16 bg-black/40 z-20 lg:hidden backdrop-blur-xs transition-opacity cursor-pointer" aria-hidden="true"
           />
         )}
 

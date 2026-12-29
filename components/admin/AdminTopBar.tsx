@@ -48,17 +48,14 @@ export default function AdminTopBar({
       {/* LEFT: Hamburger & THINKSY Logo */}
       <div className="flex items-center gap-3 sm:gap-4">
         <button
-          type="button"
-          onClick={onToggleSidebar}
-          aria-label="Main menu"
-          className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
+          type="button" onClick={onToggleSidebar}
+          aria-label="Main menu" className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <Link
-          href="/admin"
-          onClick={(e) => {
+          href="/admin" onClick={(e) => {
             if (onLogoClick) {
               e.preventDefault();
               onLogoClick();
@@ -68,16 +65,12 @@ export default function AdminTopBar({
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 relative shrink-0 flex items-center justify-center">
             <img
-              src="/logo.png"
-              alt="THINKSY Logo"
-              className="w-full h-full object-contain"
+              src="/logo.png" alt="THINKSY Logo" className="w-full h-full object-contain"
             />
           </div>
-          <span className="text-[20px] font-black text-[#0F172A] tracking-tight font-sans">
-            THINKSY
+          <span className="text-[20px] font-black text-[#0F172A] tracking-tight font-sans"> THINKSY
           </span>
-          <span className="hidden sm:inline-flex text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#5574EA] border border-blue-200">
-            Admin
+          <span className="hidden sm:inline-flex text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#5574EA] border border-blue-200"> Admin
           </span>
         </Link>
       </div>
@@ -88,10 +81,8 @@ export default function AdminTopBar({
 
         <div className="relative ml-1" ref={profileMenuRef}>
           <button
-            type="button"
-            onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-            aria-label="Profil Admin"
-            className="w-10 h-10 rounded-full bg-white hover:ring-2 hover:ring-blue-400 text-slate-800 flex items-center justify-center font-semibold text-sm shadow-xs transition active:scale-95 cursor-pointer overflow-hidden border border-slate-200"
+            type="button" onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+            aria-label="Profil Admin" className="w-10 h-10 rounded-full bg-white hover:ring-2 hover:ring-blue-400 text-slate-800 flex items-center justify-center font-semibold text-sm shadow-xs transition active:scale-95 cursor-pointer overflow-hidden border border-slate-200"
           >
             {adminPhoto ? (
               <img
@@ -109,8 +100,7 @@ export default function AdminTopBar({
           {isProfileMenuOpen && (
             <div className="absolute right-0 mt-2 w-80 sm:w-84 bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-5 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-900">
               <div className="flex items-center justify-between pb-3">
-                <h3 className="text-base font-bold text-slate-800 font-sans tracking-tight">
-                  Profil Admin Sekolah
+                <h3 className="text-base font-bold text-slate-800 font-sans tracking-tight"> Profil Admin Sekolah
                 </h3>
               </div>
 
@@ -159,8 +149,7 @@ export default function AdminTopBar({
               <div className="my-4 border-t border-slate-100" />
 
               <button
-                type="button"
-                onClick={async () => {
+                type="button" onClick={async () => {
                   setIsProfileMenuOpen(false);
                   await logoutAction();
                 }}

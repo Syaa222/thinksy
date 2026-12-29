@@ -137,8 +137,7 @@ export function ScheduleAgendaFormModal({
   const { broadcastEvent } = useRealtimeDashboard();
   const todayStr = useMemo(() => getTodayIso(), []);
 
-  const [availableClasses, setAvailableClasses] = useState<TargetClassOption[]>(() =>
-    availableClassesProp.map((c) => {
+  const [availableClasses, setAvailableClasses] = useState<TargetClassOption[]>(() => availableClassesProp.map((c) => {
       const cleanName = formatCleanMapelName(c.name, c.mapel);
       return { ...c, name: cleanName, mapel: cleanName };
     })
@@ -179,8 +178,7 @@ export function ScheduleAgendaFormModal({
     const clean = (val || "").trim();
     if (!clean) return "";
     const found = list.find(
-      (c) =>
-        c.slug.toLowerCase() === clean.toLowerCase() ||
+      (c) => c.slug.toLowerCase() === clean.toLowerCase() ||
         c.nama.toLowerCase() === clean.toLowerCase()
     );
     return found ? found.nama : clean;
@@ -326,8 +324,7 @@ export function ScheduleAgendaFormModal({
           setAvailableStudents((prev) => {
             const byId = new Map<string, TargetStudentOption>();
             prev.forEach((s) => byId.set(s.id, s));
-            data.availableStudents.forEach((s: TargetStudentOption) =>
-              byId.set(s.id, s)
+            data.availableStudents.forEach((s: TargetStudentOption) => byId.set(s.id, s)
             );
             return Array.from(byId.values());
           });
@@ -347,20 +344,17 @@ export function ScheduleAgendaFormModal({
   if (!isOpen) return null;
 
   const toggleClassId = (classId: string) => {
-    setTargetClassIds((prev) =>
-      prev.includes(classId) ? prev.filter((id) => id !== classId) : [...prev, classId]
+    setTargetClassIds((prev) => prev.includes(classId) ? prev.filter((id) => id !== classId) : [...prev, classId]
     );
   };
 
   const toggleKelasId = (kelasId: string) => {
-    setTargetKelasIds((prev) =>
-      prev.includes(kelasId) ? prev.filter((id) => id !== kelasId) : [...prev, kelasId]
+    setTargetKelasIds((prev) => prev.includes(kelasId) ? prev.filter((id) => id !== kelasId) : [...prev, kelasId]
     );
   };
 
   const toggleStudentId = (studentId: string) => {
-    setTargetStudentIds((prev) =>
-      prev.includes(studentId) ? prev.filter((id) => id !== studentId) : [...prev, studentId]
+    setTargetStudentIds((prev) => prev.includes(studentId) ? prev.filter((id) => id !== studentId) : [...prev, studentId]
     );
   };
 
@@ -372,8 +366,7 @@ export function ScheduleAgendaFormModal({
       if (s?.id) byId.set(s.id, s);
     });
     return Array.from(byId.values()).filter(
-      (s) =>
-        s.nama_lengkap.toLowerCase().includes(q) ||
+      (s) => s.nama_lengkap.toLowerCase().includes(q) ||
         s.id.toLowerCase().includes(q) ||
         (s.nisn && s.nisn.toLowerCase().includes(q))
     );
@@ -510,12 +503,10 @@ export function ScheduleAgendaFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/50 backdrop-blur-xs overflow-y-auto"
-      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/50 backdrop-blur-xs overflow-y-auto" onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl w-full max-w-lg shadow-xl border border-slate-200 overflow-hidden my-auto flex flex-col max-h-[92vh]"
-        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-2xl w-full max-w-lg shadow-xl border border-slate-200 overflow-hidden my-auto flex flex-col max-h-[92vh]" onClick={(e) => e.stopPropagation()}
       >
         {/* Header polos & bersih */}
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white shrink-0">
@@ -528,10 +519,8 @@ export function ScheduleAgendaFormModal({
             </p>
           </div>
           <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-            title="Tutup"
+            type="button" onClick={onClose}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" title="Tutup"
           >
             <X className="w-4 h-4" />
           </button>
@@ -548,44 +537,36 @@ export function ScheduleAgendaFormModal({
 
             {/* 1. Judul */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Judul Jadwal <span className="text-rose-500">*</span>
+              <label className="block text-xs font-semibold text-slate-700 mb-1"> Judul Jadwal <span className="text-rose-500">*</span>
               </label>
               <input
-                type="text"
-                autoFocus
+                type="text" autoFocus
                 required
                 value={judul}
                 onChange={(e) => setJudul(e.target.value)}
-                placeholder="Misal: Tenggat Latihan Soal / Ulangan Bab 1"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500"
+                placeholder="Misal: Tenggat Latihan Soal / Ulangan Bab 1" className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500"
               />
             </div>
 
             {/* 2. Tanggal & Jam */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Tanggal <span className="text-rose-500">*</span>
+                <label className="block text-xs font-semibold text-slate-700 mb-1"> Tanggal <span className="text-rose-500">*</span>
                 </label>
                 <input
-                  type="date"
-                  required
+                  type="date" required
                   value={tanggal}
                   onChange={(e) => setTanggal(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Waktu / Jam
+                <label className="block text-xs font-semibold text-slate-700 mb-1"> Waktu / Jam
                 </label>
                 <input
-                  type="text"
-                  value={jam}
+                  type="text" value={jam}
                   onChange={(e) => setJam(e.target.value)}
-                  placeholder="08:00 - 09:30 WIB"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500"
+                  placeholder="08:00 - 09:30 WIB" className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500"
                 />
               </div>
             </div>
@@ -593,13 +574,11 @@ export function ScheduleAgendaFormModal({
             {/* 3. Kategori (Dropdown + Manual Baru) & Lokasi (Dropdown Ruangan DB) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="relative">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Kategori (Pilih atau Ketik Baru)
+                <label className="block text-xs font-semibold text-slate-700 mb-1"> Kategori (Pilih atau Ketik Baru)
                 </label>
                 <div className="relative">
                   <input
-                    type="text"
-                    value={categoryInput}
+                    type="text" value={categoryInput}
                     onFocus={() => setCategoryDropdownOpen(true)}
                     onBlur={() => {
                       setTimeout(() => setCategoryDropdownOpen(false), 160);
@@ -609,18 +588,15 @@ export function ScheduleAgendaFormModal({
                       setCategoryInput(val);
                       setCategoryDropdownOpen(true);
                       const exact = availableCategories.find(
-                        (c) =>
-                          c.nama.toLowerCase() === val.trim().toLowerCase() ||
+                        (c) => c.nama.toLowerCase() === val.trim().toLowerCase() ||
                           c.slug.toLowerCase() === val.trim().toLowerCase()
                       );
                       setKategori(exact ? exact.slug : val.trim() || "agenda");
                     }}
-                    placeholder="Pilih kategori atau ketik baru..."
-                    className="w-full pl-3 pr-8 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500"
+                    placeholder="Pilih kategori atau ketik baru..." className="w-full pl-3 pr-8 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500"
                   />
                   <button
-                    type="button"
-                    tabIndex={-1}
+                    type="button" tabIndex={-1}
                     onClick={() => setCategoryDropdownOpen((v) => !v)}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
@@ -637,8 +613,7 @@ export function ScheduleAgendaFormModal({
                       c.slug.toLowerCase().includes(q)
                   );
                   const hasExactMatch = availableCategories.some(
-                    (c) =>
-                      c.nama.toLowerCase() === q || c.slug.toLowerCase() === q
+                    (c) => c.nama.toLowerCase() === q || c.slug.toLowerCase() === q
                   );
                   return (
                     <div className="absolute z-30 mt-1 w-full rounded-xl border border-slate-200 bg-white shadow-lg max-h-48 overflow-y-auto py-1">
@@ -649,8 +624,7 @@ export function ScheduleAgendaFormModal({
                         return (
                           <button
                             key={cat.slug}
-                            type="button"
-                            onMouseDown={(e) => {
+                            type="button" onMouseDown={(e) => {
                               e.preventDefault();
                               setKategori(cat.slug);
                               setCategoryInput(cat.nama);
@@ -669,8 +643,7 @@ export function ScheduleAgendaFormModal({
                       })}
                       {categoryInput.trim() && !hasExactMatch && (
                         <button
-                          type="button"
-                          onMouseDown={(e) => {
+                          type="button" onMouseDown={(e) => {
                             e.preventDefault();
                             const customName = categoryInput.trim();
                             setKategori(customName);
@@ -680,8 +653,7 @@ export function ScheduleAgendaFormModal({
                           className="w-full text-left px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50/70 hover:bg-blue-100/70 flex items-center gap-1.5 border-t border-slate-100 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5 shrink-0" />
-                          <span className="truncate">
-                            Tambah kategori baru &ldquo;{categoryInput.trim()}&rdquo;
+                          <span className="truncate"> Tambah kategori baru &ldquo;{categoryInput.trim()}&rdquo;
                           </span>
                         </button>
                       )}
@@ -690,8 +662,7 @@ export function ScheduleAgendaFormModal({
                 })()}
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Lokasi / Ruang
+                <label className="block text-xs font-semibold text-slate-700 mb-1"> Lokasi / Ruang
                 </label>
                 <select
                   value={lokasi}
@@ -718,8 +689,7 @@ export function ScheduleAgendaFormModal({
 
             {/* 4. Target Penerima (Semua / Mapel / Kelas / Siswa Khusus) */}
             <div className="space-y-2.5 pt-1 border-t border-slate-100">
-              <label className="block text-xs font-semibold text-slate-700">
-                Target Penerima Event <span className="text-rose-500">*</span>
+              <label className="block text-xs font-semibold text-slate-700"> Target Penerima Event <span className="text-rose-500">*</span>
               </label>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -731,8 +701,7 @@ export function ScheduleAgendaFormModal({
                 ].map((opt) => (
                   <button
                     key={opt.id}
-                    type="button"
-                    onClick={() => setTargetType(opt.id as any)}
+                    type="button" onClick={() => setTargetType(opt.id as any)}
                     className={`py-2 px-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                       targetType === opt.id
                         ? "bg-slate-900 text-white border-slate-900"
@@ -746,8 +715,7 @@ export function ScheduleAgendaFormModal({
 
               {targetType === "class" && (
                 <div className="space-y-2 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
-                  <div className="text-[11px] text-slate-600 font-medium">
-                    Pilih mata pelajaran (mapel) yang melihat event ini ({targetClassIds.length} dipilih):
+                  <div className="text-[11px] text-slate-600 font-medium"> Pilih mata pelajaran (mapel) yang melihat event ini ({targetClassIds.length} dipilih):
                   </div>
                   {availableClasses.length === 0 ? (
                     <p className="text-xs text-slate-500">Belum ada mapel terdaftar.</p>
@@ -758,8 +726,7 @@ export function ScheduleAgendaFormModal({
                         return (
                           <button
                             key={cls.id}
-                            type="button"
-                            onClick={() => toggleClassId(cls.id)}
+                            type="button" onClick={() => toggleClassId(cls.id)}
                             className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition flex items-center gap-1.5 cursor-pointer ${
                               selected
                                 ? "bg-slate-900 text-white border-slate-900"
@@ -778,8 +745,7 @@ export function ScheduleAgendaFormModal({
 
               {targetType === "kelas" && (
                 <div className="space-y-2 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
-                  <div className="text-[11px] text-slate-600 font-medium">
-                    Pilih Kelas / Jurusan yang melihat event ini ({targetKelasIds.length} dipilih):
+                  <div className="text-[11px] text-slate-600 font-medium"> Pilih Kelas / Jurusan yang melihat event ini ({targetKelasIds.length} dipilih):
                   </div>
                   {availableKelas.length === 0 ? (
                     <p className="text-xs text-slate-500">Belum ada jurusan terdaftar.</p>
@@ -790,8 +756,7 @@ export function ScheduleAgendaFormModal({
                         return (
                           <button
                             key={kls.id}
-                            type="button"
-                            onClick={() => toggleKelasId(kls.id)}
+                            type="button" onClick={() => toggleKelasId(kls.id)}
                             className={`px-3 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
                               selected
                                 ? "bg-slate-900 text-white border-slate-900"
@@ -823,8 +788,7 @@ export function ScheduleAgendaFormModal({
                           >
                             <span>{displayName}</span>
                             <button
-                              type="button"
-                              onClick={() => toggleStudentId(sid)}
+                              type="button" onClick={() => toggleStudentId(sid)}
                               title={`Hapus ${displayName}`}
                               className="text-slate-400 hover:text-rose-600 cursor-pointer"
                             >
@@ -840,8 +804,7 @@ export function ScheduleAgendaFormModal({
                     <div className="relative">
                       <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
-                        type="text"
-                        value={studentQuery}
+                        type="text" value={studentQuery}
                         onChange={(e) => setStudentQuery(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
@@ -850,8 +813,7 @@ export function ScheduleAgendaFormModal({
                             const q = studentQuery.trim().toLowerCase();
                             const exact =
                               matches.find(
-                                (s) =>
-                                  s.id.toLowerCase() === q ||
+                                (s) => s.id.toLowerCase() === q ||
                                   (s.nisn && s.nisn.toLowerCase() === q) ||
                                   s.nama_lengkap.toLowerCase() === q
                               ) || (matches.length === 1 ? matches[0] : undefined);
@@ -863,15 +825,12 @@ export function ScheduleAgendaFormModal({
                             }
                           }
                         }}
-                        placeholder="Cari nama atau ID siswa..."
-                        className="w-full pl-9 pr-8 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:border-slate-500"
+                        placeholder="Cari nama atau ID siswa..." className="w-full pl-9 pr-8 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:border-slate-500"
                       />
                       {studentQuery && (
                         <button
-                          type="button"
-                          onClick={() => setStudentQuery("")}
-                          title="Hapus kata kunci"
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                          type="button" onClick={() => setStudentQuery("")}
+                          title="Hapus kata kunci" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -894,8 +853,7 @@ export function ScheduleAgendaFormModal({
 
                           if (displayed.length === 0) {
                             return (
-                              <div className="py-3 px-3 text-center text-xs text-slate-500">
-                                Siswa tidak ditemukan.
+                              <div className="py-3 px-3 text-center text-xs text-slate-500"> Siswa tidak ditemukan.
                               </div>
                             );
                           }
@@ -905,8 +863,7 @@ export function ScheduleAgendaFormModal({
                             return (
                               <button
                                 key={s.id}
-                                type="button"
-                                onClick={() => {
+                                type="button" onClick={() => {
                                   toggleStudentId(s.id);
                                   if (!picked) {
                                     setStudentQuery("");
@@ -935,15 +892,13 @@ export function ScheduleAgendaFormModal({
 
             {/* 5. Catatan / Deskripsi (Opsional) */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Catatan / Keterangan (Opsional)
+              <label className="block text-xs font-semibold text-slate-700 mb-1"> Catatan / Keterangan (Opsional)
               </label>
               <textarea
                 rows={3}
                 value={deskripsi}
                 onChange={(e) => setDeskripsi(e.target.value)}
-                placeholder="Tambahkan keterangan materi, instruksi, atau detail singkat..."
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500 resize-y"
+                placeholder="Tambahkan keterangan materi, instruksi, atau detail singkat..." className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500 resize-y"
               />
             </div>
           </div>
@@ -951,15 +906,12 @@ export function ScheduleAgendaFormModal({
           {/* Footer aksi polos */}
           <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
             <button
-              type="button"
-              onClick={onClose}
+              type="button" onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"
-            >
-              Batal
+            > Batal
             </button>
             <button
-              type="submit"
-              disabled={isSaving}
+              type="submit" disabled={isSaving}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-50"
             >
               {isSaving ? (
@@ -1003,14 +955,12 @@ export function ScheduleToCalendarButton({
   return (
     <>
       <button
-        type="button"
-        onClick={(e) => {
+        type="button" onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
           setIsOpen(true);
         }}
-        title="Masukkan jadwal ini ke Kalender Akademik siswa"
-        className={
+        title="Masukkan jadwal ini ke Kalender Akademik siswa" className={
           className ||
           `inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
             justScheduled

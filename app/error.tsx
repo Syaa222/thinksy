@@ -54,8 +54,7 @@ export default function GlobalErrorPage({
           </button>
 
           <Link
-            href="/dashboard"
-            className="flex-1 py-3 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2"
+            href="/dashboard" className="flex-1 py-3 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2"
           >
             <Home className="w-4 h-4" />
             <span>Kembali ke Dashboard</span>

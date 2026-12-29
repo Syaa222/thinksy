@@ -28,7 +28,7 @@ import {
   ChevronDown,
   Shield,
   Layers,
-  Sparkles,
+  Cpu,
   RefreshCw,
   ArrowLeft,
   ArrowRight,
@@ -471,8 +471,7 @@ export default function ManagementKelasTabScreen({
           const sbId = String(data.supabaseId);
           setClassBabsMap((prev) => {
             const list = prev[targetId] || [];
-            const nextList = list.map((b) =>
-              b.id === newBabId ? { ...b, id: sbId } : b
+            const nextList = list.map((b) => b.id === newBabId ? { ...b, id: sbId } : b
             );
             try {
               localStorage.setItem(`thinksy_class_babs_${targetId}`, JSON.stringify(nextList));
@@ -662,8 +661,7 @@ export default function ManagementKelasTabScreen({
     };
 
     const handleStudentPhotoSync = () => {
-      setStudentsList((prev) =>
-        prev.map((st) => ({
+      setStudentsList((prev) => prev.map((st) => ({
           ...st,
           foto: resolveStudentPhoto(st),
         }))
@@ -961,13 +959,11 @@ export default function ManagementKelasTabScreen({
     const classId = currentSubject.id;
     setClassBabsMap((prev) => {
       const currentList = prev[classId] || [];
-      const nextList = currentList.map((b) =>
-        b.id !== rawBab.id
+      const nextList = currentList.map((b) => b.id !== rawBab.id
           ? b
           : {
               ...b,
-              materials: (b.materials || []).map((m) =>
-                m.id === matId ? { ...m, title: nextTitle.trim() } : m
+              materials: (b.materials || []).map((m) => m.id === matId ? { ...m, title: nextTitle.trim() } : m
               ),
             }
       );
@@ -989,8 +985,7 @@ export default function ManagementKelasTabScreen({
     const classId = currentSubject.id;
     setClassBabsMap((prev) => {
       const currentList = prev[classId] || [];
-      const nextList = currentList.map((b) =>
-        b.id !== rawBab.id
+      const nextList = currentList.map((b) => b.id !== rawBab.id
           ? b
           : {
               ...b,
@@ -1097,8 +1092,7 @@ export default function ManagementKelasTabScreen({
   }) => {
     if (editingAnnouncement) {
       // Edit existing post
-      const updatedList = announcements.map((p) =>
-        p.id === editingAnnouncement.id
+      const updatedList = announcements.map((p) => p.id === editingAnnouncement.id
           ? {
             ...p,
             text: data.text,
@@ -1196,7 +1190,7 @@ export default function ManagementKelasTabScreen({
       })
     );
 
-    showToast("📢 Pengumuman berhasil disiarkan & masuk ke notifikasi dashboard siswa!");
+    showToast(" Pengumuman berhasil disiarkan & masuk ke notifikasi dashboard siswa!");
     setIsComposerModalOpen(false);
   };
 
@@ -1227,8 +1221,7 @@ export default function ManagementKelasTabScreen({
     const post = announcements.find((p) => p.id === postId);
     if (!post) return;
     const nextPinned = !post.isPinned;
-    const updatedList = announcements.map((p) =>
-      p.id === postId ? { ...p, isPinned: nextPinned } : p
+    const updatedList = announcements.map((p) => p.id === postId ? { ...p, isPinned: nextPinned } : p
     );
     updatedList.sort((a, b) => (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0));
     setAnnouncements(updatedList);
@@ -1318,8 +1311,7 @@ export default function ManagementKelasTabScreen({
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          const updated = parsed.map((c: any) =>
-            c.id === currentSubject.id ? { ...c, subjectCode: clean } : c
+          const updated = parsed.map((c: any) => c.id === currentSubject.id ? { ...c, subjectCode: clean } : c
           );
           localStorage.setItem("thinksy_guru_classes", JSON.stringify(updated));
         }
@@ -1327,7 +1319,7 @@ export default function ManagementKelasTabScreen({
     } catch { }
 
     notifyClassUpdated();
-    showToast(`✓ Kode kelas berhasil diubah menjadi: ${clean}`);
+    showToast(` Kode kelas berhasil diubah menjadi: ${clean}`);
   };
 
   const handleResetClassCode = () => {
@@ -1381,7 +1373,7 @@ export default function ManagementKelasTabScreen({
     );
 
     setIsUpcomingModalOpen(false);
-    showToast(`✓ Tugas mendatang berhasil diatur: ${taskData.title}`);
+    showToast(` Tugas mendatang berhasil diatur: ${taskData.title}`);
   };
 
   const handleDeleteUpcomingTask = () => {
@@ -1572,8 +1564,7 @@ export default function ManagementKelasTabScreen({
             return (
               <button
                 key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as any)}
+                type="button" onClick={() => setActiveTab(tab.id as any)}
                 className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer select-none ${isActive
                     ? "bg-white text-[#1967D2] shadow-xs border border-slate-200/80"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
@@ -1639,8 +1630,7 @@ export default function ManagementKelasTabScreen({
 
               {/* Customize Button (Matches Screenshot 1) */}
               <button
-                type="button"
-                onClick={() => setIsCustomizeBannerModalOpen(true)}
+                type="button" onClick={() => setIsCustomizeBannerModalOpen(true)}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-bold hover:bg-slate-100 shadow-sm transition cursor-pointer shrink-0"
               >
                 <Edit3 className="w-3.5 h-3.5 text-blue-600" />
@@ -1651,15 +1641,12 @@ export default function ManagementKelasTabScreen({
             {/* Bottom info icon */}
             <div className="flex items-center justify-between pt-4 relative z-10">
               <div className="flex items-center gap-2 text-[11px] text-slate-200">
-                <span className="bg-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-xs font-semibold">
-                  Pengajar: {currentSubject.teacher.name}
+                <span className="bg-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-xs font-semibold"> Pengajar: {currentSubject.teacher.name}
                 </span>
               </div>
               <button
-                type="button"
-                onClick={() => showToast(`Info Kelas: ${currentSubject.name} - ${currentSubject.section}`)}
-                className="w-7 h-7 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition cursor-pointer"
-                title="Informasi Kelas"
+                type="button" onClick={() => showToast(`Info Kelas: ${currentSubject.name} - ${currentSubject.section}`)}
+                className="w-7 h-7 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition cursor-pointer" title="Informasi Kelas"
               >
                 <HelpCircle className="w-4 h-4" />
               </button>
@@ -1676,10 +1663,8 @@ export default function ManagementKelasTabScreen({
                   <span className="text-xs font-bold text-slate-700">Class code</span>
                   <div className="relative" ref={classCodeMenuRef}>
                     <button
-                      type="button"
-                      onClick={() => setClassCodeMenuOpen(!classCodeMenuOpen)}
-                      className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
-                      title="Opsi kode kelas"
+                      type="button" onClick={() => setClassCodeMenuOpen(!classCodeMenuOpen)}
+                      className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer" title="Opsi kode kelas"
                     >
                       <MoreVertical className="w-4 h-4" />
                     </button>
@@ -1688,8 +1673,7 @@ export default function ManagementKelasTabScreen({
                     {classCodeMenuOpen && (
                       <div className="absolute right-0 top-full mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1 z-30 animate-in fade-in zoom-in-95 duration-100 text-xs font-medium text-slate-700">
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             handleCopyCode(currentSubject.subjectCode);
                             setClassCodeMenuOpen(false);
                           }}
@@ -1700,8 +1684,7 @@ export default function ManagementKelasTabScreen({
                         </button>
 
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             const inviteUrl = `${window.location.origin}/dashboard?joinCode=${currentSubject.subjectCode}`;
                             navigator.clipboard.writeText(inviteUrl);
                             showToast("Link undangan kelas berhasil disalin!");
@@ -1714,8 +1697,7 @@ export default function ManagementKelasTabScreen({
                         </button>
 
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             setCustomClassCodeInput(currentSubject.subjectCode);
                             setIsEditingClassCode(true);
                             setClassCodeMenuOpen(false);
@@ -1727,8 +1709,7 @@ export default function ManagementKelasTabScreen({
                         </button>
 
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             handleResetClassCode();
                             setClassCodeMenuOpen(false);
                           }}
@@ -1750,18 +1731,14 @@ export default function ManagementKelasTabScreen({
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
-                        type="button"
-                        onClick={() => handleCopyCode(currentSubject.subjectCode)}
-                        className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
-                        title="Salin kode kelas"
+                        type="button" onClick={() => handleCopyCode(currentSubject.subjectCode)}
+                        className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer" title="Salin kode kelas"
                       >
                         <Copy className="w-4 h-4" />
                       </button>
                       <button
-                        type="button"
-                        onClick={() => setIsClassCodeModalOpen(true)}
-                        className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-blue-600 transition cursor-pointer"
-                        title="Perbesar kode kelas ke layar penuh"
+                        type="button" onClick={() => setIsClassCodeModalOpen(true)}
+                        className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-blue-600 transition cursor-pointer" title="Perbesar kode kelas ke layar penuh"
                       >
                         <Maximize2 className="w-4 h-4" />
                       </button>
@@ -1770,27 +1747,21 @@ export default function ManagementKelasTabScreen({
                 ) : (
                   <div className="space-y-2 pt-1 animate-in fade-in">
                     <input
-                      type="text"
-                      maxLength={10}
+                      type="text" maxLength={10}
                       value={customClassCodeInput}
                       onChange={(e) => setCustomClassCodeInput(e.target.value.toUpperCase())}
-                      placeholder="Contoh: MATRPL"
-                      className="w-full text-sm font-mono font-bold px-3 py-1.5 rounded-xl border border-blue-400 bg-blue-50/50 text-blue-900 focus:outline-none uppercase"
+                      placeholder="Contoh: MATRPL" className="w-full text-sm font-mono font-bold px-3 py-1.5 rounded-xl border border-blue-400 bg-blue-50/50 text-blue-900 focus:outline-none uppercase"
                     />
                     <div className="flex items-center justify-end gap-1.5 text-xs">
                       <button
-                        type="button"
-                        onClick={() => setIsEditingClassCode(false)}
+                        type="button" onClick={() => setIsEditingClassCode(false)}
                         className="px-2.5 py-1 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
-                      >
-                        Batal
+                      > Batal
                       </button>
                       <button
-                        type="button"
-                        onClick={() => handleSaveCustomClassCode(customClassCodeInput)}
+                        type="button" onClick={() => handleSaveCustomClassCode(customClassCodeInput)}
                         className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
-                      >
-                        Simpan
+                      > Simpan
                       </button>
                     </div>
                   </div>
@@ -1802,10 +1773,8 @@ export default function ManagementKelasTabScreen({
                 <div className="flex items-center justify-between">
                   <div className="text-xs font-bold text-slate-700">Upcoming</div>
                   <button
-                    type="button"
-                    onClick={() => setIsUpcomingModalOpen(true)}
-                    className="w-6 h-6 rounded-full hover:bg-blue-50 text-slate-500 hover:text-[#1967D2] flex items-center justify-center transition cursor-pointer border border-transparent hover:border-blue-200"
-                    title="Atur / Tambah Tugas Mendatang Matematika"
+                    type="button" onClick={() => setIsUpcomingModalOpen(true)}
+                    className="w-6 h-6 rounded-full hover:bg-blue-50 text-slate-500 hover:text-[#1967D2] flex items-center justify-center transition cursor-pointer border border-transparent hover:border-blue-200" title="Atur / Tambah Tugas Mendatang Matematika"
                   >
                     <Plus className="w-4 h-4 font-bold" />
                   </button>
@@ -1818,18 +1787,15 @@ export default function ManagementKelasTabScreen({
                         {upcomingTask.title}
                       </h4>
                       <button
-                        type="button"
-                        onClick={handleDeleteUpcomingTask}
-                        className="text-slate-400 hover:text-rose-600 p-0.5"
-                        title="Hapus tugas mendatang"
+                        type="button" onClick={handleDeleteUpcomingTask}
+                        className="text-slate-400 hover:text-rose-600 p-0.5" title="Hapus tugas mendatang"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-1.5 text-[10px] text-blue-700 font-semibold">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded-md bg-white border border-blue-200">
-                          Bab {upcomingTask.babNomor}
+                        <span className="px-1.5 py-0.5 rounded-md bg-white border border-blue-200"> Bab {upcomingTask.babNomor}
                         </span>
                         <span>Due {upcomingTask.dueDate}, {upcomingTask.dueTime}</span>
                       </div>
@@ -1848,25 +1814,21 @@ export default function ManagementKelasTabScreen({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 font-medium">
-                    No work due soon
+                  <p className="text-xs text-slate-500 font-medium"> No work due soon
                   </p>
                 )}
 
                 <div className="pt-1 text-right flex items-center justify-between">
                   <button
-                    type="button"
-                    onClick={() => setIsUpcomingModalOpen(true)}
+                    type="button" onClick={() => setIsUpcomingModalOpen(true)}
                     className="text-[11px] font-semibold text-slate-500 hover:text-blue-600 cursor-pointer"
                   >
                     + Atur tugas
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setActiveTab("classwork")}
+                    type="button" onClick={() => setActiveTab("classwork")}
                     className="text-xs font-bold text-[#1967D2] hover:underline cursor-pointer"
-                  >
-                    View all
+                  > View all
                   </button>
                 </div>
               </div>
@@ -1877,8 +1839,7 @@ export default function ManagementKelasTabScreen({
               {/* Quick Announcement Row (Matches Screenshot 1) */}
               <div className="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-2xs flex items-center justify-between gap-3">
                 <button
-                  type="button"
-                  onClick={handleOpenCreateAnnouncement}
+                  type="button" onClick={handleOpenCreateAnnouncement}
                   className="flex-1 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-blue-50/80 hover:bg-blue-100 text-[#1967D2] text-xs font-bold transition cursor-pointer text-left border border-blue-200/60"
                 >
                   <Edit3 className="w-4 h-4 text-[#1967D2]" />
@@ -1886,8 +1847,7 @@ export default function ManagementKelasTabScreen({
                 </button>
 
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     if (announcements.length > 0) {
                       handleOpenEditAnnouncement(announcements[0]);
                     } else {
@@ -1911,8 +1871,7 @@ export default function ManagementKelasTabScreen({
                       key={post.id}
                       post={post}
                       currentUserName={currentSubject.teacher.name}
-                      currentUserRole="Guru"
-                      isTeacher={true}
+                      currentUserRole="Guru" isTeacher={true}
                       onMoveToTop={handleMoveToTop}
                       onPin={handlePinAnnouncement}
                       onEdit={handleOpenEditAnnouncement}
@@ -1956,18 +1915,15 @@ export default function ManagementKelasTabScreen({
 
                       <div className="flex items-center gap-2 shrink-0">
                         <button
-                          type="button"
-                          onClick={() => handleOpenCreateBab(currentSubject.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer shadow-2xs"
-                          title="Tambah Bab Baru ke Kelas Ini"
+                          type="button" onClick={() => handleOpenCreateBab(currentSubject.id)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer shadow-2xs" title="Tambah Bab Baru ke Kelas Ini"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>+ Bab</span>
                         </button>
 
                         <button
-                          type="button"
-                          onClick={() => setActiveTab("classwork")}
+                          type="button" onClick={() => setActiveTab("classwork")}
                           className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer shadow-2xs"
                         >
                           <span>Buka Classwork</span>
@@ -1984,16 +1940,13 @@ export default function ManagementKelasTabScreen({
                             <Layers className="w-6 h-6" />
                           </div>
                           <div className="space-y-1">
-                            <p className="text-sm font-bold text-slate-800">
-                              Belum ada bab yang dibuat untuk kelas {currentSubject.name}
+                            <p className="text-sm font-bold text-slate-800"> Belum ada bab yang dibuat untuk kelas {currentSubject.name}
                             </p>
-                            <p className="text-xs text-slate-500 max-w-md">
-                              Kelas baru dimulai tanpa bab awal. Klik tombol di bawah untuk membuat bab dan menyusun modul pembelajaran pertama Anda.
+                            <p className="text-xs text-slate-500 max-w-md"> Kelas baru dimulai tanpa bab awal. Klik tombol di bawah untuk membuat bab dan menyusun modul pembelajaran pertama Anda.
                             </p>
                           </div>
                           <button
-                            type="button"
-                            onClick={() => handleOpenCreateBab(currentSubject.id)}
+                            type="button" onClick={() => handleOpenCreateBab(currentSubject.id)}
                             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer mt-1"
                           >
                             <Plus className="w-4 h-4" />
@@ -2022,8 +1975,7 @@ export default function ManagementKelasTabScreen({
                                       {bab.nomor}
                                     </span>
                                     <button
-                                      type="button"
-                                      onClick={() => handleToggleBabStatus(rawBab)}
+                                      type="button" onClick={() => handleToggleBabStatus(rawBab)}
                                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition cursor-pointer flex items-center gap-1 ${bab.isOpen
                                           ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
                                           : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
@@ -2039,10 +1991,8 @@ export default function ManagementKelasTabScreen({
                                       {bab.materials.length} Item
                                     </span>
                                     <button
-                                      type="button"
-                                      onClick={() => handleOpenEditBab(rawBab)}
-                                      className="p-1.5 text-slate-400 hover:text-[#1967D2] hover:bg-blue-50 rounded-lg transition cursor-pointer"
-                                      title="Edit Bab Ini"
+                                      type="button" onClick={() => handleOpenEditBab(rawBab)}
+                                      className="p-1.5 text-slate-400 hover:text-[#1967D2] hover:bg-blue-50 rounded-lg transition cursor-pointer" title="Edit Bab Ini"
                                     >
                                       <Edit3 className="w-3.5 h-3.5" />
                                     </button>
@@ -2087,8 +2037,7 @@ export default function ManagementKelasTabScreen({
                                   {bab.materials.length > 2 && (
                                     <div className="text-right pt-0.5">
                                       <button
-                                        type="button"
-                                        onClick={() => setActiveTab("classwork")}
+                                        type="button" onClick={() => setActiveTab("classwork")}
                                         className="text-[10px] font-bold text-[#1967D2] hover:underline cursor-pointer"
                                       >
                                         +{bab.materials.length - 2} materi lainnya di Classwork
@@ -2122,8 +2071,7 @@ export default function ManagementKelasTabScreen({
               {/* + Create Button with Dropdown */}
               <div className="relative" ref={createDropdownRef}>
                 <button
-                  type="button"
-                  onClick={() => setIsCreateDropdownOpen(!isCreateDropdownOpen)}
+                  type="button" onClick={() => setIsCreateDropdownOpen(!isCreateDropdownOpen)}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1967D2] hover:bg-blue-600 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4 text-white" />
@@ -2146,8 +2094,7 @@ export default function ManagementKelasTabScreen({
                       return (
                         <button
                           key={opt.type}
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             if (opt.type === "reuse") {
                               showToast("Pilih tugas sebelumnya untuk digunakan kembali.");
                             } else if (opt.type === "topic") {
@@ -2171,10 +2118,8 @@ export default function ManagementKelasTabScreen({
 
               {/* Tombol Langsung: + Tambah Bab Baru */}
               <button
-                type="button"
-                onClick={() => handleOpenCreateBab(currentSubject.id)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
-                title="Tambah Bab Baru ke Kelas Ini"
+                type="button" onClick={() => handleOpenCreateBab(currentSubject.id)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer" title="Tambah Bab Baru ke Kelas Ini"
               >
                 <Plus className="w-4 h-4 text-white" />
                 <span>Tambah Bab</span>
@@ -2182,8 +2127,7 @@ export default function ManagementKelasTabScreen({
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-xs text-slate-500 font-medium hidden md:inline">
-                Mata Pelajaran: <strong className="text-slate-800">{currentSubject.name}</strong>
+              <span className="text-xs text-slate-500 font-medium hidden md:inline"> Mata Pelajaran: <strong className="text-slate-800">{currentSubject.name}</strong>
               </span>
             </div>
           </div>
@@ -2211,8 +2155,7 @@ export default function ManagementKelasTabScreen({
                       </div>
                       <div className="flex items-center gap-2">
                         <button
-                          type="button"
-                          onClick={() => handleToggleBabStatus(rawBab)}
+                          type="button" onClick={() => handleToggleBabStatus(rawBab)}
                           className={`px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${bab.isOpen
                               ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
                               : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
@@ -2224,14 +2167,12 @@ export default function ManagementKelasTabScreen({
                         </button>
                         <div className="relative">
                           <button
-                            type="button"
-                            onClick={(e) => {
+                            type="button" onClick={(e) => {
                               e.stopPropagation();
                               const key = `bab:${rawBab.id}`;
                               setOpenClassworkMenuKey((prev) => (prev === key ? null : key));
                             }}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                            title="Menu aksi bab"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" title="Menu aksi bab"
                           >
                             <MoreVertical className="w-4 h-4" />
                           </button>
@@ -2242,8 +2183,7 @@ export default function ManagementKelasTabScreen({
                               className="absolute right-0 mt-1.5 w-52 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-30 text-xs font-semibold text-slate-700"
                             >
                               <button
-                                type="button"
-                                onClick={() => {
+                                type="button" onClick={() => {
                                   setOpenClassworkMenuKey(null);
                                   handleOpenEditBab(rawBab, "info");
                                 }}
@@ -2253,8 +2193,7 @@ export default function ManagementKelasTabScreen({
                                 <span>Edit Info &amp; Jadwal Bab</span>
                               </button>
                               <button
-                                type="button"
-                                onClick={() => {
+                                type="button" onClick={() => {
                                   setOpenClassworkMenuKey(null);
                                   handleOpenEditBab(rawBab, "materi");
                                 }}
@@ -2264,8 +2203,7 @@ export default function ManagementKelasTabScreen({
                                 <span>Kelola &amp; Edit Materi</span>
                               </button>
                               <button
-                                type="button"
-                                onClick={() => {
+                                type="button" onClick={() => {
                                   setOpenClassworkMenuKey(null);
                                   handleOpenEditBab(rawBab, "quiz");
                                 }}
@@ -2275,8 +2213,7 @@ export default function ManagementKelasTabScreen({
                                 <span>Kelola Soal Kuis Bab</span>
                               </button>
                               <button
-                                type="button"
-                                onClick={() => {
+                                type="button" onClick={() => {
                                   setOpenClassworkMenuKey(null);
                                   handleToggleBabStatus(rawBab);
                                 }}
@@ -2291,8 +2228,7 @@ export default function ManagementKelasTabScreen({
                               </button>
                               <div className="my-1 border-t border-slate-100" />
                               <button
-                                type="button"
-                                onClick={() => {
+                                type="button" onClick={() => {
                                   setOpenClassworkMenuKey(null);
                                   handleDeleteBab(rawBab);
                                 }}
@@ -2309,8 +2245,7 @@ export default function ManagementKelasTabScreen({
 
                     {/* Items in this Topic */}
                     {bab.materials.length === 0 ? (
-                      <div className="p-6 text-center text-slate-400 text-xs font-medium bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                        Belum ada materi atau tugas yang ditambahkan ke topik ini. Klik <strong>+ Create</strong> untuk menambahkan.
+                      <div className="p-6 text-center text-slate-400 text-xs font-medium bg-slate-50 rounded-2xl border border-dashed border-slate-200"> Belum ada materi atau tugas yang ditambahkan ke topik ini. Klik <strong>+ Create</strong> untuk menambahkan.
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -2320,8 +2255,7 @@ export default function ManagementKelasTabScreen({
                           return (
                           <div
                             key={mat.id}
-                            onClick={() =>
-                              handleOpenEditBab(rawBab, isQuiz ? "quiz" : "materi")
+                            onClick={() => handleOpenEditBab(rawBab, isQuiz ? "quiz" : "materi")
                             }
                             className="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-xs hover:border-blue-200 transition flex items-center justify-between gap-4 cursor-pointer group"
                           >
@@ -2360,15 +2294,12 @@ export default function ManagementKelasTabScreen({
                               )}
                               <div className="relative">
                                 <button
-                                  type="button"
-                                  onClick={(e) => {
+                                  type="button" onClick={(e) => {
                                     e.stopPropagation();
-                                    setOpenClassworkMenuKey((prev) =>
-                                      prev === matMenuKey ? null : matMenuKey
+                                    setOpenClassworkMenuKey((prev) => prev === matMenuKey ? null : matMenuKey
                                     );
                                   }}
-                                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                                  title="Menu aksi materi"
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" title="Menu aksi materi"
                                 >
                                   <MoreVertical className="w-4 h-4" />
                                 </button>
@@ -2379,8 +2310,7 @@ export default function ManagementKelasTabScreen({
                                     className="absolute right-0 mt-1.5 w-48 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-30 text-xs font-semibold text-slate-700"
                                   >
                                     <button
-                                      type="button"
-                                      onClick={() => {
+                                      type="button" onClick={() => {
                                         setOpenClassworkMenuKey(null);
                                         handleOpenEditBab(
                                           rawBab,
@@ -2395,8 +2325,7 @@ export default function ManagementKelasTabScreen({
                                       </span>
                                     </button>
                                     <button
-                                      type="button"
-                                      onClick={() => {
+                                      type="button" onClick={() => {
                                         setOpenClassworkMenuKey(null);
                                         handleQuickRenameMaterial(
                                           rawBab,
@@ -2411,8 +2340,7 @@ export default function ManagementKelasTabScreen({
                                     </button>
                                     <div className="my-1 border-t border-slate-100" />
                                     <button
-                                      type="button"
-                                      onClick={() => {
+                                      type="button" onClick={() => {
                                         setOpenClassworkMenuKey(null);
                                         handleDeleteMaterial(
                                           rawBab,
@@ -2451,14 +2379,11 @@ export default function ManagementKelasTabScreen({
           {/* TEACHERS SECTION (Matches Screenshot 3) */}
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b-2 border-[#1967D2]">
-              <h2 className="text-2xl font-normal text-[#1967D2] font-sans">
-                Teachers
+              <h2 className="text-2xl font-normal text-[#1967D2] font-sans"> Teachers
               </h2>
               <button
-                type="button"
-                onClick={() => showToast("Buka dialog undang guru kolaborator.")}
-                className="p-2 text-[#1967D2] hover:bg-blue-50 rounded-full transition cursor-pointer"
-                title="Invite teacher"
+                type="button" onClick={() => showToast("Buka dialog undang guru kolaborator.")}
+                className="p-2 text-[#1967D2] hover:bg-blue-50 rounded-full transition cursor-pointer" title="Invite teacher"
               >
                 <Plus className="w-5 h-5" />
               </button>
@@ -2498,8 +2423,7 @@ export default function ManagementKelasTabScreen({
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b-2 border-[#1967D2]">
               <div className="flex items-center gap-3">
-                <h2 className="text-2xl font-normal text-[#1967D2] font-sans">
-                  Students
+                <h2 className="text-2xl font-normal text-[#1967D2] font-sans"> Students
                 </h2>
                 <span className="text-xs text-slate-400 font-bold">
                   {studentsList.length} students
@@ -2508,10 +2432,8 @@ export default function ManagementKelasTabScreen({
 
               <div className="flex items-center gap-2">
                 <button
-                  type="button"
-                  onClick={() => showToast("Dialog undang siswa via email/kode kelas.")}
-                  className="p-2 text-[#1967D2] hover:bg-blue-50 rounded-full transition cursor-pointer"
-                  title="Invite students"
+                  type="button" onClick={() => showToast("Dialog undang siswa via email/kode kelas.")}
+                  className="p-2 text-[#1967D2] hover:bg-blue-50 rounded-full transition cursor-pointer" title="Invite students"
                 >
                   <Plus className="w-5 h-5" />
                 </button>
@@ -2533,16 +2455,14 @@ export default function ManagementKelasTabScreen({
                           src={resolveStudentPhoto(st)}
                           alt={st.name}
                           fill
-                          className="object-cover"
-                          unoptimized
+                          className="object-cover" unoptimized
                         />
                       </div>
                       <div>
                         <span className="text-xs sm:text-sm font-semibold text-slate-900 block">
                           {st.name}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium">
-                          NISN {st.nisn} • Rombel {st.kelas}
+                        <span className="text-[10px] text-slate-500 font-medium"> NISN {st.nisn} • Rombel {st.kelas}
                         </span>
                       </div>
                     </div>
@@ -2572,14 +2492,12 @@ export default function ManagementKelasTabScreen({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
             <div>
               <h2 className="text-xl font-bold text-slate-900">Buku Nilai & Rekap Hasil Belajar</h2>
-              <p className="text-xs text-slate-500 font-medium">
-                Rekap perolehan nilai siswa untuk {currentSubject.name}.
+              <p className="text-xs text-slate-500 font-medium"> Rekap perolehan nilai siswa untuk {currentSubject.name}.
               </p>
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-[#1967D2] border border-blue-200">
-                Passing Grade (KKM): 75
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-[#1967D2] border border-blue-200"> Passing Grade (KKM): 75
               </span>
             </div>
           </div>
@@ -2614,8 +2532,7 @@ export default function ManagementKelasTabScreen({
                         <td className="py-3 px-3 text-center font-semibold text-slate-400">-</td>
                         <td className="py-3 px-3 text-center font-semibold text-slate-400">-</td>
                         <td className="py-3 px-4 text-center">
-                          <span className="font-bold text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
-                            Belum Ada Nilai
+                          <span className="font-bold text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500"> Belum Ada Nilai
                           </span>
                         </td>
                       </tr>
@@ -2642,8 +2559,7 @@ export default function ManagementKelasTabScreen({
             </button>
 
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Kode Gabung Kelas Siswa
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400"> Kode Gabung Kelas Siswa
               </span>
               <h3 className="text-lg font-black text-slate-900">{currentSubject.name}</h3>
             </div>
@@ -2656,8 +2572,7 @@ export default function ManagementKelasTabScreen({
 
             <div className="flex items-center justify-center gap-3">
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   handleCopyCode(currentSubject.subjectCode);
                   setIsClassCodeModalOpen(false);
                 }}
@@ -2695,8 +2610,7 @@ export default function ManagementKelasTabScreen({
                 ].map((th) => (
                   <button
                     key={th.id}
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       showToast(`Tema banner ${th.label} diterapkan.`);
                       setIsCustomizeBannerModalOpen(false);
                     }}
@@ -2747,10 +2661,8 @@ export default function ManagementKelasTabScreen({
               <div>
                 <label className="text-xs font-bold text-slate-700 mb-1 block">Judul *</label>
                 <input
-                  type="text"
-                  required
-                  placeholder="Contoh: Bab 4: Latihan Mandiri SPLDV"
-                  className="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1967D2]"
+                  type="text" required
+                  placeholder="Contoh: Bab 4: Latihan Mandiri SPLDV" className="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1967D2]"
                 />
               </div>
 
@@ -2758,24 +2670,19 @@ export default function ManagementKelasTabScreen({
                 <label className="text-xs font-bold text-slate-700 mb-1 block">Deskripsi / Petunjuk</label>
                 <textarea
                   rows={3}
-                  placeholder="Petunjuk pengerjaan tugas atau rangkuman materi..."
-                  className="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1967D2]"
+                  placeholder="Petunjuk pengerjaan tugas atau rangkuman materi..." className="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1967D2]"
                 />
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
-                  type="button"
-                  onClick={() => setIsCreateModalOpen(false)}
+                  type="button" onClick={() => setIsCreateModalOpen(false)}
                   className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#1967D2] text-white text-xs font-bold hover:bg-blue-600 cursor-pointer"
-                >
-                  Terbitkan
+                  type="submit" className="px-5 py-2 rounded-xl bg-[#1967D2] text-white text-xs font-bold hover:bg-blue-600 cursor-pointer"
+                > Terbitkan
                 </button>
               </div>
             </form>
@@ -2795,13 +2702,11 @@ export default function ManagementKelasTabScreen({
                   <Layers className="w-5 h-5 text-emerald-600" />
                   <span>Tambah Bab Baru</span>
                 </h3>
-                <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  Mata Pelajaran: <strong className="text-slate-700">{allSubjects.find((s) => s.id === newBabTargetClassId)?.name || currentSubject.name}</strong>
+                <p className="text-xs text-slate-500 font-medium mt-0.5"> Mata Pelajaran: <strong className="text-slate-700">{allSubjects.find((s) => s.id === newBabTargetClassId)?.name || currentSubject.name}</strong>
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setIsCreateBabModalOpen(false)}
+                type="button" onClick={() => setIsCreateBabModalOpen(false)}
                 className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -2813,8 +2718,7 @@ export default function ManagementKelasTabScreen({
                 <div className="col-span-1">
                   <label className="text-xs font-bold text-slate-700 mb-1 block">Nomor Bab</label>
                   <input
-                    type="number"
-                    min={1}
+                    type="number" min={1}
                     value={newBabNomor}
                     onChange={(e) => setNewBabNomor(Math.max(1, parseInt(e.target.value) || 1))}
                     className="w-full text-xs font-bold px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600 text-center"
@@ -2823,13 +2727,10 @@ export default function ManagementKelasTabScreen({
                 <div className="col-span-3">
                   <label className="text-xs font-bold text-slate-700 mb-1 block">Judul Bab *</label>
                   <input
-                    type="text"
-                    required
+                    type="text" required
                     value={newBabJudul}
                     onChange={(e) => setNewBabJudul(e.target.value)}
-                    placeholder="Contoh: Bab 1: Eksplorasi Keanekaragaman Hayati"
-                    className="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
-                    autoFocus
+                    placeholder="Contoh: Bab 1: Eksplorasi Keanekaragaman Hayati" className="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600" autoFocus
                   />
                 </div>
               </div>
@@ -2840,8 +2741,7 @@ export default function ManagementKelasTabScreen({
                   rows={2}
                   value={newBabDeskripsi}
                   onChange={(e) => setNewBabDeskripsi(e.target.value)}
-                  placeholder="Ringkasan apa yang akan dipelajari siswa di bab ini..."
-                  className="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
+                  placeholder="Ringkasan apa yang akan dipelajari siswa di bab ini..." className="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
                 />
               </div>
 
@@ -2854,8 +2754,7 @@ export default function ManagementKelasTabScreen({
                   rows={3}
                   value={newBabModulesInput}
                   onChange={(e) => setNewBabModulesInput(e.target.value)}
-                  placeholder="Pengenalan Konsep & Tujuan Pembelajaran&#10;Pendalaman Materi & Diskusi&#10;Latihan Mandiri & Evaluasi"
-                  className="w-full text-xs font-mono p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600 bg-slate-50/50"
+                  placeholder="Pengenalan Konsep & Tujuan Pembelajaran&#10;Pendalaman Materi & Diskusi&#10;Latihan Mandiri & Evaluasi" className="w-full text-xs font-mono p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600 bg-slate-50/50"
                 />
               </div>
 
@@ -2867,8 +2766,7 @@ export default function ManagementKelasTabScreen({
                   </span>
                 </div>
                 <button
-                  type="button"
-                  onClick={() => setNewBabIsOpen(!newBabIsOpen)}
+                  type="button" onClick={() => setNewBabIsOpen(!newBabIsOpen)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${newBabIsOpen ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-slate-200 text-slate-700"
                     }`}
                 >
@@ -2879,15 +2777,12 @@ export default function ManagementKelasTabScreen({
 
               <div className="flex items-center justify-end gap-2.5 pt-2">
                 <button
-                  type="button"
-                  onClick={() => setIsCreateBabModalOpen(false)}
+                  type="button" onClick={() => setIsCreateBabModalOpen(false)}
                   className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer shadow-sm flex items-center gap-1.5"
+                  type="submit" className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer shadow-sm flex items-center gap-1.5"
                 >
                   <Plus className="w-4 h-4 text-white" />
                   <span>Buat & Terbitkan Bab</span>
@@ -2903,12 +2798,10 @@ export default function ManagementKelasTabScreen({
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {isClassCodeModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={() => setIsClassCodeModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150" onClick={() => setIsClassCodeModalOpen(false)}
         >
           <div
-            className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden text-slate-900 animate-in zoom-in-95 duration-150 flex flex-col p-6 sm:p-8 space-y-6"
-            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden text-slate-900 animate-in zoom-in-95 duration-150 flex flex-col p-6 sm:p-8 space-y-6" onClick={(e) => e.stopPropagation()}
           >
             {/* Header with Title and Close Button */}
             <div className="flex items-start justify-between">
@@ -2921,10 +2814,8 @@ export default function ManagementKelasTabScreen({
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setIsClassCodeModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer"
-                title="Tutup"
+                type="button" onClick={() => setIsClassCodeModalOpen(false)}
+                className="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer" title="Tutup"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2932,14 +2823,12 @@ export default function ManagementKelasTabScreen({
 
             {/* Huge Class Code Display */}
             <div className="py-8 sm:py-10 px-6 rounded-2xl bg-blue-50/60 border-2 border-dashed border-blue-200 flex flex-col items-center justify-center text-center space-y-2 select-all">
-              <span className="text-xs font-bold text-blue-700 uppercase tracking-widest">
-                Kode Kelas Resmi
+              <span className="text-xs font-bold text-blue-700 uppercase tracking-widest"> Kode Kelas Resmi
               </span>
               <span className="text-5xl sm:text-6xl font-black font-mono tracking-widest text-[#1967D2]">
                 {currentSubject.subjectCode}
               </span>
-              <p className="text-xs text-slate-500 font-medium pt-1">
-                Berikan kode ini kepada siswa untuk bergabung ke kelas melalui menu (+) di atas dashboard siswa.
+              <p className="text-xs text-slate-500 font-medium pt-1"> Berikan kode ini kepada siswa untuk bergabung ke kelas melalui menu (+) di atas dashboard siswa.
               </p>
             </div>
 
@@ -2947,16 +2836,14 @@ export default function ManagementKelasTabScreen({
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <div className="flex items-center gap-2">
                 <button
-                  type="button"
-                  onClick={() => handleCopyCode(currentSubject.subjectCode)}
+                  type="button" onClick={() => handleCopyCode(currentSubject.subjectCode)}
                   className="px-4 py-2.5 rounded-xl bg-[#1967D2] text-white text-xs font-bold hover:bg-blue-700 transition cursor-pointer shadow-xs flex items-center gap-2"
                 >
                   <Copy className="w-4 h-4" />
                   <span>Salin Kode Kelas</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     if (typeof window !== "undefined") {
                       navigator.clipboard.writeText(
                         `${window.location.origin}/dashboard?join=${currentSubject.subjectCode}`
@@ -2972,11 +2859,9 @@ export default function ManagementKelasTabScreen({
               </div>
 
               <button
-                type="button"
-                onClick={() => setIsClassCodeModalOpen(false)}
+                type="button" onClick={() => setIsClassCodeModalOpen(false)}
                 className="px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
-              >
-                Selesai
+              > Selesai
               </button>
             </div>
           </div>
@@ -3015,8 +2900,7 @@ export default function ManagementKelasTabScreen({
             if (stored) {
               const parsed = JSON.parse(stored);
               if (Array.isArray(parsed)) {
-                const updatedList = parsed.map((c: any) =>
-                  c.id === currentSubject.id ? { ...c, ...data } : c
+                const updatedList = parsed.map((c: any) => c.id === currentSubject.id ? { ...c, ...data } : c
                 );
                 localStorage.setItem("thinksy_guru_classes", JSON.stringify(updatedList));
               }
@@ -3046,12 +2930,10 @@ export default function ManagementKelasTabScreen({
       {/* MODAL SETTING TUGAS UPCOMING MATEMATIKA (SESUAI REQUEST USER) */}
       {isUpcomingModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in"
-          onClick={() => setIsUpcomingModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in" onClick={() => setIsUpcomingModalOpen(false)}
         >
           <div
-            className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden p-6 space-y-5 animate-in zoom-in-95"
-            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden p-6 space-y-5 animate-in zoom-in-95" onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
@@ -3059,17 +2941,14 @@ export default function ManagementKelasTabScreen({
                   <Plus className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
-                    Atur Tugas Mendatang (Upcoming) - {currentSubject.name}
+                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900"> Atur Tugas Mendatang (Upcoming) - {currentSubject.name}
                   </h3>
-                  <p className="text-[11px] text-slate-500 font-medium">
-                    Tugas ini akan muncul di card Upcoming Guru dan disiarkan ke dashboard seluruh siswa
+                  <p className="text-[11px] text-slate-500 font-medium"> Tugas ini akan muncul di card Upcoming Guru dan disiarkan ke dashboard seluruh siswa
                   </p>
                 </div>
               </div>
               <button
-                type="button"
-                onClick={() => setIsUpcomingModalOpen(false)}
+                type="button" onClick={() => setIsUpcomingModalOpen(false)}
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition"
               >
                 <X className="w-4 h-4" />
@@ -3101,30 +2980,23 @@ export default function ManagementKelasTabScreen({
               className="space-y-4"
             >
               <div>
-                <label className="text-xs font-bold text-slate-700 mb-1 block">
-                  Judul Tugas / Instruksi Singkat
+                <label className="text-xs font-bold text-slate-700 mb-1 block"> Judul Tugas / Instruksi Singkat
                 </label>
                 <input
-                  type="text"
-                  name="taskTitle"
-                  required
+                  type="text" name="taskTitle" required
                   defaultValue={upcomingTask?.title || "Latihan Mandiri Bab 1 & 2"}
-                  placeholder="Contoh: Latihan Mandiri Bab 1: Bilangan Berpangkat"
-                  className="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1967D2]"
+                  placeholder="Contoh: Latihan Mandiri Bab 1: Bilangan Berpangkat" className="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1967D2]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 mb-1 block">
-                  Pilih Bab Pembelajaran Matematika
+                <label className="text-xs font-bold text-slate-700 mb-1 block"> Pilih Bab Pembelajaran Matematika
                 </label>
                 <select
-                  name="taskBab"
-                  className="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1967D2] bg-white cursor-pointer"
+                  name="taskBab" className="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1967D2] bg-white cursor-pointer"
                 >
                   {currentSubject.babs.map((b, idx) => (
-                    <option key={b.id || idx} value={idx}>
-                      Bab {b.nomor}: {b.judul}
+                    <option key={b.id || idx} value={idx}> Bab {b.nomor}: {b.judul}
                     </option>
                   ))}
                 </select>
@@ -3132,28 +3004,20 @@ export default function ManagementKelasTabScreen({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 mb-1 block">
-                    Batas Waktu (Tanggal / Hari)
+                  <label className="text-xs font-bold text-slate-700 mb-1 block"> Batas Waktu (Tanggal / Hari)
                   </label>
                   <input
-                    type="text"
-                    name="taskDueDate"
-                    defaultValue={upcomingTask?.dueDate || "Besok"}
-                    placeholder="Contoh: Besok, 24 Okt, dst."
-                    className="w-full text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1967D2]"
+                    type="text" name="taskDueDate" defaultValue={upcomingTask?.dueDate || "Besok"}
+                    placeholder="Contoh: Besok, 24 Okt, dst." className="w-full text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1967D2]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 mb-1 block">
-                    Jam Batas Pengumpulan
+                  <label className="text-xs font-bold text-slate-700 mb-1 block"> Jam Batas Pengumpulan
                   </label>
                   <input
-                    type="text"
-                    name="taskDueTime"
-                    defaultValue={upcomingTask?.dueTime || "23:59"}
-                    placeholder="Contoh: 23:59"
-                    className="w-full text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1967D2]"
+                    type="text" name="taskDueTime" defaultValue={upcomingTask?.dueTime || "23:59"}
+                    placeholder="Contoh: 23:59" className="w-full text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1967D2]"
                   />
                 </div>
               </div>
@@ -3161,21 +3025,16 @@ export default function ManagementKelasTabScreen({
               <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
                 <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
                   <input
-                    type="checkbox"
-                    name="alsoScheduleCalendar"
-                    defaultChecked
+                    type="checkbox" name="alsoScheduleCalendar" defaultChecked
                     className="rounded border-slate-300 text-[#5574EA]"
                   />
                   <span>Agendakan juga ke Kalender Akademik kelas ini</span>
                 </label>
                 <div>
-                  <label className="text-[11px] font-medium text-slate-600 mb-1 block">
-                    Tanggal Kalender
+                  <label className="text-[11px] font-medium text-slate-600 mb-1 block"> Tanggal Kalender
                   </label>
                   <input
-                    type="date"
-                    name="calendarDate"
-                    defaultValue={new Date().toISOString().split("T")[0]}
+                    type="date" name="calendarDate" defaultValue={new Date().toISOString().split("T")[0]}
                     className="w-full text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-slate-500"
                   />
                 </div>
@@ -3184,27 +3043,21 @@ export default function ManagementKelasTabScreen({
               <div className="flex items-center justify-between pt-2">
                 {upcomingTask ? (
                   <button
-                    type="button"
-                    onClick={handleDeleteUpcomingTask}
+                    type="button" onClick={handleDeleteUpcomingTask}
                     className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
-                  >
-                    Hapus Tugas Ini
+                  > Hapus Tugas Ini
                   </button>
                 ) : <div />}
 
                 <div className="flex items-center gap-2">
                   <button
-                    type="button"
-                    onClick={() => setIsUpcomingModalOpen(false)}
+                    type="button" onClick={() => setIsUpcomingModalOpen(false)}
                     className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
-                  >
-                    Batal
+                  > Batal
                   </button>
                   <button
-                    type="submit"
-                    className="px-5 py-2 rounded-xl bg-[#1967D2] hover:bg-blue-600 text-white text-xs font-bold shadow-xs cursor-pointer"
-                  >
-                    Simpan Tugas
+                    type="submit" className="px-5 py-2 rounded-xl bg-[#1967D2] hover:bg-blue-600 text-white text-xs font-bold shadow-xs cursor-pointer"
+                  > Simpan Tugas
                   </button>
                 </div>
               </div>
@@ -3244,13 +3097,11 @@ function ClassworkEmptyGraphic({ onAddBab }: { onAddBab?: () => void }) {
         <path d="M182 98 Q196 95 198 106 Q194 112 184 108" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="2" />
       </svg>
       <h3 className="mt-4 text-base font-bold text-slate-800">Kelas Ini Belum Memiliki Bab</h3>
-      <p className="mt-1 text-xs text-slate-500 max-w-sm">
-        Belum ada materi atau bab yang ditambahkan ke kelas ini. Mulai dengan membuat bab pertama untuk menyusun alur belajar siswa.
+      <p className="mt-1 text-xs text-slate-500 max-w-sm"> Belum ada materi atau bab yang ditambahkan ke kelas ini. Mulai dengan membuat bab pertama untuk menyusun alur belajar siswa.
       </p>
       {onAddBab && (
         <button
-          type="button"
-          onClick={onAddBab}
+          type="button" onClick={onAddBab}
           className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition cursor-pointer"
         >
           <Plus className="w-4 h-4 text-white" />
@@ -3291,8 +3142,7 @@ function PeopleEmptyGraphic({ onInvite }: { onInvite?: () => void }) {
       </svg>
       <h3 className="mt-4 text-base font-bold text-slate-800">Add students to this class</h3>
       <button
-        type="button"
-        onClick={onInvite}
+        type="button" onClick={onInvite}
         className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold text-[#1967D2] hover:bg-blue-50 transition border border-transparent hover:border-blue-200 cursor-pointer"
       >
         <UserPlus className="w-4 h-4" />
@@ -3338,8 +3188,7 @@ function GradesEmptyGraphic({ onInvite }: { onInvite?: () => void }) {
       </svg>
       <h3 className="mt-4 text-base font-bold text-slate-800">This is where you&apos;ll view and manage grades</h3>
       <button
-        type="button"
-        onClick={onInvite}
+        type="button" onClick={onInvite}
         className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold text-[#1967D2] hover:bg-blue-50 transition border border-transparent hover:border-blue-200 cursor-pointer"
       >
         <UserPlus className="w-4 h-4" />

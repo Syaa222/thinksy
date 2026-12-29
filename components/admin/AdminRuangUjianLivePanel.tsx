@@ -169,7 +169,6 @@ export default function AdminRuangUjianLivePanel({
   const [cardSearch, setCardSearch] = useState("");
   const [cardTingkatFilter, setCardTingkatFilter] = useState<10 | 11 | 12 | null>(null);
   const [cardPaymentFilter, setCardPaymentFilter] = useState<"all" | "eligible" | "belum_lunas">("all");
-  const [showCardsPanel, setShowCardsPanel] = useState(false);
   const [showWebhookGuide, setShowWebhookGuide] = useState(false);
   const [previewCard, setPreviewCard] = useState<StudentCardRow | null>(null);
   const [previewEditMode, setPreviewEditMode] = useState(false);
@@ -184,7 +183,7 @@ export default function AdminRuangUjianLivePanel({
   const [bulkKotaTanggal, setBulkKotaTanggal] = useState("Pakem, 7 September 2026");
   const [bulkKepsekNama, setBulkKepsekNama] = useState("Kepala Sekolah");
   const [bulkKepsekNbm, setBulkKepsekNbm] = useState("NBM -");
-  const [bulkResetAllPass, setBulkResetAllPass] = useState(false);
+  const [bulkTtdUrl, setBulkTtdUrl] = useState<string | null>(null);
   const [savingBulkCards, setSavingBulkCards] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tingkatFilter, setTingkatFilter] = useState<10 | 11 | 12 | null>(null);
@@ -199,11 +198,9 @@ export default function AdminRuangUjianLivePanel({
   const [formTingkat, setFormTingkat] = useState<10 | 11 | 12>(10);
   const [formDurasi, setFormDurasi] = useState(90);
   const [formKkm, setFormKkm] = useState(75);
-  const [formWaktuMulai, setFormWaktuMulai] = useState(() =>
-    toDatetimeLocalValue(new Date().toISOString())
+  const [formWaktuMulai, setFormWaktuMulai] = useState(() => toDatetimeLocalValue(new Date().toISOString())
   );
-  const [formWaktuBerakhir, setFormWaktuBerakhir] = useState(() =>
-    toDatetimeLocalValue(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString())
+  const [formWaktuBerakhir, setFormWaktuBerakhir] = useState(() => toDatetimeLocalValue(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString())
   );
   const [formAcakSoal, setFormAcakSoal] = useState(true);
   const [formAcakOpsi, setFormAcakOpsi] = useState(true);
@@ -341,9 +338,7 @@ export default function AdminRuangUjianLivePanel({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal memperbarui status pembayaran.");
       const idSet = new Set(studentIds);
-      setStudentCards((prev) =>
-        prev.map((c) =>
-          idSet.has(c.id)
+      setStudentCards((prev) => prev.map((c) => idSet.has(c.id)
             ? {
                 ...c,
                 status_pembayaran_ujian: status,
@@ -408,8 +403,24 @@ export default function AdminRuangUjianLivePanel({
     setBulkKotaTanggal(tpl?.kota_tanggal || "Pakem, 7 September 2026");
     setBulkKepsekNama(tpl?.kepala_sekolah_nama || "Kepala Sekolah");
     setBulkKepsekNbm(tpl?.kepala_sekolah_nbm || "NBM -");
-    setBulkResetAllPass(false);
+    setBulkTtdUrl(tpl?.ttd_kepala_sekolah_url || null);
     setIsBulkEditCardsOpen(true);
+  };
+
+  const handleBulkTtdFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      notify("Ukuran foto tanda tangan maksimal 2 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setBulkTtdUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSaveBulkCards = async (e: React.FormEvent) => {
@@ -422,7 +433,6 @@ export default function AdminRuangUjianLivePanel({
         body: JSON.stringify({
           action: "save_exam_card_data",
           applyToAll: true,
-          resetAllPasswords: bulkResetAllPass,
           yayasan: bulkYayasan,
           sekolah_nama: bulkSekolah,
           judul_ujian: bulkJudulUjian,
@@ -430,6 +440,7 @@ export default function AdminRuangUjianLivePanel({
           kota_tanggal: bulkKotaTanggal,
           kepala_sekolah_nama: bulkKepsekNama,
           kepala_sekolah_nbm: bulkKepsekNbm,
+          ttd_kepala_sekolah_url: bulkTtdUrl,
         }),
       });
       const data = await res.json();
@@ -457,9 +468,7 @@ export default function AdminRuangUjianLivePanel({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal mengacak ulang password.");
-      setStudentCards((prev) =>
-        prev.map((c) =>
-          c.id === student.id ? { ...c, password_ujian: data.password_ujian } : c
+      setStudentCards((prev) => prev.map((c) => c.id === student.id ? { ...c, password_ujian: data.password_ujian } : c
         )
       );
       notify(data.message || "Password kartu ujian diperbarui.");
@@ -665,15 +674,13 @@ export default function AdminRuangUjianLivePanel({
       <div className="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
-            type="button"
-            onClick={() => setTingkatFilter(null)}
+            type="button" onClick={() => setTingkatFilter(null)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               tingkatFilter === null
                 ? "bg-[#5574EA] text-white"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
-          >
-            Semua Tingkat ({exams.length})
+          > Semua Tingkat ({exams.length})
           </button>
           {TINGKAT_OPTIONS.map((tOpt) => {
             const cnt = exams.filter(
@@ -682,15 +689,13 @@ export default function AdminRuangUjianLivePanel({
             return (
               <button
                 key={tOpt.value}
-                type="button"
-                onClick={() => setTingkatFilter(tOpt.value)}
+                type="button" onClick={() => setTingkatFilter(tOpt.value)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                   tingkatFilter === tOpt.value
                     ? "bg-[#5574EA] text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
-              >
-                Kelas {tOpt.roman} ({cnt})
+              > Kelas {tOpt.roman} ({cnt})
               </button>
             );
           })}
@@ -698,8 +703,7 @@ export default function AdminRuangUjianLivePanel({
 
         <div className="flex flex-wrap items-center gap-2">
           <button
-            type="button"
-            onClick={() => loadExams()}
+            type="button" onClick={() => loadExams()}
             disabled={loading}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer"
           >
@@ -707,8 +711,7 @@ export default function AdminRuangUjianLivePanel({
             <span>Segarkan</span>
           </button>
           <button
-            type="button"
-            onClick={() => setIsCreateOpen(true)}
+            type="button" onClick={() => setIsCreateOpen(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold transition cursor-pointer shadow-xs"
           >
             <Plus className="w-4 h-4" />
@@ -727,24 +730,21 @@ export default function AdminRuangUjianLivePanel({
                 <IdCard className="w-4 h-4 text-blue-600" />
                 <span>Kartu Ujian Siswa</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Kartu Ujian & Password otomatis aktif saat pembayaran siswa berstatus{" "}
+              <p className="text-xs text-slate-500 mt-0.5"> Kartu Ujian & Password otomatis aktif saat pembayaran siswa berstatus{" "}
                 <strong className="text-emerald-700">Lunas</strong> (tersinkron via Webhook Pembayaran) atau{" "}
                 <strong className="text-blue-700">Dispensasi</strong> Admin Sekolah.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
-                type="button"
-                onClick={openBulkEditCardsModal}
+                type="button" onClick={openBulkEditCardsModal}
                 className="px-3 py-1.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 <span>Edit Semua Kartu</span>
               </button>
               <button
-                type="button"
-                onClick={() => setShowWebhookGuide((v) => !v)}
+                type="button" onClick={() => setShowWebhookGuide((v) => !v)}
                 className={`px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
                   showWebhookGuide
                     ? "bg-blue-600 text-white border-blue-600"
@@ -755,10 +755,8 @@ export default function AdminRuangUjianLivePanel({
                 <span>Integrasi Web Pembayaran</span>
               </button>
               <button
-                type="button"
-                disabled={busyId === "pay-bulk" || filteredCards.length === 0}
-                onClick={() =>
-                  handleUpdatePaymentStatus(
+                type="button" disabled={busyId === "pay-bulk" || filteredCards.length === 0}
+                onClick={() => handleUpdatePaymentStatus(
                     filteredCards.map((c) => c.id),
                     "lunas"
                   )
@@ -780,9 +778,7 @@ export default function AdminRuangUjianLivePanel({
                   <span>Endpoint Webhook Pembayaran (Untuk Tim Web App Pembayaran)</span>
                 </div>
                 <button
-                  type="button"
-                  onClick={() =>
-                    handleCopyToken(
+                  type="button" onClick={() => handleCopyToken(
                       "webhook-curl",
                       `POST /api/integrasi/pembayaran\nHeader: x-api-key: THINKSY-PAY-2026-SECRET\nBody: { "nisn": "0081234567", "status": "lunas", "periode": "PTS/PAS 2026/2027" }`
                     )
@@ -797,8 +793,7 @@ export default function AdminRuangUjianLivePanel({
                   <span>Salin Spesifikasi</span>
                 </button>
               </div>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
-                Saat siswa menyelesaikan pembayaran di web app pembayaran, kirim HTTP{" "}
+              <p className="text-[11px] text-slate-300 leading-relaxed"> Saat siswa menyelesaikan pembayaran di web app pembayaran, kirim HTTP{" "}
                 <code className="px-1.5 py-0.5 rounded bg-white/10 text-white font-mono">POST /api/integrasi/pembayaran</code>{" "}
                 dengan header{" "}
                 <code className="px-1.5 py-0.5 rounded bg-white/10 text-sky-200 font-mono">x-api-key</code>{" "}
@@ -828,8 +823,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
               ]).map((f) => (
                 <button
                   key={f.key}
-                  type="button"
-                  onClick={() => setCardPaymentFilter(f.key)}
+                  type="button" onClick={() => setCardPaymentFilter(f.key)}
                   className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer ${
                     cardPaymentFilter === f.key
                       ? "bg-blue-600 text-white"
@@ -845,18 +839,15 @@ x-api-key: THINKSY-PAY-2026-SECRET
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="text"
-                  value={cardSearch}
+                  type="text" value={cardSearch}
                   onChange={(e) => setCardSearch(e.target.value)}
-                  placeholder="Cari nama, NISN, no. peserta..."
-                  className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  placeholder="Cari nama, NISN, no. peserta..." className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                 />
               </div>
               {([null, 10, 11, 12] as const).map((t) => (
                 <button
                   key={String(t)}
-                  type="button"
-                  onClick={() => setCardTingkatFilter(t)}
+                  type="button" onClick={() => setCardTingkatFilter(t)}
                   className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer ${
                     cardTingkatFilter === t
                       ? "bg-slate-900 text-white"
@@ -870,8 +861,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
           </div>
 
           {filteredCards.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400">
-              Tidak ada data kartu ujian siswa yang cocok.
+            <div className="py-8 text-center text-xs text-slate-400"> Tidak ada data kartu ujian siswa yang cocok.
             </div>
           ) : (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 max-h-[620px] overflow-y-auto pr-1">
@@ -927,8 +917,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                         ]).map((opt) => (
                           <button
                             key={opt.val}
-                            type="button"
-                            disabled={busyId === `pay-${st.id}`}
+                            type="button" disabled={busyId === `pay-${st.id}`}
                             onClick={() => handleUpdatePaymentStatus([st.id], opt.val)}
                             className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
                               st.status_pembayaran_ujian === opt.val
@@ -943,10 +932,8 @@ x-api-key: THINKSY-PAY-2026-SECRET
 
                       <div className="flex items-center gap-1">
                         <button
-                          type="button"
-                          onClick={() => handleCopyToken(`card-${st.id}`, st.password_ujian)}
-                          title="Salin Password Kartu"
-                          className="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer"
+                          type="button" onClick={() => handleCopyToken(`card-${st.id}`, st.password_ujian)}
+                          title="Salin Password Kartu" className="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer"
                         >
                           {copiedId === `card-${st.id}` ? (
                             <Check className="w-3 h-3 text-emerald-600" />
@@ -955,36 +942,30 @@ x-api-key: THINKSY-PAY-2026-SECRET
                           )}
                         </button>
                         <button
-                          type="button"
-                          disabled={busyId === `pass-${st.id}`}
+                          type="button" disabled={busyId === `pass-${st.id}`}
                           onClick={() => handleResetStudentPassword(st)}
-                          title="Acak Ulang Password"
-                          className="p-1.5 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-800 cursor-pointer"
+                          title="Acak Ulang Password" className="p-1.5 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-800 cursor-pointer"
                         >
                           <RefreshCw
                             className={`w-3 h-3 ${busyId === `pass-${st.id}` ? "animate-spin" : ""}`}
                           />
                         </button>
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             setPreviewEditMode(true);
                             setPreviewCard(st);
                           }}
-                          title="Edit Data Kartu Siswa Ini"
-                          className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                          title="Edit Data Kartu Siswa Ini" className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Pencil className="w-3 h-3" />
                           <span>Edit</span>
                         </button>
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             setPreviewEditMode(false);
                             setPreviewCard(st);
                           }}
-                          title="Lihat & Cetak Kartu Peserta"
-                          className="px-2.5 py-1 rounded-lg bg-[#5574EA] hover:bg-[#4361D6] text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                          title="Lihat & Cetak Kartu Peserta" className="px-2.5 py-1 rounded-lg bg-[#5574EA] hover:bg-[#4361D6] text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Printer className="w-3 h-3" />
                           <span>Cetak</span>
@@ -1008,149 +989,142 @@ x-api-key: THINKSY-PAY-2026-SECRET
         }}
         card={previewCard}
         cardTemplate={cardTemplate}
-        viewerRole="admin"
-        initialEditMode={previewEditMode}
+        viewerRole="admin" initialEditMode={previewEditMode}
         onSaved={() => loadExams(true)}
       />
 
-      {/* Modal Edit Sekaligus Semua Kartu Peserta */}
+      {/* Modal Edit Sekaligus Semua Kartu Peserta (Tanpa Bar Atas Gelap + Upload Foto TTD Kepala Sekolah) */}
       {isBulkEditCardsOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
-              <div>
-                <h2 className="text-sm sm:text-base font-black">
-                  Edit Sekaligus Semua Kartu Peserta ({studentCards.length} Siswa)
-                </h2>
-                <p className="text-[11px] text-slate-300">
-                  Perubahan kop surat, judul ujian, tanggal, dan kepala sekolah langsung diterapkan ke semua kartu siswa.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsBulkEditCardsOpen(false)}
-                className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden relative">
+            <button
+              type="button" onClick={() => setIsBulkEditCardsOpen(false)}
+              title="Tutup" className="absolute top-3.5 right-3.5 p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer z-10"
+            >
+              <X className="w-4 h-4" />
+            </button>
 
             <form
               onSubmit={handleSaveBulkCards}
-              className="p-5 space-y-3.5 overflow-y-auto"
+              className="p-5 sm:p-6 space-y-3.5 overflow-y-auto"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Lembaga / Majelis
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Lembaga / Majelis
                   </label>
                   <input
-                    type="text"
-                    required
+                    type="text" required
                     value={bulkYayasan}
                     onChange={(e) => setBulkYayasan(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Nama Sekolah
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Nama Sekolah
                   </label>
                   <input
-                    type="text"
-                    required
+                    type="text" required
                     value={bulkSekolah}
                     onChange={(e) => setBulkSekolah(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Judul Asesmen / Ujian
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Judul Asesmen / Ujian
                   </label>
                   <input
-                    type="text"
-                    required
+                    type="text" required
                     value={bulkJudulUjian}
                     onChange={(e) => setBulkJudulUjian(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Tahun Ajaran
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Tahun Ajaran
                   </label>
                   <input
-                    type="text"
-                    required
+                    type="text" required
                     value={bulkTahunAjaran}
                     onChange={(e) => setBulkTahunAjaran(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Kota &amp; Tanggal
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Kota &amp; Tanggal
                   </label>
                   <input
-                    type="text"
-                    required
+                    type="text" required
                     value={bulkKotaTanggal}
                     onChange={(e) => setBulkKotaTanggal(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Nama Kepala Sekolah
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Nama Kepala Sekolah
                   </label>
                   <input
-                    type="text"
-                    required
+                    type="text" required
                     value={bulkKepsekNama}
                     onChange={(e) => setBulkKepsekNama(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    NIP / NBM Kepala Sekolah
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> NIP / NBM Kepala Sekolah
                   </label>
                   <input
-                    type="text"
-                    value={bulkKepsekNbm}
+                    type="text" value={bulkKepsekNbm}
                     onChange={(e) => setBulkKepsekNbm(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
                   />
                 </div>
               </div>
 
-              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={bulkResetAllPass}
-                  onChange={(e) => setBulkResetAllPass(e.target.checked)}
-                  className="mt-0.5 rounded accent-[#5574EA]"
-                />
-                <span>
-                  Acak ulang password kartu ujian untuk seluruh siswa sekaligus{" "}
-                  <span className="font-normal text-slate-500">
-                    (opsional — biarkan tidak dicentang jika ingin mempertahankan password lama)
-                  </span>
-                </span>
-              </label>
+              {/* Upload Foto Tanda Tangan Kepala Sekolah */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[11px] font-bold text-slate-700"> Foto Tanda Tangan Kepala Sekolah (PNG / JPG)
+                  </label>
+                  {bulkTtdUrl && (
+                    <button
+                      type="button" onClick={() => setBulkTtdUrl(null)}
+                      className="text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
+                    > Hapus Tanda Tangan
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="w-28 h-16 rounded-xl border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                    {bulkTtdUrl ? (
+                      <img
+                        src={bulkTtdUrl}
+                        alt="Preview Tanda Tangan" className="max-h-14 max-w-24 object-contain"
+                      />
+                    ) : (
+                      <span className="text-[10px] text-slate-400 font-semibold text-center px-2"> Belum ada foto TTD
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <input
+                      type="file" accept="image/png,image/jpeg,image/webp" onChange={handleBulkTtdFileChange}
+                      className="block w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#5574EA] file:text-white hover:file:bg-[#4361D6] cursor-pointer"
+                    />
+                    <p className="text-[10px] text-slate-500"> Disarankan PNG transparan / latar putih (maks. 2 MB). Langsung tampil di semua kartu peserta.
+                    </p>
+                  </div>
+                </div>
+              </div>
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
-                  type="button"
-                  onClick={() => setIsBulkEditCardsOpen(false)}
+                  type="button" onClick={() => setIsBulkEditCardsOpen(false)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={savingBulkCards}
+                  type="submit" disabled={savingBulkCards}
                   className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {savingBulkCards && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -1166,18 +1140,15 @@ x-api-key: THINKSY-PAY-2026-SECRET
       {mode === "live" && (loading ? (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center space-y-2">
           <Loader2 className="w-6 h-6 text-blue-600 animate-spin mx-auto" />
-          <p className="text-xs font-bold text-slate-500">
-            Memuat Ruang Ujian & Token Live...
+          <p className="text-xs font-bold text-slate-500"> Memuat Ruang Ujian & Token Live...
           </p>
         </div>
       ) : filteredExams.length === 0 ? (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center space-y-3">
           <Key className="w-9 h-9 text-slate-300 mx-auto" />
-          <p className="text-sm font-bold text-slate-700">
-            Belum ada Ruang Ujian Resmi
+          <p className="text-sm font-bold text-slate-700"> Belum ada Ruang Ujian Resmi
           </p>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Klik <strong>Buat Ruang Ujian</strong> untuk langsung membuat ujian, memasukkan soal, mengacak soal/opsi, serta mengaktifkan Token otomatis 5 menit.
+          <p className="text-xs text-slate-500 max-w-md mx-auto"> Klik <strong>Buat Ruang Ujian</strong> untuk langsung membuat ujian, memasukkan soal, mengacak soal/opsi, serta mengaktifkan Token otomatis 5 menit.
           </p>
         </div>
       ) : (
@@ -1215,10 +1186,8 @@ x-api-key: THINKSY-PAY-2026-SECRET
                     </div>
 
                     <button
-                      type="button"
-                      disabled={busyId === `set-${ex.id}`}
-                      onClick={() =>
-                        handleToggleSetting(ex, {
+                      type="button" disabled={busyId === `set-${ex.id}`}
+                      onClick={() => handleToggleSetting(ex, {
                           status: isOpen ? "ditutup" : "dipublikasi",
                         })
                       }
@@ -1259,8 +1228,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
-                        type="button"
-                        onClick={() => handleCopyToken(ex.id, ex.liveToken)}
+                        type="button" onClick={() => handleCopyToken(ex.id, ex.liveToken)}
                         className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                       >
                         {copiedId === ex.id ? (
@@ -1271,8 +1239,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                         <span>Salin</span>
                       </button>
                       <button
-                        type="button"
-                        disabled={busyId === `rot-${ex.id}`}
+                        type="button" disabled={busyId === `rot-${ex.id}`}
                         onClick={() => handleRotateToken(ex.id)}
                         className="px-3 py-1.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-black flex items-center gap-1.5 transition cursor-pointer"
                       >
@@ -1289,9 +1256,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                   {/* Saklar Cepat Pengacakan */}
                   <div className="flex flex-wrap items-center gap-2">
                     <button
-                      type="button"
-                      onClick={() =>
-                        handleToggleSetting(ex, { acak_soal: !ex.acak_soal })
+                      type="button" onClick={() => handleToggleSetting(ex, { acak_soal: !ex.acak_soal })
                       }
                       className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1.5 transition cursor-pointer ${
                         ex.acak_soal
@@ -1303,9 +1268,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                       <span>Acak Soal: {ex.acak_soal ? "ON" : "OFF"}</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={() =>
-                        handleToggleSetting(ex, { acak_opsi: !ex.acak_opsi })
+                      type="button" onClick={() => handleToggleSetting(ex, { acak_opsi: !ex.acak_opsi })
                       }
                       className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1.5 transition cursor-pointer ${
                         ex.acak_opsi
@@ -1317,9 +1280,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                       <span>Acak Opsi PG: {ex.acak_opsi ? "ON" : "OFF"}</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={() =>
-                        handleToggleSetting(ex, {
+                      type="button" onClick={() => handleToggleSetting(ex, {
                           rolling_token: !ex.rolling_token,
                         })
                       }
@@ -1333,14 +1294,11 @@ x-api-key: THINKSY-PAY-2026-SECRET
                       <span>Auto Ganti 5 Menit: {ex.rolling_token ? "ON" : "OFF"}</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={() =>
-                        handleToggleSetting(ex, {
+                      type="button" onClick={() => handleToggleSetting(ex, {
                           tampilkan_nilai: !ex.tampilkan_nilai,
                         })
                       }
-                      title="Atur apakah nilai langsung tampil setelah siswa klik Kumpulkan (ujian resmi tidak pernah menampilkan pembahasan)"
-                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1.5 transition cursor-pointer ${
+                      title="Atur apakah nilai langsung tampil setelah siswa klik Kumpulkan (ujian resmi tidak pernah menampilkan pembahasan)" className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1.5 transition cursor-pointer ${
                         ex.tampilkan_nilai
                           ? "bg-blue-50 text-blue-800 border-blue-200"
                           : "bg-blue-50 text-blue-800 border-blue-200"
@@ -1351,8 +1309,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                       ) : (
                         <EyeOff className="w-3 h-3" />
                       )}
-                      <span>
-                        Nilai Langsung: {ex.tampilkan_nilai ? "TAMPIL" : "DISEMBUNYIKAN"}
+                      <span> Nilai Langsung: {ex.tampilkan_nilai ? "TAMPIL" : "DISEMBUNYIKAN"}
                       </span>
                     </button>
                   </div>
@@ -1362,20 +1319,16 @@ x-api-key: THINKSY-PAY-2026-SECRET
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 font-medium">
                       <span className="inline-flex items-center gap-1">
                         <CalendarClock className="w-3.5 h-3.5 text-blue-600" />
-                        <span>
-                          Buka: <strong className="text-slate-800">{formatWibDateTime(ex.waktu_mulai)}</strong>
+                        <span> Buka: <strong className="text-slate-800">{formatWibDateTime(ex.waktu_mulai)}</strong>
                         </span>
                       </span>
-                      <span>
-                        Tutup: <strong className="text-slate-800">{formatWibDateTime(ex.waktu_berakhir)}</strong>
+                      <span> Tutup: <strong className="text-slate-800">{formatWibDateTime(ex.waktu_berakhir)}</strong>
                       </span>
                     </div>
                     <button
-                      type="button"
-                      onClick={() => handleOpenScheduleModal(ex)}
+                      type="button" onClick={() => handleOpenScheduleModal(ex)}
                       className="text-[11px] font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2 cursor-pointer"
-                    >
-                      Atur Jam
+                    > Atur Jam
                     </button>
                   </div>
                 </div>
@@ -1393,16 +1346,14 @@ x-api-key: THINKSY-PAY-2026-SECRET
 
                   <div className="flex items-center gap-2">
                     <button
-                      type="button"
-                      onClick={() => openSoalModal(ex)}
+                      type="button" onClick={() => openSoalModal(ex)}
                       className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <FileText className="w-3.5 h-3.5 text-blue-600" />
                       <span>Kelola Soal ({ex.totalSoal})</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={() => openMonitorModal(ex)}
+                      type="button" onClick={() => openMonitorModal(ex)}
                       className="px-3 py-1.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <Users className="w-3.5 h-3.5" />
@@ -1424,16 +1375,13 @@ x-api-key: THINKSY-PAY-2026-SECRET
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
             <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
               <div>
-                <h2 className="text-base font-black text-slate-900">
-                  Buat Ruang Ujian Resmi CBT
+                <h2 className="text-base font-black text-slate-900"> Buat Ruang Ujian Resmi CBT
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Aktifkan pengacakan soal & token otomatis ganti tiap 5 menit.
+                <p className="text-xs text-slate-500"> Aktifkan pengacakan soal & token otomatis ganti tiap 5 menit.
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setIsCreateOpen(false)}
+                type="button" onClick={() => setIsCreateOpen(false)}
                 className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1442,14 +1390,11 @@ x-api-key: THINKSY-PAY-2026-SECRET
 
             <form onSubmit={handleCreateExam} className="p-5 sm:p-6 space-y-4 overflow-y-auto">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Judul Ujian *
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Judul Ujian *
                 </label>
                 <input
-                  type="text"
-                  required
-                  placeholder="Mis. PAS Semester Ganjil — Dasar Pemrograman"
-                  value={formJudul}
+                  type="text" required
+                  placeholder="Mis. PAS Semester Ganjil — Dasar Pemrograman" value={formJudul}
                   onChange={(e) => setFormJudul(e.target.value)}
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
@@ -1457,26 +1402,21 @@ x-api-key: THINKSY-PAY-2026-SECRET
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Mata Pelajaran *
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Mata Pelajaran *
                   </label>
                   <input
-                    type="text"
-                    required
-                    placeholder="Mis. Coding / Matematika"
-                    value={formMapel}
+                    type="text" required
+                    placeholder="Mis. Coding / Matematika" value={formMapel}
                     onChange={(e) => setFormMapel(e.target.value)}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Tingkat Kelas *
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Tingkat Kelas *
                   </label>
                   <select
                     value={formTingkat}
-                    onChange={(e) =>
-                      setFormTingkat(Number(e.target.value) as 10 | 11 | 12)
+                    onChange={(e) => setFormTingkat(Number(e.target.value) as 10 | 11 | 12)
                     }
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
                   >
@@ -1489,12 +1429,10 @@ x-api-key: THINKSY-PAY-2026-SECRET
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Durasi (Menit)
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Durasi (Menit)
                   </label>
                   <input
-                    type="number"
-                    min={10}
+                    type="number" min={10}
                     max={300}
                     value={formDurasi}
                     onChange={(e) => setFormDurasi(Number(e.target.value))}
@@ -1502,12 +1440,10 @@ x-api-key: THINKSY-PAY-2026-SECRET
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    KKM Standar
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> KKM Standar
                   </label>
                   <input
-                    type="number"
-                    min={0}
+                    type="number" min={0}
                     max={100}
                     value={formKkm}
                     onChange={(e) => setFormKkm(Number(e.target.value))}
@@ -1518,23 +1454,19 @@ x-api-key: THINKSY-PAY-2026-SECRET
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Waktu Buka Ujian
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Waktu Buka Ujian
                   </label>
                   <input
-                    type="datetime-local"
-                    value={formWaktuMulai}
+                    type="datetime-local" value={formWaktuMulai}
                     onChange={(e) => setFormWaktuMulai(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Waktu Tutup Ujian
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Waktu Tutup Ujian
                   </label>
                   <input
-                    type="datetime-local"
-                    value={formWaktuBerakhir}
+                    type="datetime-local" value={formWaktuBerakhir}
                     onChange={(e) => setFormWaktuBerakhir(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
@@ -1544,8 +1476,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
                 <label className="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={formAcakSoal}
+                    type="checkbox" checked={formAcakSoal}
                     onChange={(e) => setFormAcakSoal(e.target.checked)}
                     className="rounded"
                   />
@@ -1553,8 +1484,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                 </label>
                 <label className="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={formAcakOpsi}
+                    type="checkbox" checked={formAcakOpsi}
                     onChange={(e) => setFormAcakOpsi(e.target.checked)}
                     className="rounded"
                   />
@@ -1562,8 +1492,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                 </label>
                 <label className="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={formRollingToken}
+                    type="checkbox" checked={formRollingToken}
                     onChange={(e) => setFormRollingToken(e.target.checked)}
                     className="rounded"
                   />
@@ -1571,8 +1500,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                 </label>
                 <label className="flex items-center gap-2 font-bold text-slate-700 cursor-pointer pt-1 border-t border-slate-200">
                   <input
-                    type="checkbox"
-                    checked={formTampilkanNilai}
+                    type="checkbox" checked={formTampilkanNilai}
                     onChange={(e) => setFormTampilkanNilai(e.target.checked)}
                     className="rounded"
                   />
@@ -1582,15 +1510,12 @@ x-api-key: THINKSY-PAY-2026-SECRET
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
-                  type="button"
-                  onClick={() => setIsCreateOpen(false)}
+                  type="button" onClick={() => setIsCreateOpen(false)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={submittingCreate}
+                  type="submit" disabled={submittingCreate}
                   className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {submittingCreate && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -1608,16 +1533,14 @@ x-api-key: THINKSY-PAY-2026-SECRET
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-black text-slate-900">
-                  Atur Jadwal Buka & Tutup Ujian
+                <h2 className="text-base font-black text-slate-900"> Atur Jadwal Buka & Tutup Ujian
                 </h2>
                 <p className="text-xs text-slate-500 truncate max-w-xs">
                   {scheduleExam.judul}
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setScheduleExam(null)}
+                type="button" onClick={() => setScheduleExam(null)}
                 className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1625,36 +1548,30 @@ x-api-key: THINKSY-PAY-2026-SECRET
             </div>
             <form onSubmit={handleSaveSchedule} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Waktu Buka Ujian
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Waktu Buka Ujian
                 </label>
                 <input
-                  type="datetime-local"
-                  required
+                  type="datetime-local" required
                   value={schedMulai}
                   onChange={(e) => setSchedMulai(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Waktu Tutup Ujian
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Waktu Tutup Ujian
                 </label>
                 <input
-                  type="datetime-local"
-                  required
+                  type="datetime-local" required
                   value={schedBerakhir}
                   onChange={(e) => setSchedBerakhir(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Durasi Pengerjaan (Menit)
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Durasi Pengerjaan (Menit)
                 </label>
                 <input
-                  type="number"
-                  min={10}
+                  type="number" min={10}
                   max={300}
                   value={schedDurasi}
                   onChange={(e) => setSchedDurasi(Number(e.target.value))}
@@ -1663,15 +1580,12 @@ x-api-key: THINKSY-PAY-2026-SECRET
               </div>
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
-                  type="button"
-                  onClick={() => setScheduleExam(null)}
+                  type="button" onClick={() => setScheduleExam(null)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={savingSchedule}
+                  type="submit" disabled={savingSchedule}
                   className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {savingSchedule && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -1691,16 +1605,13 @@ x-api-key: THINKSY-PAY-2026-SECRET
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
               <div>
-                <h2 className="text-base font-black text-slate-900">
-                  Kelola Soal: {soalModalExam.judul}
+                <h2 className="text-base font-black text-slate-900"> Kelola Soal: {soalModalExam.judul}
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Masukkan atau edit soal pilihan ganda. Urutan & pilihan otomatis teracak saat siswa mengerjakan.
+                <p className="text-xs text-slate-500"> Masukkan atau edit soal pilihan ganda. Urutan & pilihan otomatis teracak saat siswa mengerjakan.
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setSoalModalExam(null)}
+                type="button" onClick={() => setSoalModalExam(null)}
                 className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1720,13 +1631,10 @@ x-api-key: THINKSY-PAY-2026-SECRET
                       className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-black text-slate-800">
-                          Soal #{qIdx + 1}
+                        <span className="text-xs font-black text-slate-800"> Soal #{qIdx + 1}
                         </span>
                         <button
-                          type="button"
-                          onClick={() =>
-                            setSoalList((prev) => prev.filter((_, i) => i !== qIdx))
+                          type="button" onClick={() => setSoalList((prev) => prev.filter((_, i) => i !== qIdx))
                           }
                           className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1 cursor-pointer"
                         >
@@ -1737,13 +1645,10 @@ x-api-key: THINKSY-PAY-2026-SECRET
 
                       <textarea
                         rows={2}
-                        placeholder="Tuliskan pertanyaan soal..."
-                        value={q.pertanyaan}
+                        placeholder="Tuliskan pertanyaan soal..." value={q.pertanyaan}
                         onChange={(e) => {
                           const val = e.target.value;
-                          setSoalList((prev) =>
-                            prev.map((item, i) =>
-                              i === qIdx ? { ...item, pertanyaan: val } : item
+                          setSoalList((prev) => prev.map((item, i) => i === qIdx ? { ...item, pertanyaan: val } : item
                             )
                           );
                         }}
@@ -1763,13 +1668,10 @@ x-api-key: THINKSY-PAY-2026-SECRET
                               }`}
                             >
                               <input
-                                type="radio"
-                                name={`kunci-${q.id}`}
+                                type="radio" name={`kunci-${q.id}`}
                                 checked={opt.benar}
                                 onChange={() => {
-                                  setSoalList((prev) =>
-                                    prev.map((item, i) =>
-                                      i === qIdx
+                                  setSoalList((prev) => prev.map((item, i) => i === qIdx
                                         ? {
                                             ...item,
                                             kunciJawaban: letter,
@@ -1782,25 +1684,20 @@ x-api-key: THINKSY-PAY-2026-SECRET
                                     )
                                   );
                                 }}
-                                title="Tandai sebagai kunci jawaban benar"
-                                className="cursor-pointer"
+                                title="Tandai sebagai kunci jawaban benar" className="cursor-pointer"
                               />
                               <span className="text-xs font-black text-slate-600 w-4">
                                 {letter}.
                               </span>
                               <input
-                                type="text"
-                                placeholder={`Pilihan ${letter}`}
+                                type="text" placeholder={`Pilihan ${letter}`}
                                 value={opt.teks}
                                 onChange={(e) => {
                                   const val = e.target.value;
-                                  setSoalList((prev) =>
-                                    prev.map((item, i) =>
-                                      i === qIdx
+                                  setSoalList((prev) => prev.map((item, i) => i === qIdx
                                         ? {
                                             ...item,
-                                            opsi: item.opsi.map((o, oi) =>
-                                              oi === oIdx ? { ...o, teks: val } : o
+                                            opsi: item.opsi.map((o, oi) => oi === oIdx ? { ...o, teks: val } : o
                                             ),
                                           }
                                         : item
@@ -1817,9 +1714,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                   ))}
 
                   <button
-                    type="button"
-                    onClick={() =>
-                      setSoalList((prev) => [
+                    type="button" onClick={() => setSoalList((prev) => [
                         ...prev,
                         createEmptyQuestion(prev.length + 1),
                       ])
@@ -1834,20 +1729,16 @@ x-api-key: THINKSY-PAY-2026-SECRET
             </div>
 
             <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/70">
-              <span className="text-xs font-bold text-slate-600">
-                Total: {soalList.length} Butir Soal
+              <span className="text-xs font-bold text-slate-600"> Total: {soalList.length} Butir Soal
               </span>
               <div className="flex items-center gap-2">
                 <button
-                  type="button"
-                  onClick={() => setSoalModalExam(null)}
+                  type="button" onClick={() => setSoalModalExam(null)}
                   className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="button"
-                  disabled={savingSoal}
+                  type="button" disabled={savingSoal}
                   onClick={handleSaveSoal}
                   className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
@@ -1868,25 +1759,21 @@ x-api-key: THINKSY-PAY-2026-SECRET
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
               <div>
-                <h2 className="text-base font-black text-slate-900">
-                  Live Monitor Peserta: {monitorExam.judul}
+                <h2 className="text-base font-black text-slate-900"> Live Monitor Peserta: {monitorExam.judul}
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Pantau siswa yang masuk ujian, progres pengerjaan, pelanggaran tab, dan aksi cepat.
+                <p className="text-xs text-slate-500"> Pantau siswa yang masuk ujian, progres pengerjaan, pelanggaran tab, dan aksi cepat.
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  type="button"
-                  onClick={() => openMonitorModal(monitorExam)}
+                  type="button" onClick={() => openMonitorModal(monitorExam)}
                   className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${loadingDetail ? "animate-spin" : ""}`} />
                   <span>Segarkan</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setMonitorExam(null)}
+                  type="button" onClick={() => setMonitorExam(null)}
                   className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -1902,11 +1789,9 @@ x-api-key: THINKSY-PAY-2026-SECRET
               ) : participants.length === 0 ? (
                 <div className="py-12 text-center space-y-2">
                   <Users className="w-9 h-9 text-slate-300 mx-auto" />
-                  <p className="text-sm font-bold text-slate-700">
-                    Belum ada siswa yang masuk ke ujian ini.
+                  <p className="text-sm font-bold text-slate-700"> Belum ada siswa yang masuk ke ujian ini.
                   </p>
-                  <p className="text-xs text-slate-500">
-                    Bagikan token aktif <strong className="font-mono">{monitorExam.liveToken}</strong> agar siswa bisa mulai masuk.
+                  <p className="text-xs text-slate-500"> Bagikan token aktif <strong className="font-mono">{monitorExam.liveToken}</strong> agar siswa bisa mulai masuk.
                   </p>
                 </div>
               ) : (
@@ -1928,8 +1813,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                         <tr key={p.sesiId} className="hover:bg-slate-50/70">
                           <td className="px-3 py-2.5">
                             <div className="font-bold text-slate-900">{p.nama}</div>
-                            <div className="text-[10px] font-mono text-slate-500">
-                              NISN: {p.nisn}
+                            <div className="text-[10px] font-mono text-slate-500"> NISN: {p.nisn}
                             </div>
                           </td>
                           <td className="px-3 py-2.5 font-semibold text-slate-700">
@@ -1979,10 +1863,8 @@ x-api-key: THINKSY-PAY-2026-SECRET
                             <div className="inline-flex items-center gap-1">
                               {p.status === "terkunci" && (
                                 <button
-                                  type="button"
-                                  disabled={busyId === `p-${p.sesiId}`}
-                                  onClick={() =>
-                                    handleParticipantAction(p.sesiId, "unlock")
+                                  type="button" disabled={busyId === `p-${p.sesiId}`}
+                                  onClick={() => handleParticipantAction(p.sesiId, "unlock")
                                   }
                                   className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                                 >
@@ -1992,24 +1874,18 @@ x-api-key: THINKSY-PAY-2026-SECRET
                               )}
                               {p.status !== "selesai" && (
                                 <button
-                                  type="button"
-                                  disabled={busyId === `p-${p.sesiId}`}
-                                  onClick={() =>
-                                    handleParticipantAction(p.sesiId, "force_submit")
+                                  type="button" disabled={busyId === `p-${p.sesiId}`}
+                                  onClick={() => handleParticipantAction(p.sesiId, "force_submit")
                                   }
                                   className="px-2 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 text-[10px] font-bold cursor-pointer"
-                                >
-                                  Selesaikan
+                                > Selesaikan
                                 </button>
                               )}
                               <button
-                                type="button"
-                                disabled={busyId === `p-${p.sesiId}`}
-                                onClick={() =>
-                                  handleParticipantAction(p.sesiId, "reset")
+                                type="button" disabled={busyId === `p-${p.sesiId}`}
+                                onClick={() => handleParticipantAction(p.sesiId, "reset")
                                 }
-                                title="Reset sesi siswa"
-                                className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                title="Reset sesi siswa" className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
                               >
                                 <RotateCcw className="w-3 h-3" />
                               </button>

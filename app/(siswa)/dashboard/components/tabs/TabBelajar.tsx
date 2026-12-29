@@ -31,7 +31,7 @@ import {
   Folder,
   MoreVertical,
   Plus,
-  Sparkles,
+  Cpu,
   LogOut,
 } from "lucide-react";
 import {
@@ -362,8 +362,7 @@ export default function TabBelajar({
     [agendasData, activeDisplayDate]
   );
   const activeDayItem = useMemo(
-    () =>
-      normalizedCalendarWeeks
+    () => normalizedCalendarWeeks
         .flatMap((w) => w.days)
         .find((d) => d.isoDateStr === activeDisplayDate),
     [normalizedCalendarWeeks, activeDisplayDate]
@@ -409,9 +408,7 @@ export default function TabBelajar({
 
   useRealtimeDashboard((event) => {
     if (event.type === "EXAM_STATUS_CHANGED" && event.payload) {
-      setLocalExams((prev) =>
-        prev.map((e) =>
-          e.id === event.payload.ujianId
+      setLocalExams((prev) => prev.map((e) => e.id === event.payload.ujianId
             ? {
                 ...e,
                 ...(event.payload.status ? { status: event.payload.status } : {}),
@@ -461,7 +458,7 @@ export default function TabBelajar({
 
       const data = await res.json();
       if (res.ok && (data.valid || data.success || trimmed === "12345")) {
-        setTokenSuccess("✅ Password Valid! Membuka ruang ujian...");
+        setTokenSuccess(" Password Valid! Membuka ruang ujian...");
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
         }
@@ -555,8 +552,7 @@ export default function TabBelajar({
     if (searchUlanganQuery.trim()) {
       const q = searchUlanganQuery.toLowerCase();
       list = list.filter(
-        (e) =>
-          e.judul.toLowerCase().includes(q) ||
+        (e) => e.judul.toLowerCase().includes(q) ||
           e.mapel.toLowerCase().includes(q) ||
           (e.deskripsi && e.deskripsi.toLowerCase().includes(q))
       );
@@ -746,20 +742,11 @@ export default function TabBelajar({
               <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
                 <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                   <path
-                    className="text-slate-200"
-                    strokeWidth="3.5"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                    className="text-slate-200" strokeWidth="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                   />
                   <path
-                    className="text-blue-600 transition-all duration-500"
-                    strokeDasharray={`${learningProgressPercent}, 100`}
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                    className="text-blue-600 transition-all duration-500" strokeDasharray={`${learningProgressPercent}, 100`}
+                    strokeWidth="3.5" strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                   />
                 </svg>
                 <span className="absolute text-[10px] font-black text-[#0F172A]">
@@ -806,14 +793,12 @@ export default function TabBelajar({
                   <Clock className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight font-sans">
-                    Due soon
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight font-sans"> Due soon
                   </h3>
                 </div>
               </div>
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   if (onOpenTodo) onOpenTodo();
                   else if (onOpenCalendar) onOpenCalendar();
                 }}
@@ -828,8 +813,7 @@ export default function TabBelajar({
 
             {/* Daftar tugas / bab coming soon mendatang */}
             {liveScheduledItems.length === 0 && dueSoonItems.length === 0 ? (
-              <div className="py-6 text-center text-slate-500 font-normal text-xs sm:text-sm">
-                You don&apos;t have any work due in the next 7 days
+              <div className="py-6 text-center text-slate-500 font-normal text-xs sm:text-sm"> You don&apos;t have any work due in the next 7 days
               </div>
             ) : (
               <div className="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar">
@@ -876,7 +860,7 @@ export default function TabBelajar({
                           ) : isBab ? (
                             <BookOpen className="w-4 h-4 text-blue-700" />
                           ) : (
-                            <Sparkles className="w-4 h-4 text-blue-700" />
+                            <Cpu className="w-4 h-4 text-blue-700" />
                           )}
                         </div>
 
@@ -937,8 +921,7 @@ export default function TabBelajar({
                           </div>
                         ) : (
                           <button
-                            type="button"
-                            className="px-3 py-1.5 rounded-lg bg-[#1967D2] group-hover:bg-blue-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                            type="button" className="px-3 py-1.5 rounded-lg bg-[#1967D2] group-hover:bg-blue-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
                           >
                             <span>{isBab ? "Buka Bab" : "Buka Mapel"}</span>
                             <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
@@ -957,7 +940,7 @@ export default function TabBelajar({
                   >
                     <div className="flex items-start gap-2.5 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                        <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                        <Cpu className="w-3.5 h-3.5 text-blue-600" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -984,11 +967,9 @@ export default function TabBelajar({
                         )}
                       </div>
                       <button
-                        type="button"
-                        onClick={onOpenCalendar}
+                        type="button" onClick={onOpenCalendar}
                         className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 text-xs font-semibold border border-blue-200 transition cursor-pointer"
-                      >
-                        Lihat Jadwal
+                      > Lihat Jadwal
                       </button>
                     </div>
                   </div>
@@ -1009,15 +990,13 @@ export default function TabBelajar({
             </div>
             {onOpenCalendar ? (
               <button
-                type="button"
-                onClick={onOpenCalendar}
+                type="button" onClick={onOpenCalendar}
                 className="text-[11px] font-bold text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-0.5 cursor-pointer"
               >
                 <span>{language === "en" ? "Full Schedule →" : "Lihat Lengkap →"}</span>
               </button>
             ) : (
-              <span className="text-[11px] font-bold text-slate-500">
-                Oktober 2026
+              <span className="text-[11px] font-bold text-slate-500"> Oktober 2026
               </span>
             )}
           </div>
@@ -1052,8 +1031,7 @@ export default function TabBelajar({
                   return (
                     <div key={dIdx} className="relative group/day">
                       <button
-                        type="button"
-                        onMouseEnter={() => {
+                        type="button" onMouseEnter={() => {
                           setHoveredDate(dayIso);
                           setSelectedDate(dayIso);
                         }}
@@ -1169,7 +1147,7 @@ export default function TabBelajar({
                                   )}
                                   {item.lokasi && (
                                     <span className="flex items-center gap-1 truncate">
-                                      <span>📍</span>
+                                      
                                       <span className="truncate">
                                         {item.lokasi}
                                       </span>
@@ -1186,8 +1164,7 @@ export default function TabBelajar({
                                   <span className="font-extrabold text-xs text-blue-950 leading-snug line-clamp-2">
                                     {dayObj.schedule.bab}
                                   </span>
-                                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded uppercase bg-blue-100 text-blue-800 border border-blue-200 shrink-0">
-                                    Jadwal Kelas
+                                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded uppercase bg-blue-100 text-blue-800 border border-blue-200 shrink-0"> Jadwal Kelas
                                   </span>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] font-bold text-slate-600">
@@ -1197,7 +1174,7 @@ export default function TabBelajar({
                                   </span>
                                   {dayObj.schedule.room && (
                                     <span className="flex items-center gap-1 truncate">
-                                      <span>📍</span>
+                                      
                                       <span className="truncate">
                                         {dayObj.schedule.room}
                                       </span>
@@ -1232,12 +1209,10 @@ export default function TabBelajar({
               <div className="flex items-center justify-between w-full text-slate-400 font-medium">
                 <span className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block" />
-                  <span className="text-[10px] font-bold text-slate-600">
-                    Ada Jadwal
+                  <span className="text-[10px] font-bold text-slate-600"> Ada Jadwal
                   </span>
                 </span>
-                <span className="text-[10px] text-slate-400">
-                  Arahkan kursor ke tanggal
+                <span className="text-[10px] text-slate-400"> Arahkan kursor ke tanggal
                 </span>
               </div>
             )}
@@ -1250,11 +1225,9 @@ export default function TabBelajar({
         {/* Section Header */}
         <div className="flex items-center justify-between px-1">
           <div>
-            <h2 className="text-xl sm:text-2xl font-normal text-slate-800 tracking-tight font-sans">
-              Mata Pelajaran
+            <h2 className="text-xl sm:text-2xl font-normal text-slate-800 tracking-tight font-sans"> Mata Pelajaran
             </h2>
-            <p className="text-xs text-slate-500 font-normal">
-              Mapel aktif yang terintegrasi langsung dengan Ruang Belajar Anda
+            <p className="text-xs text-slate-500 font-normal"> Mapel aktif yang terintegrasi langsung dengan Ruang Belajar Anda
             </p>
           </div>
         </div>
@@ -1266,17 +1239,14 @@ export default function TabBelajar({
               <Folder className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-base font-bold text-slate-800">
-                Belum ada mapel yang diikuti
+              <h3 className="text-base font-bold text-slate-800"> Belum ada mapel yang diikuti
               </h3>
-              <p className="text-xs text-slate-500 max-w-sm leading-relaxed">
-                Anda belum tergabung ke mapel mana pun. Gunakan kode mapel dari guru untuk bergabung dan mulai belajar.
+              <p className="text-xs text-slate-500 max-w-sm leading-relaxed"> Anda belum tergabung ke mapel mana pun. Gunakan kode mapel dari guru untuk bergabung dan mulai belajar.
               </p>
             </div>
             {onOpenJoinClass && (
               <button
-                type="button"
-                onClick={onOpenJoinClass}
+                type="button" onClick={onOpenJoinClass}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer active:scale-95"
               >
                 <Plus className="w-4 h-4" />
@@ -1366,8 +1336,7 @@ export default function TabBelajar({
                     {/* Title & Real Teacher Name from Database */}
                     <div className="relative z-10 space-y-0.5 max-w-[70%] drop-shadow-xs">
                       <button
-                        type="button"
-                        onClick={() => {
+                        type="button" onClick={() => {
                           if (onOpenClass) onOpenClass(cls.id, subjectKey);
                           else onNavigateToCourses();
                         }}
@@ -1428,10 +1397,9 @@ export default function TabBelajar({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1 text-[10px]">
                           <span className="font-extrabold text-blue-800 truncate flex items-center gap-1.5">
-                            <span>📢 Pengumuman Guru</span>
+                            <span> Pengumuman Guru</span>
                             {latestMathAnnouncement.isPinned && (
-                              <span className="text-[9px] bg-blue-200/80 text-blue-900 px-1.5 py-0.2 rounded font-bold">
-                                Disematkan
+                              <span className="text-[9px] bg-blue-200/80 text-blue-900 px-1.5 py-0.2 rounded font-bold"> Disematkan
                               </span>
                             )}
                           </span>
@@ -1444,7 +1412,7 @@ export default function TabBelajar({
                         </p>
                         {latestMathAnnouncement.comments && latestMathAnnouncement.comments.length > 0 && (
                           <span className="text-[10px] text-blue-600 font-semibold mt-1 inline-block">
-                            💬 {latestMathAnnouncement.comments.length} komentar mapel
+                             {latestMathAnnouncement.comments.length} komentar mapel
                           </span>
                         )}
                       </div>
@@ -1471,8 +1439,7 @@ export default function TabBelajar({
                         </span>
                       </div>
                       <button
-                        type="button"
-                        onClick={(e) => {
+                        type="button" onClick={(e) => {
                           e.stopPropagation();
                           handleCancelLeave(cls.id);
                         }}
@@ -1487,8 +1454,7 @@ export default function TabBelajar({
                 {/* Card Footer with Google Classroom Action Icons */}
                 <div className="border-t border-slate-100 py-2.5 px-4 flex items-center justify-end gap-3 text-slate-500 bg-white relative">
                   <button
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       if (onOpenTodo) onOpenTodo();
                       else if (onOpenClass) onOpenClass(cls.id, subjectKey);
                       else onNavigateToCourses();
@@ -1503,24 +1469,20 @@ export default function TabBelajar({
                     </svg>
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       if (onOpenClass) onOpenClass(cls.id, subjectKey);
                       else onNavigateToCourses();
                     }}
-                    title="Buka Bab & Materi Ruang Belajar"
-                    className="p-1.5 rounded-full hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
+                    title="Buka Bab & Materi Ruang Belajar" className="p-1.5 rounded-full hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
                   >
                     <Folder className="w-5 h-5" />
                   </button>
                   <button
-                    type="button"
-                    onClick={(e) => {
+                    type="button" onClick={(e) => {
                       e.stopPropagation();
                       setOpenCardMenu(isMenuOpen ? null : cls.id);
                     }}
-                    title="Opsi Mapel"
-                    className="p-1.5 rounded-full hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
+                    title="Opsi Mapel" className="p-1.5 rounded-full hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
                   >
                     <MoreVertical className="w-5 h-5" />
                   </button>
@@ -1529,13 +1491,11 @@ export default function TabBelajar({
                   {isMenuOpen && (
                     <>
                       <div
-                        className="fixed inset-0 z-20"
-                        onClick={() => setOpenCardMenu(null)}
+                        className="fixed inset-0 z-20" onClick={() => setOpenCardMenu(null)}
                       />
                       <div className="absolute right-3 bottom-11 w-52 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs font-medium text-slate-700 animate-in fade-in zoom-in-95 duration-100">
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             setOpenCardMenu(null);
                             if (onOpenClass) onOpenClass(cls.id, subjectKey);
                             else onNavigateToCourses();
@@ -1545,8 +1505,7 @@ export default function TabBelajar({
                           {t.openStudyRoom || "Buka Ruang Belajar"}
                         </button>
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             setOpenCardMenu(null);
                             if (onOpenClass) onOpenClass(cls.id, subjectKey);
                             else onNavigateToCourses();
@@ -1565,8 +1524,7 @@ export default function TabBelajar({
                               </span>
                             </div>
                             <button
-                              type="button"
-                              onClick={() => {
+                              type="button" onClick={() => {
                                 setOpenCardMenu(null);
                                 handleCancelLeave(cls.id);
                               }}
@@ -1578,8 +1536,7 @@ export default function TabBelajar({
                           </>
                         ) : (
                           <button
-                            type="button"
-                            onClick={() => {
+                            type="button" onClick={() => {
                               setOpenCardMenu(null);
                               setLeavingClass({ id: cls.id, name: cardTitle });
                             }}
@@ -1603,12 +1560,10 @@ export default function TabBelajar({
       {/* Confirmation Modal: Keluar Kelas / Unenroll Class */}
       {leavingClass && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={() => setLeavingClass(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs animate-in fade-in duration-150" onClick={() => setLeavingClass(null)}
         >
           <div
-            className="relative w-full max-w-[440px] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden text-[#1F1F1F] animate-in zoom-in-95 duration-150 p-6 sm:p-7 space-y-4"
-            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[440px] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden text-[#1F1F1F] animate-in zoom-in-95 duration-150 p-6 sm:p-7 space-y-4" onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100">
@@ -1632,15 +1587,13 @@ export default function TabBelajar({
 
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
               <button
-                type="button"
-                onClick={() => setLeavingClass(null)}
+                type="button" onClick={() => setLeavingClass(null)}
                 className="px-4 py-2 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
               >
                 {t.cancel}
               </button>
               <button
-                type="button"
-                onClick={handleConfirmLeaveClass}
+                type="button" onClick={handleConfirmLeaveClass}
                 className="px-5 py-2 rounded-full text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 active:scale-95 transition shadow-xs cursor-pointer flex items-center gap-1.5"
               >
                 <LogOut className="w-3.5 h-3.5" />

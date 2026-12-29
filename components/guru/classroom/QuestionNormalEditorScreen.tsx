@@ -7,7 +7,7 @@ import {
   Check,
   Eye,
   HelpCircle,
-  Sparkles,
+  Cpu,
   FileText,
   Monitor,
   CheckCircle2,
@@ -114,10 +114,8 @@ export default function QuestionNormalEditorScreen({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
-              type="button"
-              onClick={onBack}
-              className="p-2 -ml-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer shrink-0"
-              title="Kembali ke Edit Bab"
+              type="button" onClick={onBack}
+              className="p-2 -ml-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer shrink-0" title="Kembali ke Edit Bab"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -126,21 +124,18 @@ export default function QuestionNormalEditorScreen({
               <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 truncate">
                 <span>{classNameTitle}</span>
                 <span>•</span>
-                <span>
-                  Bab {babNomor}: {babJudul}
+                <span> Bab {babNomor}: {babJudul}
                 </span>
                 <span>•</span>
                 <span className="text-blue-700 font-bold">Editor Soal Kuis</span>
               </div>
               <div className="flex items-center gap-2.5 mt-0.5 flex-wrap">
-                <h1 className="text-base sm:text-lg font-black text-slate-900 truncate">
-                  Butir Soal #{questionNumber}
+                <h1 className="text-base sm:text-lg font-black text-slate-900 truncate"> Butir Soal #{questionNumber}
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-800 border border-blue-200">
                   {tipe === "pilihan_ganda" ? "Pilihan Ganda" : "Esai"}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                  Bobot {bobot} Poin
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200"> Bobot {bobot} Poin
                 </span>
               </div>
             </div>
@@ -150,39 +145,32 @@ export default function QuestionNormalEditorScreen({
             {/* View switcher on Mobile */}
             <div className="flex lg:hidden bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs font-bold mr-1">
               <button
-                type="button"
-                onClick={() => setActiveMobileView("editor")}
+                type="button" onClick={() => setActiveMobileView("editor")}
                 className={`px-3 py-1.5 rounded-lg transition ${
                   activeMobileView === "editor"
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
-              >
-                Editor
+              > Editor
               </button>
               <button
-                type="button"
-                onClick={() => setActiveMobileView("preview")}
+                type="button" onClick={() => setActiveMobileView("preview")}
                 className={`px-3 py-1.5 rounded-lg transition ${
                   activeMobileView === "preview"
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
-              >
-                Pratinjau
+              > Pratinjau
               </button>
             </div>
 
             <button
-              type="button"
-              onClick={onBack}
+              type="button" onClick={onBack}
               className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-            >
-              Batal
+            > Batal
             </button>
             <button
-              type="button"
-              onClick={handleSave}
+              type="button" onClick={handleSave}
               className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer"
             >
               <Check className="w-4 h-4" />
@@ -210,19 +198,16 @@ export default function QuestionNormalEditorScreen({
                   <Award className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Konfigurasi Soal
+                  <h3 className="text-sm font-bold text-slate-900"> Konfigurasi Soal
                   </h3>
-                  <p className="text-[11px] text-slate-500">
-                    Pilih tipe butir soal dan bobot persentase nilai.
+                  <p className="text-[11px] text-slate-500"> Pilih tipe butir soal dan bobot persentase nilai.
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 mb-1.5 block">
-                    Tipe Soal
+                  <label className="text-xs font-bold text-slate-700 mb-1.5 block"> Tipe Soal
                   </label>
                   <select
                     value={tipe}
@@ -242,20 +227,17 @@ export default function QuestionNormalEditorScreen({
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-bold text-slate-700">
-                      Bobot Nilai
+                    <label className="text-xs font-bold text-slate-700"> Bobot Nilai
                     </label>
                     <span className="text-[10px] font-bold text-blue-700">
                       {bobot} Poin
                     </span>
                   </div>
                   <input
-                    type="number"
-                    min={5}
+                    type="number" min={5}
                     max={100}
                     value={bobot}
-                    onChange={(e) =>
-                      setBobot(parseInt(e.target.value, 10) || 20)
+                    onChange={(e) => setBobot(parseInt(e.target.value, 10) || 20)
                     }
                     className="w-full text-xs font-bold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
                   />
@@ -270,51 +252,43 @@ export default function QuestionNormalEditorScreen({
                   <FileText className="w-4 h-4 text-blue-700" />
                   <span>Isi Pertanyaan Soal</span>
                 </h3>
-                <span className="text-[11px] text-slate-400">
-                  Mendukung rumus LaTeX ($...$)
+                <span className="text-[11px] text-slate-400"> Mendukung rumus LaTeX ($...$)
                 </span>
               </div>
 
               {/* Math toolbar */}
               <div className="p-2 bg-slate-50 rounded-2xl border border-slate-200/80 flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] font-bold text-slate-500 mr-1">
-                  Sisipkan Rumus:
+                <span className="text-[10px] font-bold text-slate-500 mr-1"> Sisipkan Rumus:
                 </span>
                 <button
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
+                  type="button" onMouseDown={(e) => e.preventDefault()}
                   onClick={() => insertSnippet("$", "$", "2^4 \\times 2^3")}
                   className="px-2 py-1 rounded-lg bg-blue-100/70 hover:bg-blue-200 active:scale-95 text-blue-800 font-mono font-bold text-xs transition cursor-pointer select-none"
                 >
                   $x^n$
                 </button>
                 <button
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
+                  type="button" onMouseDown={(e) => e.preventDefault()}
                   onClick={() => insertSnippet("$\\sqrt{", "}$", "72")}
                   className="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-mono font-bold text-xs transition cursor-pointer select-none"
                 >
                   √x
                 </button>
                 <button
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
+                  type="button" onMouseDown={(e) => e.preventDefault()}
                   onClick={() => insertSnippet("$\\frac{", "}{b}$", "a")}
                   className="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-mono font-bold text-xs transition cursor-pointer select-none"
-                >
-                  a/b
+                > a/b
                 </button>
                 <button
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
+                  type="button" onMouseDown={(e) => e.preventDefault()}
                   onClick={() => insertSnippet(" \\times ", "")}
                   className="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-mono font-bold text-xs transition cursor-pointer select-none"
                 >
                   ×
                 </button>
                 <button
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
+                  type="button" onMouseDown={(e) => e.preventDefault()}
                   onClick={() => insertSnippet("$$\n", "\n$$", "formula")}
                   className="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-mono font-bold text-xs transition cursor-pointer select-none"
                 >
@@ -328,8 +302,7 @@ export default function QuestionNormalEditorScreen({
                 required
                 value={pertanyaan}
                 onChange={(e) => setPertanyaan(e.target.value)}
-                placeholder="Tuliskan pertanyaan soal kuis di sini. Contoh: Berapakah hasil dari $2^4 \times 2^3$?"
-                className="w-full text-xs sm:text-sm font-sans p-3.5 rounded-2xl border border-slate-200 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition leading-relaxed resize-y"
+                placeholder="Tuliskan pertanyaan soal kuis di sini. Contoh: Berapakah hasil dari $2^4 \times 2^3$?" className="w-full text-xs sm:text-sm font-sans p-3.5 rounded-2xl border border-slate-200 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition leading-relaxed resize-y"
               />
             </div>
 
@@ -337,11 +310,9 @@ export default function QuestionNormalEditorScreen({
             {tipe === "pilihan_ganda" ? (
               <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Pilihan Jawaban (A, B, C, D) & Kunci Benar
+                  <h3 className="text-sm font-bold text-slate-900"> Pilihan Jawaban (A, B, C, D) & Kunci Benar
                   </h3>
-                  <span className="text-[11px] text-emerald-700 font-bold">
-                    Pilih Radio Kunci yang Benar
+                  <span className="text-[11px] text-emerald-700 font-bold"> Pilih Radio Kunci yang Benar
                   </span>
                 </div>
 
@@ -361,9 +332,7 @@ export default function QuestionNormalEditorScreen({
                       >
                         <label className="flex items-center gap-2 cursor-pointer shrink-0">
                           <input
-                            type="radio"
-                            name="kunciJawabanGroup"
-                            checked={isKey}
+                            type="radio" name="kunciJawabanGroup" checked={isKey}
                             onChange={() => setKunciJawaban(letter)}
                             className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
                           />
@@ -379,8 +348,7 @@ export default function QuestionNormalEditorScreen({
                         </label>
 
                         <input
-                          type="text"
-                          value={currentOpsi}
+                          type="text" value={currentOpsi}
                           onChange={(e) => {
                             const newOps = [...opsi];
                             newOps[idx] = e.target.value;
@@ -397,11 +365,9 @@ export default function QuestionNormalEditorScreen({
             ) : (
               <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
                 <div className="pb-3 border-b border-slate-100">
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Kunci Jawaban / Pedoman Penilaian Esai
+                  <h3 className="text-sm font-bold text-slate-900"> Kunci Jawaban / Pedoman Penilaian Esai
                   </h3>
-                  <p className="text-[11px] text-slate-500">
-                    Tuliskan kata kunci atau rumus final jawaban yang diharapkan dari siswa.
+                  <p className="text-[11px] text-slate-500"> Tuliskan kata kunci atau rumus final jawaban yang diharapkan dari siswa.
                   </p>
                 </div>
 
@@ -409,8 +375,7 @@ export default function QuestionNormalEditorScreen({
                   rows={3}
                   value={kunciJawaban}
                   onChange={(e) => setKunciJawaban(e.target.value)}
-                  placeholder="Pedoman jawaban esai atau rumus akhir..."
-                  className="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
+                  placeholder="Pedoman jawaban esai atau rumus akhir..." className="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600"
                 />
               </div>
             )}
@@ -418,11 +383,9 @@ export default function QuestionNormalEditorScreen({
             {/* Card 4: Pembahasan / Solusi Soal */}
             <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
               <div className="pb-3 border-b border-slate-100">
-                <h3 className="text-sm font-bold text-slate-900">
-                  Pembahasan & Langkah Penyelesaian (Opsional)
+                <h3 className="text-sm font-bold text-slate-900"> Pembahasan & Langkah Penyelesaian (Opsional)
                 </h3>
-                <p className="text-[11px] text-slate-500">
-                  Akan ditampilkan kepada siswa setelah mereka menyelesaikan sesi kuis untuk bahan evaluasi mandiri.
+                <p className="text-[11px] text-slate-500"> Akan ditampilkan kepada siswa setelah mereka menyelesaikan sesi kuis untuk bahan evaluasi mandiri.
                 </p>
               </div>
 
@@ -430,8 +393,7 @@ export default function QuestionNormalEditorScreen({
                 rows={4}
                 value={pembahasan}
                 onChange={(e) => setPembahasan(e.target.value)}
-                placeholder="Contoh: Berdasarkan sifat eksponen $a^m \times a^n = a^{m+n}$..."
-                className="w-full text-xs font-medium p-3.5 rounded-2xl border border-slate-200 focus:outline-none focus:border-blue-600 leading-relaxed resize-y"
+                placeholder="Contoh: Berdasarkan sifat eksponen $a^m \times a^n = a^{m+n}$..." className="w-full text-xs font-medium p-3.5 rounded-2xl border border-slate-200 focus:outline-none focus:border-blue-600 leading-relaxed resize-y"
               />
             </div>
           </div>
@@ -446,8 +408,7 @@ export default function QuestionNormalEditorScreen({
               <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse" />
-                  <span className="text-xs font-bold tracking-wide">
-                    Pratinjau Kuis Siswa (Live)
+                  <span className="text-xs font-bold tracking-wide"> Pratinjau Kuis Siswa (Live)
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-[10px] text-slate-300 font-medium">
@@ -459,8 +420,7 @@ export default function QuestionNormalEditorScreen({
               <div className="p-5 sm:p-6 max-h-[calc(100vh-180px)] overflow-y-auto space-y-5 bg-white">
                 {/* Meta Soal */}
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 text-[11px]">
-                  <span className="font-extrabold text-slate-900">
-                    Pertanyaan {questionNumber}
+                  <span className="font-extrabold text-slate-900"> Pertanyaan {questionNumber}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full font-bold bg-blue-50 text-blue-800 border border-blue-200">
                     +{bobot} Poin
@@ -475,8 +435,7 @@ export default function QuestionNormalEditorScreen({
                       className="text-sm font-semibold text-slate-900 leading-relaxed"
                     />
                   ) : (
-                    <p className="text-xs text-slate-400 italic">
-                      Pertanyaan soal akan muncul di sini...
+                    <p className="text-xs text-slate-400 italic"> Pertanyaan soal akan muncul di sini...
                     </p>
                   )}
                 </div>
@@ -513,20 +472,17 @@ export default function QuestionNormalEditorScreen({
                               {optText ? (
                                 <MarkdownRenderer
                                   content={optText}
-                                  className="text-xs"
-                                  isCompact
+                                  className="text-xs" isCompact
                                 />
                               ) : (
-                                <span className="text-slate-400 italic">
-                                  Opsi {letter} kosong
+                                <span className="text-slate-400 italic"> Opsi {letter} kosong
                                 </span>
                               )}
                             </div>
                           </div>
 
                           {isKey && (
-                            <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
-                              Kunci Jawaban
+                            <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0"> Kunci Jawaban
                             </span>
                           )}
                         </div>
@@ -539,14 +495,12 @@ export default function QuestionNormalEditorScreen({
                 {pembahasan.trim() && (
                   <div className="pt-2 border-t border-slate-100">
                     <button
-                      type="button"
-                      onClick={() =>
-                        setShowPembahasanInPreview(!showPembahasanInPreview)
+                      type="button" onClick={() => setShowPembahasanInPreview(!showPembahasanInPreview)
                       }
                       className="w-full flex items-center justify-between text-xs font-bold text-slate-700 hover:text-blue-700 py-1 cursor-pointer"
                     >
                       <span className="flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                        <Cpu className="w-3.5 h-3.5 text-blue-600" />
                         <span>Pratinjau Pembahasan Soal</span>
                       </span>
                       {showPembahasanInPreview ? (
@@ -560,8 +514,7 @@ export default function QuestionNormalEditorScreen({
                       <div className="mt-2 p-3 bg-blue-50/60 rounded-xl border border-blue-200 text-xs text-blue-950 space-y-1">
                         <MarkdownRenderer
                           content={pembahasan}
-                          className="text-xs leading-relaxed"
-                          isCompact
+                          className="text-xs leading-relaxed" isCompact
                         />
                       </div>
                     )}

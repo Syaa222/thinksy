@@ -170,14 +170,12 @@ export default function ClassroomClassDetailView({
         />
 
         <div className="relative z-10 space-y-2 max-w-2xl drop-shadow-xs">
-          <span className="text-[11px] font-bold tracking-wider uppercase bg-white/20 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
-            Kode Mapel: {classTheme.subjectCode ? classTheme.subjectCode.toUpperCase() : currentClass.code}
+          <span className="text-[11px] font-bold tracking-wider uppercase bg-white/20 backdrop-blur-md px-3 py-1 rounded-full border border-white/20"> Kode Mapel: {classTheme.subjectCode ? classTheme.subjectCode.toUpperCase() : currentClass.code}
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             {classTheme.name || currentClass.title}
           </h1>
-          <p className="text-white/90 text-xs sm:text-sm font-medium">
-            Pengajar: <strong className="text-white">{classTheme.teacherName || currentClass.teacher}</strong>
+          <p className="text-white/90 text-xs sm:text-sm font-medium"> Pengajar: <strong className="text-white">{classTheme.teacherName || currentClass.teacher}</strong>
           </p>
           <p className="text-white/80 text-xs leading-relaxed pt-1">
             {classTheme.description || currentClass.description}
@@ -207,8 +205,7 @@ export default function ClassroomClassDetailView({
               ? "border-[#1967D2] text-[#1967D2]"
               : "border-transparent text-slate-600 hover:text-slate-900"
           }`}
-        >
-          Tugas Mapel
+        > Tugas Mapel
         </button>
         <button
           onClick={() => setActiveSubTab("stream")}
@@ -217,8 +214,7 @@ export default function ClassroomClassDetailView({
               ? "border-[#1967D2] text-[#1967D2]"
               : "border-transparent text-slate-600 hover:text-slate-900"
           }`}
-        >
-          Pengumuman (Stream)
+        > Pengumuman (Stream)
         </button>
         <button
           onClick={() => setActiveSubTab("people")}
@@ -227,8 +223,7 @@ export default function ClassroomClassDetailView({
               ? "border-[#1967D2] text-[#1967D2]"
               : "border-transparent text-slate-600 hover:text-slate-900"
           }`}
-        >
-          Peserta Mapel ({peerStudents.length + 1})
+        > Peserta Mapel ({peerStudents.length + 1})
         </button>
       </div>
 
@@ -236,14 +231,11 @@ export default function ClassroomClassDetailView({
       {activeSubTab === "classwork" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-800">
-              Modul & Bab Pembelajaran ({displayedChapters.length} Bab)
+            <h2 className="text-base font-bold text-slate-800"> Modul & Bab Pembelajaran ({displayedChapters.length} Bab)
             </h2>
             <Link
-              href="/?tab=matematika"
-              className="text-xs font-semibold text-[#1967D2] hover:underline"
-            >
-              Buka Semua di Ruang Belajar →
+              href="/?tab=matematika" className="text-xs font-semibold text-[#1967D2] hover:underline"
+            > Buka Semua di Ruang Belajar →
             </Link>
           </div>
 
@@ -295,8 +287,7 @@ export default function ClassroomClassDetailView({
                 key={post.id}
                 post={post}
                 currentUserName={studentName}
-                currentUserRole="Siswa"
-                isTeacher={false}
+                currentUserRole="Siswa" isTeacher={false}
                 onAddComment={handleStudentAddComment}
               />
             ))}
@@ -308,8 +299,7 @@ export default function ClassroomClassDetailView({
         <div className="space-y-6 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
           {/* Guru */}
           <div>
-            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2">
-              Pengajar
+            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2"> Pengajar
             </h3>
             <div className="flex items-center gap-3 pt-3">
               <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-200">

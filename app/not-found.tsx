@@ -10,18 +10,15 @@ export default function NotFoundPage() {
         </div>
 
         <div className="space-y-1.5">
-          <h1 className="text-lg font-bold tracking-tight text-slate-900">
-            Halaman Tidak Ditemukan (404)
+          <h1 className="text-lg font-bold tracking-tight text-slate-900"> Halaman Tidak Ditemukan (404)
           </h1>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Rute atau materi yang Anda tuju belum terdaftar atau telah dipindahkan.
+          <p className="text-xs text-slate-500 leading-relaxed"> Rute atau materi yang Anda tuju belum terdaftar atau telah dipindahkan.
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
           <Link
-            href="/"
-            className="flex-1 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
+            href="/" className="flex-1 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
           >
             <Home className="w-3.5 h-3.5" />
             <span>Ke Beranda</span>

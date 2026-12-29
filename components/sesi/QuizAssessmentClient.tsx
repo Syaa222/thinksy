@@ -12,7 +12,7 @@ import {
   ChevronRight,
   Send,
   Loader2,
-  Sparkles,
+  Cpu,
   ShieldAlert,
   ArrowRight,
   BookOpen,
@@ -239,14 +239,12 @@ export default function QuizAssessmentClient({
 
           if (tipe === "pilihan_ganda" && q.opsiSoal && q.opsiSoal.length > 0) {
             const chosenOpt = q.opsiSoal.find(
-              (o, oIdx) =>
-                o.id === userAns ||
+              (o, oIdx) => o.id === userAns ||
                 o.teksOpsi === userAns ||
                 String.fromCharCode(65 + oIdx).toLowerCase() === userAns.toLowerCase() ||
                 String(oIdx + 1) === userAns
             );
-            const correctOpt = q.opsiSoal.find((o, oIdx) =>
-              checkIsOptionCorrect(o, oIdx, q.kunciJawaban)
+            const correctOpt = q.opsiSoal.find((o, oIdx) => checkIsOptionCorrect(o, oIdx, q.kunciJawaban)
             );
 
             if (chosenOpt) {
@@ -306,7 +304,7 @@ export default function QuizAssessmentClient({
             correctAnswer: correctAnsText,
             isCorrect: isBenar,
             explanation: miskonsepsi
-              ? `⚠️ **Analisis Miskonsepsi Jawabanmu:** ${miskonsepsi}\n\n**Pembahasan:**\n${explanation}`
+              ? ` **Analisis Miskonsepsi Jawabanmu:** ${miskonsepsi}\n\n**Pembahasan:**\n${explanation}`
               : explanation,
             tipeSoal: tipe === "esai" ? "esai" : "pilihan_ganda",
             statusPenilaian: tipe === "esai" ? "sementara" : "final",
@@ -561,8 +559,7 @@ export default function QuizAssessmentClient({
   // Analisis opsi benar dan status jawaban siswa pada soal aktif
   const correctIdx = useMemo(() => {
     if (!currentQ?.opsiSoal || currentQ.opsiSoal.length === 0) return 0;
-    const foundIdx = currentQ.opsiSoal.findIndex((o, idx) =>
-      checkIsOptionCorrect(o, idx, currentQ.kunciJawaban)
+    const foundIdx = currentQ.opsiSoal.findIndex((o, idx) => checkIsOptionCorrect(o, idx, currentQ.kunciJawaban)
     );
     return foundIdx >= 0 ? foundIdx : 0;
   }, [currentQ]);
@@ -591,7 +588,7 @@ export default function QuizAssessmentClient({
     ? aiMessagesByQuestion[currentQ.id] || [
         {
           sender: "tutor",
-          text: `Halo ${namaSiswa || "kamu"}! 🦉 Aku **Tutor Sokratik AI**. Aku siap membimbingmu memahami soal nomor ${currentIdx + 1} ini langkah demi langkah tanpa membocorkan kunci jawaban secara langsung.\n\nBagian konsep atau langkah mana yang ingin kita diskusikan?`,
+          text: `Halo ${namaSiswa || "kamu"}!  Aku **Tutor Sokratik AI**. Aku siap membimbingmu memahami soal nomor ${currentIdx + 1} ini langkah demi langkah tanpa membocorkan kunci jawaban secara langsung.\n\nBagian konsep atau langkah mana yang ingin kita diskusikan?`,
         },
       ]
     : [];
@@ -662,8 +659,8 @@ export default function QuizAssessmentClient({
       const replyText =
         data.reply ||
         (data.error
-          ? `⚠️ ${data.error}`
-          : `💡 **Petunjuk Sokratik:** Coba perhatikan informasi utama pada soal ini. Rumus atau konsep apa yang menghubungkan pertanyaan dengan pilihan jawaban yang ada?`);
+          ? ` ${data.error}`
+          : ` **Petunjuk Sokratik:** Coba perhatikan informasi utama pada soal ini. Rumus atau konsep apa yang menghubungkan pertanyaan dengan pilihan jawaban yang ada?`);
 
       setAiMessagesByQuestion((prev) => ({
         ...prev,
@@ -679,7 +676,7 @@ export default function QuizAssessmentClient({
           ...(prev[currentQ.id] || updatedWithUser),
           {
             sender: "tutor",
-            text: `💡 **Bimbingan Penalaran:** Bayangkan prinsip materi ${mapel} yang terkait dengan soal ini. Langkah awal apa yang menurutmu masuk akal untuk dikerjakan terlebih dahulu?`,
+            text: ` **Bimbingan Penalaran:** Bayangkan prinsip materi ${mapel} yang terkait dengan soal ini. Langkah awal apa yang menurutmu masuk akal untuk dikerjakan terlebih dahulu?`,
           },
         ],
       }));
@@ -694,14 +691,12 @@ export default function QuizAssessmentClient({
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-5">
           <div className="w-16 h-16 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center mx-auto text-2xl font-black">
-            🔒
+            
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900 font-heading">
-              Kuis Bab Sedang Ditutup
+            <h2 className="text-xl font-bold text-slate-900 font-heading"> Kuis Bab Sedang Ditutup
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
-              Guru pengampu telah menonaktifkan sementara akses pengerjaan kuis untuk bab ini. Silakan hubungi guru atau pelajari kembali materi bab Anda.
+            <p className="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed"> Guru pengampu telah menonaktifkan sementara akses pengerjaan kuis untuk bab ini. Silakan hubungi guru atau pelajari kembali materi bab Anda.
             </p>
           </div>
           {babId && (
@@ -766,8 +761,7 @@ export default function QuizAssessmentClient({
                     <span className="w-8 h-8 rounded-xl bg-slate-900 text-white font-extrabold text-xs flex items-center justify-center">
                       {currentIdx + 1}
                     </span>
-                    <span className="text-xs font-bold text-slate-500">
-                      Soal {currentIdx + 1} dari {soalList.length}
+                    <span className="text-xs font-bold text-slate-500"> Soal {currentIdx + 1} dari {soalList.length}
                     </span>
                     <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-100 text-slate-600">
                       {currentQ.tipeSoal === "esai" ? "Soal Esai" : currentQ.tipeSoal === "isian_singkat" ? "Isian Singkat" : "Pilihan Ganda"}
@@ -830,8 +824,7 @@ export default function QuizAssessmentClient({
                           return (
                             <button
                               key={opt.id}
-                              type="button"
-                              onClick={() => handleSelectAnswer(opt.id)}
+                              type="button" onClick={() => handleSelectAnswer(opt.id)}
                               className={`w-full text-left p-4 sm:p-5 rounded-2xl transition-all duration-150 flex items-start justify-between gap-3.5 group cursor-pointer ${cardStyle}`}
                             >
                               <div className="flex items-start gap-3.5 flex-1">
@@ -893,8 +886,7 @@ export default function QuizAssessmentClient({
                                   </div>
                                   <span>Jawaban Terdeteksi Salah</span>
                                 </div>
-                                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-200/80 text-rose-900">
-                                  Perlu Perbaikan
+                                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-200/80 text-rose-900"> Perlu Perbaikan
                                 </span>
                               </div>
 
@@ -968,15 +960,12 @@ export default function QuizAssessmentClient({
                     </>
                   ) : currentQ.tipeSoal === "isian_singkat" ? (
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-slate-600 block">
-                        Ketikkan Jawaban Singkat Anda:
+                      <label className="text-xs font-bold text-slate-600 block"> Ketikkan Jawaban Singkat Anda:
                       </label>
                       <input
-                        type="text"
-                        value={answers[currentQ.id] || ""}
+                        type="text" value={answers[currentQ.id] || ""}
                         onChange={(e) => handleSelectAnswer(e.target.value)}
-                        placeholder="Contoh: 120 atau 3x + 5"
-                        className="w-full p-4 rounded-2xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-slate-900 transition"
+                        placeholder="Contoh: 120 atau 3x + 5" className="w-full p-4 rounded-2xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-slate-900 transition"
                       />
                       <p className="text-[11px] text-slate-400">
                         *Jawaban otomatis tersimpan setiap kali Anda mengetik.
@@ -984,15 +973,13 @@ export default function QuizAssessmentClient({
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-slate-600 block">
-                        Tuliskan Uraian Jawaban Anda:
+                      <label className="text-xs font-bold text-slate-600 block"> Tuliskan Uraian Jawaban Anda:
                       </label>
                       <textarea
                         rows={5}
                         value={answers[currentQ.id] || ""}
                         onChange={(e) => handleSelectAnswer(e.target.value)}
-                        placeholder="Ketik langkah penyelesaian, rumus, atau alasan secara lengkap di sini..."
-                        className="w-full p-4 rounded-2xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs sm:text-sm text-slate-900 transition resize-y"
+                        placeholder="Ketik langkah penyelesaian, rumus, atau alasan secara lengkap di sini..." className="w-full p-4 rounded-2xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs sm:text-sm text-slate-900 transition resize-y"
                       />
                       <p className="text-[11px] text-slate-400">
                         *Jawaban esai otomatis tersimpan setiap kali Anda mengetik.
@@ -1005,9 +992,7 @@ export default function QuizAssessmentClient({
                 {currentQ.hintSokratik && (
                   <div className="pt-1">
                     <button
-                      type="button"
-                      onClick={() =>
-                        setOpenPetunjuk((prev) => ({
+                      type="button" onClick={() => setOpenPetunjuk((prev) => ({
                           ...prev,
                           [currentQ.id]: !prev[currentQ.id],
                         }))
@@ -1045,8 +1030,7 @@ export default function QuizAssessmentClient({
                     <span>Sebelumnya</span>
                   </button>
 
-                  <div className="text-xs text-slate-400 font-medium">
-                    Terjawab: <strong className="text-slate-700">{answeredCount}</strong> / {activeQuestions.length}
+                  <div className="text-xs text-slate-400 font-medium"> Terjawab: <strong className="text-slate-700">{answeredCount}</strong> / {activeQuestions.length}
                   </div>
 
                   {currentIdx < activeQuestions.length - 1 ? (
@@ -1069,8 +1053,7 @@ export default function QuizAssessmentClient({
                 </div>
               </div>
             ) : (
-              <div className="bg-white rounded-3xl p-12 text-center text-slate-400 text-xs">
-                Tidak ada butir soal yang dimuat.
+              <div className="bg-white rounded-3xl p-12 text-center text-slate-400 text-xs"> Tidak ada butir soal yang dimuat.
               </div>
             )}
           </div>
@@ -1079,8 +1062,7 @@ export default function QuizAssessmentClient({
           <div className="lg:col-span-4 space-y-4">
             <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-slate-100 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="font-bold text-sm text-slate-900 font-heading">
-                  Nomor Soal
+                <h3 className="font-bold text-sm text-slate-900 font-heading"> Nomor Soal
                 </h3>
                 <span className="text-xs text-slate-400 font-medium">
                   {answeredCount}/{activeQuestions.length} Selesai
@@ -1153,7 +1135,7 @@ export default function QuizAssessmentClient({
                   </div>
                   <div>
                     <h3 className="font-black text-xs text-[#E9C77B] flex items-center gap-1 leading-none">
-                      <span>✨ thinksy AI</span>
+                      <span> thinksy AI</span>
                     </h3>
                     <p className="text-[10px] text-[#E9C77B]/80 font-medium leading-tight mt-0.5">
                       {aiQuizMode === "disabled"
@@ -1167,19 +1149,15 @@ export default function QuizAssessmentClient({
 
                 <div className="flex items-center gap-2">
                   {aiQuizMode === "disabled" ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-300/30 bg-rose-400/20 text-rose-200">
-                      Ujian Murni (AI Nonaktif)
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-300/30 bg-rose-400/20 text-rose-200"> Ujian Murni (AI Nonaktif)
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-300/30 bg-blue-400/10 text-white">
-                      Kuota Kuis: {quizTokensLeft}/{maxQuizTokens}
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-300/30 bg-blue-400/10 text-white"> Kuota Kuis: {quizTokensLeft}/{maxQuizTokens}
                     </span>
                   )}
                   <button
-                    type="button"
-                    onClick={() => setIsAiMinimized((prev) => !prev)}
-                    className="p-1 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer"
-                    title={isAiMinimized ? "Perluas obrolan" : "Kecilkan obrolan"}
+                    type="button" onClick={() => setIsAiMinimized((prev) => !prev)}
+                    className="p-1 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer" title={isAiMinimized ? "Perluas obrolan" : "Kecilkan obrolan"}
                   >
                     {isAiMinimized ? (
                       <ChevronDown className="w-4 h-4" />
@@ -1198,8 +1176,7 @@ export default function QuizAssessmentClient({
                         <ShieldAlert className="w-5 h-5 text-blue-700" />
                       </div>
                       <div className="text-xs font-bold text-slate-900">Mode Ujian Murni (Tanpa AI)</div>
-                      <p className="text-[11px] text-slate-500 leading-relaxed max-w-xs mx-auto">
-                        Guru telah menonaktifkan bantuan AI Tutor pada kuis ini untuk menguji pemahaman mandiri siswa. Selesaikan seluruh butir soal tanpa bantuan AI.
+                      <p className="text-[11px] text-slate-500 leading-relaxed max-w-xs mx-auto"> Guru telah menonaktifkan bantuan AI Tutor pada kuis ini untuk menguji pemahaman mandiri siswa. Selesaikan seluruh butir soal tanpa bantuan AI.
                       </p>
                     </div>
                   ) : (
@@ -1215,28 +1192,22 @@ export default function QuizAssessmentClient({
                       {/* Quick Prompt Suggestions */}
                       <div className="flex flex-wrap gap-1.5">
                         <button
-                          type="button"
-                          disabled={isAiLoading || quizTokensLeft <= 0}
+                          type="button" disabled={isAiLoading || quizTokensLeft <= 0}
                           onClick={() => handleSendAiMessage("Beri petunjuk langkah awal untuk menyelesaikan soal ini")}
                           className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 disabled:opacity-40 text-slate-700 border border-slate-200/80 transition cursor-pointer"
-                        >
-                          💡 Langkah Awal
+                        > Langkah Awal
                         </button>
                         <button
-                          type="button"
-                          disabled={isAiLoading || quizTokensLeft <= 0}
+                          type="button" disabled={isAiLoading || quizTokensLeft <= 0}
                           onClick={() => handleSendAiMessage("Konsep atau rumus apa yang dipakai di soal ini?")}
                           className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 disabled:opacity-40 text-slate-700 border border-slate-200/80 transition cursor-pointer"
-                        >
-                          🔍 Konsep Rumus
+                        > Konsep Rumus
                         </button>
                         <button
-                          type="button"
-                          disabled={isAiLoading || quizTokensLeft <= 0}
+                          type="button" disabled={isAiLoading || quizTokensLeft <= 0}
                           onClick={() => handleSendAiMessage("Saya masih bingung memahami maksud pertanyaannya")}
                           className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 disabled:opacity-40 text-slate-700 border border-slate-200/80 transition cursor-pointer"
-                        >
-                          ❓ Paham Soal
+                        > Paham Soal
                         </button>
                       </div>
 
@@ -1276,8 +1247,7 @@ export default function QuizAssessmentClient({
                       >
                         <div className="flex items-center gap-2">
                           <input
-                            type="text"
-                            value={inputMsg}
+                            type="text" value={inputMsg}
                             maxLength={200}
                             onChange={(e) => setInputMsg(e.target.value)}
                             placeholder={
@@ -1289,10 +1259,8 @@ export default function QuizAssessmentClient({
                             className="flex-1 px-3.5 py-2.5 bg-slate-50 focus:bg-white rounded-2xl text-xs font-medium border border-slate-200 focus:border-[#193446] outline-none transition disabled:opacity-50"
                           />
                           <button
-                            type="submit"
-                            disabled={!inputMsg.trim() || isAiLoading || quizTokensLeft <= 0}
-                            className="p-2.5 rounded-2xl bg-[#193446] hover:bg-[#132836] disabled:opacity-40 disabled:cursor-not-allowed text-white transition cursor-pointer shrink-0 shadow-xs"
-                            title="Kirim pesan"
+                            type="submit" disabled={!inputMsg.trim() || isAiLoading || quizTokensLeft <= 0}
+                            className="p-2.5 rounded-2xl bg-[#193446] hover:bg-[#132836] disabled:opacity-40 disabled:cursor-not-allowed text-white transition cursor-pointer shrink-0 shadow-xs" title="Kirim pesan"
                           >
                             <Send className="w-4 h-4 text-[#E9C77B]" />
                           </button>
@@ -1317,8 +1285,7 @@ export default function QuizAssessmentClient({
           disabled={currentIdx === 0}
           onClick={() => setCurrentIdx((prev) => Math.max(0, prev - 1))}
           className="flex-1 py-3 px-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs disabled:opacity-40"
-        >
-          Sebelumnya
+        > Sebelumnya
         </button>
 
         <button
@@ -1328,10 +1295,9 @@ export default function QuizAssessmentClient({
             const el = document.getElementById("ai-tutor-box");
             if (el) el.scrollIntoView({ behavior: "smooth" });
           }}
-          className="py-3 px-3.5 rounded-xl bg-[#193446] hover:bg-[#132836] text-[#E9C77B] font-black text-xs flex items-center justify-center gap-1.5 shadow-xs"
-          title="Tanya thinksy AI"
+          className="py-3 px-3.5 rounded-xl bg-[#193446] hover:bg-[#132836] text-[#E9C77B] font-black text-xs flex items-center justify-center gap-1.5 shadow-xs" title="Tanya thinksy AI"
         >
-          <Sparkles className="w-3.5 h-3.5" />
+          <Cpu className="w-3.5 h-3.5" />
           <span>thinksy AI ({quizTokensLeft})</span>
         </button>
 
@@ -1348,15 +1314,13 @@ export default function QuizAssessmentClient({
           <button
             onClick={() => setCurrentIdx((prev) => Math.min(soalList.length - 1, prev + 1))}
             className="flex-1 py-3 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-xs"
-          >
-            Berikutnya
+          > Berikutnya
           </button>
         ) : (
           <button
             onClick={() => setIsSubmitModalOpen(true)}
             className="flex-1 py-3 px-3 rounded-xl bg-emerald-700 text-white font-bold text-xs shadow-xs"
-          >
-            Kumpulkan
+          > Kumpulkan
           </button>
         )}
       </div>
@@ -1370,15 +1334,12 @@ export default function QuizAssessmentClient({
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-xl font-black text-slate-900 font-heading">
-                Kumpulkan Lembar Jawaban?
+              <h3 className="text-xl font-black text-slate-900 font-heading"> Kumpulkan Lembar Jawaban?
               </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Anda telah menjawab <strong className="text-slate-800">{answeredCount}</strong> dari total{" "}
+              <p className="text-xs text-slate-500 leading-relaxed"> Anda telah menjawab <strong className="text-slate-800">{answeredCount}</strong> dari total{" "}
                 <strong className="text-slate-800">{activeQuestions.length}</strong> butir soal.
                 {!isAllAnswered && (
-                  <span className="block text-blue-600 font-bold mt-1">
-                    ⚠️ Terdapat {Math.max(0, activeQuestions.length - answeredCount)} soal yang belum dijawab.
+                  <span className="block text-blue-600 font-bold mt-1"> Terdapat {Math.max(0, activeQuestions.length - answeredCount)} soal yang belum dijawab.
                   </span>
                 )}
               </p>
@@ -1395,8 +1356,7 @@ export default function QuizAssessmentClient({
                 disabled={isSubmitting}
                 onClick={() => setIsSubmitModalOpen(false)}
                 className="flex-1 py-3 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold transition cursor-pointer"
-              >
-                Cek Ulang
+              > Cek Ulang
               </button>
 
               <button

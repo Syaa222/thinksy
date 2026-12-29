@@ -91,24 +91,16 @@ function renderIllustrationSvg(type: string, isCompact: boolean) {
 
         {/* Golden Speech Bubble "Hello!" */}
         <path
-          d="M260 60 Q290 40 330 60 Q370 80 340 100 L320 120 L315 100 Q260 100 260 60 Z"
-          fill="#D97706"
-          stroke="#FCD34D"
-          strokeWidth="2"
+          d="M260 60 Q290 40 330 60 Q370 80 340 100 L320 120 L315 100 Q260 100 260 60 Z" fill="#D97706" stroke="#FCD34D" strokeWidth="2"
         />
-        <text x="278" y="80" fill="#FFFFFF" fontSize="17" fontWeight="800" fontFamily="sans-serif">
-          Hello!
+        <text x="278" y="80" fill="#FFFFFF" fontSize="17" fontWeight="800" fontFamily="sans-serif"> Hello!
         </text>
 
         {/* Blue Speech Bubble "Great!" */}
         <path
-          d="M365 135 Q395 115 440 135 Q470 155 440 178 L430 200 L420 178 Q365 178 365 135 Z"
-          fill="#5574EA"
-          stroke="#93C5FD"
-          strokeWidth="2"
+          d="M365 135 Q395 115 440 135 Q470 155 440 178 L430 200 L420 178 Q365 178 365 135 Z" fill="#5574EA" stroke="#93C5FD" strokeWidth="2"
         />
-        <text x="385" y="157" fill="#FFFFFF" fontSize="17" fontWeight="800" fontFamily="sans-serif">
-          Great!
+        <text x="385" y="157" fill="#FFFFFF" fontSize="17" fontWeight="800" fontFamily="sans-serif"> Great!
         </text>
       </svg>
     );
@@ -124,11 +116,9 @@ function renderIllustrationSvg(type: string, isCompact: boolean) {
         <rect x="420" y="170" width="15" height="15" fill="none" stroke="#93C5FD" strokeWidth="2" />
 
         {/* Formulas in vibrant colors */}
-        <text x="295" y="215" fill="#BFDBFE" fontSize="20" fontWeight="bold" fontFamily="monospace">
-          a² + b² = c²
+        <text x="295" y="215" fill="#BFDBFE" fontSize="20" fontWeight="bold" fontFamily="monospace"> a² + b² = c²
         </text>
-        <text x="445" y="115" fill="#FDE047" fontSize="24" fontWeight="bold" fontFamily="sans-serif">
-          f(x)
+        <text x="445" y="115" fill="#FDE047" fontSize="24" fontWeight="bold" fontFamily="sans-serif"> f(x)
         </text>
         <text x="245" y="80" fill="#6EE7B7" fontSize="26" fontWeight="bold" fontFamily="sans-serif">
           √x
@@ -201,7 +191,7 @@ function renderIllustrationSvg(type: string, isCompact: boolean) {
     <svg viewBox="0 0 500 240" className={`h-full ${scale} w-auto drop-shadow-md`}>
       <circle cx="390" cy="115" r="80" fill="#FFFFFF" opacity="0.15" />
       <polygon points="270,185 435,185 435,65" fill="none" stroke="#FFFFFF" strokeWidth="3" opacity="0.7" />
-      <text x="310" y="140" fill="#FFFFFF" fontSize="36" fontWeight="900" opacity="0.8">📚 ✨</text>
+      <text x="310" y="140" fill="#FFFFFF" fontSize="36" fontWeight="900" opacity="0.8"> </text>
     </svg>
   );
 }

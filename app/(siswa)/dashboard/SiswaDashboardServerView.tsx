@@ -580,8 +580,7 @@ export default async function SiswaDashboardPage() {
             }
             if (Array.isArray(target.jurusan) && target.jurusan.length > 0 && studentNamaKelas) {
               const upperKelas = studentNamaKelas.toUpperCase();
-              const matchJur = target.jurusan.some((jur: string) =>
-                upperKelas.includes(String(jur).toUpperCase())
+              const matchJur = target.jurusan.some((jur: string) => upperKelas.includes(String(jur).toUpperCase())
               );
               if (!matchJur) return false;
             }
@@ -637,8 +636,7 @@ export default async function SiswaDashboardPage() {
         passing_grade: u.passing_grade,
         waktu_mulai: u.waktu_mulai || new Date().toISOString(),
         waktu_berakhir: u.waktu_berakhir || new Date(Date.now() + 30 * 86400000).toISOString(),
-        status: u.status || "dipublikasi", // "dipublikasi" | "ditutup"
-        tipe: calculatedTipe,
+        status: u.status || "dipublikasi", // "dipublikasi" | "ditutup" tipe: calculatedTipe,
         bab_id: u.bab_id,
         token: u.token,
         sessionStatus,

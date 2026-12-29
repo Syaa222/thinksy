@@ -28,11 +28,9 @@ export default function HelpCenterModal({
             <HelpCircle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-lg font-extrabold text-[#0F172A]">
-              Pusat Bantuan & Layanan Belajar
+            <h3 className="text-lg font-extrabold text-[#0F172A]"> Pusat Bantuan & Layanan Belajar
             </h3>
-            <p className="text-xs text-slate-500">
-              Panduan Penggunaan Aplikasi & Dukungan Sekolah
+            <p className="text-xs text-slate-500"> Panduan Penggunaan Aplikasi & Dukungan Sekolah
             </p>
           </div>
         </div>
@@ -40,52 +38,42 @@ export default function HelpCenterModal({
         <div className="space-y-4 text-xs">
           <div className="p-4 rounded-2xl bg-blue-50 border border-blue-100 space-y-2">
             <h4 className="font-extrabold text-blue-900 text-sm flex items-center gap-2">
-              <span>🤖 Cara Kerja Tutor AI Sokratik</span>
+              <span> Cara Kerja Tutor AI Sokratik</span>
             </h4>
-            <p className="text-blue-800 leading-relaxed font-medium">
-              Tutor AI THINKSY memandu Anda dengan pertanyaan bertahap (*metode Sokratik*). AI tidak memberikan jawaban akhir secara instan agar pemahaman konsep matematika Anda terbentuk secara mandiri.
+            <p className="text-blue-800 leading-relaxed font-medium"> Tutor AI THINKSY memandu Anda dengan pertanyaan bertahap (*metode Sokratik*). AI tidak memberikan jawaban akhir secara instan agar pemahaman konsep matematika Anda terbentuk secara mandiri.
             </p>
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-extrabold text-[#0F172A] text-xs uppercase tracking-wider">
-              Pertanyaan Sering Diajukan (FAQ)
+            <h4 className="font-extrabold text-[#0F172A] text-xs uppercase tracking-wider"> Pertanyaan Sering Diajukan (FAQ)
             </h4>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-              <div className="font-bold text-slate-900">
-                1. Bagaimana cara menambah Poin Belajar?
+              <div className="font-bold text-slate-900"> 1. Bagaimana cara menambah Poin Belajar?
               </div>
-              <div className="text-slate-600 leading-relaxed">
-                Poin didapatkan setiap kali Anda mengklaim misi harian, presensi selfie harian, dan menyelesaikan kuis/latihan dengan benar.
+              <div className="text-slate-600 leading-relaxed"> Poin didapatkan setiap kali Anda mengklaim misi harian, presensi selfie harian, dan menyelesaikan kuis/latihan dengan benar.
               </div>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-              <div className="font-bold text-slate-900">
-                2. Mengapa kuis bertimer otomatis terkumpul?
+              <div className="font-bold text-slate-900"> 2. Mengapa kuis bertimer otomatis terkumpul?
               </div>
-              <div className="text-slate-600 leading-relaxed">
-                Sesi Kuis & Asesmen memiliki batas waktu 15 menit. Saat waktu habis (00:00), sistem secara otomatis mengumpulkan seluruh jawaban Anda ke server.
+              <div className="text-slate-600 leading-relaxed"> Sesi Kuis & Asesmen memiliki batas waktu 15 menit. Saat waktu habis (00:00), sistem secara otomatis mengumpulkan seluruh jawaban Anda ke server.
               </div>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-              <div className="font-bold text-slate-900">
-                3. Presensi Kehadiran Harian & Rekap Kehadiran
+              <div className="font-bold text-slate-900"> 3. Presensi Kehadiran Harian & Rekap Kehadiran
               </div>
-              <div className="text-slate-600 leading-relaxed">
-                Lakukan verifikasi presensi setiap hari sekolah sebelum pukul 08.00 WIB. Kehadiran sebelum jam batas tercatat Hadir Tepat Waktu, melewati jam batas tercatat Terlambat, dan jika terlewat akan tercatat Alpha resmi di dashboard guru.
+              <div className="text-slate-600 leading-relaxed"> Lakukan verifikasi presensi setiap hari sekolah sebelum pukul 08.00 WIB. Kehadiran sebelum jam batas tercatat Hadir Tepat Waktu, melewati jam batas tercatat Terlambat, dan jika terlewat akan tercatat Alpha resmi di dashboard guru.
               </div>
             </div>
           </div>
 
           <div className="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center space-y-1">
-            <div className="font-extrabold text-slate-900">
-              Butuh Bantuan Kendala Teknis?
+            <div className="font-extrabold text-slate-900"> Butuh Bantuan Kendala Teknis?
             </div>
-            <div className="text-slate-500 text-[11px]">
-              Hubungi Guru atau Wali Kelas Anda untuk masalah akun.
+            <div className="text-slate-500 text-[11px]"> Hubungi Guru atau Wali Kelas Anda untuk masalah akun.
             </div>
           </div>
         </div>
@@ -93,8 +81,7 @@ export default function HelpCenterModal({
         <button
           onClick={onClose}
           className="w-full py-2.5 bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition cursor-pointer"
-        >
-          Tutup Pusat Bantuan
+        > Tutup Pusat Bantuan
         </button>
       </div>
     </div>

@@ -13,7 +13,7 @@ import {
   User,
   Palette,
   Eye,
-  Sparkles,
+  Cpu,
   ArrowLeft,
   FileText,
   BadgeCheck,
@@ -64,9 +64,7 @@ function ClassroomToggle({
   return (
     <button
       id={id}
-      type="button"
-      role="switch"
-      aria-checked={checked}
+      type="button" role="switch" aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-hidden ${
@@ -74,8 +72,7 @@ function ClassroomToggle({
       } ${checked ? "bg-[#1967D2]" : "bg-slate-300 dark:bg-slate-700"}`}
     >
       <span
-        aria-hidden="true"
-        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out mt-1 ${
+        aria-hidden="true" className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out mt-1 ${
           checked ? "translate-x-6" : "translate-x-1"
         }`}
       />
@@ -470,10 +467,8 @@ export default function SettingsModal({
         {/* Tombol Back di Paling Kiri */}
         <div className="absolute left-3.5 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-10">
           <button
-            type="button"
-            onClick={onClose}
-            className="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-700 shadow-2xs"
-            title="Tutup & Kembali"
+            type="button" onClick={onClose}
+            className="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-700 shadow-2xs" title="Tutup & Kembali"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden min-[1360px]:inline">Kembali</span>
@@ -503,8 +498,7 @@ export default function SettingsModal({
             {/* Language Switcher in Header */}
             <div className="inline-flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700">
               <button
-                type="button"
-                onClick={() => handleSelectLanguage("id")}
+                type="button" onClick={() => handleSelectLanguage("id")}
                 className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
                   language === "id"
                     ? "bg-white dark:bg-slate-900 text-[#1967D2] shadow-xs font-black"
@@ -516,8 +510,7 @@ export default function SettingsModal({
                 <span className="hidden md:inline">ID</span>
               </button>
               <button
-                type="button"
-                onClick={() => handleSelectLanguage("en")}
+                type="button" onClick={() => handleSelectLanguage("en")}
                 className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
                   language === "en"
                     ? "bg-white dark:bg-slate-900 text-[#1967D2] shadow-xs font-black"
@@ -531,8 +524,7 @@ export default function SettingsModal({
             </div>
 
             <button
-              type="button"
-              onClick={handleSaveAll}
+              type="button" onClick={handleSaveAll}
               disabled={saveSuccess}
               className="px-4 py-2 rounded-xl bg-[#0F172A] dark:bg-[#1967D2] hover:bg-slate-800 dark:hover:bg-blue-700 text-white text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-75"
             >
@@ -550,8 +542,7 @@ export default function SettingsModal({
             </button>
 
             <button
-              type="button"
-              onClick={onClose}
+              type="button" onClick={onClose}
               className="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 text-slate-700 dark:text-slate-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-700"
             >
               <X className="w-4 h-4" />
@@ -568,11 +559,9 @@ export default function SettingsModal({
         {/* Hero Banner Pengaturan */}
         <div className="saas-card rounded-3xl p-6 sm:p-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-xl">
-            <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] dark:text-white tracking-tight">
-              Pusat Pengaturan Siswa & Kartu Resmi
+            <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] dark:text-white tracking-tight"> Pusat Pengaturan Siswa & Kartu Resmi
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
-              Atur pasfoto wajib resmi, edit identitas nama & kelas Kartu Tanda Pelajar, pilih tema warna tampilan, serta mode gelap/terang.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed"> Atur pasfoto wajib resmi, edit identitas nama & kelas Kartu Tanda Pelajar, pilih tema warna tampilan, serta mode gelap/terang.
             </p>
           </div>
 
@@ -580,8 +569,7 @@ export default function SettingsModal({
           <div className="flex items-center gap-3 shrink-0 self-start md:self-center">
             {onOpenProfileCard && (
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   onClose();
                   onOpenProfileCard();
                 }}
@@ -597,8 +585,7 @@ export default function SettingsModal({
         {/* Tab Selector Nav */}
         <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 text-xs font-bold w-fit">
           <button
-            type="button"
-            onClick={() => setActiveTab("notifikasi")}
+            type="button" onClick={() => setActiveTab("notifikasi")}
             className={`px-4 py-2 rounded-xl transition flex items-center gap-2 cursor-pointer ${
               activeTab === "notifikasi"
                 ? "bg-white dark:bg-slate-900 text-[#0F172A] dark:text-white shadow-xs font-black"
@@ -610,8 +597,7 @@ export default function SettingsModal({
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("profil")}
+            type="button" onClick={() => setActiveTab("profil")}
             className={`px-4 py-2 rounded-xl transition flex items-center gap-2 cursor-pointer ${
               activeTab === "profil"
                 ? "bg-white dark:bg-slate-900 text-[#0F172A] dark:text-white shadow-xs font-black"
@@ -623,8 +609,7 @@ export default function SettingsModal({
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("tampilan")}
+            type="button" onClick={() => setActiveTab("tampilan")}
             className={`px-4 py-2 rounded-xl transition flex items-center gap-2 cursor-pointer ${
               activeTab === "tampilan"
                 ? "bg-white dark:bg-slate-900 text-[#0F172A] dark:text-white shadow-xs font-black"
@@ -636,15 +621,14 @@ export default function SettingsModal({
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("ai")}
+            type="button" onClick={() => setActiveTab("ai")}
             className={`px-4 py-2 rounded-xl transition flex items-center gap-2 cursor-pointer ${
               activeTab === "ai"
                 ? "bg-white dark:bg-slate-900 text-[#0F172A] dark:text-white shadow-xs font-black"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
-            <Sparkles className="w-4 h-4 text-blue-600" />
+            <Cpu className="w-4 h-4 text-blue-600" />
             <span>{dict.tabAi}</span>
           </button>
         </div>
@@ -672,8 +656,7 @@ export default function SettingsModal({
 
               <div className="inline-flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold shrink-0">
                 <button
-                  type="button"
-                  onClick={() => handleSelectLanguage("id")}
+                  type="button" onClick={() => handleSelectLanguage("id")}
                   className={`px-3.5 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
                     language === "id"
                       ? "bg-white dark:bg-slate-900 text-[#1967D2] shadow-xs font-extrabold"
@@ -684,8 +667,7 @@ export default function SettingsModal({
                   <span>Bahasa Indonesia</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => handleSelectLanguage("en")}
+                  type="button" onClick={() => handleSelectLanguage("en")}
                   className={`px-3.5 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
                     language === "en"
                       ? "bg-white dark:bg-slate-900 text-[#1967D2] shadow-xs font-extrabold"
@@ -814,8 +796,7 @@ export default function SettingsModal({
               {/* 4. CLASS NOTIFICATIONS (COLLAPSIBLE WITH CHEVRON) */}
               <div className="space-y-4">
                 <div
-                  onClick={() =>
-                    setIsClassNotificationsExpanded(!isClassNotificationsExpanded)
+                  onClick={() => setIsClassNotificationsExpanded(!isClassNotificationsExpanded)
                   }
                   className="flex items-center justify-between cursor-pointer select-none group"
                 >
@@ -828,9 +809,7 @@ export default function SettingsModal({
                     </p>
                   </div>
                   <button
-                    type="button"
-                    aria-label="Toggle class notifications dropdown"
-                    className="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-white transition rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    type="button" aria-label="Toggle class notifications dropdown" className="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-white transition rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     {isClassNotificationsExpanded ? (
                       <ChevronUp className="w-5 h-5" />
@@ -890,15 +869,13 @@ export default function SettingsModal({
                       className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center gap-2"
                     >
                       <input
-                        type="text"
-                        value={newClassName}
+                        type="text" value={newClassName}
                         onChange={(e) => setNewClassName(e.target.value)}
                         placeholder={dict.classNamePlaceholder}
                         className="flex-1 px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#1967D2]"
                       />
                       <button
-                        type="submit"
-                        disabled={isAddingClass || !newClassName.trim()}
+                        type="submit" disabled={isAddingClass || !newClassName.trim()}
                         className="px-4 py-2 rounded-xl bg-[#1967D2] hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                       >
                         {isAddingClass ? (
@@ -927,12 +904,10 @@ export default function SettingsModal({
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <h3 className="text-base font-black text-[#0F172A] dark:text-white">
-                      1. Foto Resmi Siswa (Wajib Terpasang)
+                    <h3 className="text-base font-black text-[#0F172A] dark:text-white"> 1. Foto Resmi Siswa (Wajib Terpasang)
                     </h3>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Sesuai ketentuan, setiap siswa wajib memiliki pasfoto resmi aktif untuk dicantumkan pada Kartu Tanda Pelajar.
+                  <p className="text-xs text-slate-500 dark:text-slate-400"> Sesuai ketentuan, setiap siswa wajib memiliki pasfoto resmi aktif untuk dicantumkan pada Kartu Tanda Pelajar.
                   </p>
                 </div>
                 <div className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-black border border-emerald-200 dark:border-emerald-800 flex items-center gap-1.5 self-start sm:self-auto">
@@ -948,19 +923,17 @@ export default function SettingsModal({
                     <div className="w-[120px] h-[160px] rounded-xl bg-[#C51E1E] border-3 border-slate-800 shadow-md overflow-hidden relative">
                       <img
                         src={photoUrl}
-                        alt="Pasfoto Resmi Siswa"
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        alt="Pasfoto Resmi Siswa" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                       {/* Badge Rasio 3x4 */}
-                      <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/60 text-white font-mono text-[9px] font-bold">
-                        3x4 Resmi
+                      <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/60 text-white font-mono text-[9px] font-bold"> 3x4 Resmi
                       </div>
                     </div>
 
                     {/* Cap Resmi Sekolah Overlay */}
                     <div className="absolute -bottom-3 -right-3 w-16 h-16 rounded-full border-2 border-blue-700/80 bg-blue-50/30 backdrop-blur-[0.5px] -rotate-12 flex flex-col items-center justify-center text-[7px] font-black text-blue-900 pointer-events-none shadow-xs">
                       <span className="leading-tight text-center px-1 font-bold">SMK MUH 1</span>
-                      <span className="text-[8px] text-blue-800 font-extrabold">★ CAP ★</span>
+                      <span className="text-[8px] text-blue-800 font-extrabold"> CAP </span>
                       <span className="leading-tight text-center px-1 font-bold">TERDAFTAR</span>
                     </div>
                   </div>
@@ -975,20 +948,15 @@ export default function SettingsModal({
                       <Upload className="w-4 h-4 text-blue-600" />
                       <span>Unggah Foto Sendiri dari Perangkat</span>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Pilih foto formal berpakaian rapi / seragam sekolah dengan latar belakang merah atau biru. Format JPG, PNG, atau WEBP.
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400"> Pilih foto formal berpakaian rapi / seragam sekolah dengan latar belakang merah atau biru. Format JPG, PNG, atau WEBP.
                     </p>
                     <div className="flex items-center gap-3">
                       <input
-                        type="file"
-                        ref={fileInputRef}
-                        accept="image/*"
-                        className="hidden"
-                        onChange={handleFileUpload}
+                        type="file" ref={fileInputRef}
+                        accept="image/*" className="hidden" onChange={handleFileUpload}
                       />
                       <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
+                        type="button" onClick={() => fileInputRef.current?.click()}
                         className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-2 transition cursor-pointer shadow-xs"
                       >
                         <Camera className="w-4 h-4" />
@@ -1000,8 +968,7 @@ export default function SettingsModal({
 
                   {/* Preset Official Avatars */}
                   <div className="space-y-2">
-                    <label className="text-xs font-black text-slate-700 dark:text-slate-300">
-                      Atau Gunakan Template Pasfoto Resmi Standar Sekolah:
+                    <label className="text-xs font-black text-slate-700 dark:text-slate-300"> Atau Gunakan Template Pasfoto Resmi Standar Sekolah:
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {/* Preset 1: Laki-laki */}
@@ -1018,12 +985,10 @@ export default function SettingsModal({
                       >
                         <img
                           src={DEFAULT_STUDENT_PHOTO}
-                          alt="Siswa Formal"
-                          className="w-12 h-14 object-cover rounded-lg border border-slate-400 shrink-0"
+                          alt="Siswa Formal" className="w-12 h-14 object-cover rounded-lg border border-slate-400 shrink-0"
                         />
                         <div className="min-w-0">
-                          <div className="text-xs font-black text-[#0F172A] dark:text-white">
-                            Pasfoto Siswa Formal
+                          <div className="text-xs font-black text-[#0F172A] dark:text-white"> Pasfoto Siswa Formal
                           </div>
                           <div className="text-[10px] text-slate-500">Seragam Putih Abu-abu & Dasi</div>
                           {photoUrl === DEFAULT_STUDENT_PHOTO && (
@@ -1048,12 +1013,10 @@ export default function SettingsModal({
                       >
                         <img
                           src={FEMALE_STUDENT_PHOTO}
-                          alt="Siswi Berhijab"
-                          className="w-12 h-14 object-cover rounded-lg border border-slate-400 shrink-0"
+                          alt="Siswi Berhijab" className="w-12 h-14 object-cover rounded-lg border border-slate-400 shrink-0"
                         />
                         <div className="min-w-0">
-                          <div className="text-xs font-black text-[#0F172A] dark:text-white">
-                            Pasfoto Siswi Berhijab
+                          <div className="text-xs font-black text-[#0F172A] dark:text-white"> Pasfoto Siswi Berhijab
                           </div>
                           <div className="text-[10px] text-slate-500">Seragam Formal & Jilbab Putih</div>
                           {photoUrl === FEMALE_STUDENT_PHOTO && (
@@ -1076,8 +1039,7 @@ export default function SettingsModal({
                   <h3 className="text-base font-black text-[#0F172A] dark:text-white flex items-center gap-2">
                     <span>2. Informasi & Biodata Kartu Tanda Pelajar</span>
                     {isProfileLockedByGuru && (
-                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-white border border-blue-300">
-                        Dikelola Guru
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-white border border-blue-300"> Dikelola Guru
                       </span>
                     )}
                   </h3>
@@ -1096,8 +1058,7 @@ export default function SettingsModal({
                   </div>
                   <div className="space-y-0.5 text-xs text-blue-900 dark:text-white">
                     <span className="font-extrabold block">Pengaturan Profil Resmi Dikunci oleh Guru</span>
-                    <p className="font-medium opacity-90 leading-relaxed">
-                      Sesuai kebijakan sekolah, pengeditan data resmi Kartu Pelajar dipindahkan ke Dashboard Guru agar data terstandar. Untuk perubahan data resmi, silakan hubungi wali kelas.
+                    <p className="font-medium opacity-90 leading-relaxed"> Sesuai kebijakan sekolah, pengeditan data resmi Kartu Pelajar dipindahkan ke Dashboard Guru agar data terstandar. Untuk perubahan data resmi, silakan hubungi wali kelas.
                     </p>
                   </div>
                 </div>
@@ -1106,16 +1067,13 @@ export default function SettingsModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 {/* Nama Lengkap */}
                 <div className="space-y-1.5 sm:col-span-2">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Nama Lengkap Siswa <span className="text-rose-500">*</span>
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300"> Nama Lengkap Siswa <span className="text-rose-500">*</span>
                   </label>
                   <input
-                    type="text"
-                    disabled={isProfileLockedByGuru}
+                    type="text" disabled={isProfileLockedByGuru}
                     value={formData.nama_lengkap}
                     onChange={(e) => setFormData({ ...formData, nama_lengkap: e.target.value })}
-                    placeholder="Masukkan nama lengkap siswa"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    placeholder="Masukkan nama lengkap siswa" className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                       isProfileLockedByGuru ? "opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900" : ""
                     }`}
                   />
@@ -1123,16 +1081,13 @@ export default function SettingsModal({
 
                 {/* Jurusan */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Jurusan <span className="text-rose-500">*</span>
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300"> Jurusan <span className="text-rose-500">*</span>
                   </label>
                   <input
-                    type="text"
-                    disabled={isProfileLockedByGuru}
+                    type="text" disabled={isProfileLockedByGuru}
                     value={formData.nama_kelas}
                     onChange={(e) => setFormData({ ...formData, nama_kelas: e.target.value })}
-                    placeholder="Contoh: TKR, TSM, DPIB, RPL, ANIMASI, PBS"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    placeholder="Contoh: TKR, TSM, DPIB, RPL, ANIMASI, PBS" className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                       isProfileLockedByGuru ? "opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900" : ""
                     }`}
                   />
@@ -1141,8 +1096,7 @@ export default function SettingsModal({
                       {["TKR", "TSM", "DPIB", "RPL", "ANIMASI", "PBS"].map((k) => (
                         <button
                           key={k}
-                          type="button"
-                          onClick={() => setFormData({ ...formData, nama_kelas: k })}
+                          type="button" onClick={() => setFormData({ ...formData, nama_kelas: k })}
                           className="text-[10px] px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 font-bold cursor-pointer"
                         >
                           {k}
@@ -1154,16 +1108,13 @@ export default function SettingsModal({
 
                 {/* Program / Kurikulum */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Program / Kurikulum <span className="text-rose-500">*</span>
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300"> Program / Kurikulum <span className="text-rose-500">*</span>
                   </label>
                   <input
-                    type="text"
-                    disabled={isProfileLockedByGuru}
+                    type="text" disabled={isProfileLockedByGuru}
                     value={formData.jurusan}
                     onChange={(e) => setFormData({ ...formData, jurusan: e.target.value })}
-                    placeholder="Contoh: TKR / RPL / DPIB"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    placeholder="Contoh: TKR / RPL / DPIB" className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                       isProfileLockedByGuru ? "opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900" : ""
                     }`}
                   />
@@ -1171,16 +1122,13 @@ export default function SettingsModal({
 
                 {/* NIS */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Nomor Induk Siswa (NIS)
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300"> Nomor Induk Siswa (NIS)
                   </label>
                   <input
-                    type="text"
-                    disabled={isProfileLockedByGuru}
+                    type="text" disabled={isProfileLockedByGuru}
                     value={formData.nis}
                     onChange={(e) => setFormData({ ...formData, nis: e.target.value })}
-                    placeholder="Contoh: 260481"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    placeholder="Contoh: 260481" className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                       isProfileLockedByGuru ? "opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900" : ""
                     }`}
                   />
@@ -1188,16 +1136,13 @@ export default function SettingsModal({
 
                 {/* NISN */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    NISN Nasional
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300"> NISN Nasional
                   </label>
                   <input
-                    type="text"
-                    disabled={isProfileLockedByGuru}
+                    type="text" disabled={isProfileLockedByGuru}
                     value={formData.nisn}
                     onChange={(e) => setFormData({ ...formData, nisn: e.target.value })}
-                    placeholder="Contoh: 0089247182"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    placeholder="Contoh: 0089247182" className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                       isProfileLockedByGuru ? "opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900" : ""
                     }`}
                   />
@@ -1205,16 +1150,13 @@ export default function SettingsModal({
 
                 {/* Tempat, Tanggal Lahir */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Tempat, Tanggal Lahir
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300"> Tempat, Tanggal Lahir
                   </label>
                   <input
-                    type="text"
-                    disabled={isProfileLockedByGuru}
+                    type="text" disabled={isProfileLockedByGuru}
                     value={formData.tempat_tgl_lahir}
                     onChange={(e) => setFormData({ ...formData, tempat_tgl_lahir: e.target.value })}
-                    placeholder="Contoh: Gunungkidul, 12 Agustus 2010"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    placeholder="Contoh: Gunungkidul, 12 Agustus 2010" className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                       isProfileLockedByGuru ? "opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900" : ""
                     }`}
                   />
@@ -1222,8 +1164,7 @@ export default function SettingsModal({
 
                 {/* Jenis Kelamin */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Jenis Kelamin
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300"> Jenis Kelamin
                   </label>
                   <select
                     disabled={isProfileLockedByGuru}
@@ -1240,8 +1181,7 @@ export default function SettingsModal({
 
                 {/* Agama */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Agama
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300"> Agama
                   </label>
                   <select
                     disabled={isProfileLockedByGuru}
@@ -1262,15 +1202,12 @@ export default function SettingsModal({
 
                 {/* Tahun Pelajaran */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Tahun Pelajaran
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300"> Tahun Pelajaran
                   </label>
                   <input
-                    type="text"
-                    value={formData.tahun_ajaran}
+                    type="text" value={formData.tahun_ajaran}
                     onChange={(e) => setFormData({ ...formData, tahun_ajaran: e.target.value })}
-                    placeholder="Contoh: 2026/2027"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Contoh: 2026/2027" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -1286,19 +1223,16 @@ export default function SettingsModal({
             {/* Bagian Mode Dasar (Terang / Gelap / Redup) */}
             <div className="saas-card rounded-3xl p-6 sm:p-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
               <div className="space-y-0.5 pb-4 border-b border-slate-100 dark:border-slate-800">
-                <h3 className="text-base font-black text-[#0F172A] dark:text-white">
-                  1. Mode Gelap / Terang (Theme Mode)
+                <h3 className="text-base font-black text-[#0F172A] dark:text-white"> 1. Mode Gelap / Terang (Theme Mode)
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Pilih kenyamanan visual untuk membaca materi, latihan soal, dan navigasi dashboard.
+                <p className="text-xs text-slate-500 dark:text-slate-400"> Pilih kenyamanan visual untuk membaca materi, latihan soal, dan navigasi dashboard.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 {/* Mode Terang */}
                 <button
-                  type="button"
-                  onClick={() => handleSelectMode("light")}
+                  type="button" onClick={() => handleSelectMode("light")}
                   className={`p-4 rounded-2xl border-2 text-left transition flex flex-col justify-between gap-3 cursor-pointer ${
                     themeMode === "light"
                       ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20 shadow-xs"
@@ -1311,7 +1245,7 @@ export default function SettingsModal({
                     </div>
                     {themeMode === "light" && (
                       <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs">
-                        ✓
+                        
                       </span>
                     )}
                   </div>
@@ -1323,8 +1257,7 @@ export default function SettingsModal({
 
                 {/* Mode Gelap */}
                 <button
-                  type="button"
-                  onClick={() => handleSelectMode("dark")}
+                  type="button" onClick={() => handleSelectMode("dark")}
                   className={`p-4 rounded-2xl border-2 text-left transition flex flex-col justify-between gap-3 cursor-pointer ${
                     themeMode === "dark"
                       ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20 shadow-xs"
@@ -1337,7 +1270,7 @@ export default function SettingsModal({
                     </div>
                     {themeMode === "dark" && (
                       <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs">
-                        ✓
+                        
                       </span>
                     )}
                   </div>
@@ -1349,8 +1282,7 @@ export default function SettingsModal({
 
                 {/* Mode Redup */}
                 <button
-                  type="button"
-                  onClick={() => handleSelectMode("dim")}
+                  type="button" onClick={() => handleSelectMode("dim")}
                   className={`p-4 rounded-2xl border-2 text-left transition flex flex-col justify-between gap-3 cursor-pointer ${
                     themeMode === "dim"
                       ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20 shadow-xs"
@@ -1363,7 +1295,7 @@ export default function SettingsModal({
                     </div>
                     {themeMode === "dim" && (
                       <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs">
-                        ✓
+                        
                       </span>
                     )}
                   </div>
@@ -1380,12 +1312,10 @@ export default function SettingsModal({
               <div className="space-y-0.5 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
                   <Palette className="w-4.5 h-4.5 text-blue-500" />
-                  <h3 className="text-base font-black text-[#0F172A] dark:text-white">
-                    2. Pilihan Berbagai Macam Warna Tema (Color Palette)
+                  <h3 className="text-base font-black text-[#0F172A] dark:text-white"> 2. Pilihan Berbagai Macam Warna Tema (Color Palette)
                   </h3>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Sesuaikan warna aksen tombol, kartu sorotan, dan elemen dashboard sesuai warna favorit Anda.
+                <p className="text-xs text-slate-500 dark:text-slate-400"> Sesuaikan warna aksen tombol, kartu sorotan, dan elemen dashboard sesuai warna favorit Anda.
                 </p>
               </div>
 
@@ -1395,8 +1325,7 @@ export default function SettingsModal({
                   return (
                     <button
                       key={c.id}
-                      type="button"
-                      onClick={() => handleSelectColor(c.id)}
+                      type="button" onClick={() => handleSelectColor(c.id)}
                       className={`p-4 rounded-2xl border-2 text-left transition flex items-center gap-3.5 cursor-pointer ${
                         isSelected
                           ? "border-blue-600 dark:border-blue-500 bg-slate-50 dark:bg-slate-800/80 shadow-xs"
@@ -1405,8 +1334,7 @@ export default function SettingsModal({
                     >
                       {/* Color Circle Swatch */}
                       <div
-                        className="w-10 h-10 rounded-2xl shadow-sm shrink-0 flex items-center justify-center text-white"
-                        style={{ backgroundColor: c.hex }}
+                        className="w-10 h-10 rounded-2xl shadow-sm shrink-0 flex items-center justify-center text-white" style={{ backgroundColor: c.hex }}
                       >
                         {isSelected && <Check className="w-5 h-5 drop-shadow" />}
                       </div>
@@ -1415,8 +1343,7 @@ export default function SettingsModal({
                         <div className="text-xs font-black text-[#0F172A] dark:text-white flex items-center gap-1.5">
                           <span>{c.label}</span>
                           {isSelected && (
-                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-white font-bold">
-                              Aktif
+                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-white font-bold"> Aktif
                             </span>
                           )}
                         </div>
@@ -1438,11 +1365,9 @@ export default function SettingsModal({
         {activeTab === "ai" && (
           <div className="saas-card rounded-3xl p-6 sm:p-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
             <div className="space-y-0.5 pb-4 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-base font-black text-[#0F172A] dark:text-white">
-                Tingkat Bimbingan Tutor Sokratik AI
+              <h3 className="text-base font-black text-[#0F172A] dark:text-white"> Tingkat Bimbingan Tutor Sokratik AI
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Pilih gaya interaksi AI saat Anda mengerjakan kuis atau membaca rangkuman materi.
+              <p className="text-xs text-slate-500 dark:text-slate-400"> Pilih gaya interaksi AI saat Anda mengerjakan kuis atau membaca rangkuman materi.
               </p>
             </div>
 
@@ -1473,9 +1398,7 @@ export default function SettingsModal({
                   }`}
                 >
                   <input
-                    type="radio"
-                    name="guidanceLevel"
-                    value={opt.id}
+                    type="radio" name="guidanceLevel" value={opt.id}
                     checked={guidanceLevel === opt.id}
                     onChange={(e) => setGuidanceLevel(e.target.value)}
                     className="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer"
@@ -1498,22 +1421,18 @@ export default function SettingsModal({
             FOOTER ACTION BAR
            ════════════════════════════════════════════════════════════ */}
         <div className="saas-card rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium text-center sm:text-left">
-            Perubahan foto, identitas kartu pelajar, dan tema warna akan langsung tersimpan secara permanen.
+          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium text-center sm:text-left"> Perubahan foto, identitas kartu pelajar, dan tema warna akan langsung tersimpan secara permanen.
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <button
-              type="button"
-              onClick={onClose}
+              type="button" onClick={onClose}
               className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition cursor-pointer"
-            >
-              Batal
+            > Batal
             </button>
 
             <button
-              type="button"
-              onClick={handleSaveAll}
+              type="button" onClick={handleSaveAll}
               disabled={saveSuccess}
               className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-[#0F172A] dark:bg-blue-500 hover:bg-slate-800 dark:hover:bg-blue-600 text-white dark:text-slate-950 font-black text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-75"
             >

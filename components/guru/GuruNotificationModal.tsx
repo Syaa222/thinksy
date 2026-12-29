@@ -219,18 +219,14 @@ export default function GuruNotificationModal({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.2 bg-zinc-200 text-zinc-800 border border-zinc-300">
-                  Siaran & Penjadwalan
+                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.2 bg-zinc-200 text-zinc-800 border border-zinc-300"> Siaran & Penjadwalan
                 </span>
-                <span className="text-[10px] text-zinc-500">
-                  Manual & Otomatis
+                <span className="text-[10px] text-zinc-500"> Manual & Otomatis
                 </span>
               </div>
-              <h2 className="text-sm font-bold text-zinc-950 uppercase tracking-tight mt-0.5">
-                Pengaturan Notifikasi Siswa
+              <h2 className="text-sm font-bold text-zinc-950 uppercase tracking-tight mt-0.5"> Pengaturan Notifikasi Siswa
               </h2>
-              <p className="text-[11px] text-zinc-500">
-                Siarkan pengumuman dadakan atau jadwalkan pengingat tugas & presensi.
+              <p className="text-[11px] text-zinc-500"> Siarkan pengumuman dadakan atau jadwalkan pengingat tugas & presensi.
               </p>
             </div>
           </div>
@@ -246,8 +242,7 @@ export default function GuruNotificationModal({
         {/* Tab Navigation */}
         <div className="flex items-center gap-1 px-4 pt-2 border-b border-zinc-200 bg-zinc-100 shrink-0 overflow-x-auto text-xs font-bold">
           <button
-            type="button"
-            onClick={() => setActiveTab("instant")}
+            type="button" onClick={() => setActiveTab("instant")}
             className={`py-1.5 px-3 border transition flex items-center gap-1.5 cursor-pointer ${
               activeTab === "instant"
                 ? "bg-zinc-950 text-white border-zinc-950"
@@ -259,8 +254,7 @@ export default function GuruNotificationModal({
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("schedule")}
+            type="button" onClick={() => setActiveTab("schedule")}
             className={`py-1.5 px-3 border transition flex items-center gap-1.5 cursor-pointer ${
               activeTab === "schedule"
                 ? "bg-zinc-950 text-white border-zinc-950"
@@ -272,8 +266,7 @@ export default function GuruNotificationModal({
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("history")}
+            type="button" onClick={() => setActiveTab("history")}
             className={`py-1.5 px-3 border transition flex items-center gap-1.5 cursor-pointer ${
               activeTab === "history"
                 ? "bg-zinc-950 text-white border-zinc-950"
@@ -332,15 +325,13 @@ export default function GuruNotificationModal({
                   </h3>
                   {selectedTemplateId && (
                     <button
-                      type="button"
-                      onClick={() => {
+                      type="button" onClick={() => {
                         setSelectedTemplateId(null);
                         setTitle("");
                         setDesc("");
                       }}
                       className="text-[11px] font-bold text-red-600 hover:underline cursor-pointer"
-                    >
-                      Reset Form
+                    > Reset Form
                     </button>
                   )}
                 </div>
@@ -360,8 +351,7 @@ export default function GuruNotificationModal({
                     ].map((t) => (
                       <button
                         key={t.id}
-                        type="button"
-                        onClick={() => setTarget(t.id)}
+                        type="button" onClick={() => setTarget(t.id)}
                         className={`py-1.5 px-2 text-xs font-bold transition cursor-pointer border text-center ${
                           target === t.id
                             ? "bg-zinc-950 text-white border-zinc-950"
@@ -376,8 +366,7 @@ export default function GuruNotificationModal({
 
                 {/* Tipe / Urgensi Notifikasi */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-900">
-                    2. Kategori / Tipe Notifikasi
+                  <label className="text-xs font-bold text-zinc-900"> 2. Kategori / Tipe Notifikasi
                   </label>
                   <div className="grid grid-cols-4 gap-1.5">
                     {[
@@ -388,8 +377,7 @@ export default function GuruNotificationModal({
                     ].map((c) => (
                       <button
                         key={c.id}
-                        type="button"
-                        onClick={() => setType(c.id as any)}
+                        type="button" onClick={() => setType(c.id as any)}
                         className={`py-1.5 px-1.5 text-xs font-bold transition cursor-pointer border text-center ${
                           type === c.id
                             ? "border-zinc-950 font-bold " + c.badge
@@ -404,30 +392,25 @@ export default function GuruNotificationModal({
 
                 {/* Judul Notifikasi */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-900">
-                    3. Judul Notifikasi
+                  <label className="text-xs font-bold text-zinc-900"> 3. Judul Notifikasi
                   </label>
                   <input
-                    type="text"
-                    value={title}
+                    type="text" value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Contoh: Pengingat Absensi Pagi Kelas X"
-                    required
+                    placeholder="Contoh: Pengingat Absensi Pagi Kelas X" required
                     className="w-full px-3 py-1.5 bg-white border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-zinc-950 transition"
                   />
                 </div>
 
                 {/* Isi Pesan */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-900">
-                    4. Isi Pesan Siaran
+                  <label className="text-xs font-bold text-zinc-900"> 4. Isi Pesan Siaran
                   </label>
                   <textarea
                     rows={3}
                     value={desc}
                     onChange={(e) => setDesc(e.target.value)}
-                    placeholder="Tuliskan pesan lengkap atau instruksi untuk siswa..."
-                    required
+                    placeholder="Tuliskan pesan lengkap atau instruksi untuk siswa..." required
                     className="w-full px-3 py-1.5 bg-white border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-zinc-950 transition"
                   />
                 </div>
@@ -440,16 +423,13 @@ export default function GuruNotificationModal({
                         <Calendar className="w-3.5 h-3.5 text-zinc-700" />
                         <span>Waktu Jadwal Siaran (WIB)</span>
                       </span>
-                      <span className="text-[10px] text-zinc-800 bg-zinc-200 px-1.5 py-0.2 border border-zinc-300 font-bold">
-                        Server Timer
+                      <span className="text-[10px] text-zinc-800 bg-zinc-200 px-1.5 py-0.2 border border-zinc-300 font-bold"> Server Timer
                       </span>
                     </label>
-                    <p className="text-[10px] text-zinc-500">
-                      Notifikasi tersimpan di sistem antrean dan otomatis dikirim ke siswa saat waktu tiba.
+                    <p className="text-[10px] text-zinc-500"> Notifikasi tersimpan di sistem antrean dan otomatis dikirim ke siswa saat waktu tiba.
                     </p>
                     <input
-                      type="datetime-local"
-                      value={scheduledDateTime}
+                      type="datetime-local" value={scheduledDateTime}
                       onChange={(e) => setScheduledDateTime(e.target.value)}
                       required
                       className="w-full px-2.5 py-1.5 bg-white border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-zinc-950 font-mono"
@@ -459,8 +439,7 @@ export default function GuruNotificationModal({
 
                 {/* Target Halaman / Aksi Link */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-900">
-                    5. Tautan / Halaman yang Dibuka Siswa saat Notifikasi Diklik
+                  <label className="text-xs font-bold text-zinc-900"> 5. Tautan / Halaman yang Dibuka Siswa saat Notifikasi Diklik
                   </label>
                   <select
                     value={linkUrl}
@@ -476,8 +455,7 @@ export default function GuruNotificationModal({
                 {/* Submit Action */}
                 <div className="pt-1">
                   <button
-                    type="submit"
-                    disabled={isSubmitting}
+                    type="submit" disabled={isSubmitting}
                     className="w-full py-2 bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? (
@@ -509,8 +487,7 @@ export default function GuruNotificationModal({
                     {templates.length} Siap Pakai
                   </span>
                 </div>
-                <p className="text-[11px] text-zinc-500">
-                  Pilih template untuk mengisi formulir secara instan:
+                <p className="text-[11px] text-zinc-500"> Pilih template untuk mengisi formulir secara instan:
                 </p>
 
                 <div className="space-y-2 max-h-[460px] overflow-y-auto pr-0.5">
@@ -564,25 +541,20 @@ export default function GuruNotificationModal({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-xs font-bold text-zinc-950 uppercase">
-                    Riwayat Siaran Notifikasi Guru
+                  <h3 className="text-xs font-bold text-zinc-950 uppercase"> Riwayat Siaran Notifikasi Guru
                   </h3>
-                  <p className="text-[11px] text-zinc-500">
-                    Daftar pengumuman dan siaran yang pernah dikirimkan ke siswa.
+                  <p className="text-[11px] text-zinc-500"> Daftar pengumuman dan siaran yang pernah dikirimkan ke siswa.
                   </p>
                 </div>
                 <button
-                  type="button"
-                  onClick={fetchData}
+                  type="button" onClick={fetchData}
                   className="px-2.5 py-1 border border-zinc-300 bg-white hover:bg-zinc-100 text-xs font-bold text-zinc-700 transition cursor-pointer"
-                >
-                  Segarkan Data
+                > Segarkan Data
                 </button>
               </div>
 
               {historyList.length === 0 ? (
-                <div className="py-12 text-center bg-zinc-50 border border-zinc-200 text-zinc-400 text-xs font-bold">
-                  Belum ada riwayat siaran notifikasi.
+                <div className="py-12 text-center bg-zinc-50 border border-zinc-200 text-zinc-400 text-xs font-bold"> Belum ada riwayat siaran notifikasi.
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -593,8 +565,7 @@ export default function GuruNotificationModal({
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] font-bold px-1.5 py-0.2 bg-zinc-100 text-zinc-800 border border-zinc-300">
-                            Target: {h.target || "Semua Siswa"}
+                          <span className="text-[10px] font-bold px-1.5 py-0.2 bg-zinc-100 text-zinc-800 border border-zinc-300"> Target: {h.target || "Semua Siswa"}
                           </span>
                           <span className="text-[10px] text-zinc-500">
                             {new Date(h.createdAt || Date.now()).toLocaleString("id-ID")} WIB
@@ -635,10 +606,8 @@ export default function GuruNotificationModal({
                         {sch.target}
                       </span>
                       <button
-                        type="button"
-                        onClick={() => handleDeleteScheduled(sch.id)}
-                        className="text-zinc-400 hover:text-red-600 p-0.5 transition cursor-pointer"
-                        title="Batalkan Jadwal"
+                        type="button" onClick={() => handleDeleteScheduled(sch.id)}
+                        className="text-zinc-400 hover:text-red-600 p-0.5 transition cursor-pointer" title="Batalkan Jadwal"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

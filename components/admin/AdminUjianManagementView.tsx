@@ -505,8 +505,7 @@ export default function AdminUjianManagementView() {
       {/* Tabs */}
       <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl p-2 border border-slate-200/80">
         <button
-          type="button"
-          onClick={() => setActiveTab("live")}
+          type="button" onClick={() => setActiveTab("live")}
           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
             activeTab === "live"
               ? "bg-[#0F172A] text-white"
@@ -518,8 +517,7 @@ export default function AdminUjianManagementView() {
         </button>
 
         <button
-          type="button"
-          onClick={() => setActiveTab("kiriman")}
+          type="button" onClick={() => setActiveTab("kiriman")}
           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
             activeTab === "kiriman"
               ? "bg-[#0F172A] text-white"
@@ -536,8 +534,7 @@ export default function AdminUjianManagementView() {
         </button>
 
         <button
-          type="button"
-          onClick={() => setActiveTab("ruangan")}
+          type="button" onClick={() => setActiveTab("ruangan")}
           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
             activeTab === "ruangan"
               ? "bg-[#0F172A] text-white"
@@ -549,8 +546,7 @@ export default function AdminUjianManagementView() {
         </button>
 
         <button
-          type="button"
-          onClick={() => setActiveTab("pengawas")}
+          type="button" onClick={() => setActiveTab("pengawas")}
           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
             activeTab === "pengawas"
               ? "bg-[#0F172A] text-white"
@@ -562,8 +558,7 @@ export default function AdminUjianManagementView() {
         </button>
 
         <button
-          type="button"
-          onClick={() => setActiveTab("kartu")}
+          type="button" onClick={() => setActiveTab("kartu")}
           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
             activeTab === "kartu"
               ? "bg-[#0F172A] text-white"
@@ -582,8 +577,7 @@ export default function AdminUjianManagementView() {
             <span>{errorMsg}</span>
           </div>
           <button
-            type="button"
-            onClick={() => setErrorMsg(null)}
+            type="button" onClick={() => setErrorMsg(null)}
             className="p-1 text-rose-500 hover:text-rose-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -598,8 +592,7 @@ export default function AdminUjianManagementView() {
       ) : loading ? (
         <div className="py-16 text-center space-y-2.5 bg-white rounded-3xl border border-slate-200/80">
           <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />
-          <p className="text-xs font-bold text-slate-500">
-            Memuat data kiriman soal, room ujian, dan jadwal pengawas...
+          <p className="text-xs font-bold text-slate-500"> Memuat data kiriman soal, room ujian, dan jadwal pengawas...
           </p>
         </div>
       ) : activeTab === "kiriman" ? (
@@ -635,8 +628,7 @@ export default function AdminUjianManagementView() {
                 return (
                   <button
                     key={r.tingkat}
-                    type="button"
-                    onClick={() => setSelectedRoomTingkat(r.tingkat)}
+                    type="button" onClick={() => setSelectedRoomTingkat(r.tingkat)}
                     className={`px-3.5 py-2 rounded-xl text-xs font-black border transition cursor-pointer inline-flex items-center gap-2 ${
                       isActive
                         ? r.activeClass
@@ -660,8 +652,7 @@ export default function AdminUjianManagementView() {
               })}
             </div>
 
-            <div className="text-xs font-bold text-slate-500">
-              Dipublikasi:{" "}
+            <div className="text-xs font-bold text-slate-500"> Dipublikasi:{" "}
               <strong className="text-slate-900">
                 {
                   publishedExams.filter(
@@ -676,12 +667,10 @@ export default function AdminUjianManagementView() {
           {/* Kiriman Soal Guru khusus Tingkat Ini */}
             <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
               <div>
-                <h3 className="text-sm sm:text-base font-black text-slate-900">
-                  Kiriman Paket Soal Guru — Kelas{" "}
+                <h3 className="text-sm sm:text-base font-black text-slate-900"> Kiriman Paket Soal Guru — Kelas{" "}
                   {tingkatToRoman(selectedRoomTingkat)}
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Periksa butir soal kiriman guru, lalu klik{" "}
+                <p className="text-xs text-slate-500"> Periksa butir soal kiriman guru, lalu klik{" "}
                   <strong>Acak & Publish Ujian</strong> untuk menerbitkan room
                   ujian ke siswa Kelas {tingkatToRoman(selectedRoomTingkat)}.
                 </p>
@@ -690,8 +679,7 @@ export default function AdminUjianManagementView() {
               {submissions.filter(
                 (s) => Number(s.tingkat) === selectedRoomTingkat
               ).length === 0 ? (
-                <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
-                  Belum ada kiriman soal dari guru untuk{" "}
+                <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500"> Belum ada kiriman soal dari guru untuk{" "}
                   <strong>Kelas {tingkatToRoman(selectedRoomTingkat)}</strong>.
                 </div>
               ) : (
@@ -735,15 +723,13 @@ export default function AdminUjianManagementView() {
                         <h3 className="text-sm font-black text-slate-900">
                           {sub.judul}
                         </h3>
-                        <p className="text-xs text-slate-600">
-                          Guru: <strong>{sub.guru_nama}</strong> •{" "}
+                        <p className="text-xs text-slate-600"> Guru: <strong>{sub.guru_nama}</strong> •{" "}
                           <strong>{sub.jumlah_soal} Butir Soal</strong>
                           {sub.sumber_materi ? ` • Sumber: ${sub.sumber_materi}` : ""}
                         </p>
 
                         {isRevisi && sub.catatan_admin && (
-                          <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-800">
-                            Catatan Revisi: &ldquo;{sub.catatan_admin}&rdquo;
+                          <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-800"> Catatan Revisi: &ldquo;{sub.catatan_admin}&rdquo;
                           </div>
                         )}
 
@@ -763,8 +749,7 @@ export default function AdminUjianManagementView() {
 
                       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80">
                         <button
-                          type="button"
-                          onClick={() => setPreviewSub(sub)}
+                          type="button" onClick={() => setPreviewSub(sub)}
                           className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -774,16 +759,14 @@ export default function AdminUjianManagementView() {
                         {!isPublished && (
                           <>
                             <button
-                              type="button"
-                              onClick={() => openPublishModal(sub)}
+                              type="button" onClick={() => openPublishModal(sub)}
                               className="px-3.5 py-1.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                             >
                               <Shuffle className="w-3.5 h-3.5" />
                               <span>Acak & Publish Ujian</span>
                             </button>
                             <button
-                              type="button"
-                              onClick={() => openRevisionModal(sub)}
+                              type="button" onClick={() => openRevisionModal(sub)}
                               className="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
@@ -802,8 +785,7 @@ export default function AdminUjianManagementView() {
             {/* Room Ujian Resmi Terpublikasi khusus Tingkat Ini */}
             <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
               <div>
-                <h3 className="text-sm sm:text-base font-black text-slate-900">
-                  Ujian Resmi Terpublikasi — Kelas{" "}
+                <h3 className="text-sm sm:text-base font-black text-slate-900"> Ujian Resmi Terpublikasi — Kelas{" "}
                   {tingkatToRoman(selectedRoomTingkat)} (
                   {
                     publishedExams.filter(
@@ -812,8 +794,7 @@ export default function AdminUjianManagementView() {
                   }
                   )
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Kontrol status acak soal, acak pilihan ganda, dan buka/tutup
+                <p className="text-xs text-slate-500"> Kontrol status acak soal, acak pilihan ganda, dan buka/tutup
                   akses ujian resmi untuk siswa Kelas{" "}
                   {tingkatToRoman(selectedRoomTingkat)}.
                 </p>
@@ -822,8 +803,7 @@ export default function AdminUjianManagementView() {
               {publishedExams.filter(
                 (ex) => Number(ex.tingkat || 10) === selectedRoomTingkat
               ).length === 0 ? (
-                <div className="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
-                  Belum ada ujian resmi yang dipublikasi pada Room Kelas{" "}
+                <div className="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500"> Belum ada ujian resmi yang dipublikasi pada Room Kelas{" "}
                   {tingkatToRoman(selectedRoomTingkat)}.
                 </div>
               ) : (
@@ -862,9 +842,7 @@ export default function AdminUjianManagementView() {
                         <td className="py-3 px-3">
                           <div className="flex flex-wrap gap-1.5">
                             <button
-                              type="button"
-                              onClick={() =>
-                                handleToggleExamField(ex, {
+                              type="button" onClick={() => handleToggleExamField(ex, {
                                   acak_soal: !ex.acak_soal,
                                 })
                               }
@@ -873,13 +851,10 @@ export default function AdminUjianManagementView() {
                                   ? "bg-blue-50 text-blue-800 border-blue-200"
                                   : "bg-slate-50 text-slate-500 border-slate-200"
                               }`}
-                            >
-                              Soal: {ex.acak_soal ? "Acak" : "Urut"}
+                            > Soal: {ex.acak_soal ? "Acak" : "Urut"}
                             </button>
                             <button
-                              type="button"
-                              onClick={() =>
-                                handleToggleExamField(ex, {
+                              type="button" onClick={() => handleToggleExamField(ex, {
                                   acak_opsi: !ex.acak_opsi,
                                 })
                               }
@@ -888,8 +863,7 @@ export default function AdminUjianManagementView() {
                                   ? "bg-blue-50 text-blue-800 border-blue-200"
                                   : "bg-slate-50 text-slate-500 border-slate-200"
                               }`}
-                            >
-                              Opsi: {ex.acak_opsi ? "Acak" : "Tetap"}
+                            > Opsi: {ex.acak_opsi ? "Acak" : "Tetap"}
                             </button>
                           </div>
                         </td>
@@ -905,9 +879,7 @@ export default function AdminUjianManagementView() {
                         </td>
                         <td className="py-3 pl-3 text-right">
                           <button
-                            type="button"
-                            onClick={() =>
-                              handleToggleExamField(ex, {
+                            type="button" onClick={() => handleToggleExamField(ex, {
                                 status:
                                   ex.status === "dipublikasi"
                                     ? "ditutup"
@@ -942,8 +914,7 @@ export default function AdminUjianManagementView() {
                 <DoorOpen className="w-4 h-4 text-blue-600" />
                 <span>Pembagian Siswa per Ruangan Ujian</span>
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Masukkan siswa dari data siswa sekolah ke masing-masing ruangan. Daftar siswa otomatis terhubung ke Kartu Ujian siswa dan jadwal Guru Pengawas.
+              <p className="text-xs text-slate-500 mt-0.5"> Masukkan siswa dari data siswa sekolah ke masing-masing ruangan. Daftar siswa otomatis terhubung ke Kartu Ujian siswa dan jadwal Guru Pengawas.
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs font-bold">
@@ -959,11 +930,9 @@ export default function AdminUjianManagementView() {
           {rooms.length === 0 ? (
             <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-2">
               <DoorOpen className="w-8 h-8 text-slate-300 mx-auto" />
-              <p className="text-sm font-bold text-slate-700">
-                Belum ada ruangan ujian aktif
+              <p className="text-sm font-bold text-slate-700"> Belum ada ruangan ujian aktif
               </p>
-              <p className="text-xs text-slate-500">
-                Tambahkan ruangan terlebih dahulu di menu Ruang &amp; Sarana Admin Sekolah.
+              <p className="text-xs text-slate-500"> Tambahkan ruangan terlebih dahulu di menu Ruang &amp; Sarana Admin Sekolah.
               </p>
             </div>
           ) : (
@@ -1027,14 +996,12 @@ export default function AdminUjianManagementView() {
                         <div className="text-[11px] font-extrabold text-slate-600 flex items-center justify-between">
                           <span>Daftar Peserta Ruangan:</span>
                           {peserta.length > 0 && (
-                            <span className="text-[10px] text-slate-400">
-                              Klik × untuk keluarkan
+                            <span className="text-[10px] text-slate-400"> Klik × untuk keluarkan
                             </span>
                           )}
                         </div>
                         {peserta.length === 0 ? (
-                          <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-[11px] text-slate-400">
-                            Belum ada siswa dimasukkan ke ruangan ini.
+                          <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-[11px] text-slate-400"> Belum ada siswa dimasukkan ke ruangan ini.
                           </div>
                         ) : (
                           <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
@@ -1048,12 +1015,9 @@ export default function AdminUjianManagementView() {
                                   ({st.nama_kelas})
                                 </span>
                                 <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleQuickRemoveStudentFromRoom(room, st.id)
+                                  type="button" onClick={() => handleQuickRemoveStudentFromRoom(room, st.id)
                                   }
-                                  title="Keluarkan dari ruangan"
-                                  className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                                  title="Keluarkan dari ruangan" className="text-slate-400 hover:text-rose-600 cursor-pointer"
                                 >
                                   <X className="w-3 h-3" />
                                 </button>
@@ -1065,8 +1029,7 @@ export default function AdminUjianManagementView() {
                     </div>
 
                     <button
-                      type="button"
-                      onClick={() => openRoomStudentsModal(room)}
+                      type="button" onClick={() => openRoomStudentsModal(room)}
                       className="w-full py-2.5 px-4 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-xs cursor-pointer"
                     >
                       <Users className="w-3.5 h-3.5" />
@@ -1094,16 +1057,14 @@ export default function AdminUjianManagementView() {
                 <Plus className="w-4 h-4 text-blue-600" />
                 <span>Tugaskan Pengawas Ujian</span>
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Pilih Room Ujian, Ruangan, dan Guru Pengawas. Daftar siswa otomatis mengikuti pembagian di tab{" "}
+              <p className="text-xs text-slate-500 mt-0.5"> Pilih Room Ujian, Ruangan, dan Guru Pengawas. Daftar siswa otomatis mengikuti pembagian di tab{" "}
                 <strong>Ruangan &amp; Peserta</strong>.
               </p>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Room Ujian *
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Room Ujian *
                 </label>
                 <select
                   required
@@ -1121,8 +1082,7 @@ export default function AdminUjianManagementView() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Ruangan Ujian *
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Ruangan Ujian *
                 </label>
                 <select
                   required
@@ -1143,16 +1103,13 @@ export default function AdminUjianManagementView() {
                   const cnt = selRoom?.peserta_list?.length || 0;
                   return (
                     <div className="mt-1.5 px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-200 text-[11px] font-semibold text-blue-800 flex items-center justify-between gap-2">
-                      <span>
-                        Otomatis mengawasi <strong>{cnt} siswa</strong> di{" "}
+                      <span> Otomatis mengawasi <strong>{cnt} siswa</strong> di{" "}
                         {selRoom?.nama_ruangan}.
                       </span>
                       <button
-                        type="button"
-                        onClick={() => setActiveTab("ruangan")}
+                        type="button" onClick={() => setActiveTab("ruangan")}
                         className="underline font-bold text-blue-700 shrink-0 cursor-pointer"
-                      >
-                        Atur Siswa
+                      > Atur Siswa
                       </button>
                     </div>
                   );
@@ -1160,8 +1117,7 @@ export default function AdminUjianManagementView() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Guru Pengawas *
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Guru Pengawas *
                 </label>
                 <select
                   required
@@ -1180,34 +1136,28 @@ export default function AdminUjianManagementView() {
 
               <div className="grid grid-cols-3 gap-2">
                 <div className="col-span-3 sm:col-span-1">
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Tanggal
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Tanggal
                   </label>
                   <input
-                    type="date"
-                    value={procTanggal}
+                    type="date" value={procTanggal}
                     onChange={(e) => setProcTanggal(e.target.value)}
                     className="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Mulai
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Mulai
                   </label>
                   <input
-                    type="time"
-                    value={procJamMulai}
+                    type="time" value={procJamMulai}
                     onChange={(e) => setProcJamMulai(e.target.value)}
                     className="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Selesai
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Selesai
                   </label>
                   <input
-                    type="time"
-                    value={procJamSelesai}
+                    type="time" value={procJamSelesai}
                     onChange={(e) => setProcJamSelesai(e.target.value)}
                     className="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800"
                   />
@@ -1215,13 +1165,10 @@ export default function AdminUjianManagementView() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Catatan Ruangan (Opsional)
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Catatan Ruangan (Opsional)
                 </label>
                 <input
-                  type="text"
-                  placeholder="Mis. Sesi 1 • Ruang Ujian 1"
-                  value={procCatatan}
+                  type="text" placeholder="Mis. Sesi 1 • Ruang Ujian 1" value={procCatatan}
                   onChange={(e) => setProcCatatan(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-800"
                 />
@@ -1229,8 +1176,7 @@ export default function AdminUjianManagementView() {
             </div>
 
             <button
-              type="submit"
-              disabled={procSaving || publishedExams.length === 0}
+              type="submit" disabled={procSaving || publishedExams.length === 0}
               className="w-full py-2.5 px-4 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
             >
               {procSaving ? (
@@ -1244,13 +1190,11 @@ export default function AdminUjianManagementView() {
 
           {/* Daftar Penugasan Pengawas & Pembagian Siswa per Ruangan */}
           <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4">
-            <h2 className="text-base font-black text-slate-900">
-              Jadwal Pengawas &amp; Pembagian Ruangan ({proctors.length})
+            <h2 className="text-base font-black text-slate-900"> Jadwal Pengawas &amp; Pembagian Ruangan ({proctors.length})
             </h2>
 
             {proctors.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500">
-                Belum ada guru pengawas yang ditugaskan. Publish room ujian
+              <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs font-semibold text-slate-500"> Belum ada guru pengawas yang ditugaskan. Publish room ujian
                 terlebih dahulu lalu tetapkan pengawas, ruangan &amp; pembagian siswanya di samping.
               </div>
             ) : (
@@ -1269,12 +1213,10 @@ export default function AdminUjianManagementView() {
                               <DoorOpen className="w-3 h-3" />
                               {p.ruangan_nama}
                             </span>
-                            <span className="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[10px] font-bold">
-                              Kelas {p.tingkat === 12 ? "XII" : p.tingkat === 11 ? "XI" : "X"} •{" "}
+                            <span className="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[10px] font-bold"> Kelas {p.tingkat === 12 ? "XII" : p.tingkat === 11 ? "XI" : "X"} •{" "}
                               {p.jurusan_kode === "SEMUA" ? "Semua Jurusan" : p.jurusan_kode}
                             </span>
-                            <span className="text-xs font-extrabold text-slate-900">
-                              Pengawas: {p.guru_nama}
+                            <span className="text-xs font-extrabold text-slate-900"> Pengawas: {p.guru_nama}
                             </span>
                           </div>
                           <div className="text-xs font-bold text-slate-700">
@@ -1286,23 +1228,19 @@ export default function AdminUjianManagementView() {
                               {p.tanggal || "Jadwal fleksibel"} • {p.jam_mulai}–{p.jam_selesai} WIB
                             </span>
                             {p.ujian_token && (
-                              <span className="font-mono font-bold text-slate-700">
-                                Token: {p.ujian_token}
+                              <span className="font-mono font-bold text-slate-700"> Token: {p.ujian_token}
                               </span>
                             )}
                           </div>
                           {p.catatan && (
-                            <p className="text-[11px] text-slate-500 italic">
-                              Catatan: {p.catatan}
+                            <p className="text-[11px] text-slate-500 italic"> Catatan: {p.catatan}
                             </p>
                           )}
                         </div>
 
                         <button
-                          type="button"
-                          onClick={() => handleDeleteProctor(p.id)}
-                          className="p-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 transition cursor-pointer self-start sm:self-center"
-                          title="Hapus penugasan pengawas"
+                          type="button" onClick={() => handleDeleteProctor(p.id)}
+                          className="p-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 transition cursor-pointer self-start sm:self-center" title="Hapus penugasan pengawas"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1310,12 +1248,10 @@ export default function AdminUjianManagementView() {
 
                       {/* Daftar Siswa Peserta Ruangan Ini */}
                       <div className="pt-2.5 border-t border-slate-200/80 space-y-1.5">
-                        <div className="text-[11px] font-extrabold text-slate-600">
-                          Peserta Ruangan Ini ({peserta.length} Siswa):
+                        <div className="text-[11px] font-extrabold text-slate-600"> Peserta Ruangan Ini ({peserta.length} Siswa):
                         </div>
                         {peserta.length === 0 ? (
-                          <p className="text-[11px] text-slate-400 italic">
-                            Belum ada pembagian siswa spesifik untuk ruangan ini.
+                          <p className="text-[11px] text-slate-400 italic"> Belum ada pembagian siswa spesifik untuk ruangan ini.
                           </p>
                         ) : (
                           <div className="flex flex-wrap gap-1.5">
@@ -1356,8 +1292,7 @@ export default function AdminUjianManagementView() {
           );
         });
         const toggleId = (sid: string) => {
-          setRoomSelectedIds((prev) =>
-            prev.includes(sid) ? prev.filter((x) => x !== sid) : [...prev, sid]
+          setRoomSelectedIds((prev) => prev.includes(sid) ? prev.filter((x) => x !== sid) : [...prev, sid]
           );
         };
 
@@ -1366,17 +1301,14 @@ export default function AdminUjianManagementView() {
             <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                 <div>
-                  <h2 className="text-base font-black text-slate-900">
-                    Input Siswa — {editingRoom.nama_ruangan}
+                  <h2 className="text-base font-black text-slate-900"> Input Siswa — {editingRoom.nama_ruangan}
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Terpilih: <strong>{roomSelectedIds.length}</strong> / Kapasitas{" "}
+                  <p className="text-xs text-slate-500"> Terpilih: <strong>{roomSelectedIds.length}</strong> / Kapasitas{" "}
                     {editingRoom.kapasitas || 36} siswa
                   </p>
                 </div>
                 <button
-                  type="button"
-                  onClick={() => setEditingRoom(null)}
+                  type="button" onClick={() => setEditingRoom(null)}
                   className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -1386,16 +1318,13 @@ export default function AdminUjianManagementView() {
               <div className="p-5 space-y-3 border-b border-slate-100 shrink-0 bg-slate-50/60">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <input
-                    type="text"
-                    value={roomSearch}
+                    type="text" value={roomSearch}
                     onChange={(e) => setRoomSearch(e.target.value)}
-                    placeholder="Cari nama / NISN / kelas..."
-                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    placeholder="Cari nama / NISN / kelas..." className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   />
                   <select
                     value={String(roomTingkatFilter)}
-                    onChange={(e) =>
-                      setRoomTingkatFilter(
+                    onChange={(e) => setRoomTingkatFilter(
                         e.target.value === "all"
                           ? "all"
                           : (Number(e.target.value) as 10 | 11 | 12)
@@ -1424,28 +1353,21 @@ export default function AdminUjianManagementView() {
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] font-bold">
-                  <span className="text-slate-500">
-                    Menampilkan {candidates.length} siswa dari database sekolah
+                  <span className="text-slate-500"> Menampilkan {candidates.length} siswa dari database sekolah
                   </span>
                   <div className="flex items-center gap-3">
                     <button
-                      type="button"
-                      onClick={() =>
-                        setRoomSelectedIds((prev) =>
-                          Array.from(new Set([...prev, ...candidates.map((c) => c.id)]))
+                      type="button" onClick={() => setRoomSelectedIds((prev) => Array.from(new Set([...prev, ...candidates.map((c) => c.id)]))
                         )
                       }
                       className="text-blue-700 hover:underline cursor-pointer"
-                    >
-                      Pilih Semua ({candidates.length})
+                    > Pilih Semua ({candidates.length})
                     </button>
                     {roomSelectedIds.length > 0 && (
                       <button
-                        type="button"
-                        onClick={() => setRoomSelectedIds([])}
+                        type="button" onClick={() => setRoomSelectedIds([])}
                         className="text-rose-600 hover:underline cursor-pointer"
-                      >
-                        Kosongkan
+                      > Kosongkan
                       </button>
                     )}
                   </div>
@@ -1454,8 +1376,7 @@ export default function AdminUjianManagementView() {
 
               <div className="flex-1 overflow-y-auto p-5 space-y-1.5">
                 {candidates.length === 0 ? (
-                  <p className="py-10 text-center text-xs text-slate-400">
-                    Tidak ada siswa yang cocok dengan filter ini.
+                  <p className="py-10 text-center text-xs text-slate-400"> Tidak ada siswa yang cocok dengan filter ini.
                   </p>
                 ) : (
                   candidates.map((st) => {
@@ -1471,15 +1392,13 @@ export default function AdminUjianManagementView() {
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <input
-                            type="checkbox"
-                            checked={checked}
+                            type="checkbox" checked={checked}
                             onChange={() => toggleId(st.id)}
                             className="w-4 h-4 accent-blue-600 cursor-pointer"
                           />
                           <div className="min-w-0">
                             <div className="truncate">{st.nama_lengkap}</div>
-                            <div className="text-[10px] font-normal text-slate-500">
-                              NISN {st.nisn}
+                            <div className="text-[10px] font-normal text-slate-500"> NISN {st.nisn}
                             </div>
                           </div>
                         </div>
@@ -1494,15 +1413,12 @@ export default function AdminUjianManagementView() {
 
               <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
                 <button
-                  type="button"
-                  onClick={() => setEditingRoom(null)}
+                  type="button" onClick={() => setEditingRoom(null)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="button"
-                  disabled={roomSaving}
+                  type="button" disabled={roomSaving}
                   onClick={handleSaveRoomStudents}
                   className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
@@ -1521,16 +1437,13 @@ export default function AdminUjianManagementView() {
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
             <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
               <div>
-                <h2 className="text-base font-black text-slate-900">
-                  Acak & Publish Room Ujian Resmi
+                <h2 className="text-base font-black text-slate-900"> Acak & Publish Room Ujian Resmi
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Paket soal dari {publishingSub.guru_nama} ({publishingSub.jumlah_soal} soal • {publishingSub.mapel})
+                <p className="text-xs text-slate-500"> Paket soal dari {publishingSub.guru_nama} ({publishingSub.jumlah_soal} soal • {publishingSub.mapel})
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setPublishingSub(null)}
+                type="button" onClick={() => setPublishingSub(null)}
                 className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1539,12 +1452,10 @@ export default function AdminUjianManagementView() {
 
             <form onSubmit={handlePublishSubmission} className="p-5 sm:p-6 space-y-4 overflow-y-auto">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Judul Room Ujian *
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Judul Room Ujian *
                 </label>
                 <input
-                  type="text"
-                  required
+                  type="text" required
                   value={pubJudul}
                   onChange={(e) => setPubJudul(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900"
@@ -1553,12 +1464,10 @@ export default function AdminUjianManagementView() {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Durasi (Menit)
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Durasi (Menit)
                   </label>
                   <input
-                    type="number"
-                    min={15}
+                    type="number" min={15}
                     max={240}
                     value={pubDurasi}
                     onChange={(e) => setPubDurasi(Number(e.target.value))}
@@ -1566,12 +1475,10 @@ export default function AdminUjianManagementView() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    KKM / Passing
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> KKM / Passing
                   </label>
                   <input
-                    type="number"
-                    min={0}
+                    type="number" min={0}
                     max={100}
                     value={pubPassing}
                     onChange={(e) => setPubPassing(Number(e.target.value))}
@@ -1579,20 +1486,17 @@ export default function AdminUjianManagementView() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Token Ujian
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Token Ujian
                   </label>
                   <div className="flex items-center gap-1.5">
                     <input
-                      type="text"
-                      required
+                      type="text" required
                       value={pubToken}
                       onChange={(e) => setPubToken(e.target.value.toUpperCase())}
                       className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold text-slate-900 uppercase"
                     />
                     <button
-                      type="button"
-                      onClick={() => {
+                      type="button" onClick={() => {
                         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
                         let rnd = "";
                         for (let i = 0; i < 5; i++) {
@@ -1603,8 +1507,7 @@ export default function AdminUjianManagementView() {
                           .toUpperCase();
                         setPubToken(`${prefix}-${rnd}`);
                       }}
-                      title="Acak Token Ujian baru"
-                      className="px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 transition"
+                      title="Acak Token Ujian baru" className="px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 transition"
                     >
                       <Shuffle className="w-3.5 h-3.5" />
                       <span>Acak</span>
@@ -1614,16 +1517,14 @@ export default function AdminUjianManagementView() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Target Kelas Spesifik (Opsional — kosongkan untuk seluruh tingkat {tingkatToRoman(publishingSub.tingkat)})
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Target Kelas Spesifik (Opsional — kosongkan untuk seluruh tingkat {tingkatToRoman(publishingSub.tingkat)})
                 </label>
                 <select
                   value={pubKelasId}
                   onChange={(e) => setPubKelasId(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
                 >
-                  <option value="">
-                    Semua Kelas Tingkat {tingkatToRoman(publishingSub.tingkat)}
+                  <option value=""> Semua Kelas Tingkat {tingkatToRoman(publishingSub.tingkat)}
                   </option>
                   {classes
                     .filter((c) => Number(c.tingkat) === Number(publishingSub.tingkat))
@@ -1637,23 +1538,19 @@ export default function AdminUjianManagementView() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Waktu Buka Ujian
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Waktu Buka Ujian
                   </label>
                   <input
-                    type="datetime-local"
-                    value={pubWaktuMulai}
+                    type="datetime-local" value={pubWaktuMulai}
                     onChange={(e) => setPubWaktuMulai(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Waktu Tutup Ujian
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Waktu Tutup Ujian
                   </label>
                   <input
-                    type="datetime-local"
-                    value={pubWaktuBerakhir}
+                    type="datetime-local" value={pubWaktuBerakhir}
                     onChange={(e) => setPubWaktuBerakhir(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
                   />
@@ -1668,8 +1565,7 @@ export default function AdminUjianManagementView() {
                 </div>
                 <label className="flex items-center gap-2.5 text-xs font-bold text-slate-800 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={pubAcakSoal}
+                    type="checkbox" checked={pubAcakSoal}
                     onChange={(e) => setPubAcakSoal(e.target.checked)}
                     className="w-4 h-4 rounded accent-blue-600"
                   />
@@ -1677,8 +1573,7 @@ export default function AdminUjianManagementView() {
                 </label>
                 <label className="flex items-center gap-2.5 text-xs font-bold text-slate-800 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={pubAcakOpsi}
+                    type="checkbox" checked={pubAcakOpsi}
                     onChange={(e) => setPubAcakOpsi(e.target.checked)}
                     className="w-4 h-4 rounded accent-blue-600"
                   />
@@ -1686,13 +1581,11 @@ export default function AdminUjianManagementView() {
                 </label>
                 <label className="flex items-center gap-2.5 text-xs font-bold text-slate-800 cursor-pointer pt-1 border-t border-blue-200/70">
                   <input
-                    type="checkbox"
-                    checked={pubTampilkanNilai}
+                    type="checkbox" checked={pubTampilkanNilai}
                     onChange={(e) => setPubTampilkanNilai(e.target.checked)}
                     className="w-4 h-4 rounded accent-emerald-600"
                   />
-                  <span>
-                    Tampilkan nilai akhir langsung setelah siswa klik &quot;Kumpulkan&quot;{" "}
+                  <span> Tampilkan nilai akhir langsung setelah siswa klik &quot;Kumpulkan&quot;{" "}
                     <span className="font-normal text-slate-500">
                       (ujian resmi tanpa pembahasan/kunci jawaban)
                     </span>
@@ -1706,15 +1599,12 @@ export default function AdminUjianManagementView() {
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
-                  type="button"
-                  onClick={() => setPublishingSub(null)}
+                  type="button" onClick={() => setPublishingSub(null)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={pubSaving}
+                  type="submit" disabled={pubSaving}
                   className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {pubSaving ? (
@@ -1736,16 +1626,13 @@ export default function AdminUjianManagementView() {
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-black text-slate-900">
-                  Minta Revisi Paket Soal
+                <h2 className="text-base font-black text-slate-900"> Minta Revisi Paket Soal
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Untuk {revisingSub.guru_nama} • {revisingSub.judul}
+                <p className="text-xs text-slate-500"> Untuk {revisingSub.guru_nama} • {revisingSub.judul}
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setRevisingSub(null)}
+                type="button" onClick={() => setRevisingSub(null)}
                 className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1753,29 +1640,24 @@ export default function AdminUjianManagementView() {
             </div>
             <form onSubmit={handleSubmitRevision} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Catatan Revisi untuk Guru *
+                <label className="block text-xs font-bold text-slate-700 mb-1.5"> Catatan Revisi untuk Guru *
                 </label>
                 <textarea
                   rows={4}
                   required
                   value={revisiNote}
                   onChange={(e) => setRevisiNote(e.target.value)}
-                  placeholder="Tuliskan bagian soal yang perlu diperbaiki oleh guru..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Tuliskan bagian soal yang perlu diperbaiki oleh guru..." className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div className="flex items-center justify-end gap-2">
                 <button
-                  type="button"
-                  onClick={() => setRevisingSub(null)}
+                  type="button" onClick={() => setRevisingSub(null)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={revisiSaving}
+                  type="submit" disabled={revisiSaving}
                   className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {revisiSaving ? (
@@ -1806,8 +1688,7 @@ export default function AdminUjianManagementView() {
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setPreviewSub(null)}
+                type="button" onClick={() => setPreviewSub(null)}
                 className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />

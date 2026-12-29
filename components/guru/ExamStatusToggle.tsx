@@ -60,8 +60,7 @@ export default function ExamStatusToggle({
       ) : (
         <>
           <button
-            type="button"
-            onClick={() => handleUpdateStatus("dipublikasi")}
+            type="button" onClick={() => handleUpdateStatus("dipublikasi")}
             className={`px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${
               status === "dipublikasi"
                 ? "bg-emerald-600 text-white shadow-2xs font-black"
@@ -74,8 +73,7 @@ export default function ExamStatusToggle({
           </button>
 
           <button
-            type="button"
-            onClick={() => handleUpdateStatus("ditutup")}
+            type="button" onClick={() => handleUpdateStatus("ditutup")}
             className={`px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${
               status === "ditutup"
                 ? "bg-slate-600 text-white shadow-2xs font-black"
@@ -88,8 +86,7 @@ export default function ExamStatusToggle({
           </button>
 
           <button
-            type="button"
-            onClick={() => handleUpdateStatus("draft")}
+            type="button" onClick={() => handleUpdateStatus("draft")}
             className={`px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${
               status === "draft"
                 ? "bg-blue-600 text-white shadow-2xs font-black"

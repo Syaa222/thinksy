@@ -24,7 +24,7 @@ import {
   BookOpen,
   Search,
   Filter,
-  Sparkles,
+  Cpu,
   RefreshCw,
   X,
 } from "lucide-react";
@@ -95,8 +95,7 @@ export default function AkuLulusControlWidget() {
   const { broadcastEvent } = useRealtimeDashboard((event) => {
     if (event.type === "EXAM_STATUS_CHANGED" && event.payload) {
       const { ujianId, status, token, durasi_menit } = event.payload;
-      setExams((prev) =>
-        prev.map((e) => {
+      setExams((prev) => prev.map((e) => {
           if (e.id === ujianId) {
             return {
               ...e,
@@ -159,8 +158,7 @@ export default function AkuLulusControlWidget() {
     setLoadingIds((prev) => ({ ...prev, [item.id]: true }));
 
     // Optimistic UI update
-    setExams((prev) =>
-      prev.map((e) => (e.id === item.id ? { ...e, status: nextStatus } : e))
+    setExams((prev) => prev.map((e) => (e.id === item.id ? { ...e, status: nextStatus } : e))
     );
 
     try {
@@ -181,18 +179,16 @@ export default function AkuLulusControlWidget() {
         const label = item.tipe === "ulangan" ? "Ulangan Harian" : "Ujian PTS";
         showToast(
           nextStatus === "dipublikasi"
-            ? `✅ Akses ${label} (${item.mapel}) DIBUKA (ON)! Siswa dapat mulai mengerjakan.`
-            : `🔒 Akses ${label} (${item.mapel}) DITUTUP (OFF)! Akses siswa dinonaktifkan.`
+            ? ` Akses ${label} (${item.mapel}) DIBUKA (ON)! Siswa dapat mulai mengerjakan.`
+            : ` Akses ${label} (${item.mapel}) DITUTUP (OFF)! Akses siswa dinonaktifkan.`
         );
       } else {
-        setExams((prev) =>
-          prev.map((e) => (e.id === item.id ? { ...e, status: item.status } : e))
+        setExams((prev) => prev.map((e) => (e.id === item.id ? { ...e, status: item.status } : e))
         );
         alert("Gagal mengubah status ujian. Silakan coba lagi.");
       }
     } catch (err: any) {
-      setExams((prev) =>
-        prev.map((e) => (e.id === item.id ? { ...e, status: item.status } : e))
+      setExams((prev) => prev.map((e) => (e.id === item.id ? { ...e, status: item.status } : e))
       );
       alert("Terjadi kesalahan jaringan: " + err.message);
     } finally {
@@ -204,7 +200,7 @@ export default function AkuLulusControlWidget() {
   const handleCopyToken = (examId: string, token: string) => {
     navigator.clipboard.writeText(token);
     setCopiedTokenId(examId);
-    showToast(`📋 Token [${token}] berhasil disalin ke clipboard! Bagikan kode ini ke siswa.`);
+    showToast(` Token [${token}] berhasil disalin ke clipboard! Bagikan kode ini ke siswa.`);
     setTimeout(() => {
       setCopiedTokenId(null);
     }, 2500);
@@ -232,14 +228,13 @@ export default function AkuLulusControlWidget() {
       });
 
       if (res.ok) {
-        setExams((prev) =>
-          prev.map((e) => (e.id === examId ? { ...e, token: trimmed } : e))
+        setExams((prev) => prev.map((e) => (e.id === examId ? { ...e, token: trimmed } : e))
         );
         broadcastEvent("EXAM_STATUS_CHANGED", {
           ujianId: examId,
           token: trimmed,
         });
-        showToast(`🔑 Token akses berhasil diubah menjadi [${trimmed}]!`);
+        showToast(` Token akses berhasil diubah menjadi [${trimmed}]!`);
         setEditingTokenExamId(null);
       } else {
         alert("Gagal menyimpan token baru.");
@@ -272,8 +267,7 @@ export default function AkuLulusControlWidget() {
       });
 
       if (res.ok) {
-        setExams((prev) =>
-          prev.map((e) => (e.id === examId ? { ...e, durasi_menit: tempDurationValue } : e))
+        setExams((prev) => prev.map((e) => (e.id === examId ? { ...e, durasi_menit: tempDurationValue } : e))
         );
         broadcastEvent("EXAM_STATUS_CHANGED", {
           ujianId: examId,
@@ -346,27 +340,22 @@ export default function AkuLulusControlWidget() {
       {/* Header & Quick Action Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <h3 className="text-lg font-bold text-slate-900">
-            Daftar Kontrol Asesmen Siswa (Ulangan & Ujian)
+          <h3 className="text-lg font-bold text-slate-900"> Daftar Kontrol Asesmen Siswa (Ulangan & Ujian)
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Atur status buka/tutup akses pengerjaan, perbarui token sesi, dan kelola alokasi waktu ujian per mata pelajaran.
+          <p className="text-xs text-slate-500 mt-0.5"> Atur status buka/tutup akses pengerjaan, perbarui token sesi, dan kelola alokasi waktu ujian per mata pelajaran.
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <Link
-            href="/guru/ujian"
-            className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition border border-slate-200 cursor-pointer"
+            href="/guru/ujian" className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition border border-slate-200 cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5 text-slate-600" />
             <span>Bank Soal</span>
           </Link>
           <button
-            type="button"
-            onClick={loadExams}
-            title="Muat ulang status ujian dari server"
-            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition border border-slate-200 cursor-pointer"
+            type="button" onClick={loadExams}
+            title="Muat ulang status ujian dari server" className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition border border-slate-200 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
@@ -378,37 +367,31 @@ export default function AkuLulusControlWidget() {
         {/* Type Filter Tabs */}
         <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-200/80 w-fit">
           <button
-            type="button"
-            onClick={() => setSelectedTypeFilter("semua")}
+            type="button" onClick={() => setSelectedTypeFilter("semua")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
               selectedTypeFilter === "semua"
                 ? "bg-white text-[#1967D2] shadow-xs font-bold"
                 : "text-slate-600 hover:text-slate-900"
             }`}
-          >
-            Semua ({exams.length})
+          > Semua ({exams.length})
           </button>
           <button
-            type="button"
-            onClick={() => setSelectedTypeFilter("ulangan")}
+            type="button" onClick={() => setSelectedTypeFilter("ulangan")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
               selectedTypeFilter === "ulangan"
                 ? "bg-white text-[#1967D2] shadow-xs font-bold"
                 : "text-slate-600 hover:text-slate-900"
             }`}
-          >
-            Ulangan Harian ({ulanganCount})
+          > Ulangan Harian ({ulanganCount})
           </button>
           <button
-            type="button"
-            onClick={() => setSelectedTypeFilter("ujian")}
+            type="button" onClick={() => setSelectedTypeFilter("ujian")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
               selectedTypeFilter === "ujian"
                 ? "bg-white text-[#1967D2] shadow-xs font-bold"
                 : "text-slate-600 hover:text-slate-900"
             }`}
-          >
-            Ujian PTS ({ujianCount})
+          > Ujian PTS ({ujianCount})
           </button>
         </div>
 
@@ -428,16 +411,13 @@ export default function AkuLulusControlWidget() {
           <div className="relative w-full sm:w-56">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
-              type="text"
-              value={searchQuery}
+              type="text" value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari judul / token..."
-              className="w-full text-xs pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-full font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#1967D2]"
+              placeholder="Cari judul / token..." className="w-full text-xs pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-full font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#1967D2]"
             />
             {searchQuery && (
               <button
-                type="button"
-                onClick={() => setSearchQuery("")}
+                type="button" onClick={() => setSearchQuery("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-3 h-3" />
@@ -465,23 +445,17 @@ export default function AkuLulusControlWidget() {
         <Table>
           <TableHeader className="bg-slate-50 border-b border-slate-200">
             <TableRow>
-              <TableHead className="px-4 py-3 text-left font-semibold text-slate-700 text-xs">
-                Mata Pelajaran & Judul Asesmen
+              <TableHead className="px-4 py-3 text-left font-semibold text-slate-700 text-xs"> Mata Pelajaran & Judul Asesmen
               </TableHead>
-              <TableHead className="px-4 py-3 text-left font-semibold text-slate-700 text-xs">
-                Kategori
+              <TableHead className="px-4 py-3 text-left font-semibold text-slate-700 text-xs"> Kategori
               </TableHead>
-              <TableHead className="px-4 py-3 text-left font-semibold text-slate-700 text-xs">
-                Durasi & KKM
+              <TableHead className="px-4 py-3 text-left font-semibold text-slate-700 text-xs"> Durasi & KKM
               </TableHead>
-              <TableHead className="px-4 py-3 text-left font-semibold text-slate-700 text-xs">
-                Token Siswa
+              <TableHead className="px-4 py-3 text-left font-semibold text-slate-700 text-xs"> Token Siswa
               </TableHead>
-              <TableHead className="px-4 py-3 text-left font-semibold text-slate-700 text-xs">
-                Status Akses Siswa
+              <TableHead className="px-4 py-3 text-left font-semibold text-slate-700 text-xs"> Status Akses Siswa
               </TableHead>
-              <TableHead className="px-4 py-3 text-right font-semibold text-slate-700 text-xs">
-                Aksi & Kontrol
+              <TableHead className="px-4 py-3 text-right font-semibold text-slate-700 text-xs"> Aksi & Kontrol
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -489,8 +463,7 @@ export default function AkuLulusControlWidget() {
           <TableBody className="divide-y divide-slate-100">
             {filteredExams.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="px-4 py-8 text-center text-xs text-slate-500">
-                  Tidak ada data ujian atau ulangan yang cocok dengan kriteria pencarian.
+                <TableCell colSpan={6} className="px-4 py-8 text-center text-xs text-slate-500"> Tidak ada data ujian atau ulangan yang cocok dengan kriteria pencarian.
                 </TableCell>
               </TableRow>
             ) : (
@@ -539,28 +512,23 @@ export default function AkuLulusControlWidget() {
                       {isEditingDuration ? (
                         <div className="flex items-center gap-1">
                           <input
-                            type="number"
-                            min={5}
+                            type="number" min={5}
                             max={240}
                             value={tempDurationValue}
                             onChange={(e) => setTempDurationValue(Number(e.target.value))}
-                            className="w-16 px-1.5 py-0.5 text-xs font-semibold border border-slate-300 rounded bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                            autoFocus
+                            className="w-16 px-1.5 py-0.5 text-xs font-semibold border border-slate-300 rounded bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500" autoFocus
                           />
                           <button
-                            type="button"
-                            onClick={() => saveDurationEdit(exam.id)}
+                            type="button" onClick={() => saveDurationEdit(exam.id)}
                             disabled={isSavingDuration}
                             className="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold rounded cursor-pointer disabled:opacity-50"
-                          >
-                            OK
+                          > OK
                           </button>
                           <button
-                            type="button"
-                            onClick={() => setEditingDurationExamId(null)}
+                            type="button" onClick={() => setEditingDurationExamId(null)}
                             className="text-slate-400 hover:text-slate-600 text-[10px] p-0.5 cursor-pointer"
                           >
-                            ✕
+                            
                           </button>
                         </div>
                       ) : (
@@ -570,16 +538,13 @@ export default function AkuLulusControlWidget() {
                               {exam.durasi_menit} Menit
                             </span>
                             <button
-                              type="button"
-                              onClick={() => startEditingDuration(exam)}
-                              className="text-slate-400 hover:text-blue-600 transition cursor-pointer p-0.5"
-                              title="Ubah alokasi durasi pengerjaan"
+                              type="button" onClick={() => startEditingDuration(exam)}
+                              className="text-slate-400 hover:text-blue-600 transition cursor-pointer p-0.5" title="Ubah alokasi durasi pengerjaan"
                             >
                               <Edit2 className="w-2.5 h-2.5" />
                             </button>
                           </div>
-                          <span className="text-[10px] text-slate-500 font-medium block">
-                            Standar KKM: {exam.passing_grade}
+                          <span className="text-[10px] text-slate-500 font-medium block"> Standar KKM: {exam.passing_grade}
                           </span>
                         </div>
                       )}
@@ -590,26 +555,21 @@ export default function AkuLulusControlWidget() {
                       {isEditingToken ? (
                         <div className="flex items-center gap-1">
                           <input
-                            type="text"
-                            value={tempTokenValue}
+                            type="text" value={tempTokenValue}
                             onChange={(e) => setTempTokenValue(e.target.value.toUpperCase())}
-                            className="w-24 px-1.5 py-0.5 text-xs font-mono font-bold uppercase border border-slate-300 rounded bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                            autoFocus
+                            className="w-24 px-1.5 py-0.5 text-xs font-mono font-bold uppercase border border-slate-300 rounded bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500" autoFocus
                           />
                           <button
-                            type="button"
-                            onClick={() => saveTokenEdit(exam.id)}
+                            type="button" onClick={() => saveTokenEdit(exam.id)}
                             disabled={isSavingToken}
                             className="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold rounded cursor-pointer disabled:opacity-50"
-                          >
-                            OK
+                          > OK
                           </button>
                           <button
-                            type="button"
-                            onClick={() => setEditingTokenExamId(null)}
+                            type="button" onClick={() => setEditingTokenExamId(null)}
                             className="text-slate-400 hover:text-slate-600 text-[10px] p-0.5 cursor-pointer"
                           >
-                            ✕
+                            
                           </button>
                         </div>
                       ) : (
@@ -618,10 +578,8 @@ export default function AkuLulusControlWidget() {
                             {exam.token || "BELUM DISET"}
                           </span>
                           <button
-                            type="button"
-                            onClick={() => handleCopyToken(exam.id, exam.token || "")}
-                            className="p-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer border border-transparent hover:border-slate-200"
-                            title="Salin token ke clipboard"
+                            type="button" onClick={() => handleCopyToken(exam.id, exam.token || "")}
+                            className="p-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer border border-transparent hover:border-slate-200" title="Salin token ke clipboard"
                           >
                             {copiedTokenId === exam.id ? (
                               <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -630,10 +588,8 @@ export default function AkuLulusControlWidget() {
                             )}
                           </button>
                           <button
-                            type="button"
-                            onClick={() => startEditingToken(exam)}
-                            className="p-1 rounded text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition cursor-pointer border border-transparent hover:border-slate-200"
-                            title="Ubah token ujian"
+                            type="button" onClick={() => startEditingToken(exam)}
+                            className="p-1 rounded text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition cursor-pointer border border-transparent hover:border-slate-200" title="Ubah token ujian"
                           >
                             <Edit2 className="w-3 h-3" />
                           </button>
@@ -657,8 +613,7 @@ export default function AkuLulusControlWidget() {
                         )}
 
                         <button
-                          type="button"
-                          onClick={() => handleToggle(exam)}
+                          type="button" onClick={() => handleToggle(exam)}
                           disabled={isLoading}
                           className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold transition flex items-center gap-1 cursor-pointer border ${
                             isOpen
@@ -719,8 +674,7 @@ export default function AkuLulusControlWidget() {
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
           <span>Setiap perubahan status atau token disinkronkan langsung ke dashboard siswa tanpa perlu muat ulang halaman.</span>
         </span>
-        <span className="font-medium text-slate-400">
-          Menampilkan {filteredExams.length} dari {exams.length} asesmen
+        <span className="font-medium text-slate-400"> Menampilkan {filteredExams.length} dari {exams.length} asesmen
         </span>
       </div>
     </div>

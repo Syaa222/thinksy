@@ -93,9 +93,7 @@ export default async function ModeEksplorasiPage({
   return (
     <SessionQuizClient
       sesiId={sesiId}
-      jenisSesi="Eksplorasi (Kurasi AI)"
-      judulBab="Bab 1: Pola Bilangan & Barisan"
-      soalList={soalList}
+      jenisSesi="Eksplorasi (Kurasi AI)" judulBab="Bab 1: Pola Bilangan & Barisan" soalList={soalList}
       namaSiswa={profil?.nama_lengkap ?? undefined}
     />
   );

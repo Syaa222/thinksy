@@ -16,7 +16,7 @@ import {
   Award,
   CheckCircle2,
   Key,
-  Sparkles,
+  Cpu,
   AlertCircle,
   BookOpen,
   Settings,
@@ -318,9 +318,7 @@ export default function EditUjianPage({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
-              href="/guru/ujian"
-              className="p-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition shadow-xs"
-              title="Kembali ke Daftar Ujian"
+              href="/guru/ujian" className="p-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition shadow-xs" title="Kembali ke Daftar Ujian"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
@@ -353,8 +351,7 @@ export default function EditUjianPage({
               className="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
             />
             <button
-              type="button"
-              onClick={handleSaveExam}
+              type="button" onClick={handleSaveExam}
               disabled={saving || loading}
               className="px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition active:scale-98 cursor-pointer disabled:opacity-50"
             >
@@ -383,8 +380,7 @@ export default function EditUjianPage({
         {/* ========================================================================= */}
         <div className="flex items-center border-b border-slate-200 pb-2 gap-2">
           <button
-            type="button"
-            onClick={() => setActiveTab("soal")}
+            type="button" onClick={() => setActiveTab("soal")}
             className={`px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer ${
               activeTab === "soal"
                 ? "bg-blue-600 text-white shadow-sm shadow-blue-500/20"
@@ -403,8 +399,7 @@ export default function EditUjianPage({
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("pengaturan")}
+            type="button" onClick={() => setActiveTab("pengaturan")}
             className={`px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer ${
               activeTab === "pengaturan"
                 ? "bg-blue-600 text-white shadow-sm shadow-blue-500/20"
@@ -433,11 +428,9 @@ export default function EditUjianPage({
                   <Settings className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-extrabold text-slate-800">
-                    Pengaturan & Informasi Umum Ujian
+                  <h2 className="text-base font-extrabold text-slate-800"> Pengaturan & Informasi Umum Ujian
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Konfigurasi parameter ujian, token akses siswa, durasi waktu, dan KKM kelulusan.
+                  <p className="text-xs text-slate-500"> Konfigurasi parameter ujian, token akses siswa, durasi waktu, dan KKM kelulusan.
                   </p>
                 </div>
               </div>
@@ -450,11 +443,9 @@ export default function EditUjianPage({
               <div className="space-y-1.5 md:col-span-2">
                 <label className="text-xs font-bold text-slate-700">Judul Ujian / Ulangan / Kuis</label>
                 <input
-                  type="text"
-                  value={judul}
+                  type="text" value={judul}
                   onChange={(e) => setJudul(e.target.value)}
-                  placeholder="Contoh: Ulangan Bab 1: Bilangan Berpangkat & Bentuk Akar"
-                  className="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
+                  placeholder="Contoh: Ulangan Bab 1: Bilangan Berpangkat & Bentuk Akar" className="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
                 />
               </div>
 
@@ -464,8 +455,7 @@ export default function EditUjianPage({
                   rows={3}
                   value={deskripsi}
                   onChange={(e) => setDeskripsi(e.target.value)}
-                  placeholder="Tuliskan petunjuk pengerjaan bagi siswa..."
-                  className="w-full px-4 py-2.5 text-xs sm:text-sm font-normal rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
+                  placeholder="Tuliskan petunjuk pengerjaan bagi siswa..." className="w-full px-4 py-2.5 text-xs sm:text-sm font-normal rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
                 />
               </div>
 
@@ -474,8 +464,7 @@ export default function EditUjianPage({
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-slate-400" />
                   <input
-                    type="number"
-                    min={10}
+                    type="number" min={10}
                     max={240}
                     value={durasiMenit}
                     onChange={(e) => setDurasiMenit(Number(e.target.value))}
@@ -489,8 +478,7 @@ export default function EditUjianPage({
                 <div className="flex items-center gap-2">
                   <Award className="w-4 h-4 text-slate-400" />
                   <input
-                    type="number"
-                    min={0}
+                    type="number" min={0}
                     max={100}
                     value={passingGrade}
                     onChange={(e) => setPassingGrade(Number(e.target.value))}
@@ -504,11 +492,9 @@ export default function EditUjianPage({
                 <div className="flex items-center gap-2">
                   <Key className="w-4 h-4 text-slate-400" />
                   <input
-                    type="text"
-                    value={token}
+                    type="text" value={token}
                     onChange={(e) => setToken(e.target.value.toUpperCase())}
-                    placeholder="MTK-ULG75"
-                    className="w-full px-4 py-2 text-xs sm:text-sm font-black uppercase tracking-wider rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                    placeholder="MTK-ULG75" className="w-full px-4 py-2 text-xs sm:text-sm font-black uppercase tracking-wider rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                   />
                 </div>
               </div>
@@ -530,8 +516,7 @@ export default function EditUjianPage({
               <div className="md:col-span-2 pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition">
                   <input
-                    type="checkbox"
-                    checked={acakSoal}
+                    type="checkbox" checked={acakSoal}
                     onChange={(e) => setAcakSoal(e.target.checked)}
                     className="w-4 h-4 text-blue-600 rounded-md focus:ring-blue-500"
                   />
@@ -543,8 +528,7 @@ export default function EditUjianPage({
 
                 <label className="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition">
                   <input
-                    type="checkbox"
-                    checked={acakOpsi}
+                    type="checkbox" checked={acakOpsi}
                     onChange={(e) => setAcakOpsi(e.target.checked)}
                     className="w-4 h-4 text-blue-600 rounded-md focus:ring-blue-500"
                   />
@@ -558,16 +542,14 @@ export default function EditUjianPage({
 
             <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
               <button
-                type="button"
-                onClick={() => setActiveTab("soal")}
+                type="button" onClick={() => setActiveTab("soal")}
                 className="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-2 transition"
               >
                 <span>Lihat Lembar Soal Siswa →</span>
               </button>
 
               <button
-                type="button"
-                onClick={handleSaveExam}
+                type="button" onClick={handleSaveExam}
                 disabled={saving}
                 className="px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition active:scale-98 cursor-pointer disabled:opacity-50"
               >
@@ -595,15 +577,13 @@ export default function EditUjianPage({
                       <span className="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center shadow-xs shadow-blue-500/20">
                         {currentIdx + 1}
                       </span>
-                      <span className="text-xs font-bold text-slate-500 hidden sm:inline">
-                        Soal {currentIdx + 1} dari {soalList.length}
+                      <span className="text-xs font-bold text-slate-500 hidden sm:inline"> Soal {currentIdx + 1} dari {soalList.length}
                       </span>
 
                       {/* Pill Jenis Soal */}
                       <select
                         value={currentQ.tipeSoal}
-                        onChange={(e) =>
-                          handleUpdateCurrentQuestion({
+                        onChange={(e) => handleUpdateCurrentQuestion({
                             tipeSoal: e.target.value as "pilihan_ganda" | "isian_singkat" | "esai",
                             // Inisialisasi opsi default jika beralih ke PG
                             opsi:
@@ -628,12 +608,10 @@ export default function EditUjianPage({
                       <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold">
                         <span>Poin:</span>
                         <input
-                          type="number"
-                          min={1}
+                          type="number" min={1}
                           max={100}
                           value={currentQ.poin || 10}
-                          onChange={(e) =>
-                            handleUpdateCurrentQuestion({ poin: Number(e.target.value) })
+                          onChange={(e) => handleUpdateCurrentQuestion({ poin: Number(e.target.value) })
                           }
                           className="w-8 sm:w-10 bg-transparent text-center font-extrabold text-blue-900 focus:outline-none"
                         />
@@ -645,8 +623,7 @@ export default function EditUjianPage({
                       {/* Toggle Mode Edit vs Pratinjau Siswa (Segmented Icon-Only) */}
                       <div className="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200/80">
                         <button
-                          type="button"
-                          onClick={() => setIsPreviewMode(false)}
+                          type="button" onClick={() => setIsPreviewMode(false)}
                           className={`p-1.5 rounded-lg transition cursor-pointer ${
                             !isPreviewMode
                               ? "bg-white text-blue-600 shadow-2xs font-bold"
@@ -657,8 +634,7 @@ export default function EditUjianPage({
                           <Edit3 className="w-4 h-4" />
                         </button>
                         <button
-                          type="button"
-                          onClick={() => setIsPreviewMode(true)}
+                          type="button" onClick={() => setIsPreviewMode(true)}
                           className={`p-1.5 rounded-lg transition cursor-pointer ${
                             isPreviewMode
                               ? "bg-white text-emerald-600 shadow-2xs font-bold"
@@ -673,20 +649,16 @@ export default function EditUjianPage({
                       {/* Geser Posisi Soal */}
                       <div className="flex items-center bg-slate-100/70 p-1 rounded-xl border border-slate-200/80">
                         <button
-                          type="button"
-                          disabled={currentIdx === 0}
+                          type="button" disabled={currentIdx === 0}
                           onClick={() => handleMoveQuestion(currentIdx, currentIdx - 1)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-white transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-                          title="Geser posisi soal ke atas / sebelumnya"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-white transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" title="Geser posisi soal ke atas / sebelumnya"
                         >
                           <ArrowUp className="w-4 h-4" />
                         </button>
                         <button
-                          type="button"
-                          disabled={currentIdx === soalList.length - 1}
+                          type="button" disabled={currentIdx === soalList.length - 1}
                           onClick={() => handleMoveQuestion(currentIdx, currentIdx + 1)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-white transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-                          title="Geser posisi soal ke bawah / berikutnya"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-white transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" title="Geser posisi soal ke bawah / berikutnya"
                         >
                           <ArrowDown className="w-4 h-4" />
                         </button>
@@ -694,10 +666,8 @@ export default function EditUjianPage({
 
                       {/* Hapus Soal */}
                       <button
-                        type="button"
-                        onClick={() => handleDeleteQuestion(currentIdx)}
-                        className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-slate-200/80 hover:border-rose-200 transition cursor-pointer"
-                        title="Hapus butir soal ini"
+                        type="button" onClick={() => handleDeleteQuestion(currentIdx)}
+                        className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-slate-200/80 hover:border-rose-200 transition cursor-pointer" title="Hapus butir soal ini"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -723,20 +693,16 @@ export default function EditUjianPage({
 
                         {/* Quick Math Formula Shortcuts */}
                         <div className="flex flex-wrap items-center gap-1 bg-slate-50 p-2 rounded-xl border border-slate-200/80">
-                          <span className="text-[10px] text-slate-500 font-bold uppercase mr-1">
-                            Rumus Cepat:
+                          <span className="text-[10px] text-slate-500 font-bold uppercase mr-1"> Rumus Cepat:
                           </span>
                           {MATH_SHORTCUTS.map((item) => (
                             <button
                               key={item.label}
-                              type="button"
-                              onClick={() =>
-                                handleUpdateCurrentQuestion({
+                              type="button" onClick={() => handleUpdateCurrentQuestion({
                                   pertanyaan: `${currentQ.pertanyaan} ${item.snippet} `,
                                 })
                               }
-                              className="px-2 py-0.5 text-[10px] font-mono font-bold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-400 rounded-md transition cursor-pointer shadow-2xs"
-                              title={item.title}
+                              className="px-2 py-0.5 text-[10px] font-mono font-bold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-400 rounded-md transition cursor-pointer shadow-2xs" title={item.title}
                             >
                               {item.label}
                             </button>
@@ -747,14 +713,12 @@ export default function EditUjianPage({
                           rows={3}
                           value={currentQ.pertanyaan}
                           onChange={(e) => handleUpdateCurrentQuestion({ pertanyaan: e.target.value })}
-                          placeholder="Tuliskan butir soal di sini..."
-                          className="w-full p-4 rounded-2xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 text-xs sm:text-sm text-slate-800 leading-relaxed transition"
+                          placeholder="Tuliskan butir soal di sini..." className="w-full p-4 rounded-2xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 text-xs sm:text-sm text-slate-800 leading-relaxed transition"
                         />
 
                         {/* Live KaTeX Render Preview di bawah editor */}
                         <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60 text-xs sm:text-sm text-slate-800">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                            Pratinjau Render Siswa:
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1"> Pratinjau Render Siswa:
                           </span>
                           <MarkdownRenderer content={currentQ.pertanyaan || "..."} />
                         </div>
@@ -767,12 +731,10 @@ export default function EditUjianPage({
                     {currentQ.tipeSoal === "pilihan_ganda" && currentQ.opsi ? (
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-600">
-                            Pilihan Jawaban (Klik huruf atau centang untuk memilih Kunci Benar):
+                          <span className="text-xs font-bold text-slate-600"> Pilihan Jawaban (Klik huruf atau centang untuk memilih Kunci Benar):
                           </span>
                           <button
-                            type="button"
-                            onClick={() => setShowMisconceptions(!showMisconceptions)}
+                            type="button" onClick={() => setShowMisconceptions(!showMisconceptions)}
                             className="text-[11px] font-bold text-blue-600 hover:text-blue-800 transition cursor-pointer"
                           >
                             {showMisconceptions
@@ -798,8 +760,7 @@ export default function EditUjianPage({
                                 <div className="flex items-start gap-3.5 flex-1">
                                   {/* Letter Badge A, B, C, D */}
                                   <button
-                                    type="button"
-                                    onClick={() => handleSetCorrectOption(optIdx)}
+                                    type="button" onClick={() => handleSetCorrectOption(optIdx)}
                                     className={`w-7 h-7 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-colors cursor-pointer ${
                                       isCorrect
                                         ? "bg-emerald-600 text-white shadow-2xs"
@@ -818,8 +779,7 @@ export default function EditUjianPage({
                                       </div>
                                     ) : (
                                       <input
-                                        type="text"
-                                        value={opt.teks}
+                                        type="text" value={opt.teks}
                                         onChange={(e) => handleUpdateOptionTeks(optIdx, e.target.value)}
                                         placeholder={`Teks pilihan opsi ${letter}...`}
                                         className={`w-full px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-medium transition ${
@@ -841,11 +801,9 @@ export default function EditUjianPage({
                                     </span>
                                   ) : (
                                     <button
-                                      type="button"
-                                      onClick={() => handleSetCorrectOption(optIdx)}
+                                      type="button" onClick={() => handleSetCorrectOption(optIdx)}
                                       className="px-2 py-1 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 text-[11px] font-semibold border border-dashed border-slate-300 transition cursor-pointer"
-                                    >
-                                      Set Kunci Benar
+                                    > Set Kunci Benar
                                     </button>
                                   )}
                                 </div>
@@ -854,15 +812,12 @@ export default function EditUjianPage({
                               {/* Analisis Miskonsepsi Opsi Salah */}
                               {showMisconceptions && !isCorrect && (
                                 <div className="mt-1 pl-10 pr-2 pt-2 border-t border-slate-100 flex items-center gap-2">
-                                  <span className="text-[10px] font-bold text-blue-700 shrink-0">
-                                    Miskonsepsi AI:
+                                  <span className="text-[10px] font-bold text-blue-700 shrink-0"> Miskonsepsi AI:
                                   </span>
                                   <input
-                                    type="text"
-                                    value={opt.alasanSalah || ""}
+                                    type="text" value={opt.alasanSalah || ""}
                                     onChange={(e) => handleUpdateOptionAlasan(optIdx, e.target.value)}
-                                    placeholder="Jelaskan kekeliruan konsep siswa jika memilih opsi ini..."
-                                    className="flex-1 px-3 py-1 text-[11px] rounded-lg border border-blue-200 bg-blue-50/50 text-blue-950 focus:outline-none focus:ring-1 focus:ring-blue-400"
+                                    placeholder="Jelaskan kekeliruan konsep siswa jika memilih opsi ini..." className="flex-1 px-3 py-1 text-[11px] rounded-lg border border-blue-200 bg-blue-50/50 text-blue-950 focus:outline-none focus:ring-1 focus:ring-blue-400"
                                   />
                                 </div>
                               )}
@@ -872,15 +827,12 @@ export default function EditUjianPage({
                       </div>
                     ) : currentQ.tipeSoal === "isian_singkat" ? (
                       <div className="space-y-3 p-5 rounded-2xl bg-blue-50/40 border border-blue-200/80">
-                        <label className="text-xs font-bold text-blue-950 block">
-                          Kunci Jawaban Isian Singkat:
+                        <label className="text-xs font-bold text-blue-950 block"> Kunci Jawaban Isian Singkat:
                         </label>
                         <input
-                          type="text"
-                          value={currentQ.kunciJawaban}
+                          type="text" value={currentQ.kunciJawaban}
                           onChange={(e) => handleUpdateCurrentQuestion({ kunciJawaban: e.target.value })}
-                          placeholder="Masukkan kata kunci atau angka jawaban siswa yang benar..."
-                          className="w-full p-3.5 rounded-2xl bg-white border border-blue-200 text-xs sm:text-sm font-bold text-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                          placeholder="Masukkan kata kunci atau angka jawaban siswa yang benar..." className="w-full p-3.5 rounded-2xl bg-white border border-blue-200 text-xs sm:text-sm font-bold text-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-400"
                         />
                         <p className="text-[11px] text-blue-700">
                           *Siswa akan mengisi jawaban dalam satu baris teks singkat.
@@ -888,15 +840,13 @@ export default function EditUjianPage({
                       </div>
                     ) : (
                       <div className="space-y-3 p-5 rounded-2xl bg-blue-50/40 border border-blue-200/80">
-                        <label className="text-xs font-bold text-blue-950 block">
-                          Kunci Jawaban Lengkap & Pedoman Penskoran Esai:
+                        <label className="text-xs font-bold text-blue-950 block"> Kunci Jawaban Lengkap & Pedoman Penskoran Esai:
                         </label>
                         <textarea
                           rows={4}
                           value={currentQ.kunciJawaban}
                           onChange={(e) => handleUpdateCurrentQuestion({ kunciJawaban: e.target.value })}
-                          placeholder="Tuliskan kunci langkah penyelesaian, rumus yang digunakan, atau rubrik penilaian..."
-                          className="w-full p-4 rounded-2xl bg-white border border-blue-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 transition resize-y"
+                          placeholder="Tuliskan kunci langkah penyelesaian, rumus yang digunakan, atau rubrik penilaian..." className="w-full p-4 rounded-2xl bg-white border border-blue-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 transition resize-y"
                         />
                       </div>
                     )}
@@ -905,9 +855,7 @@ export default function EditUjianPage({
                   {/* 4. Petunjuk & Pembahasan Konsep (Collapsible Amber Container Persis Siswa) */}
                   <div className="pt-2">
                     <button
-                      type="button"
-                      onClick={() =>
-                        setOpenPetunjuk((prev) => ({
+                      type="button" onClick={() => setOpenPetunjuk((prev) => ({
                           ...prev,
                           [currentQ.id]: !prev[currentQ.id],
                         }))
@@ -932,14 +880,11 @@ export default function EditUjianPage({
                             <textarea
                               rows={2}
                               value={currentQ.pembahasan}
-                              onChange={(e) =>
-                                handleUpdateCurrentQuestion({ pembahasan: e.target.value })
+                              onChange={(e) => handleUpdateCurrentQuestion({ pembahasan: e.target.value })
                               }
-                              placeholder="Tuliskan petunjuk sokratik atau pembahasan konsep di sini..."
-                              className="w-full p-3 rounded-xl bg-white border border-blue-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                              placeholder="Tuliskan petunjuk sokratik atau pembahasan konsep di sini..." className="w-full p-3 rounded-xl bg-white border border-blue-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                             />
-                            <div className="text-[11px] text-blue-900 font-medium">
-                              Pratinjau Petunjuk Siswa:
+                            <div className="text-[11px] text-blue-900 font-medium"> Pratinjau Petunjuk Siswa:
                               <div className="mt-1 p-2 bg-white/70 rounded-lg border border-blue-200/60">
                                 <MarkdownRenderer content={currentQ.pembahasan || "..."} />
                               </div>
@@ -953,8 +898,7 @@ export default function EditUjianPage({
                   {/* 5. In-Card Navigation Desktop (Sebelumnya & Berikutnya) */}
                   <div className="pt-6 border-t border-slate-100 flex items-center justify-between gap-3">
                     <button
-                      type="button"
-                      disabled={currentIdx === 0}
+                      type="button" disabled={currentIdx === 0}
                       onClick={() => setCurrentIdx((prev) => Math.max(0, prev - 1))}
                       className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     >
@@ -962,14 +906,12 @@ export default function EditUjianPage({
                       <span>Sebelumnya</span>
                     </button>
 
-                    <span className="text-xs font-extrabold text-slate-500">
-                      Soal {currentIdx + 1} dari {soalList.length}
+                    <span className="text-xs font-extrabold text-slate-500"> Soal {currentIdx + 1} dari {soalList.length}
                     </span>
 
                     {currentIdx < soalList.length - 1 ? (
                       <button
-                        type="button"
-                        onClick={() => setCurrentIdx((prev) => Math.min(soalList.length - 1, prev + 1))}
+                        type="button" onClick={() => setCurrentIdx((prev) => Math.min(soalList.length - 1, prev + 1))}
                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow-xs cursor-pointer active:scale-98"
                       >
                         <span>Berikutnya</span>
@@ -977,8 +919,7 @@ export default function EditUjianPage({
                       </button>
                     ) : (
                       <button
-                        type="button"
-                        onClick={handleAddQuestion}
+                        type="button" onClick={handleAddQuestion}
                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow-xs shadow-blue-500/20 cursor-pointer active:scale-98"
                       >
                         <Plus className="w-4 h-4 text-white" />
@@ -992,21 +933,18 @@ export default function EditUjianPage({
                 <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 space-y-4 shadow-xs">
                   <BookOpen className="w-12 h-12 text-slate-300 mx-auto" />
                   <h3 className="text-base font-bold text-slate-800">Lembar Ujian Masih Kosong</h3>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    Belum ada butir soal dalam lembar ujian ini. Anda dapat membuat soal secara otomatis menggunakan AI atau menambahkan soal manual.
+                  <p className="text-xs text-slate-500 max-w-sm mx-auto"> Belum ada butir soal dalam lembar ujian ini. Anda dapat membuat soal secara otomatis menggunakan AI atau menambahkan soal manual.
                   </p>
                   <div className="flex items-center justify-center gap-3 pt-2">
                     <button
-                      type="button"
-                      onClick={() => setIsAiModalOpen(true)}
+                      type="button" onClick={() => setIsAiModalOpen(true)}
                       className="px-5 py-2.5 rounded-2xl bg-[#5574EA] hover:bg-[#4361D6] text-white font-extrabold text-xs flex items-center gap-2 shadow-xs transition"
                     >
-                      <Sparkles className="w-4 h-4 text-white" />
+                      <Cpu className="w-4 h-4 text-white" />
                       <span>Generate Soal</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={handleAddQuestion}
+                      type="button" onClick={handleAddQuestion}
                       className="px-5 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-2 border border-slate-200 shadow-2xs transition cursor-pointer"
                     >
                       <Plus className="w-4 h-4 text-blue-600" />
@@ -1066,8 +1004,7 @@ export default function EditUjianPage({
                     return (
                       <button
                         key={q.id || `nav-${idx}`}
-                        type="button"
-                        onClick={() => {
+                        type="button" onClick={() => {
                           setCurrentIdx(idx);
                           setActiveTab("soal");
                         }}
@@ -1103,21 +1040,17 @@ export default function EditUjianPage({
                   {/* Tombol Kelola Butir Soal */}
                   <div className="grid grid-cols-2 gap-2">
                     <button
-                      type="button"
-                      onClick={handleAddQuestion}
-                      className="py-2.5 px-3 rounded-2xl bg-white hover:bg-blue-50/70 text-blue-700 hover:text-blue-800 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer border border-blue-200 shadow-2xs active:scale-98"
-                      title="Tambah butir soal baru secara manual"
+                      type="button" onClick={handleAddQuestion}
+                      className="py-2.5 px-3 rounded-2xl bg-white hover:bg-blue-50/70 text-blue-700 hover:text-blue-800 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer border border-blue-200 shadow-2xs active:scale-98" title="Tambah butir soal baru secara manual"
                     >
                       <Plus className="w-4 h-4 text-blue-600" />
                       <span>Tambah Soal</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={() => setIsAiModalOpen(true)}
-                      className="py-2.5 px-3 rounded-2xl bg-[#5574EA] hover:bg-[#4361D6] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-98 cursor-pointer"
-                      title="Generate butir soal baru otomatis menggunakan AI"
+                      type="button" onClick={() => setIsAiModalOpen(true)}
+                      className="py-2.5 px-3 rounded-2xl bg-[#5574EA] hover:bg-[#4361D6] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-98 cursor-pointer" title="Generate butir soal baru otomatis menggunakan AI"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-white" />
+                      <Cpu className="w-3.5 h-3.5 text-white" />
                       <span>Generate Soal</span>
                     </button>
                   </div>

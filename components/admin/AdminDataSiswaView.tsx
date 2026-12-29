@@ -237,8 +237,7 @@ export default function AdminDataSiswaView() {
   const kelasOptionsInTingkat =
     selectedTingkat === 10 || selectedTingkat === 11 || selectedTingkat === 12
       ? kelasOptions.filter(
-          (k) =>
-            Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)) ===
+          (k) => Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)) ===
             selectedTingkat
         )
       : kelasOptions;
@@ -255,8 +254,7 @@ export default function AdminDataSiswaView() {
       {/* Tombol Navigasi Internal Data Siswa */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-2xs flex flex-wrap items-center gap-2">
         <button
-          type="button"
-          onClick={() => setActiveTab("daftar")}
+          type="button" onClick={() => setActiveTab("daftar")}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             activeTab === "daftar"
               ? "bg-slate-900 text-white shadow-2xs"
@@ -268,8 +266,7 @@ export default function AdminDataSiswaView() {
         </button>
 
         <button
-          type="button"
-          onClick={() => setActiveTab("presensi_config")}
+          type="button" onClick={() => setActiveTab("presensi_config")}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             activeTab === "presensi_config"
               ? "bg-slate-900 text-white shadow-2xs"
@@ -295,8 +292,7 @@ export default function AdminDataSiswaView() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     setSelectedTingkat("all");
                     setKelasFilter("all");
                   }}
@@ -305,16 +301,14 @@ export default function AdminDataSiswaView() {
                       ? "bg-slate-900 text-white"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}
-                >
-                  Semua Tingkat ({students.length})
+                > Semua Tingkat ({students.length})
                 </button>
                 {([10, 11, 12] as const).map((t) => {
                   const count = students.filter((st) => getStudentTingkat(st) === t).length;
                   return (
                     <button
                       key={t}
-                      type="button"
-                      onClick={() => {
+                      type="button" onClick={() => {
                         setSelectedTingkat(t);
                         setKelasFilter("all");
                       }}
@@ -323,15 +317,13 @@ export default function AdminDataSiswaView() {
                           ? "bg-slate-900 text-white"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
-                    >
-                      Kelas {tingkatToRoman(t)} ({count})
+                    > Kelas {tingkatToRoman(t)} ({count})
                     </button>
                   );
                 })}
                 {students.filter((st) => !st.kelas_id).length > 0 && (
                   <button
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       setSelectedTingkat("__none__");
                       setKelasFilter("all");
                     }}
@@ -340,8 +332,7 @@ export default function AdminDataSiswaView() {
                         ? "bg-blue-600 text-white"
                         : "bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100"
                     }`}
-                  >
-                    Belum Punya Kelas ({students.filter((st) => !st.kelas_id).length})
+                  > Belum Punya Kelas ({students.filter((st) => !st.kelas_id).length})
                   </button>
                 )}
               </div>
@@ -349,11 +340,9 @@ export default function AdminDataSiswaView() {
               <div className="relative w-full sm:w-64">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="text"
-                  value={searchQuery}
+                  type="text" value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari nama, NISN, atau NIS..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-slate-400"
+                  placeholder="Cari nama, NISN, atau NIS..." className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-slate-400"
                 />
               </div>
             </div>
@@ -382,8 +371,7 @@ export default function AdminDataSiswaView() {
                     );
                   })}
                 </select>
-                <span className="text-xs text-slate-500">
-                  Menampilkan {filteredStudents.length} siswa
+                <span className="text-xs text-slate-500"> Menampilkan {filteredStudents.length} siswa
                 </span>
               </div>
             )}
@@ -395,8 +383,7 @@ export default function AdminDataSiswaView() {
               <p className="text-xs text-slate-500">Memuat data siswa dari database...</p>
             </div>
           ) : filteredStudents.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-500">
-              Tidak ada data siswa yang cocok dengan filter saat ini.
+            <div className="py-12 text-center text-xs text-slate-500"> Tidak ada data siswa yang cocok dengan filter saat ini.
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -444,8 +431,7 @@ export default function AdminDataSiswaView() {
                       </td>
                       <td className="py-3.5 px-4">
                         {st.nama_kelas ? (
-                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
-                            Kelas {tingkatToRoman(parseTingkatFromNamaKelas(st.nama_kelas))}
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]"> Kelas {tingkatToRoman(parseTingkatFromNamaKelas(st.nama_kelas))}
                           </span>
                         ) : (
                           <span className="text-slate-400 text-[11px]">—</span>
@@ -457,8 +443,7 @@ export default function AdminDataSiswaView() {
                             {st.nama_kelas.replace(/^(X|XI|XII|10|11|12)\s+/i, "").trim() || st.jurusan || st.nama_kelas}
                           </span>
                         ) : (
-                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-semibold text-[11px]">
-                            Belum diatur
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-semibold text-[11px]"> Belum diatur
                           </span>
                         )}
                       </td>
@@ -478,8 +463,7 @@ export default function AdminDataSiswaView() {
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             const matchedOpt = kelasOptions.find((k) => k.id === st.kelas_id);
                             const t =
                               matchedOpt?.tingkat ||
@@ -516,17 +500,14 @@ export default function AdminDataSiswaView() {
                 <CalendarDays className="w-4 h-4 text-[#5574EA]" />
                 <span>Jadwal &amp; Alur Presensi Harian Siswa</span>
               </h2>
-              <p className="text-xs text-slate-500">
-                Saat disimpan, jadwal langsung berlaku di presensi siswa dan mengirim notifikasi otomatis ke seluruh akun siswa.
+              <p className="text-xs text-slate-500"> Saat disimpan, jadwal langsung berlaku di presensi siswa dan mengirim notifikasi otomatis ke seluruh akun siswa.
               </p>
             </div>
 
             {/* Preset Cepat 1-Klik */}
             <div className="flex flex-wrap items-center gap-1.5">
               <button
-                type="button"
-                onClick={() =>
-                  setConfig({
+                type="button" onClick={() => setConfig({
                     jam_masuk: "07:00",
                     jam_terlambat: "07:15",
                     jam_tutup: "08:00",
@@ -534,13 +515,10 @@ export default function AdminDataSiswaView() {
                   })
                 }
                 className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-[11px] font-bold text-slate-700 hover:text-blue-700 cursor-pointer"
-              >
-                Normal Pagi
+              > Normal Pagi
               </button>
               <button
-                type="button"
-                onClick={() =>
-                  setConfig({
+                type="button" onClick={() => setConfig({
                     jam_masuk: "07:00",
                     jam_terlambat: "07:30",
                     jam_tutup: "09:00",
@@ -548,13 +526,10 @@ export default function AdminDataSiswaView() {
                   })
                 }
                 className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-[11px] font-bold text-slate-700 hover:text-blue-700 cursor-pointer"
-              >
-                Fleksibel (s/d 09:00)
+              > Fleksibel (s/d 09:00)
               </button>
               <button
-                type="button"
-                onClick={() =>
-                  setConfig({
+                type="button" onClick={() => setConfig({
                     jam_masuk: "06:00",
                     jam_terlambat: "17:00",
                     jam_tutup: "23:59",
@@ -562,8 +537,7 @@ export default function AdminDataSiswaView() {
                   })
                 }
                 className="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800 cursor-pointer"
-              >
-                Buka Seharian (Uji Coba)
+              > Buka Seharian (Uji Coba)
               </button>
             </div>
           </div>
@@ -578,85 +552,71 @@ export default function AdminDataSiswaView() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/35 space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-extrabold text-emerald-900">
-                      1. Jam Mulai Masuk
+                    <label className="text-xs font-extrabold text-emerald-900"> 1. Jam Mulai Masuk
                     </label>
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                   </div>
                   <input
-                    type="time"
-                    value={config.jam_masuk}
+                    type="time" value={config.jam_masuk}
                     onChange={(e) => setConfig((prev) => ({ ...prev, jam_masuk: e.target.value }))}
                     required
                     className="w-full px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-emerald-500"
                   />
-                  <p className="text-[11px] text-slate-600">
-                    Jam resmi dimulainya kegiatan sekolah.
+                  <p className="text-[11px] text-slate-600"> Jam resmi dimulainya kegiatan sekolah.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl border border-blue-200/80 bg-blue-50/40 space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-extrabold text-blue-900">
-                      2. Batas Tepat Waktu
+                    <label className="text-xs font-extrabold text-blue-900"> 2. Batas Tepat Waktu
                     </label>
                     <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
                   </div>
                   <input
-                    type="time"
-                    value={config.jam_terlambat}
-                    onChange={(e) =>
-                      setConfig((prev) => ({ ...prev, jam_terlambat: e.target.value }))
+                    type="time" value={config.jam_terlambat}
+                    onChange={(e) => setConfig((prev) => ({ ...prev, jam_terlambat: e.target.value }))
                     }
                     required
                     className="w-full px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-500"
                   />
-                  <p className="text-[11px] text-slate-600">
-                    Absen s/d jam ini <strong>Tepat Waktu (+10 Poin)</strong>. Lewat jam ini ditandai <strong>Terlambat</strong>.
+                  <p className="text-[11px] text-slate-600"> Absen s/d jam ini <strong>Tepat Waktu (+10 Poin)</strong>. Lewat jam ini ditandai <strong>Terlambat</strong>.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl border border-rose-200/80 bg-rose-50/35 space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-extrabold text-rose-900">
-                      3. Jam Tutup Presensi
+                    <label className="text-xs font-extrabold text-rose-900"> 3. Jam Tutup Presensi
                     </label>
                     <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
                   </div>
                   <input
-                    type="time"
-                    value={config.jam_tutup}
+                    type="time" value={config.jam_tutup}
                     onChange={(e) => setConfig((prev) => ({ ...prev, jam_tutup: e.target.value }))}
                     required
                     className="w-full px-3.5 py-2 rounded-xl border border-rose-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-rose-500"
                   />
-                  <p className="text-[11px] text-slate-600">
-                    Lewat jam ini tombol presensi siswa otomatis terkunci (<strong>Alpha</strong>).
+                  <p className="text-[11px] text-slate-600"> Lewat jam ini tombol presensi siswa otomatis terkunci (<strong>Alpha</strong>).
                   </p>
                 </div>
               </div>
 
               {/* Simulasi Alur di Dashboard Siswa */}
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-700">
-                <span className="text-slate-500 font-bold uppercase text-[10px] mr-1">
-                  Alur Siswa:
+                <span className="text-slate-500 font-bold uppercase text-[10px] mr-1"> Alur Siswa:
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                  ✓ Tepat Waktu: s/d {config.jam_terlambat} WIB (+10 Poin)
+                <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800"> Tepat Waktu: s/d {config.jam_terlambat} WIB (+10 Poin)
                 </span>
                 <span className="text-slate-400">→</span>
                 <span className="px-2.5 py-1 rounded-full bg-blue-100 text-blue-900">
                   ⏱ Terlambat: {config.jam_terlambat}–{config.jam_tutup} WIB (+3 Poin)
                 </span>
                 <span className="text-slate-400">→</span>
-                <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">
-                  🔒 Tutup: &gt; {config.jam_tutup} WIB
+                <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800"> Tutup: &gt; {config.jam_tutup} WIB
                 </span>
               </div>
 
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Hari Aktif Presensi Siswa
+                <label className="block text-xs font-semibold text-slate-700"> Hari Aktif Presensi Siswa
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {ALL_DAYS.map((day) => {
@@ -664,8 +624,7 @@ export default function AdminDataSiswaView() {
                     return (
                       <button
                         key={day}
-                        type="button"
-                        onClick={() => handleToggleDay(day)}
+                        type="button" onClick={() => handleToggleDay(day)}
                         className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                           selected
                             ? "bg-slate-900 text-white border-slate-900"
@@ -680,12 +639,10 @@ export default function AdminDataSiswaView() {
               </div>
 
               <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200/70">
-                  🔔 Otomatis mengirim notifikasi jadwal baru ke semua akun siswa
+                <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200/70"> Otomatis mengirim notifikasi jadwal baru ke semua akun siswa
                 </span>
                 <button
-                  type="submit"
-                  disabled={savingConfig}
+                  type="submit" disabled={savingConfig}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
                 >
                   {savingConfig ? (
@@ -704,8 +661,7 @@ export default function AdminDataSiswaView() {
       {/* MODAL EDIT & PINDAH KELAS SISWA */}
       {editingStudent && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setEditingStudent(null)}
+          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setEditingStudent(null)}
         >
           <form
             onSubmit={handleSaveStudent}
@@ -714,16 +670,14 @@ export default function AdminDataSiswaView() {
           >
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  Detail &amp; Edit Data Siswa
+                <h3 className="text-sm font-bold text-slate-900"> Detail &amp; Edit Data Siswa
                 </h3>
                 <p className="text-[11px] text-slate-500">
                   {editingStudent.email || "Akun siswa terdaftar"}
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setEditingStudent(null)}
+                type="button" onClick={() => setEditingStudent(null)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -733,15 +687,12 @@ export default function AdminDataSiswaView() {
             <div className="p-5 space-y-3.5 max-h-[70vh] overflow-y-auto text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Nama Lengkap *
+                  <label className="block font-semibold text-slate-700 mb-1"> Nama Lengkap *
                   </label>
                   <input
-                    type="text"
-                    required
+                    type="text" required
                     value={editingStudent.nama_lengkap}
-                    onChange={(e) =>
-                      setEditingStudent({ ...editingStudent, nama_lengkap: e.target.value })
+                    onChange={(e) => setEditingStudent({ ...editingStudent, nama_lengkap: e.target.value })
                     }
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
                   />
@@ -750,10 +701,8 @@ export default function AdminDataSiswaView() {
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">NISN</label>
                   <input
-                    type="text"
-                    value={editingStudent.nisn}
-                    onChange={(e) =>
-                      setEditingStudent({ ...editingStudent, nisn: e.target.value })
+                    type="text" value={editingStudent.nisn}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, nisn: e.target.value })
                     }
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
                   />
@@ -762,18 +711,15 @@ export default function AdminDataSiswaView() {
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">NIS</label>
                   <input
-                    type="text"
-                    value={editingStudent.nis}
-                    onChange={(e) =>
-                      setEditingStudent({ ...editingStudent, nis: e.target.value })
+                    type="text" value={editingStudent.nis}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, nis: e.target.value })
                     }
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Tingkat Kelas
+                  <label className="block font-semibold text-slate-700 mb-1"> Tingkat Kelas
                   </label>
                   <select
                     value={editTingkat}
@@ -781,8 +727,7 @@ export default function AdminDataSiswaView() {
                       const nextTingkat = Number(e.target.value) as 10 | 11 | 12;
                       setEditTingkat(nextTingkat);
                       const currentStillValid = kelasOptions.some(
-                        (k) =>
-                          k.id === editingStudent.kelas_id &&
+                        (k) => k.id === editingStudent.kelas_id &&
                           Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)) ===
                             nextTingkat
                       );
@@ -799,21 +744,18 @@ export default function AdminDataSiswaView() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Jurusan / Rombel (Kelas {tingkatToRoman(editTingkat)})
+                  <label className="block font-semibold text-slate-700 mb-1"> Jurusan / Rombel (Kelas {tingkatToRoman(editTingkat)})
                   </label>
                   <select
                     value={editingStudent.kelas_id}
-                    onChange={(e) =>
-                      setEditingStudent({ ...editingStudent, kelas_id: e.target.value })
+                    onChange={(e) => setEditingStudent({ ...editingStudent, kelas_id: e.target.value })
                     }
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-slate-600 cursor-pointer"
                   >
                     <option value="">-- Pilih Jurusan --</option>
                     {kelasOptions
                       .filter(
-                        (k) =>
-                          Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)) ===
+                        (k) => Number(k.tingkat || parseTingkatFromNamaKelas(k.nama_kelas)) ===
                           editTingkat
                       )
                       .map((k) => {
@@ -830,13 +772,11 @@ export default function AdminDataSiswaView() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Jenis Kelamin
+                  <label className="block font-semibold text-slate-700 mb-1"> Jenis Kelamin
                   </label>
                   <select
                     value={editingStudent.jenis_kelamin}
-                    onChange={(e) =>
-                      setEditingStudent({ ...editingStudent, jenis_kelamin: e.target.value })
+                    onChange={(e) => setEditingStudent({ ...editingStudent, jenis_kelamin: e.target.value })
                     }
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-slate-600"
                   >
@@ -849,53 +789,41 @@ export default function AdminDataSiswaView() {
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">No. WA</label>
                   <input
-                    type="text"
-                    value={editingStudent.no_wa}
-                    onChange={(e) =>
-                      setEditingStudent({ ...editingStudent, no_wa: e.target.value })
+                    type="text" value={editingStudent.no_wa}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, no_wa: e.target.value })
                     }
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Tahun Ajaran
+                  <label className="block font-semibold text-slate-700 mb-1"> Tahun Ajaran
                   </label>
                   <input
-                    type="text"
-                    value={editingStudent.tahun_ajaran}
-                    onChange={(e) =>
-                      setEditingStudent({ ...editingStudent, tahun_ajaran: e.target.value })
+                    type="text" value={editingStudent.tahun_ajaran}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, tahun_ajaran: e.target.value })
                     }
-                    placeholder="2026/2027"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
+                    placeholder="2026/2027" className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Tempat Lahir
+                  <label className="block font-semibold text-slate-700 mb-1"> Tempat Lahir
                   </label>
                   <input
-                    type="text"
-                    value={editingStudent.tempat_lahir}
-                    onChange={(e) =>
-                      setEditingStudent({ ...editingStudent, tempat_lahir: e.target.value })
+                    type="text" value={editingStudent.tempat_lahir}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, tempat_lahir: e.target.value })
                     }
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Tanggal Lahir
+                  <label className="block font-semibold text-slate-700 mb-1"> Tanggal Lahir
                   </label>
                   <input
-                    type="date"
-                    value={editingStudent.tanggal_lahir}
-                    onChange={(e) =>
-                      setEditingStudent({ ...editingStudent, tanggal_lahir: e.target.value })
+                    type="date" value={editingStudent.tanggal_lahir}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, tanggal_lahir: e.target.value })
                     }
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-600"
                   />
@@ -905,15 +833,12 @@ export default function AdminDataSiswaView() {
 
             <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
               <button
-                type="button"
-                onClick={() => setEditingStudent(null)}
+                type="button" onClick={() => setEditingStudent(null)}
                 className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 cursor-pointer"
-              >
-                Batal
+              > Batal
               </button>
               <button
-                type="submit"
-                disabled={savingStudent}
+                type="submit" disabled={savingStudent}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {savingStudent ? (

@@ -95,9 +95,7 @@ export default function BankSoalManualPage() {
 
   const handleSaveQuestion = (newQ: any) => {
     if (editingQuestion) {
-      setQuestions((prev) =>
-        prev.map((q) =>
-          q.id === editingQuestion.id
+      setQuestions((prev) => prev.map((q) => q.id === editingQuestion.id
             ? {
                 ...q,
                 pertanyaan: newQ.pertanyaan,
@@ -167,8 +165,7 @@ export default function BankSoalManualPage() {
               <FileText className="w-6 h-6 text-blue-500" />
               <span>Bank Soal Latihan (Manual)</span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium">
-              Kelola repositori pertanyaan manual untuk quiz dan ujian. Format matematika didukung secara native.
+            <p className="text-xs sm:text-sm text-slate-500 font-medium"> Kelola repositori pertanyaan manual untuk quiz dan ujian. Format matematika didukung secara native.
             </p>
           </div>
 
@@ -189,25 +186,21 @@ export default function BankSoalManualPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Search Input */}
             <div className="space-y-1">
-              <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                CARI PERTANYAAN
+              <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider"> CARI PERTANYAAN
               </label>
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="text"
-                  value={searchQuery}
+                  type="text" value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Masukkan kata kunci soal atau ID..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F172A]"
+                  placeholder="Masukkan kata kunci soal atau ID..." className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F172A]"
                 />
               </div>
             </div>
 
             {/* Select Bab */}
             <div className="space-y-1">
-              <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                BAB / MATERI
+              <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider"> BAB / MATERI
               </label>
               <select
                 value={filterBab}
@@ -228,8 +221,7 @@ export default function BankSoalManualPage() {
 
             {/* Select Tipe */}
             <div className="space-y-1">
-              <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                TIPE
+              <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider"> TIPE
               </label>
               <select
                 value={filterTipe}
@@ -245,8 +237,7 @@ export default function BankSoalManualPage() {
 
             {/* Select Kesulitan */}
             <div className="space-y-1">
-              <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                KESULITAN
+              <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider"> KESULITAN
               </label>
               <select
                 value={filterKesulitan}
@@ -308,16 +299,14 @@ export default function BankSoalManualPage() {
                         {/* EDIT BUTTON (SEKARANG BISA DIKLIK) */}
                         <button
                           onClick={() => handleEditClick(q)}
-                          title="Edit Soal Ini"
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+                          title="Edit Soal Ini" className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
                         {/* TRASH BUTTON (SEKARANG BISA DIKLIK) */}
                         <button
                           onClick={() => handleDeleteQuestion(q.id)}
-                          title="Hapus Soal Ini"
-                          className="p-1.5 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                          title="Hapus Soal Ini" className="p-1.5 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
                         >
                           <Trash className="w-4 h-4" />
                         </button>

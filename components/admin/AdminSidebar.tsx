@@ -83,8 +83,7 @@ export default function AdminSidebar({
     return (
       <button
         key={`${id}-${isActive ? "active" : "idle"}`}
-        type="button"
-        aria-current={isActive ? "page" : undefined}
+        type="button" aria-current={isActive ? "page" : undefined}
         onClick={() => handleSelect(id)}
         className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
           isActive
@@ -113,8 +112,7 @@ export default function AdminSidebar({
       <div className="flex-1 overflow-y-auto custom-scrollbar py-4 px-3 space-y-5">
         {/* SECTION 1: BERANDA */}
         <div>
-          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            BERANDA
+          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider"> BERANDA
           </div>
           <div className="space-y-1 pl-2.5">
             {renderItem("dashboard", "Dashboard", LayoutDashboard, true)}
@@ -125,8 +123,7 @@ export default function AdminSidebar({
         {/* SECTION 2: MANAGEMENT DATA (Accordion dengan border pemandu hierarki seperti Siswa) */}
         <div>
           <button
-            type="button"
-            onClick={() => {
+            type="button" onClick={() => {
               const nextOpen = !isManagementDataOpen;
               setIsManagementDataOpen(nextOpen);
               if (nextOpen && !isDataActive) {
@@ -156,8 +153,7 @@ export default function AdminSidebar({
 
         {/* SECTION 3: OPERASIONAL SEKOLAH */}
         <div>
-          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            OPERASIONAL SEKOLAH
+          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider"> OPERASIONAL SEKOLAH
           </div>
           <div className="space-y-1 pl-2.5">
             {renderItem("management_class", "Management Class", Layers)}
@@ -168,8 +164,7 @@ export default function AdminSidebar({
 
         {/* SECTION 3B: RUANG FILE -> DONELINE */}
         <div>
-          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            RUANG FILE
+          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider"> RUANG FILE
           </div>
           <div className="border-l-2 border-slate-100 ml-4 pl-2 space-y-1">
             {renderItem("doneline", "Doneline", HardDrive, true)}

@@ -6,7 +6,7 @@ import MarkdownRenderer from "@/components/materi/MarkdownRenderer";
 import {
   Bot,
   Search,
-  Sparkles,
+  Cpu,
   CheckCircle2,
   Edit3,
   Trash2,
@@ -141,8 +141,7 @@ export default function ReviewSoalEksplorasiPage() {
     } catch {
       // ignore
     }
-    setQuestionsList((prev) =>
-      prev.map((q) => (q.id === soalId ? { ...q, statusSoal: "dipublikasi" } : q))
+    setQuestionsList((prev) => prev.map((q) => (q.id === soalId ? { ...q, statusSoal: "dipublikasi" } : q))
     );
     broadcastEvent("SOAL_PUBLISHED", { id: soalId });
     setNotification("Soal AI berhasil diterbitkan ke Bank Soal!");
@@ -157,8 +156,7 @@ export default function ReviewSoalEksplorasiPage() {
     } catch {
       // ignore
     }
-    setQuestionsList((prev) =>
-      prev.map((q) => (q.id === soalId ? { ...q, statusSoal: "diarsipkan" } : q))
+    setQuestionsList((prev) => prev.map((q) => (q.id === soalId ? { ...q, statusSoal: "diarsipkan" } : q))
     );
     setNotification("Soal telah ditolak dan disimpan ke arsip.");
     setTimeout(() => setNotification(null), 4000);
@@ -167,9 +165,7 @@ export default function ReviewSoalEksplorasiPage() {
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentQ) return;
-    setQuestionsList((prev) =>
-      prev.map((q) =>
-        q.id === currentQ.id
+    setQuestionsList((prev) => prev.map((q) => q.id === currentQ.id
           ? {
               ...q,
               pertanyaan: editPertanyaan || q.pertanyaan,
@@ -204,20 +200,17 @@ export default function ReviewSoalEksplorasiPage() {
               <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-700 flex items-center justify-center font-bold">
                 <Bot className="w-5 h-5 text-blue-600" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
-                Antrean Review Soal Eksplorasi
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight"> Antrean Review Soal Eksplorasi
               </h1>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
-              Soal-soal berikut dihasilkan oleh AI dan memerlukan validasi Anda. Tinjau akurasi matematis, kunci jawaban, dan kejelasan pembahasan sebelum menerbitkannya ke Bank Soal.
+            <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed"> Soal-soal berikut dihasilkan oleh AI dan memerlukan validasi Anda. Tinjau akurasi matematis, kunci jawaban, dan kejelasan pembahasan sebelum menerbitkannya ke Bank Soal.
             </p>
           </div>
 
           {/* Metric Counters */}
           <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 shrink-0">
             <div className="text-center px-2">
-              <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                MENUNGGU
+              <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> MENUNGGU
               </div>
               <div className="text-xl font-extrabold text-[#0F172A]">
                 {questionsList.filter((q) => q.statusSoal === "draft" || q.statusSoal === "review").length}
@@ -225,8 +218,7 @@ export default function ReviewSoalEksplorasiPage() {
             </div>
             <div className="w-px h-8 bg-slate-200" />
             <div className="text-center px-2">
-              <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                DITERBITKAN
+              <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> DITERBITKAN
               </div>
               <div className="text-xl font-extrabold text-emerald-600">
                 {questionsList.filter((q) => q.statusSoal === "dipublikasi").length}
@@ -234,8 +226,7 @@ export default function ReviewSoalEksplorasiPage() {
             </div>
             <div className="w-px h-8 bg-slate-200" />
             <div className="text-center px-2">
-              <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                DITOLAK
+              <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> DITOLAK
               </div>
               <div className="text-xl font-extrabold text-red-500">
                 {questionsList.filter((q) => q.statusSoal === "diarsipkan").length}
@@ -250,9 +241,7 @@ export default function ReviewSoalEksplorasiPage() {
             <div className="relative flex-1 max-w-sm">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="text"
-                placeholder="Cari isi soal atau ID..."
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100/80 border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F172A]"
+                type="text" placeholder="Cari isi soal atau ID..." className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100/80 border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F172A]"
               />
             </div>
 
@@ -277,8 +266,7 @@ export default function ReviewSoalEksplorasiPage() {
                   ? "bg-[#0F172A] text-white shadow-xs"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
-            >
-              Terbaru
+            > Terbaru
             </button>
             <button
               onClick={() => setSortBy("kesulitan")}
@@ -287,8 +275,7 @@ export default function ReviewSoalEksplorasiPage() {
                   ? "bg-[#0F172A] text-white shadow-xs"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
-            >
-              Tingkat Kesulitan
+            > Tingkat Kesulitan
             </button>
           </div>
         </div>
@@ -304,14 +291,13 @@ export default function ReviewSoalEksplorasiPage() {
                   <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-200 uppercase tracking-wider">
                     {currentQ.bab}
                   </span>
-                  <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-mono">
-                    ID: {currentQ.id.substring(0, 8)}
+                  <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-mono"> ID: {currentQ.id.substring(0, 8)}
                   </span>
                   <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
                     ● {currentQ.kesulitan}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#0F172A]/10 text-[#0F172A] border border-[#0F172A]/20">
-                    <Sparkles className="w-3 h-3 text-blue-500" />
+                    <Cpu className="w-3 h-3 text-blue-500" />
                     <span>AI GENERATED</span>
                   </span>
                 </div>
@@ -363,7 +349,7 @@ export default function ReviewSoalEksplorasiPage() {
                     className="w-full p-4 bg-slate-50 hover:bg-slate-100/80 flex items-center justify-between text-xs font-extrabold text-[#0F172A] transition cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-blue-500" />
+                      <Cpu className="w-4 h-4 text-blue-500" />
                       <span>Pembahasan Langkah-demi-Langkah</span>
                     </span>
                     {isExplanationOpen ? (
@@ -390,8 +376,7 @@ export default function ReviewSoalEksplorasiPage() {
                       <span>Soal Berhasil Diterbitkan!</span>
                     </div>
                   ) : currentQ.statusSoal === "diarsipkan" ? (
-                    <div className="p-3 rounded-2xl bg-red-100 text-red-900 border border-red-300 text-xs font-extrabold text-center">
-                      Soal Ditolak & Diarsip
+                    <div className="p-3 rounded-2xl bg-red-100 text-red-900 border border-red-300 text-xs font-extrabold text-center"> Soal Ditolak & Diarsip
                     </div>
                   ) : (
                     <>
@@ -433,20 +418,17 @@ export default function ReviewSoalEksplorasiPage() {
                   </div>
                   <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                     <div
-                      className="h-full bg-[#0F172A] rounded-full"
-                      style={{ width: `${currentQ.confidence}%` }}
+                      className="h-full bg-[#0F172A] rounded-full" style={{ width: `${currentQ.confidence}%` }}
                     />
                   </div>
-                  <div className="text-[10px] text-slate-400 font-medium text-center pt-1">
-                    Dihasilkan pada {currentQ.timestamp}
+                  <div className="text-[10px] text-slate-400 font-medium text-center pt-1"> Dihasilkan pada {currentQ.timestamp}
                   </div>
                 </div>
               </div>
             </div>
           </div>
         ) : (
-          <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 text-slate-500 text-xs font-bold">
-            Tidak ada antrean soal draft yang perlu ditinjau.
+          <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 text-slate-500 text-xs font-bold"> Tidak ada antrean soal draft yang perlu ditinjau.
           </div>
         )}
       </div>
@@ -461,11 +443,9 @@ export default function ReviewSoalEksplorasiPage() {
                   <Edit3 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="font-extrabold text-[#0F172A] text-base">
-                    Edit & Revisi Soal AI (ID: {currentQ.id.substring(0, 8)})
+                  <h2 className="font-extrabold text-[#0F172A] text-base"> Edit & Revisi Soal AI (ID: {currentQ.id.substring(0, 8)})
                   </h2>
-                  <p className="text-xs text-slate-500 font-medium">
-                    Ubah pertanyaan atau pembahasan soal
+                  <p className="text-xs text-slate-500 font-medium"> Ubah pertanyaan atau pembahasan soal
                   </p>
                 </div>
               </div>
@@ -479,8 +459,7 @@ export default function ReviewSoalEksplorasiPage() {
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-                  Teks Pertanyaan Soal (Mendukung KaTeX Math)
+                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1"> Teks Pertanyaan Soal (Mendukung KaTeX Math)
                 </label>
                 <textarea
                   value={editPertanyaan}
@@ -491,8 +470,7 @@ export default function ReviewSoalEksplorasiPage() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-                  Pembahasan Langkah-demi-Langkah
+                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1"> Pembahasan Langkah-demi-Langkah
                 </label>
                 <textarea
                   value={editPembahasan}
@@ -504,15 +482,12 @@ export default function ReviewSoalEksplorasiPage() {
 
               <div className="flex gap-3 pt-3">
                 <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(false)}
+                  type="button" onClick={() => setIsEditModalOpen(false)}
                   className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-extrabold flex items-center justify-center gap-2"
+                  type="submit" className="flex-1 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-extrabold flex items-center justify-center gap-2"
                 >
                   <Save className="w-4 h-4 text-white" />
                   <span>Simpan Revisi</span>

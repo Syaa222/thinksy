@@ -9,7 +9,7 @@ import {
   Bookmark,
   Highlighter,
   MessageSquarePlus,
-  Sparkles,
+  Cpu,
   List,
   CheckCircle2,
   Trash2,
@@ -270,7 +270,7 @@ export default function DigitalJournalReader({
         const next = !prev;
         showToast(
           next
-            ? "✏️ Mode Garis Bawahi AKTIF: Sorot teks materi untuk menggarisbawahi!"
+            ? " Mode Garis Bawahi AKTIF: Sorot teks materi untuk menggarisbawahi!"
             : "Mode Garis Bawahi dinonaktifkan."
         );
         return next;
@@ -306,7 +306,7 @@ export default function DigitalJournalReader({
       selection.removeAllRanges();
 
       saveCurrentUnderlines();
-      showToast("✍️ Teks berhasil digarisbawahi!");
+      showToast(" Teks berhasil digarisbawahi!");
     } catch (err) {
       console.warn("Underline execution note:", err);
     }
@@ -354,7 +354,7 @@ export default function DigitalJournalReader({
 
     setHighlights((prev) => [...prev, tempHighlight]);
     setSelectionPosition(null);
-    showToast(`Teks distabilo (${color}) ✨`);
+    showToast(`Teks distabilo (${color}) `);
 
     try {
       await fetch("/api/siswa/journal/highlight", {
@@ -398,7 +398,7 @@ export default function DigitalJournalReader({
     setNewNoteText("");
     setNewNoteTitle("");
     setIsAddingNoteModal(false);
-    showToast("Catatan margin berhasil disimpan 📌");
+    showToast("Catatan margin berhasil disimpan ");
 
     try {
       await fetch("/api/siswa/journal/catatan", {
@@ -436,7 +436,7 @@ export default function DigitalJournalReader({
       showToast("Penanda buku dilepas");
     } else {
       setBookmarkedPages((prev) => [...prev, pageNum]);
-      showToast("Halaman ditandai sebagai bookmark 🔖");
+      showToast("Halaman ditandai sebagai bookmark ");
     }
 
     try {
@@ -469,7 +469,7 @@ export default function DigitalJournalReader({
     setAiQuery("");
     setIsAiDrawerOpen(true);
     setSelectionPosition(null);
-    showToast("✨ Thinksy AI sedang menyiapkan penjelasan...");
+    showToast(" Thinksy AI sedang menyiapkan penjelasan...");
     setAiHistory((prev) => [...prev, { role: "user", content: userMsg }]);
     setIsAiLoading(true);
 
@@ -586,8 +586,7 @@ export default function DigitalJournalReader({
               <div className="flex items-center justify-between pb-3 border-b border-black/5 mb-3">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-blue-600" />
-                  <h2 className="text-xs font-extrabold uppercase tracking-wider">
-                    Daftar Isi Jurnal
+                  <h2 className="text-xs font-extrabold uppercase tracking-wider"> Daftar Isi Jurnal
                   </h2>
                 </div>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
@@ -640,7 +639,7 @@ export default function DigitalJournalReader({
                   href={`/quiz/sesi-demo?mode=inclass&babId=${babId}`}
                   className="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Cpu className="w-3.5 h-3.5" />
                   <span>Uji Pemahaman (Kuis Bab)</span>
                 </Link>
               </div>
@@ -660,8 +659,7 @@ export default function DigitalJournalReader({
               {/* Top Page Header (Journal Meta) */}
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 text-xs text-slate-500">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-blue-600 uppercase tracking-wide text-[11px]">
-                    Halaman {currentPageIndex + 1} dari {totalPages}
+                  <span className="font-semibold text-blue-600 uppercase tracking-wide text-[11px]"> Halaman {currentPageIndex + 1} dari {totalPages}
                   </span>
                   <span>•</span>
                   <span>{progressPercent}% Membaca Selesai</span>
@@ -672,7 +670,7 @@ export default function DigitalJournalReader({
                     onClick={() => handleAskAiContext()}
                     className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold border border-blue-200/60 transition text-xs cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                    <Cpu className="w-3.5 h-3.5 text-blue-600" />
                     <span>Tanya Asisten AI</span>
                   </button>
                 </div>
@@ -727,8 +725,7 @@ export default function DigitalJournalReader({
                           </div>
                           <button
                             onClick={() => handleDeleteHighlight(h.id)}
-                            className="p-1.5 hover:bg-black/10 rounded-lg text-slate-600 transition shrink-0"
-                            title="Hapus Stabilo"
+                            className="p-1.5 hover:bg-black/10 rounded-lg text-slate-600 transition shrink-0" title="Hapus Stabilo"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -810,36 +807,28 @@ export default function DigitalJournalReader({
         >
           {/* Stabilo 3 Warna: Merah, Kuning, Hijau */}
           <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
+            type="button" onMouseDown={(e) => e.preventDefault()}
             onClick={() => handleApplyJournalTextMark("highlight-red")}
-            className="w-6 h-6 rounded-lg bg-rose-400 hover:scale-110 transition shadow-2xs cursor-pointer"
-            title="Stabilo Merah"
+            className="w-6 h-6 rounded-lg bg-rose-400 hover:scale-110 transition shadow-2xs cursor-pointer" title="Stabilo Merah"
           />
           <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
+            type="button" onMouseDown={(e) => e.preventDefault()}
             onClick={() => handleApplyJournalTextMark("highlight-yellow")}
-            className="w-6 h-6 rounded-lg bg-amber-300 hover:scale-110 transition shadow-2xs cursor-pointer"
-            title="Stabilo Kuning"
+            className="w-6 h-6 rounded-lg bg-amber-300 hover:scale-110 transition shadow-2xs cursor-pointer" title="Stabilo Kuning"
           />
           <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
+            type="button" onMouseDown={(e) => e.preventDefault()}
             onClick={() => handleApplyJournalTextMark("highlight-green")}
-            className="w-6 h-6 rounded-lg bg-emerald-400 hover:scale-110 transition shadow-2xs cursor-pointer"
-            title="Stabilo Hijau"
+            className="w-6 h-6 rounded-lg bg-emerald-400 hover:scale-110 transition shadow-2xs cursor-pointer" title="Stabilo Hijau"
           />
 
           <div className="w-px h-4 bg-slate-700 mx-1" />
 
           {/* Bold button */}
           <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
+            type="button" onMouseDown={(e) => e.preventDefault()}
             onClick={() => handleApplyJournalTextMark("bold")}
-            className="p-1.5 hover:bg-slate-800 rounded-lg text-xs font-bold flex items-center gap-1 text-amber-300 hover:text-white transition cursor-pointer"
-            title="Tebalkan (Bold) teks ini"
+            className="p-1.5 hover:bg-slate-800 rounded-lg text-xs font-bold flex items-center gap-1 text-amber-300 hover:text-white transition cursor-pointer" title="Tebalkan (Bold) teks ini"
           >
             <Bold className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Bold</span>
@@ -847,11 +836,9 @@ export default function DigitalJournalReader({
 
           {/* Underline button */}
           <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
+            type="button" onMouseDown={(e) => e.preventDefault()}
             onClick={() => handleApplyJournalTextMark("underline")}
-            className="p-1.5 hover:bg-slate-800 rounded-lg text-xs font-bold flex items-center gap-1 text-blue-300 hover:text-white transition cursor-pointer"
-            title="Garis bawahi teks ini"
+            className="p-1.5 hover:bg-slate-800 rounded-lg text-xs font-bold flex items-center gap-1 text-blue-300 hover:text-white transition cursor-pointer" title="Garis bawahi teks ini"
           >
             <Underline className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Garis Bawah</span>
@@ -860,10 +847,9 @@ export default function DigitalJournalReader({
           {/* Tanya Thinksy AI about this text */}
           <button
             onClick={() => handleAskAiContext(`Tolong jelaskan bagian yang saya tandai ini dengan bahasa yang ringkas dan mudah dipahami: "${selectedText}"`)}
-            className="px-2.5 py-1.5 rounded-lg bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition cursor-pointer active:scale-95"
-            title="Tanya Thinksy AI untuk menjelaskan bagian ini secara otomatis"
+            className="px-2.5 py-1.5 rounded-lg bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition cursor-pointer active:scale-95" title="Tanya Thinksy AI untuk menjelaskan bagian ini secara otomatis"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0 animate-pulse" />
+            <Cpu className="w-3.5 h-3.5 text-amber-300 shrink-0 animate-pulse" />
             <span>Tanya Thinksy</span>
           </button>
         </div>
@@ -876,8 +862,7 @@ export default function DigitalJournalReader({
         {/* Floating Menu Popover */}
         {isFloatingMenuOpen && (
           <div className="absolute bottom-16 right-0 w-64 bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-3 space-y-1.5 animate-in fade-in slide-in-from-bottom-3 duration-200 text-slate-900">
-            <div className="px-3 py-2 border-b border-slate-100 text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">
-              Aksi Pembelajaran Cepat
+            <div className="px-3 py-2 border-b border-slate-100 text-[10px] font-extrabold uppercase text-slate-400 tracking-wider"> Aksi Pembelajaran Cepat
             </div>
 
             <button
@@ -916,14 +901,14 @@ export default function DigitalJournalReader({
               className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-50 text-xs font-bold text-slate-700 hover:text-[#0F172A] transition"
             >
               <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <Sparkles className="w-4 h-4" />
+                <Cpu className="w-4 h-4" />
               </div>
               <span>Tanya Tutor AI Kontekstual</span>
             </button>
 
             <button
               onClick={() => {
-                showToast("Laporan topik sulit dikirimkan ke guru pembimbing 🙏");
+                showToast("Laporan topik sulit dikirimkan ke guru pembimbing ");
                 setIsFloatingMenuOpen(false);
               }}
               className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-50 text-xs font-bold text-rose-600 transition"
@@ -956,8 +941,7 @@ export default function DigitalJournalReader({
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <MessageSquarePlus className="w-5 h-5 text-blue-600" />
-                <h3 className="font-extrabold text-sm text-[#0F172A]">
-                  Catatan Halaman {currentPageIndex + 1}
+                <h3 className="font-extrabold text-sm text-[#0F172A]"> Catatan Halaman {currentPageIndex + 1}
                 </h3>
               </div>
               <button
@@ -978,8 +962,7 @@ export default function DigitalJournalReader({
 
             <div className="space-y-3">
               {marginNotes.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">
-                  Belum ada catatan margin pada halaman ini.
+                <div className="p-8 text-center text-xs text-slate-400"> Belum ada catatan margin pada halaman ini.
                 </div>
               ) : (
                 marginNotes.map((n) => (
@@ -993,8 +976,7 @@ export default function DigitalJournalReader({
                       </span>
                       <button
                         onClick={() => handleDeleteNote(n.id)}
-                        className="text-slate-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition"
-                        title="Hapus Catatan"
+                        className="text-slate-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition" title="Hapus Catatan"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1026,23 +1008,19 @@ export default function DigitalJournalReader({
               </div>
               <div>
                 <h3 className="text-xs font-black text-[#E9C77B] flex items-center gap-1 tracking-tight">
-                  <Sparkles className="w-3 h-3 text-[#E9C77B] animate-spin" style={{ animationDuration: "3s" }} />
-                  thinksy AI
+                  <Cpu className="w-3 h-3 text-[#E9C77B] animate-spin" style={{ animationDuration: "3s" }} /> thinksy AI
                 </h3>
-                <p className="text-[10px] text-slate-300 font-medium">
-                  Panduan Step-by-Step Tanpa Kunci Jawaban
+                <p className="text-[10px] text-slate-300 font-medium"> Panduan Step-by-Step Tanpa Kunci Jawaban
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-semibold bg-white/10 px-2.5 py-1 rounded-full text-slate-200 border border-white/10">
-                Sisa Kuota: 20/20
+              <span className="text-[10px] font-semibold bg-white/10 px-2.5 py-1 rounded-full text-slate-200 border border-white/10"> Sisa Kuota: 20/20
               </span>
               <button
                 onClick={() => setIsAiDrawerOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer text-xs"
-                title="Tutup Obrolan"
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer text-xs" title="Tutup Obrolan"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1051,8 +1029,7 @@ export default function DigitalJournalReader({
 
           {/* Chat History Messages */}
           <div className="p-4 flex-1 overflow-y-auto space-y-3.5 custom-scrollbar text-xs bg-slate-50/60">
-            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-800 shadow-2xs leading-relaxed">
-              Halo! Saya adalah <strong>thinksy Socratic AI Tutor</strong> 🤖🦉 pendamping belajarmu di materi <strong>{currentPage?.judul}</strong>. Saya siap membimbingmu memahami konsep ini langkah demi langkah melalui pertanyaan reflektif dan pembedahan logika! ✨
+            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-800 shadow-2xs leading-relaxed"> Halo! Saya adalah <strong>thinksy Socratic AI Tutor</strong> pendamping belajarmu di materi <strong>{currentPage?.judul}</strong>. Saya siap membimbingmu memahami konsep ini langkah demi langkah melalui pertanyaan reflektif dan pembedahan logika! 
             </div>
 
             {aiHistory.map((msg, i) => (
@@ -1105,18 +1082,14 @@ export default function DigitalJournalReader({
           {/* Chat Input Bar */}
           <form onSubmit={handleSendAiMessage} className="p-3 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
             <input
-              type="text"
-              placeholder="Tanyakan hal yang belum kamu pahami..."
-              value={aiQuery}
+              type="text" placeholder="Tanyakan hal yang belum kamu pahami..." value={aiQuery}
               onChange={(e) => setAiQuery(e.target.value)}
               disabled={isAiLoading}
               className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#193446] focus:border-transparent transition"
             />
             <button
-              type="submit"
-              disabled={isAiLoading || !aiQuery.trim()}
-              className="p-2.5 rounded-xl bg-[#193446] hover:bg-[#132836] text-[#E9C77B] font-bold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
-              title="Kirim pesan"
+              type="submit" disabled={isAiLoading || !aiQuery.trim()}
+              className="p-2.5 rounded-xl bg-[#193446] hover:bg-[#132836] text-[#E9C77B] font-bold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0" title="Kirim pesan"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -1145,26 +1118,21 @@ export default function DigitalJournalReader({
 
             <div className="space-y-3">
               <div>
-                <label className="text-[11px] font-bold text-slate-600 block mb-1">
-                  Judul Catatan (Opsional)
+                <label className="text-[11px] font-bold text-slate-600 block mb-1"> Judul Catatan (Opsional)
                 </label>
                 <input
-                  type="text"
-                  placeholder="Misal: Rumus Gradien Garis Tegak Lurus"
-                  value={newNoteTitle}
+                  type="text" placeholder="Misal: Rumus Gradien Garis Tegak Lurus" value={newNoteTitle}
                   onChange={(e) => setNewNoteTitle(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-600 block mb-1">
-                  Isi Catatan Pribadi
+                <label className="text-[11px] font-bold text-slate-600 block mb-1"> Isi Catatan Pribadi
                 </label>
                 <textarea
                   rows={4}
-                  placeholder="Tuliskan pemahamanmu atau bagian yang perlu ditanyakan ke guru..."
-                  value={newNoteText}
+                  placeholder="Tuliskan pemahamanmu atau bagian yang perlu ditanyakan ke guru..." value={newNoteText}
                   onChange={(e) => setNewNoteText(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                 />
@@ -1175,15 +1143,13 @@ export default function DigitalJournalReader({
               <button
                 onClick={() => setIsAddingNoteModal(false)}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition"
-              >
-                Batal
+              > Batal
               </button>
               <button
                 onClick={handleSaveNote}
                 disabled={!newNoteText.trim()}
                 className="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-bold transition shadow-xs"
-              >
-                Simpan Catatan
+              > Simpan Catatan
               </button>
             </div>
           </div>

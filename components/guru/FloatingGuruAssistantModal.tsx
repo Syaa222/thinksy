@@ -227,8 +227,7 @@ export default function FloatingGuruAssistantModal() {
   };
 
   const filteredNotes = notes.filter(
-    (n) =>
-      n.title.toLowerCase().includes(noteSearch.toLowerCase()) ||
+    (n) => n.title.toLowerCase().includes(noteSearch.toLowerCase()) ||
       n.content.toLowerCase().includes(noteSearch.toLowerCase()) ||
       n.category.toLowerCase().includes(noteSearch.toLowerCase())
   );
@@ -238,10 +237,8 @@ export default function FloatingGuruAssistantModal() {
       {/* 1. FLOATING ACTION BUTTON (+) HANGING AT BOTTOM RIGHT */}
       <div className="fixed bottom-6 right-6 z-40">
         <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label="Buka AI Pembuat Soal & Catatan Guru"
-          className="group relative flex items-center gap-3 bg-zinc-950 text-white p-3 sm:px-4 sm:py-2.5 border border-zinc-950 hover:bg-zinc-800 transition-colors cursor-pointer font-mono shadow-none"
+          type="button" onClick={() => setIsOpen(true)}
+          aria-label="Buka AI Pembuat Soal & Catatan Guru" className="group relative flex items-center gap-3 bg-zinc-950 text-white p-3 sm:px-4 sm:py-2.5 border border-zinc-950 hover:bg-zinc-800 transition-colors cursor-pointer font-mono shadow-none"
         >
           <div className="w-7 h-7 bg-white text-zinc-950 flex items-center justify-center font-bold shrink-0">
             <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -251,8 +248,7 @@ export default function FloatingGuruAssistantModal() {
               <span>AI Soal & Catatan</span>
               <Bot className="w-3.5 h-3.5 text-zinc-400" />
             </div>
-            <div className="text-[10px] text-zinc-400 font-mono leading-tight">
-              Asisten Pengajar
+            <div className="text-[10px] text-zinc-400 font-mono leading-tight"> Asisten Pengajar
             </div>
           </div>
         </button>
@@ -268,8 +264,7 @@ export default function FloatingGuruAssistantModal() {
                 <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
                 <span>{notification}</span>
                 <button
-                  type="button"
-                  onClick={() => setNotification(null)}
+                  type="button" onClick={() => setNotification(null)}
                   className="text-zinc-400 hover:text-white ml-2"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -286,12 +281,10 @@ export default function FloatingGuruAssistantModal() {
                 <div>
                   <h1 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
                     <span>ASISTEN KHUSUS GURU: AI PEMBUAT SOAL & CATATAN</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-white border border-blue-500/30">
-                      FULL-SCREEN MODAL
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-white border border-blue-500/30"> FULL-SCREEN MODAL
                     </span>
                   </h1>
-                  <p className="text-xs text-slate-400 font-medium">
-                    Hasilkan soal matematika berstandar HOTS dengan AI Gemini dan kelola catatan pribadi pengajar.
+                  <p className="text-xs text-slate-400 font-medium"> Hasilkan soal matematika berstandar HOTS dengan AI Gemini dan kelola catatan pribadi pengajar.
                   </p>
                 </div>
               </div>
@@ -325,8 +318,7 @@ export default function FloatingGuruAssistantModal() {
 
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-2.5 rounded-2xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
-                  title="Tutup Modal Asisten"
+                  className="p-2.5 rounded-2xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" title="Tutup Modal Asisten"
                 >
                   <X className="w-6 h-6" />
                 </button>
@@ -345,15 +337,13 @@ export default function FloatingGuruAssistantModal() {
                     <form onSubmit={handleGenerateSoal} className="space-y-4">
                       <div className="flex items-center gap-2 pb-3 border-b border-zinc-200">
                         <Bot className="w-4 h-4 text-zinc-950" />
-                        <h2 className="text-xs font-bold text-zinc-950 uppercase tracking-wider font-mono">
-                          Parameter Generator Soal AI
+                        <h2 className="text-xs font-bold text-zinc-950 uppercase tracking-wider font-mono"> Parameter Generator Soal AI
                         </h2>
                       </div>
 
                       {/* Select Topik / Bab */}
                       <div className="space-y-1.5">
-                        <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                          Topik / Bab Matematika *
+                        <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> Topik / Bab Matematika *
                         </label>
                         <select
                           value={topik}
@@ -372,8 +362,7 @@ export default function FloatingGuruAssistantModal() {
                       {/* Select Tingkat Kesulitan */}
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1.5">
-                          <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                            Tingkat Kesulitan *
+                          <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> Tingkat Kesulitan *
                           </label>
                           <select
                             value={tingkatSoal}
@@ -389,8 +378,7 @@ export default function FloatingGuruAssistantModal() {
 
                         {/* Select Tipe Soal */}
                         <div className="space-y-1.5">
-                          <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                            Tipe Soal *
+                          <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> Tipe Soal *
                           </label>
                           <select
                             value={tipeSoal}
@@ -407,26 +395,22 @@ export default function FloatingGuruAssistantModal() {
                       {/* Custom Prompt Textarea */}
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                            Petunjuk Khusus Prompt AI (Opsional)
+                          <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> Petunjuk Khusus Prompt AI (Opsional)
                           </label>
-                          <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
-                            Gemini 2.5 Flash
+                          <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md"> Gemini 2.5 Flash
                           </span>
                         </div>
                         <textarea
                           rows={3}
                           value={customPrompt}
                           onChange={(e) => setCustomPrompt(e.target.value)}
-                          placeholder="contoh: Buatkan soal cerita kontekstual kehidupan sehari-hari tentang belanja di pasar untuk materi SPLDV..."
-                          className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
+                          placeholder="contoh: Buatkan soal cerita kontekstual kehidupan sehari-hari tentang belanja di pasar untuk materi SPLDV..." className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
                         />
                       </div>
 
                       {/* Quick Prompt Chips */}
                       <div className="space-y-1.5">
-                        <div className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                          Rekomendasi Prompt Cepat:
+                        <div className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider"> Rekomendasi Prompt Cepat:
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {[
@@ -437,8 +421,7 @@ export default function FloatingGuruAssistantModal() {
                           ].map((chip) => (
                             <button
                               key={chip}
-                              type="button"
-                              onClick={() => setCustomPrompt(chip)}
+                              type="button" onClick={() => setCustomPrompt(chip)}
                               className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-900 text-[10px] font-extrabold text-slate-700 transition cursor-pointer border border-slate-200"
                             >
                               + {chip}
@@ -448,8 +431,7 @@ export default function FloatingGuruAssistantModal() {
                       </div>
 
                       <button
-                        type="submit"
-                        disabled={isGenerating}
+                        type="submit" disabled={isGenerating}
                         className="w-full py-3.5 rounded-2xl bg-[#090D16] hover:bg-slate-900 text-white font-extrabold text-xs flex items-center justify-center gap-2.5 shadow-md transition cursor-pointer disabled:opacity-50 border border-slate-700"
                       >
                         {isGenerating ? (
@@ -468,11 +450,9 @@ export default function FloatingGuruAssistantModal() {
 
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 font-medium space-y-1">
                       <div className="font-extrabold text-[#0F172A] flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                        Format Notasi Matematika KaTeX Native
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Format Notasi Matematika KaTeX Native
                       </div>
-                      <p className="text-[11px] leading-relaxed">
-                        Soal yang dihasilkan mendukung rumus matematis seperti $x^2 + y^2 = r^2$ secara otomatis.
+                      <p className="text-[11px] leading-relaxed"> Soal yang dihasilkan mendukung rumus matematis seperti $x^2 + y^2 = r^2$ secara otomatis.
                       </p>
                     </div>
                   </div>
@@ -485,8 +465,7 @@ export default function FloatingGuruAssistantModal() {
                         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                           <div className="flex items-center gap-2">
                             <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1.5">
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                              Draft Soal AI Siap
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Draft Soal AI Siap
                             </span>
                             <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold uppercase">
                               {generatedDraft.tingkatSoal}
@@ -509,8 +488,7 @@ export default function FloatingGuruAssistantModal() {
 
                         {/* Question Content KaTeX */}
                         <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                          <div className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">
-                            PERTANYAAN SOAL:
+                          <div className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest"> PERTANYAAN SOAL:
                           </div>
                           <div className="text-sm font-bold text-[#0F172A] leading-relaxed">
                             <MarkdownRenderer content={generatedDraft.pertanyaan} />
@@ -520,8 +498,7 @@ export default function FloatingGuruAssistantModal() {
                         {/* Options if Pilihan Ganda */}
                         {generatedDraft.opsiSoal && generatedDraft.opsiSoal.length > 0 && (
                           <div className="space-y-2">
-                            <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                              OPSI JAWABAN:
+                            <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> OPSI JAWABAN:
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                               {generatedDraft.opsiSoal.map((o: any, idx: number) => {
@@ -542,8 +519,7 @@ export default function FloatingGuruAssistantModal() {
                                       <MarkdownRenderer content={o.teksOpsi} />
                                     </div>
                                     {o.benar && (
-                                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-200 text-emerald-900">
-                                        Benar
+                                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-200 text-emerald-900"> Benar
                                       </span>
                                     )}
                                   </div>
@@ -556,8 +532,7 @@ export default function FloatingGuruAssistantModal() {
                         {/* Pembahasan & Solusi Langkah demi Langkah */}
                         <div className="p-3 border border-zinc-300 bg-zinc-100 space-y-1.5 font-mono">
                           <div className="text-xs font-bold text-zinc-950 flex items-center gap-2 uppercase tracking-wider">
-                            <FileText className="w-3.5 h-3.5 text-zinc-950" />
-                            Pembahasan & Solusi:
+                            <FileText className="w-3.5 h-3.5 text-zinc-950" /> Pembahasan & Solusi:
                           </div>
                           <div className="text-xs text-blue-950 font-medium leading-relaxed">
                             <MarkdownRenderer content={generatedDraft.pembahasan} />
@@ -570,11 +545,9 @@ export default function FloatingGuruAssistantModal() {
                           <Bot className="w-8 h-8" />
                         </div>
                         <div className="space-y-1 max-w-sm">
-                          <h3 className="text-base font-extrabold text-[#0F172A]">
-                            AI Pembuat Soal Siap Digunakan
+                          <h3 className="text-base font-extrabold text-[#0F172A]"> AI Pembuat Soal Siap Digunakan
                           </h3>
-                          <p className="text-xs text-slate-500 font-medium leading-relaxed">
-                            Pilih topik bab, tentukan tingkat kesulitan, lalu klik tombol **"Hasilkan Soal AI Sekarang"** untuk melihat pratinjau soal & pembahasan KaTeX.
+                          <p className="text-xs text-slate-500 font-medium leading-relaxed"> Pilih topik bab, tentukan tingkat kesulitan, lalu klik tombol **"Hasilkan Soal AI Sekarang"** untuk melihat pratinjau soal & pembahasan KaTeX.
                           </p>
                         </div>
                       </div>
@@ -592,29 +565,24 @@ export default function FloatingGuruAssistantModal() {
                   <div className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-5">
                     <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
                       <Edit className="w-5 h-5 text-blue-500" />
-                      <h2 className="text-sm font-extrabold text-[#0F172A]">
-                        Tulis Catatan / Pengingat Baru
+                      <h2 className="text-sm font-extrabold text-[#0F172A]"> Tulis Catatan / Pengingat Baru
                       </h2>
                     </div>
 
                     <form onSubmit={handleAddNote} className="space-y-4">
                       <div>
-                        <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-                          Judul Catatan *
+                        <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1"> Judul Catatan *
                         </label>
                         <input
-                          type="text"
-                          required
+                          type="text" required
                           value={noteTitle}
                           onChange={(e) => setNoteTitle(e.target.value)}
-                          placeholder="contoh: Persiapan Ujian Tengah Semester RPL"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                          placeholder="contoh: Persiapan Ujian Tengah Semester RPL" className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-                          Kategori Catatan *
+                        <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1"> Kategori Catatan *
                         </label>
                         <select
                           value={noteCategory}
@@ -629,22 +597,19 @@ export default function FloatingGuruAssistantModal() {
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-                          Isi Catatan & Memo *
+                        <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1"> Isi Catatan & Memo *
                         </label>
                         <textarea
                           rows={6}
                           required
                           value={noteContent}
                           onChange={(e) => setNoteContent(e.target.value)}
-                          placeholder="Tuliskan memo pribadi, instruksi mengajar, atau daftar nama siswa yang perlu bimbingan khusus di sini..."
-                          className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
+                          placeholder="Tuliskan memo pribadi, instruksi mengajar, atau daftar nama siswa yang perlu bimbingan khusus di sini..." className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
                         />
                       </div>
 
                       <button
-                        type="submit"
-                        className="w-full py-3 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
+                        type="submit" className="w-full py-3 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
                       >
                         <Save className="w-4 h-4 text-white" />
                         <span>Simpan Catatan Guru</span>
@@ -657,26 +622,22 @@ export default function FloatingGuruAssistantModal() {
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-100 pb-4">
                       <div className="flex items-center gap-2">
                         <BookOpen className="w-5 h-5 text-blue-600" />
-                        <h2 className="text-sm font-extrabold text-[#0F172A]">
-                          Daftar Catatan Pribadi ({filteredNotes.length})
+                        <h2 className="text-sm font-extrabold text-[#0F172A]"> Daftar Catatan Pribadi ({filteredNotes.length})
                         </h2>
                       </div>
 
                       <div className="relative w-full sm:w-64">
                         <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
-                          type="text"
-                          value={noteSearch}
+                          type="text" value={noteSearch}
                           onChange={(e) => setNoteSearch(e.target.value)}
-                          placeholder="Cari kata kunci catatan..."
-                          className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A] focus:outline-none"
+                          placeholder="Cari kata kunci catatan..." className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     {filteredNotes.length === 0 ? (
-                      <div className="p-8 text-center text-slate-400 text-xs font-medium bg-slate-50 rounded-2xl border border-slate-200">
-                        Belum ada catatan tersimpan. Tulis catatan baru di formulir sebelah kiri.
+                      <div className="p-8 text-center text-slate-400 text-xs font-medium bg-slate-50 rounded-2xl border border-slate-200"> Belum ada catatan tersimpan. Tulis catatan baru di formulir sebelah kiri.
                       </div>
                     ) : (
                       <div className="space-y-3">
@@ -698,8 +659,7 @@ export default function FloatingGuruAssistantModal() {
                               <div className="flex items-center gap-2">
                                 <button
                                   onClick={() => handleCopyNote(note.id, note.content)}
-                                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                                  title="Salin Isi Catatan"
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" title="Salin Isi Catatan"
                                 >
                                   {copiedNoteId === note.id ? (
                                     <Check className="w-4 h-4 text-emerald-600" />
@@ -709,8 +669,7 @@ export default function FloatingGuruAssistantModal() {
                                 </button>
                                 <button
                                   onClick={() => handleDeleteNote(note.id)}
-                                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
-                                  title="Hapus Catatan Ini"
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer" title="Hapus Catatan Ini"
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>

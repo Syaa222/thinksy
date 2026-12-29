@@ -7,7 +7,7 @@ import {
   X,
   CheckCircle2,
   Clock,
-  Sparkles,
+  Cpu,
   Loader2,
   Eye,
   RotateCcw,
@@ -298,11 +298,9 @@ export default function AttendanceModal({
               <Camera className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-[#0F172A]">
-                Verifikasi Presensi Kehadiran
+              <h3 className="text-base font-extrabold text-[#0F172A]"> Verifikasi Presensi Kehadiran
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
-                Verifikasi instan AI wajah tanpa simpan foto
+              <p className="text-xs text-slate-500 font-medium"> Verifikasi instan AI wajah tanpa simpan foto
               </p>
             </div>
           </div>
@@ -329,11 +327,9 @@ export default function AttendanceModal({
               <div className="absolute -inset-2 rounded-full bg-emerald-400/20 blur-md -z-10 animate-pulse" />
             </div>
             <div className="space-y-1">
-              <h4 className="text-base font-extrabold text-[#0F172A]">
-                Wajah Terverifikasi!
+              <h4 className="text-base font-extrabold text-[#0F172A]"> Wajah Terverifikasi!
               </h4>
-              <p className="text-xs text-slate-500 font-medium max-w-xs leading-relaxed">
-                Sedang mencatat kehadiran Anda ke sistem...
+              <p className="text-xs text-slate-500 font-medium max-w-xs leading-relaxed"> Sedang mencatat kehadiran Anda ke sistem...
               </p>
             </div>
           </div>
@@ -369,15 +365,14 @@ export default function AttendanceModal({
                   </p>
                   {cameraError.details && (
                     <p className="text-[10px] text-white/90 bg-blue-950/50 px-2.5 py-1.5 rounded-lg border border-blue-500/30 mt-1">
-                      💡 {cameraError.details}
+                       {cameraError.details}
                     </p>
                   )}
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center gap-2 pt-1 w-full max-w-xs">
                   <button
-                    type="button"
-                    onClick={handleStartCamera}
+                    type="button" onClick={handleStartCamera}
                     className="w-full sm:flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -385,14 +380,12 @@ export default function AttendanceModal({
                   </button>
 
                   <button
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       setIsManualFallback(true);
                       setIsLivenessPassed(true);
                       setCameraError(null);
                     }}
-                    className="w-full sm:flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer"
-                    title="Gunakan presensi mandiri tanpa kamera"
+                    className="w-full sm:flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer" title="Gunakan presensi mandiri tanpa kamera"
                   >
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Presensi Mandiri</span>
@@ -405,16 +398,13 @@ export default function AttendanceModal({
                   <ShieldCheck className="w-9 h-9" />
                 </div>
                 <div className="space-y-1 max-w-xs">
-                  <h4 className="text-base font-extrabold text-white">
-                    Presensi Mandiri Diaktifkan
+                  <h4 className="text-base font-extrabold text-white"> Presensi Mandiri Diaktifkan
                   </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed font-medium">
-                    Perangkat tanpa kamera terverifikasi. Silakan klik tombol <strong>"Konfirmasi Hadir"</strong> di bawah untuk mencatat kehadiran Anda.
+                  <p className="text-xs text-slate-300 leading-relaxed font-medium"> Perangkat tanpa kamera terverifikasi. Silakan klik tombol <strong>"Konfirmasi Hadir"</strong> di bawah untuk mencatat kehadiran Anda.
                   </p>
                 </div>
                 <button
-                  type="button"
-                  onClick={handleStartCamera}
+                  type="button" onClick={handleStartCamera}
                   className="text-[11px] text-emerald-400 hover:text-emerald-300 underline font-semibold flex items-center gap-1 pt-1 cursor-pointer"
                 >
                   <Camera className="w-3.5 h-3.5" />
@@ -442,12 +432,12 @@ export default function AttendanceModal({
                     ) : isLivenessPassed ? (
                       <>
                         <CheckCircle2 className="w-4 h-4 text-white" />
-                        <span>Wajah Terdeteksi! (Siap Presensi ✓)</span>
+                        <span>Wajah Terdeteksi! (Siap Presensi )</span>
                       </>
                     ) : livenessStatus?.hasFace ? (
                       <>
                         <Eye className="w-4 h-4 text-slate-950" />
-                        <span>Kedipkan mata atau tersenyum 🙂</span>
+                        <span>Kedipkan mata atau tersenyum </span>
                       </>
                     ) : (
                       <>
@@ -505,26 +495,21 @@ export default function AttendanceModal({
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white space-y-3 bg-slate-950/90 z-10">
                 <Camera className="w-10 h-10 text-emerald-400 animate-bounce" />
-                <p className="text-xs text-slate-300 font-medium max-w-xs">
-                  Aktifkan kamera untuk memindai kehadiran Anda hari ini
+                <p className="text-xs text-slate-300 font-medium max-w-xs"> Aktifkan kamera untuk memindai kehadiran Anda hari ini
                 </p>
                 <div className="flex items-center gap-2">
                   <button
-                    type="button"
-                    onClick={handleStartCamera}
+                    type="button" onClick={handleStartCamera}
                     className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-xl transition cursor-pointer shadow-lg shadow-emerald-500/20"
-                  >
-                    Aktifkan Kamera
+                  > Aktifkan Kamera
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       setIsManualFallback(true);
                       setIsLivenessPassed(true);
                     }}
                     className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-slate-700 transition cursor-pointer"
-                  >
-                    Presensi Mandiri
+                  > Presensi Mandiri
                   </button>
                 </div>
               </div>
@@ -536,8 +521,7 @@ export default function AttendanceModal({
         <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
           <div className="flex items-center gap-2 text-slate-700 font-medium">
             <Clock className="w-4 h-4 text-slate-400" />
-            <span>
-              Jam Presensi:{" "}
+            <span> Jam Presensi:{" "}
               <strong className="text-[#0F172A] font-extrabold">
                 {effectiveTime} WIB
               </strong>
@@ -567,8 +551,7 @@ export default function AttendanceModal({
         {/* Modal Actions */}
         <div className="flex items-center gap-3 pt-1">
           <button
-            type="button"
-            disabled={isSubmitting}
+            type="button" disabled={isSubmitting}
             onClick={() => {
               stopCamera();
               onClose();
@@ -578,13 +561,11 @@ export default function AttendanceModal({
                 ? "opacity-30 cursor-not-allowed pointer-events-none"
                 : "cursor-pointer"
             }`}
-          >
-            Batal
+          > Batal
           </button>
 
           <button
-            type="button"
-            disabled={(!isLivenessPassed && !isManualFallback) || isSubmitting}
+            type="button" disabled={(!isLivenessPassed && !isManualFallback) || isSubmitting}
             onClick={handleSubmitAttendance}
             className={`flex-1 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition shadow-sm ${
               isSubmitting

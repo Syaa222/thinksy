@@ -150,9 +150,7 @@ export default function GuruClassroomPresensiView({
     setSavingStudentId(student.siswa_id);
 
     // Optimistic update agar responsif di perangkat guru
-    setStudents((prev) =>
-      prev.map((row) =>
-        row.siswa_id === student.siswa_id
+    setStudents((prev) => prev.map((row) => row.siswa_id === student.siswa_id
           ? {
               ...row,
               status: newStatus,
@@ -191,9 +189,7 @@ export default function GuruClassroomPresensiView({
         : null;
 
       if (updatedRec) {
-        setStudents((prev) =>
-          prev.map((row) =>
-            row.siswa_id === student.siswa_id
+        setStudents((prev) => prev.map((row) => row.siswa_id === student.siswa_id
               ? {
                   ...row,
                   id: updatedRec.id ?? row.id,
@@ -265,33 +261,27 @@ export default function GuruClassroomPresensiView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3">
           <button
-            type="button"
-            onClick={onBackToTeaching}
-            className="w-10 h-10 rounded-full hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
-            title="Kembali ke Teaching"
-            aria-label="Kembali ke Teaching"
+            type="button" onClick={onBackToTeaching}
+            className="w-10 h-10 rounded-full hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0" title="Kembali ke Teaching" aria-label="Kembali ke Teaching"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                Atur Presensi Siswa
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"> Atur Presensi Siswa
               </h1>
               <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                 <CalendarCheck className="w-3.5 h-3.5" />
                 <span>{todayFormatted}</span>
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Atur status kehadiran siswa khusus untuk hari ini (Hadir, Izin, Sakit, atau Alpha).
+            <p className="text-xs text-slate-500 font-medium mt-0.5"> Atur status kehadiran siswa khusus untuk hari ini (Hadir, Izin, Sakit, atau Alpha).
             </p>
           </div>
         </div>
 
         <button
-          type="button"
-          onClick={() => fetchPresensi(selectedKelasId || undefined)}
+          type="button" onClick={() => fetchPresensi(selectedKelasId || undefined)}
           disabled={loading}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-50 self-start sm:self-auto"
         >
@@ -304,10 +294,8 @@ export default function GuruClassroomPresensiView({
       <div className="bg-blue-50/70 border border-blue-200/80 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700">
         <div className="flex items-start sm:items-center gap-2.5">
           <Info className="w-4 h-4 text-[#5574EA] shrink-0 mt-0.5 sm:mt-0" />
-          <span>
-            Pengaturan presensi ini <strong>hanya berlaku untuk hari ini ({todayFormatted})</strong>. Untuk melihat rekap presensi harian atau mengunduh data, gunakan menu{" "}
-            <Link href="/guru/rekapan" className="font-semibold text-[#5574EA] underline underline-offset-2 hover:text-blue-800">
-              Rekapan
+          <span> Pengaturan presensi ini <strong>hanya berlaku untuk hari ini ({todayFormatted})</strong>. Untuk melihat rekap presensi harian atau mengunduh data, gunakan menu{" "}
+            <Link href="/guru/rekapan" className="font-semibold text-[#5574EA] underline underline-offset-2 hover:text-blue-800"> Rekapan
             </Link>{" "}
             di sidebar.
           </span>
@@ -320,12 +308,10 @@ export default function GuruClassroomPresensiView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative">
-              <label htmlFor="presensi-kelas-select" className="sr-only">
-                Pilih Kelas yang Diampu
+              <label htmlFor="presensi-kelas-select" className="sr-only"> Pilih Kelas yang Diampu
               </label>
               <select
-                id="presensi-kelas-select"
-                value={selectedKelasId}
+                id="presensi-kelas-select" value={selectedKelasId}
                 onChange={(e) => handleKelasChange(e.target.value)}
                 disabled={loading || classes.length === 0}
                 className="appearance-none pl-4 pr-10 py-2.5 rounded-xl border border-slate-300 bg-white hover:border-blue-500 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 cursor-pointer disabled:opacity-50"
@@ -334,8 +320,7 @@ export default function GuruClassroomPresensiView({
                   <option value="">Tidak ada jurusan yang diampu</option>
                 ) : (
                   classes.map((kls) => (
-                    <option key={kls.id} value={kls.id}>
-                      Jurusan {kls.nama_kelas}
+                    <option key={kls.id} value={kls.id}> Jurusan {kls.nama_kelas}
                     </option>
                   ))
                 )}
@@ -350,8 +335,7 @@ export default function GuruClassroomPresensiView({
                 </span>
                 {(selectedKelasObj.accessReason === "wali_kelas" ||
                   selectedKelasObj.accessReason === "wali_dan_jadwal_hari_ini") && (
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                    Wali Kelas
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200"> Wali Kelas
                   </span>
                 )}
                 {(selectedKelasObj.accessReason === "jadwal_hari_ini" ||
@@ -376,11 +360,9 @@ export default function GuruClassroomPresensiView({
             <div className="relative w-full sm:w-64">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="text"
-                value={searchQuery}
+                type="text" value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nama siswa..."
-                className="w-full pl-9 pr-4 py-2 text-xs font-medium rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 bg-slate-50/50"
+                placeholder="Cari nama siswa..." className="w-full pl-9 pr-4 py-2 text-xs font-medium rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 bg-slate-50/50"
               />
             </div>
           )}
@@ -398,18 +380,15 @@ export default function GuruClassroomPresensiView({
         {loading ? (
           <div className="py-12 text-center space-y-2.5">
             <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />
-            <p className="text-xs font-bold text-slate-600">
-              Memuat daftar presensi hari ini...
+            <p className="text-xs font-bold text-slate-600"> Memuat daftar presensi hari ini...
             </p>
           </div>
         ) : classes.length === 0 ? (
           <div className="py-12 text-center space-y-2">
             <Users className="w-10 h-10 text-slate-300 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-700">
-              Belum Ada Kelas untuk Diatur Hari Ini
+            <h3 className="text-sm font-bold text-slate-700"> Belum Ada Kelas untuk Diatur Hari Ini
             </h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Hanya Wali Kelas atau guru yang terjadwal mengajar di kelas tersebut pada hari ini yang dapat mengubah status presensi.
+            <p className="text-xs text-slate-500 max-w-md mx-auto"> Hanya Wali Kelas atau guru yang terjadwal mengajar di kelas tersebut pada hari ini yang dapat mengubah status presensi.
             </p>
           </div>
         ) : filteredStudents.length === 0 ? (
@@ -479,30 +458,24 @@ export default function GuruClassroomPresensiView({
                         <div className="space-y-1">
                           <div>
                             {st.status === "belum_absen" ? (
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                                Belum Absen
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200"> Belum Absen
                               </span>
                             ) : st.status === "hadir" ? (
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                Hadir {st.waktu_masuk ? `• ${st.waktu_masuk}` : ""}
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"> Hadir {st.waktu_masuk ? `• ${st.waktu_masuk}` : ""}
                               </span>
                             ) : st.status === "izin" ? (
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
-                                Izin
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200"> Izin
                               </span>
                             ) : st.status === "sakit" ? (
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
-                                Sakit
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200"> Sakit
                               </span>
                             ) : (
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
-                                Alpha
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200"> Alpha
                               </span>
                             )}
                           </div>
                           {st.diperbarui_oleh_nama && (
-                            <div className="text-[10px] text-slate-500 font-medium">
-                              Diperbarui: {st.diperbarui_oleh_nama}
+                            <div className="text-[10px] text-slate-500 font-medium"> Diperbarui: {st.diperbarui_oleh_nama}
                             </div>
                           )}
                         </div>
@@ -517,8 +490,7 @@ export default function GuruClassroomPresensiView({
                             return (
                               <button
                                 key={opt.key}
-                                type="button"
-                                disabled={isRowSaving}
+                                type="button" disabled={isRowSaving}
                                 onClick={() => handleUpdateStatus(st, opt.key)}
                                 className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer disabled:opacity-50 ${
                                   isActive

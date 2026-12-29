@@ -94,8 +94,7 @@ export default function ExamResultClient({
                 <img src="/logo.png" alt="Thinksy" className="w-full h-full object-contain" />
               </div>
               <div>
-                <span className="font-bold text-slate-900 block text-sm tracking-tight">
-                  Tanda Terima Pengumpulan Asesmen Resmi
+                <span className="font-bold text-slate-900 block text-sm tracking-tight"> Tanda Terima Pengumpulan Asesmen Resmi
                 </span>
                 <span className="text-[11px] text-slate-500 font-medium block truncate max-w-xs sm:max-w-md">
                   {judulBab}
@@ -104,10 +103,8 @@ export default function ExamResultClient({
             </div>
 
             <Link
-              href="/dashboard"
-              className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors"
-            >
-              Dashboard
+              href="/dashboard" className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors"
+            > Dashboard
             </Link>
           </div>
         </header>
@@ -115,32 +112,28 @@ export default function ExamResultClient({
         <div className="mx-auto max-w-3xl px-4 sm:px-6 pt-8 space-y-6">
           <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-sm text-center space-y-6">
             <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto text-2xl shadow-xs border border-emerald-100 font-black">
-              ✓
+              
             </div>
 
             <div className="space-y-2">
               <span className="px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-extrabold uppercase tracking-wider">
                 {jenisSesi} Telah Dikumpulkan
               </span>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Lembar Jawaban Berhasil Dikumpulkan
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight"> Lembar Jawaban Berhasil Dikumpulkan
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
-                Asesmen <strong className="text-slate-800">{judulBab}</strong> telah diterima dan tercatat di sistem sekolah. Sesi pengerjaan telah dikunci permanen.
+              <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed"> Asesmen <strong className="text-slate-800">{judulBab}</strong> telah diterima dan tercatat di sistem sekolah. Sesi pengerjaan telah dikunci permanen.
               </p>
             </div>
 
             {/* Notice Kerahasiaan Nilai, Benar & Salah */}
             <div className="p-5 rounded-2xl bg-blue-50/90 border border-blue-200 text-left flex items-start gap-3.5 shadow-2xs">
               <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-sm shrink-0">
-                🔒
+                
               </div>
               <div className="space-y-1">
-                <h4 className="text-xs font-bold text-blue-950 uppercase tracking-wider">
-                  Kerahasiaan Nilai, Butir Soal Benar & Salah
+                <h4 className="text-xs font-bold text-blue-950 uppercase tracking-wider"> Kerahasiaan Nilai, Butir Soal Benar & Salah
                 </h4>
-                <p className="text-xs text-blue-900 leading-relaxed font-medium">
-                  Sesuai ketentuan tata tertib pelaksanaan ulangan dan ujian sekolah, <strong>skor nilai akhir serta rincian butir soal benar dan salah hanya dapat dilihat dan diperiksa oleh Guru</strong> melalui Dashboard Guru. Pengumuman nilai akan disampaikan langsung oleh Guru pengampu.
+                <p className="text-xs text-blue-900 leading-relaxed font-medium"> Sesuai ketentuan tata tertib pelaksanaan ulangan dan ujian sekolah, <strong>skor nilai akhir serta rincian butir soal benar dan salah hanya dapat dilihat dan diperiksa oleh Guru</strong> melalui Dashboard Guru. Pengumuman nilai akan disampaikan langsung oleh Guru pengampu.
                 </p>
               </div>
             </div>
@@ -162,16 +155,12 @@ export default function ExamResultClient({
 
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
-                href="/dashboard"
-                className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition"
-              >
-                Kembali ke Dashboard Siswa
+                href="/dashboard" className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition"
+              > Kembali ke Dashboard Siswa
               </Link>
               <Link
-                href="/ujian"
-                className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition"
-              >
-                Lihat Ruang Ujian
+                href="/ujian" className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition"
+              > Lihat Ruang Ujian
               </Link>
             </div>
           </div>
@@ -190,8 +179,7 @@ export default function ExamResultClient({
               <img src="/logo.png" alt="Thinksy" className="w-full h-full object-contain" />
             </div>
             <div>
-              <span className="font-bold text-slate-900 block text-sm tracking-tight">
-                Hasil Evaluasi Kuis & Asesmen
+              <span className="font-bold text-slate-900 block text-sm tracking-tight"> Hasil Evaluasi Kuis & Asesmen
               </span>
               <span className="text-[11px] text-slate-500 font-medium block truncate max-w-xs sm:max-w-md">
                 {judulBab}
@@ -200,10 +188,8 @@ export default function ExamResultClient({
           </div>
 
           <Link
-            href="/dashboard"
-            className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors"
-          >
-            Dashboard
+            href="/dashboard" className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors"
+          > Dashboard
           </Link>
         </div>
       </header>
@@ -215,14 +201,11 @@ export default function ExamResultClient({
         <section className="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.03)] space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                Ringkasan Pengerjaan
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1"> Ringkasan Pengerjaan
               </span>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight font-heading">
-                Evaluasi Kuis Selesai
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight font-heading"> Evaluasi Kuis Selesai
               </h1>
-              <p className="text-xs text-slate-500 mt-1">
-                Topik: <span className="font-semibold text-slate-700">{judulBab}</span>
+              <p className="text-xs text-slate-500 mt-1"> Topik: <span className="font-semibold text-slate-700">{judulBab}</span>
               </p>
             </div>
 
@@ -268,10 +251,9 @@ export default function ExamResultClient({
         {incorrectReviews.length > 0 && (
           <section className="bg-blue-50/60 border border-blue-200/80 rounded-3xl p-6 sm:p-7 space-y-3.5 shadow-2xs">
             <div className="flex items-center gap-2 text-blue-950 font-bold text-sm">
-              <span>⚠️ Analisis Kelemahan & Topik Perlu Ditingkatkan</span>
+              <span> Analisis Kelemahan & Topik Perlu Ditingkatkan</span>
             </div>
-            <p className="text-xs text-blue-900/90 leading-relaxed">
-              Berdasarkan hasil pengerjaan, berikut adalah nomor soal dan konsep yang perlu Anda pelajari kembali sebelum melanjutkan ke bab berikutnya:
+            <p className="text-xs text-blue-900/90 leading-relaxed"> Berdasarkan hasil pengerjaan, berikut adalah nomor soal dan konsep yang perlu Anda pelajari kembali sebelum melanjutkan ke bab berikutnya:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               {incorrectReviews.map((inc) => (
@@ -281,8 +263,7 @@ export default function ExamResultClient({
                 >
                   <div className="flex items-center justify-between font-bold text-slate-900">
                     <span>Soal #{inc.id}</span>
-                    <span className="text-[10px] text-blue-800 bg-blue-100/80 px-2.5 py-0.5 rounded-full font-bold">
-                      Perlu Remedial
+                    <span className="text-[10px] text-blue-800 bg-blue-100/80 px-2.5 py-0.5 rounded-full font-bold"> Perlu Remedial
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-600 line-clamp-2">
@@ -299,41 +280,34 @@ export default function ExamResultClient({
         {/* ========================================================= */}
         <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="text-base font-bold text-slate-900">
-              Rincian Soal & Pembahasan AI
+            <h2 className="text-base font-bold text-slate-900"> Rincian Soal & Pembahasan AI
             </h2>
 
             {/* Filter Buttons */}
             <div className="flex items-center gap-1.5 p-1 bg-slate-100/80 border border-slate-200 rounded-lg text-xs self-start">
               <button
-                type="button"
-                onClick={() => setFilter("all")}
+                type="button" onClick={() => setFilter("all")}
                 className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${filter === "all"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
                   }`}
-              >
-                Semua ({activeReviews.length})
+              > Semua ({activeReviews.length})
               </button>
               <button
-                type="button"
-                onClick={() => setFilter("correct")}
+                type="button" onClick={() => setFilter("correct")}
                 className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${filter === "correct"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
                   }`}
-              >
-                Benar ({activeCorrectCount})
+              > Benar ({activeCorrectCount})
               </button>
               <button
-                type="button"
-                onClick={() => setFilter("incorrect")}
+                type="button" onClick={() => setFilter("incorrect")}
                 className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${filter === "incorrect"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
                   }`}
-              >
-                Salah ({activeIncorrectCount})
+              > Salah ({activeIncorrectCount})
               </button>
             </div>
           </div>
@@ -341,8 +315,7 @@ export default function ExamResultClient({
           {/* Question Review Cards */}
           <div className="space-y-4">
             {filteredReviews.length === 0 ? (
-              <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
-                Tidak ada soal dalam kategori ini.
+              <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500"> Tidak ada soal dalam kategori ini.
               </div>
             ) : (
               filteredReviews.map((rev) => {
@@ -360,20 +333,17 @@ export default function ExamResultClient({
                         <span className="w-7 h-7 rounded-lg bg-slate-900 text-white font-extrabold text-xs flex items-center justify-center">
                           {rev.id}
                         </span>
-                        <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                          Soal Nomor {rev.id}
+                        <span className="text-xs font-bold text-slate-800 uppercase tracking-wider"> Soal Nomor {rev.id}
                         </span>
                         {isEssay && (
-                          <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                            Esai
+                          <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700"> Esai
                           </span>
                         )}
                       </div>
 
                       {/* PART 3: Exact Badge Esai Sementara */}
                       {isPendingTeacher ? (
-                        <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200/90 shadow-2xs">
-                          Skor esai sementara — menunggu konfirmasi guru
+                        <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200/90 shadow-2xs"> Skor esai sementara — menunggu konfirmasi guru
                         </span>
                       ) : (
                         <span
@@ -400,8 +370,7 @@ export default function ExamResultClient({
                           : "bg-rose-50/50 border-rose-100"
                           }`}
                       >
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                          Jawaban Anda
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1"> Jawaban Anda
                         </div>
                         <div
                           className={`font-bold leading-relaxed ${rev.isCorrect ? "text-slate-900" : "text-rose-900"
@@ -412,8 +381,7 @@ export default function ExamResultClient({
                       </div>
 
                       <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                          Kunci Jawaban / Kriteria
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1"> Kunci Jawaban / Kriteria
                         </div>
                         <div className="font-bold text-slate-900 leading-relaxed">
                           <MarkdownRenderer content={rev.correctAnswer || "-"} isCompact inline />
@@ -423,8 +391,7 @@ export default function ExamResultClient({
 
                     {/* AI Discussion Box */}
                     <div className="p-5 rounded-2xl bg-emerald-50/40 border border-emerald-100/80 space-y-1.5">
-                      <div className="text-[11px] font-black uppercase tracking-wider text-emerald-800">
-                        Pembahasan & Analisis Konsep
+                      <div className="text-[11px] font-black uppercase tracking-wider text-emerald-800"> Pembahasan & Analisis Konsep
                       </div>
                       <div className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                         <MarkdownRenderer content={rev.explanation} />
@@ -442,16 +409,12 @@ export default function ExamResultClient({
         {/* ========================================================= */}
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3.5">
           <Link
-            href="/dashboard"
-            className="w-full sm:w-auto text-center py-3.5 px-8 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-98"
-          >
-            Kembali ke Dashboard Siswa
+            href="/dashboard" className="w-full sm:w-auto text-center py-3.5 px-8 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-98"
+          > Kembali ke Dashboard Siswa
           </Link>
           <Link
-            href="/belajar"
-            className="w-full sm:w-auto text-center py-3.5 px-8 rounded-2xl bg-white border border-slate-200/80 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition shadow-xs"
-          >
-            Pelajari Materi Bab Lainnya
+            href="/belajar" className="w-full sm:w-auto text-center py-3.5 px-8 rounded-2xl bg-white border border-slate-200/80 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition shadow-xs"
+          > Pelajari Materi Bab Lainnya
           </Link>
         </div>
       </div>

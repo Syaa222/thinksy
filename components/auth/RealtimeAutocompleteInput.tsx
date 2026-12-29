@@ -108,13 +108,9 @@ export default function RealtimeAutocompleteInput({
 
         <input
           id={id}
-          type="text"
-          role="combobox"
-          aria-expanded={isOpen}
+          type="text" role="combobox" aria-expanded={isOpen}
           aria-controls={listboxId}
-          aria-autocomplete="list"
-          autoComplete="off"
-          value={value}
+          aria-autocomplete="list" autoComplete="off" value={value}
           required={required}
           placeholder={placeholder}
           onFocus={() => {
@@ -135,8 +131,7 @@ export default function RealtimeAutocompleteInput({
 
           {!isLoading && value.length > 0 && (
             <button
-              type="button"
-              aria-label={`Hapus ${label}`}
+              type="button" aria-label={`Hapus ${label}`}
               onClick={() => {
                 if (onClear) onClear();
                 else onChangeText("");
@@ -149,8 +144,7 @@ export default function RealtimeAutocompleteInput({
           )}
 
           <button
-            type="button"
-            aria-label={`Tampilkan daftar ${label}`}
+            type="button" aria-label={`Tampilkan daftar ${label}`}
             onClick={() => {
               const next = !isOpen;
               setIsOpen(next);
@@ -180,9 +174,7 @@ export default function RealtimeAutocompleteInput({
                 return (
                   <li key={opt.id}>
                     <button
-                      type="button"
-                      role="option"
-                      aria-selected={active}
+                      type="button" role="option" aria-selected={active}
                       onMouseDown={(e) => {
                         // Gunakan onMouseDown agar tidak terpotong blur input
                         e.preventDefault();

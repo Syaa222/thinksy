@@ -165,7 +165,7 @@ export default async function HasilPage({
         studentAnswer: studentAns,
         correctAnswer: correctAns,
         isCorrect: isCorrect,
-        explanation: miskonsepsiText ? `⚠️ **Analisis Miskonsepsi Jawabanmu:** ${miskonsepsiText}\n\n**Pembahasan:**\n${explanation}` : explanation,
+        explanation: miskonsepsiText ? ` **Analisis Miskonsepsi Jawabanmu:** ${miskonsepsiText}\n\n**Pembahasan:**\n${explanation}` : explanation,
         tipeSoal: (soal?.tipe_soal || "pilihan_ganda") as any,
         statusPenilaian: statusPenilaian as any,
         topik: (soal as any)?.bab?.judul || "Materi Terkait",

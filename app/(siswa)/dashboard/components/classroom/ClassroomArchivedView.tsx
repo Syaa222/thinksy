@@ -17,17 +17,14 @@ export default function ClassroomArchivedView({
     <div className="space-y-6 animate-in fade-in duration-200">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
-            Ruang Asesmen &amp; Ujian Diarsipkan
+          <h1 className="text-2xl font-bold text-slate-800 tracking-tight"> Ruang Asesmen &amp; Ujian Diarsipkan
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Daftar sesi penilaian formatif, ujian tengah semester (PTS), dan riwayat ujian yang telah selesai.
+          <p className="text-xs text-slate-500 mt-0.5"> Daftar sesi penilaian formatif, ujian tengah semester (PTS), dan riwayat ujian yang telah selesai.
           </p>
         </div>
 
         <Link
-          href="/ujian"
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition"
+          href="/ujian" className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition"
         >
           <span>Buka Portal Ujian CBT Lengkap</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -65,14 +62,11 @@ export default function ClassroomArchivedView({
             </div>
 
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500 font-medium">
-                Durasi: {exam.durasi_menit} Menit
+              <span className="text-slate-500 font-medium"> Durasi: {exam.durasi_menit} Menit
               </span>
               <Link
-                href="/ujian"
-                className="font-bold text-[#1967D2] hover:underline"
-              >
-                Lihat Detail →
+                href="/ujian" className="font-bold text-[#1967D2] hover:underline"
+              > Lihat Detail →
               </Link>
             </div>
           </div>

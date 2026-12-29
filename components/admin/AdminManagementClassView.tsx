@@ -199,9 +199,7 @@ export default function AdminManagementClassView({
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan Wali Kelas.");
 
       const selectedTeacher = teachers.find((t) => t.id === waliKelasId);
-      setClasses((prev) =>
-        prev.map((c) =>
-          c.id === kelasId
+      setClasses((prev) => prev.map((c) => c.id === kelasId
             ? {
                 ...c,
                 wali_kelas_id: waliKelasId || null,
@@ -363,8 +361,7 @@ export default function AdminManagementClassView({
       );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Gagal menghapus class guru.");
-      setGuruClasses((prev) =>
-        prev.filter((item) => (item.dbId || item.id) !== targetId)
+      setGuruClasses((prev) => prev.filter((item) => (item.dbId || item.id) !== targetId)
       );
       showToast(data.message || `Class "${gc.name}" berhasil dihapus.`);
     } catch (err: any) {
@@ -467,8 +464,7 @@ export default function AdminManagementClassView({
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-2 border border-slate-200/80">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
-            type="button"
-            onClick={() => setActiveTab("kelas")}
+            type="button" onClick={() => setActiveTab("kelas")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === "kelas"
                 ? "bg-[#0F172A] text-white shadow-2xs"
@@ -479,8 +475,7 @@ export default function AdminManagementClassView({
             <span>Daftar Kelas & Wali Kelas ({classes.length})</span>
           </button>
           <button
-            type="button"
-            onClick={() => setActiveTab("classes_guru")}
+            type="button" onClick={() => setActiveTab("classes_guru")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === "classes_guru"
                 ? "bg-[#0F172A] text-white shadow-2xs"
@@ -491,8 +486,7 @@ export default function AdminManagementClassView({
             <span>Classes Guru ({guruClasses.length})</span>
           </button>
           <button
-            type="button"
-            onClick={() => setActiveTab("pengaturan")}
+            type="button" onClick={() => setActiveTab("pengaturan")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === "pengaturan"
                 ? "bg-[#0F172A] text-white shadow-2xs"
@@ -507,8 +501,7 @@ export default function AdminManagementClassView({
         {activeTab === "pengaturan" && (
           <div className="flex flex-wrap items-center gap-2 px-1 text-xs">
             <button
-              type="button"
-              onClick={openCreateJurusanModal}
+              type="button" onClick={openCreateJurusanModal}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
             >
               <Plus className="w-4 h-4" />
@@ -525,8 +518,7 @@ export default function AdminManagementClassView({
             <span>{errorMsg}</span>
           </div>
           <button
-            type="button"
-            onClick={() => setErrorMsg(null)}
+            type="button" onClick={() => setErrorMsg(null)}
             className="p-1 text-rose-500 hover:text-rose-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -537,8 +529,7 @@ export default function AdminManagementClassView({
       {loading ? (
         <div className="py-16 text-center space-y-2.5 bg-white rounded-3xl border border-slate-200/80">
           <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />
-          <p className="text-xs font-bold text-slate-500">
-            Memuat daftar jurusan, kelas, dan jadwal pengajar...
+          <p className="text-xs font-bold text-slate-500"> Memuat daftar jurusan, kelas, dan jadwal pengajar...
           </p>
         </div>
       ) : activeTab === "classes_guru" ? (
@@ -550,8 +541,7 @@ export default function AdminManagementClassView({
           <div className="bg-white rounded-2xl p-4 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   setTingkatFilter(null);
                   setJurusanFilter("all");
                 }}
@@ -560,8 +550,7 @@ export default function AdminManagementClassView({
                     ? "bg-[#5574EA] text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
-              >
-                Semua Tingkat ({guruClasses.length})
+              > Semua Tingkat ({guruClasses.length})
               </button>
 
               {TINGKAT_OPTIONS.map((tOpt) => {
@@ -571,23 +560,20 @@ export default function AdminManagementClassView({
                 return (
                   <button
                     key={tOpt.value}
-                    type="button"
-                    onClick={() => setTingkatFilter(tOpt.value)}
+                    type="button" onClick={() => setTingkatFilter(tOpt.value)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                       tingkatFilter === tOpt.value
                         ? "bg-[#5574EA] text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
-                  >
-                    Kelas {tOpt.roman} ({count})
+                  > Kelas {tOpt.roman} ({count})
                   </button>
                 );
               })}
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500">
-                Jurusan:
+              <span className="text-xs font-semibold text-slate-500"> Jurusan:
               </span>
               <select
                 value={jurusanFilter}
@@ -612,8 +598,7 @@ export default function AdminManagementClassView({
                   ? "Belum ada Classes (mata pelajaran) yang dibuat oleh guru."
                   : `Belum ada Classes guru pada Kelas ${tingkatToRoman(tingkatFilter)}.`}
               </p>
-              <p className="text-xs text-slate-500">
-                Setiap kelas mata pelajaran yang dibuat guru di Ruang Mengajar otomatis muncul di sini sesuai tingkat kelasnya.
+              <p className="text-xs text-slate-500"> Setiap kelas mata pelajaran yang dibuat guru di Ruang Mengajar otomatis muncul di sini sesuai tingkat kelasnya.
               </p>
             </div>
           ) : (
@@ -631,8 +616,7 @@ export default function AdminManagementClassView({
                     className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between"
                   >
                     <div
-                      className="p-5 bg-[#5574EA] text-white"
-                      style={
+                      className="p-5 bg-[#5574EA] text-white" style={
                         gc.themeColor
                           ? { backgroundColor: gc.themeColor }
                           : undefined
@@ -652,8 +636,7 @@ export default function AdminManagementClassView({
                             {gc.subjectCode}
                           </span>
                           <button
-                            type="button"
-                            disabled={busyActionKey === `del-gc-${gc.dbId || gc.id}`}
+                            type="button" disabled={busyActionKey === `del-gc-${gc.dbId || gc.id}`}
                             onClick={() => handleDeleteGuruClass(gc)}
                             title={`Hapus class ${gc.name}`}
                             className="p-1 rounded-lg bg-black/25 hover:bg-rose-600 text-white transition cursor-pointer disabled:opacity-50"
@@ -670,8 +653,7 @@ export default function AdminManagementClassView({
 
                     <div className="p-4 space-y-3">
                       <div className="flex items-center justify-between text-xs text-slate-600">
-                        <span className="font-semibold">
-                          Ruang: <strong className="text-slate-800">{gc.room || "Ruang Kelas"}</strong>
+                        <span className="font-semibold"> Ruang: <strong className="text-slate-800">{gc.room || "Ruang Kelas"}</strong>
                         </span>
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-[#5574EA] font-bold text-[11px]">
                           <Users className="w-3.5 h-3.5" />
@@ -697,12 +679,10 @@ export default function AdminManagementClassView({
         <div className="space-y-4">
           {jurusanList.length === 0 ? (
             <div className="bg-white rounded-3xl border border-slate-200/80 p-10 text-center space-y-3">
-              <p className="text-sm font-bold text-slate-700">
-                Belum ada jurusan yang terdaftar.
+              <p className="text-sm font-bold text-slate-700"> Belum ada jurusan yang terdaftar.
               </p>
               <button
-                type="button"
-                onClick={openCreateJurusanModal}
+                type="button" onClick={openCreateJurusanModal}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5574EA] text-white text-xs font-bold cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -734,19 +714,15 @@ export default function AdminManagementClassView({
 
                     <div className="flex items-center gap-1.5">
                       <button
-                        type="button"
-                        onClick={() => openEditJurusanModal(j)}
-                        title="Edit Jurusan"
-                        className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer"
+                        type="button" onClick={() => openEditJurusanModal(j)}
+                        title="Edit Jurusan" className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        type="button"
-                        onClick={() => handleDeleteJurusan(j)}
+                        type="button" onClick={() => handleDeleteJurusan(j)}
                         disabled={busyActionKey === `del-j-${j.id}`}
-                        title="Hapus Jurusan"
-                        className="p-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 transition cursor-pointer disabled:opacity-50"
+                        title="Hapus Jurusan" className="p-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 transition cursor-pointer disabled:opacity-50"
                       >
                         {busyActionKey === `del-j-${j.id}` ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -772,13 +748,11 @@ export default function AdminManagementClassView({
                           className="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                         >
                           <div className="flex items-center gap-2.5 flex-wrap">
-                            <span className="text-[11px] font-extrabold text-slate-600 w-16 shrink-0">
-                              Kelas {tOpt.roman}
+                            <span className="text-[11px] font-extrabold text-slate-600 w-16 shrink-0"> Kelas {tOpt.roman}
                             </span>
 
                             {kelasDiTingkat.length === 0 ? (
-                              <span className="text-[11px] italic text-slate-400">
-                                Belum ada kelas
+                              <span className="text-[11px] italic text-slate-400"> Belum ada kelas
                               </span>
                             ) : (
                               <div className="flex flex-wrap gap-1.5">
@@ -792,8 +766,7 @@ export default function AdminManagementClassView({
                                       ({kls.total_siswa})
                                     </span>
                                     <button
-                                      type="button"
-                                      onClick={() => handleDeleteKelas(kls)}
+                                      type="button" onClick={() => handleDeleteKelas(kls)}
                                       disabled={
                                         busyActionKey === `del-k-${kls.id}`
                                       }
@@ -817,9 +790,7 @@ export default function AdminManagementClassView({
                           </div>
 
                           <button
-                            type="button"
-                            onClick={() =>
-                              handleQuickAddKelas(j.id, tOpt.value, 1)
+                            type="button" onClick={() => handleQuickAddKelas(j.id, tOpt.value, 1)
                             }
                             disabled={isAdding}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-[#5574EA] text-[11px] font-bold transition cursor-pointer shrink-0 self-start sm:self-center disabled:opacity-50"
@@ -853,8 +824,7 @@ export default function AdminManagementClassView({
           <div className="bg-white rounded-2xl p-4 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   setTingkatFilter(null);
                   setJurusanFilter("all");
                 }}
@@ -863,8 +833,7 @@ export default function AdminManagementClassView({
                     ? "bg-[#5574EA] text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
-              >
-                Semua Tingkat ({classes.length})
+              > Semua Tingkat ({classes.length})
               </button>
 
               {TINGKAT_OPTIONS.map((tOpt) => {
@@ -874,23 +843,20 @@ export default function AdminManagementClassView({
                 return (
                   <button
                     key={tOpt.value}
-                    type="button"
-                    onClick={() => setTingkatFilter(tOpt.value)}
+                    type="button" onClick={() => setTingkatFilter(tOpt.value)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                       tingkatFilter === tOpt.value
                         ? "bg-[#5574EA] text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
-                  >
-                    Kelas {tOpt.roman} ({count})
+                  > Kelas {tOpt.roman} ({count})
                   </button>
                 );
               })}
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500">
-                Jurusan:
+              <span className="text-xs font-semibold text-slate-500"> Jurusan:
               </span>
               <select
                 value={jurusanFilter}
@@ -915,11 +881,9 @@ export default function AdminManagementClassView({
                   : `Tidak ada kelas di Tingkat ${tingkatToRoman(tingkatFilter)} yang cocok dengan filter ini.`}
               </p>
               <button
-                type="button"
-                onClick={() => setJurusanFilter("all")}
+                type="button" onClick={() => setJurusanFilter("all")}
                 className="text-xs font-bold text-[#5574EA] hover:underline cursor-pointer"
-              >
-                Reset Filter Jurusan
+              > Reset Filter Jurusan
               </button>
             </div>
           ) : (
@@ -958,8 +922,7 @@ export default function AdminManagementClassView({
                             <Users className="w-3.5 h-3.5 text-blue-600" />
                             <span>{kls.total_siswa}</span>
                           </div>
-                          <div className="text-[10px] font-semibold text-slate-500">
-                            Siswa Aktif
+                          <div className="text-[10px] font-semibold text-slate-500"> Siswa Aktif
                           </div>
                         </div>
                       </div>
@@ -978,8 +941,7 @@ export default function AdminManagementClassView({
                         <select
                           value={kls.wali_kelas_id || ""}
                           disabled={isSaving}
-                          onChange={(e) =>
-                            handleUpdateWaliKelas(kls.id, e.target.value)
+                          onChange={(e) => handleUpdateWaliKelas(kls.id, e.target.value)
                           }
                           className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
                         >
@@ -1027,8 +989,7 @@ export default function AdminManagementClassView({
 
                         {uniqueTeachers.length > 0 && (
                           <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
-                            <span className="font-semibold text-slate-700">
-                              Guru Mapel Terjadwal:{" "}
+                            <span className="font-semibold text-slate-700"> Guru Mapel Terjadwal:{" "}
                             </span>
                             {uniqueTeachers.join(", ")}
                           </p>
@@ -1038,8 +999,7 @@ export default function AdminManagementClassView({
 
                     {/* Shortcut to Admin Calendar Matrix for this Class */}
                     <button
-                      type="button"
-                      onClick={() => onOpenScheduleForClass(kls.id)}
+                      type="button" onClick={() => onOpenScheduleForClass(kls.id)}
                       className="w-full py-2.5 px-4 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-2xs"
                     >
                       <Calendar className="w-3.5 h-3.5" />
@@ -1074,8 +1034,7 @@ export default function AdminManagementClassView({
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setIsJurusanModalOpen(false)}
+                type="button" onClick={() => setIsJurusanModalOpen(false)}
                 className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1085,27 +1044,21 @@ export default function AdminManagementClassView({
             <form onSubmit={handleSubmitJurusan} className="p-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-1">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Kode Jurusan *
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Kode Jurusan *
                   </label>
                   <input
-                    type="text"
-                    required
+                    type="text" required
                     maxLength={20}
-                    placeholder="Mis. DKV"
-                    value={formKode}
+                    placeholder="Mis. DKV" value={formKode}
                     onChange={(e) => setFormKode(e.target.value.toUpperCase())}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Nama Lengkap Jurusan
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Nama Lengkap Jurusan
                   </label>
                   <input
-                    type="text"
-                    placeholder="Mis. Desain Komunikasi Visual"
-                    value={formNamaLengkap}
+                    type="text" placeholder="Mis. Desain Komunikasi Visual" value={formNamaLengkap}
                     onChange={(e) => setFormNamaLengkap(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
@@ -1115,8 +1068,7 @@ export default function AdminManagementClassView({
               {!editingJurusan && (
                 <>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      Tingkat Kelas yang Dibuka
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5"> Tingkat Kelas yang Dibuka
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {TINGKAT_OPTIONS.map((tOpt) => {
@@ -1124,10 +1076,8 @@ export default function AdminManagementClassView({
                         return (
                           <button
                             key={tOpt.value}
-                            type="button"
-                            onClick={() => {
-                              setFormTingkatList((prev) =>
-                                checked
+                            type="button" onClick={() => {
+                              setFormTingkatList((prev) => checked
                                   ? prev.length > 1
                                     ? prev.filter((x) => x !== tOpt.value)
                                     : prev
@@ -1149,13 +1099,11 @@ export default function AdminManagementClassView({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Jumlah Kelas per Tingkat (Otomatis A, B, C...)
+                    <label className="block text-xs font-bold text-slate-700 mb-1"> Jumlah Kelas per Tingkat (Otomatis A, B, C...)
                     </label>
                     <select
                       value={formJumlahParalel}
-                      onChange={(e) =>
-                        setFormJumlahParalel(Number(e.target.value))
+                      onChange={(e) => setFormJumlahParalel(Number(e.target.value))
                       }
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
                     >
@@ -1170,8 +1118,7 @@ export default function AdminManagementClassView({
 
                   {/* Preview */}
                   <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                    <div className="text-[11px] font-bold text-slate-600">
-                      Preview Kelas yang Akan Dibuat ({previewClassNames.length}):
+                    <div className="text-[11px] font-bold text-slate-600"> Preview Kelas yang Akan Dibuat ({previewClassNames.length}):
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {previewClassNames.map((name) => (
@@ -1189,15 +1136,12 @@ export default function AdminManagementClassView({
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
-                  type="button"
-                  onClick={() => setIsJurusanModalOpen(false)}
+                  type="button" onClick={() => setIsJurusanModalOpen(false)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={submittingJurusan}
+                  type="submit" disabled={submittingJurusan}
                   className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {submittingJurusan && (

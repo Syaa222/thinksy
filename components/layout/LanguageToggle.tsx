@@ -23,16 +23,14 @@ export default function LanguageToggle({
           ? "bg-slate-800/80 border-slate-700 text-slate-300"
           : "bg-slate-100 border-slate-200/90 text-slate-600"
       } ${className}`}
-      role="group"
-      aria-label="Pilih Bahasa / Select Language"
+      role="group" aria-label="Pilih Bahasa / Select Language"
     >
       <div className="flex items-center gap-1 pl-1.5 pr-0.5 text-slate-400">
         <Globe className="w-3.5 h-3.5" />
       </div>
 
       <button
-        type="button"
-        onClick={() => setLanguage("id")}
+        type="button" onClick={() => setLanguage("id")}
         className={`px-2 py-0.5 rounded-full transition-all cursor-pointer font-extrabold ${
           language === "id"
             ? isDark
@@ -43,13 +41,11 @@ export default function LanguageToggle({
             : "hover:text-slate-900 opacity-70"
         }`}
         title="Bahasa Indonesia"
-      >
-        ID
+      > ID
       </button>
 
       <button
-        type="button"
-        onClick={() => setLanguage("en")}
+        type="button" onClick={() => setLanguage("en")}
         className={`px-2 py-0.5 rounded-full transition-all cursor-pointer font-extrabold ${
           language === "en"
             ? isDark
@@ -60,8 +56,7 @@ export default function LanguageToggle({
             : "hover:text-slate-900 opacity-70"
         }`}
         title="English"
-      >
-        EN
+      > EN
       </button>
     </div>
   );

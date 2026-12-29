@@ -9,7 +9,7 @@ import {
   ArrowUpRight,
   TrendingUp,
   Calendar,
-  Sparkles,
+  Cpu as Sparkles,
   Bot,
   FileCheck2,
   ListOrdered,
@@ -102,7 +102,7 @@ export default function GuruBiayaClient({
         return {
           label: fitur,
           bg: "bg-slate-100 text-slate-700 border-slate-200",
-          icon: Sparkles,
+          icon: Cpu,
         };
     }
   };
@@ -118,18 +118,15 @@ export default function GuruBiayaClient({
       {/* ─── 1. HEADER SECTION (Anti-AI Human Touch) ─── */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1 max-w-2xl">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-heading">
-            Monitoring Biaya & Token AI
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-heading"> Monitoring Biaya & Token AI
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 leading-relaxed font-normal">
-            Pantau total token masuk, token keluar, dan estimasi biaya operasional model Claude AI per hari secara transparan dan akurat.
+          <p className="text-xs sm:text-sm text-slate-500 leading-relaxed font-normal"> Pantau total token masuk, token keluar, dan estimasi biaya operasional model Claude AI per hari secara transparan dan akurat.
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <Link
-            href="/guru"
-            className="py-2.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5"
+            href="/guru" className="py-2.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5"
           >
             <span>Kembali ke Beranda</span>
           </Link>
@@ -141,8 +138,7 @@ export default function GuruBiayaClient({
         {/* Card 1: Akumulasi Biaya Hari Ini */}
         <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-slate-100 space-y-3 relative overflow-hidden group">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
-              Estimasi Biaya Hari Ini
+            <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider"> Estimasi Biaya Hari Ini
             </span>
             <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold shadow-2xs">
               <Coins className="w-5 h-5" />
@@ -162,8 +158,7 @@ export default function GuruBiayaClient({
         {/* Card 2: Token Masuk (Prompt) */}
         <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-slate-100 space-y-3 relative overflow-hidden group">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
-              Token Masuk (Prompt)
+            <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider"> Token Masuk (Prompt)
             </span>
             <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold shadow-2xs">
               <ArrowDownLeft className="w-5 h-5" />
@@ -183,8 +178,7 @@ export default function GuruBiayaClient({
         {/* Card 3: Token Keluar (Completion) */}
         <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-slate-100 space-y-3 relative overflow-hidden group">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
-              Token Keluar (Output)
+            <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider"> Token Keluar (Output)
             </span>
             <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold shadow-2xs">
               <ArrowUpRight className="w-5 h-5" />
@@ -204,8 +198,7 @@ export default function GuruBiayaClient({
         {/* Card 4: Total Penggunaan Token */}
         <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-slate-100 space-y-3 relative overflow-hidden group">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
-              Akumulasi Total Token
+            <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider"> Akumulasi Total Token
             </span>
             <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold shadow-2xs">
               <Cpu className="w-5 h-5" />
@@ -262,8 +255,7 @@ export default function GuruBiayaClient({
             </button>
           </div>
 
-          <div className="text-xs text-slate-400 font-medium">
-            Kurs Konversi: <strong>1 USD = Rp 16.000</strong>
+          <div className="text-xs text-slate-400 font-medium"> Kurs Konversi: <strong>1 USD = Rp 16.000</strong>
           </div>
         </div>
 
@@ -286,8 +278,7 @@ export default function GuruBiayaClient({
                       })}
                     </span>
                     {idx === 0 && (
-                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                        Hari Ini
+                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"> Hari Ini
                       </span>
                     )}
                   </div>
@@ -347,8 +338,7 @@ export default function GuruBiayaClient({
                     <div className="text-2xl font-black text-slate-900 font-heading">
                       {formatRupiah(feat.costIdr)}
                     </div>
-                    <div className="text-xs text-slate-500">
-                      Total {formatNumber(feat.totalTokens)} tokens
+                    <div className="text-xs text-slate-500"> Total {formatNumber(feat.totalTokens)} tokens
                     </div>
                   </div>
 
@@ -375,9 +365,7 @@ export default function GuruBiayaClient({
               <div className="relative flex-1">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
-                  type="text"
-                  placeholder="Cari fitur AI atau ID transaksi..."
-                  value={searchQuery}
+                  type="text" placeholder="Cari fitur AI atau ID transaksi..." value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />

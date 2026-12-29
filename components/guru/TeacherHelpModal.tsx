@@ -116,20 +116,16 @@ export default function TeacherHelpModal({
               <LifeBuoy className="w-6 h-6 text-sky-400" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900 tracking-tight">
-                Pusat Bantuan & Panduan Pendidik
+              <h2 className="text-lg font-bold text-slate-900 tracking-tight"> Pusat Bantuan & Panduan Pendidik
               </h2>
-              <p className="text-xs text-slate-500 font-medium">
-                Panduan praktis fitur Thinksy LMS untuk Guru & Wali Kelas
+              <p className="text-xs text-slate-500 font-medium"> Panduan praktis fitur Thinksy LMS untuk Guru & Wali Kelas
               </p>
             </div>
           </div>
 
           <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup modal bantuan"
-            className="w-9 h-9 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition cursor-pointer"
+            type="button" onClick={onClose}
+            aria-label="Tutup modal bantuan" className="w-9 h-9 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -147,8 +143,7 @@ export default function TeacherHelpModal({
                 className="border border-slate-200/80 rounded-2xl overflow-hidden bg-white shadow-2xs transition"
               >
                 <button
-                  type="button"
-                  onClick={() => toggleAccordion(g.id)}
+                  type="button" onClick={() => toggleAccordion(g.id)}
                   className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/80 transition cursor-pointer gap-3"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -200,16 +195,13 @@ export default function TeacherHelpModal({
           {/* Kontak Bantuan Teknis */}
           <div className="p-4 rounded-2xl bg-[#5574EA]  border border-blue-200/70 flex items-center justify-between gap-4 mt-4">
             <div className="space-y-0.5">
-              <div className="font-bold text-slate-900 text-xs">
-                Butuh Bantuan Kendala Akun / Kurikulum?
+              <div className="font-bold text-slate-900 text-xs"> Butuh Bantuan Kendala Akun / Kurikulum?
               </div>
-              <div className="text-[11px] text-slate-600">
-                Email Dukungan: <span className="font-semibold text-blue-700">support@thinksy.id</span> • Administrator Sekolah: SMK Muhammadiyah 1
+              <div className="text-[11px] text-slate-600"> Email Dukungan: <span className="font-semibold text-blue-700">support@thinksy.id</span> • Administrator Sekolah: SMK Muhammadiyah 1
               </div>
             </div>
             <a
-              href="mailto:support@thinksy.id"
-              className="px-3.5 py-2 rounded-xl bg-[#041E49] hover:bg-[#072c69] text-white font-semibold text-[11px] transition shrink-0 flex items-center gap-1.5"
+              href="mailto:support@thinksy.id" className="px-3.5 py-2 rounded-xl bg-[#041E49] hover:bg-[#072c69] text-white font-semibold text-[11px] transition shrink-0 flex items-center gap-1.5"
             >
               <span>Hubungi Tim</span>
               <ExternalLink className="w-3 h-3" />
@@ -220,11 +212,9 @@ export default function TeacherHelpModal({
         {/* Footer */}
         <div className="px-6 py-3.5 border-t border-slate-200/80 bg-slate-50/60 flex items-center justify-end shrink-0">
           <button
-            type="button"
-            onClick={onClose}
+            type="button" onClick={onClose}
             className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition cursor-pointer"
-          >
-            Tutup Pusat Bantuan
+          > Tutup Pusat Bantuan
           </button>
         </div>
       </div>

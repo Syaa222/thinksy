@@ -110,9 +110,7 @@ export default async function SesiPage({
   return (
     <SessionQuizClient
       sesiId={sesiId}
-      jenisSesi="Latihan"
-      judulBab="Bab 1: Pola Bilangan & Barisan"
-      soalList={formattedQuestions}
+      jenisSesi="Latihan" judulBab="Bab 1: Pola Bilangan & Barisan" soalList={formattedQuestions}
     />
   );
 }

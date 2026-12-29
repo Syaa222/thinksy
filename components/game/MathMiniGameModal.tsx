@@ -8,7 +8,7 @@ import {
   Flame,
   Trophy,
   RotateCcw,
-  Sparkles,
+  Cpu,
   Award,
   Timer,
   CheckCircle2,
@@ -370,7 +370,7 @@ export default function MathMiniGameModal({ isOpen, onClose }: MathMiniGameModal
                 onClick={startGame}
                 className="w-full py-3 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-sm shadow-md transition duration-200 flex items-center justify-center gap-2 cursor-pointer group"
               >
-                <Sparkles className="w-4 h-4 text-white group-hover:rotate-12 transition-transform" />
+                <Cpu className="w-4 h-4 text-white group-hover:rotate-12 transition-transform" />
                 <span>Mulai Main Sekarang (30s)</span>
               </button>
             </div>

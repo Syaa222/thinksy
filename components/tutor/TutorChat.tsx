@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import MarkdownRenderer from "../materi/MarkdownRenderer";
-import { Send, Bot, User, Loader2, Sparkles, AlertCircle, X, ShieldAlert } from "lucide-react";
+import { Send, Bot, User, Loader2, Cpu, AlertCircle, X, ShieldAlert } from "lucide-react";
 import {
   getStoredAiSettings,
   getQuizTokensRemaining,
@@ -55,8 +55,8 @@ export default function TutorChat({
       role: "assistant",
       content:
         mode === "kuis"
-          ? "Halo! Saya **thinksy Socratic AI Tutor** (Mode Kuis) 🤖🦉. Saya siap membantumu memahami logika konsep & rumus tanpa memberikan bocoran jawaban langsung. Ingat, kuota pertanyaan dalam kuis dibatasi ya!"
-          : "Halo! Saya **thinksy Socratic AI Tutor** 🤖🦉. Ada konsep atau soal yang ingin kita bedah bersama? Saya akan membantumu menalar dan memahaminya langkah demi langkah secara mendalam!",
+          ? "Halo! Saya **thinksy Socratic AI Tutor** (Mode Kuis) . Saya siap membantumu memahami logika konsep & rumus tanpa memberikan bocoran jawaban langsung. Ingat, kuota pertanyaan dalam kuis dibatasi ya!"
+          : "Halo! Saya **thinksy Socratic AI Tutor** . Ada konsep atau soal yang ingin kita bedah bersama? Saya akan membantumu menalar dan memahaminya langkah demi langkah secara mendalam!",
     },
   ]);
   const [input, setInput] = useState("");
@@ -162,8 +162,7 @@ export default function TutorChat({
           </div>
           <div>
             <h3 className="text-xs font-black text-[#E9C77B] flex items-center gap-1 tracking-tight">
-              <Sparkles className="w-3 h-3 text-[#E9C77B] animate-spin" style={{ animationDuration: "3s" }} />
-              thinksy AI {mode === "kuis" && <span className="text-[10px] text-white font-bold ml-1 px-1.5 py-0.2 rounded-md bg-blue-500/30 border border-blue-400/40">KUIS</span>}
+              <Cpu className="w-3 h-3 text-[#E9C77B] animate-spin" style={{ animationDuration: "3s" }} /> thinksy AI {mode === "kuis" && <span className="text-[10px] text-white font-bold ml-1 px-1.5 py-0.2 rounded-md bg-blue-500/30 border border-blue-400/40">KUIS</span>}
             </h3>
             <p className="text-[10px] text-slate-300 font-medium">
               {mode === "kuis" ? "Bimbingan Sokratik Kuis • Anti-Kunci Jawaban" : "Panduan Step-by-Step Tanpa Kunci Jawaban"}
@@ -180,20 +179,17 @@ export default function TutorChat({
                   : "bg-blue-500/20 text-white border-blue-500/30"
               }`}
               title="Kuota bantuan AI dibatasi selama mengerjakan kuis"
-            >
-              Kuota Kuis: {quizTokensLeft}/{maxQuizTokens}
+            > Kuota Kuis: {quizTokensLeft}/{maxQuizTokens}
             </span>
           ) : (
-            <span className="text-[10px] font-semibold bg-white/10 px-2.5 py-1 rounded-full text-slate-200 border border-white/10">
-              Sisa Kuota: {remainingQuota !== null ? `${remainingQuota}/${maxClassTokens}` : `${maxClassTokens}/${maxClassTokens}`}
+            <span className="text-[10px] font-semibold bg-white/10 px-2.5 py-1 rounded-full text-slate-200 border border-white/10"> Sisa Kuota: {remainingQuota !== null ? `${remainingQuota}/${maxClassTokens}` : `${maxClassTokens}/${maxClassTokens}`}
             </span>
           )}
 
           {onClose && (
             <button
               onClick={onClose}
-              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
-              title="Tutup Obrolan"
+              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Tutup Obrolan"
             >
               <X className="w-4 h-4" />
             </button>
@@ -271,8 +267,7 @@ export default function TutorChat({
             <ShieldAlert className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Batas Bantuan AI Kuis Tercapai</p>
-              <p className="text-[11px] text-blue-700 mt-0.5">
-                Kamu telah menggunakan {maxQuizTokens}/{maxQuizTokens} token bantuan AI untuk kuis ini. Tunjukkan kemampuan terbaikmu menyelesaikan sisa soal secara mandiri! Semangat! ✨
+              <p className="text-[11px] text-blue-700 mt-0.5"> Kamu telah menggunakan {maxQuizTokens}/{maxQuizTokens} token bantuan AI untuk kuis ini. Tunjukkan kemampuan terbaikmu menyelesaikan sisa soal secara mandiri! Semangat! 
               </p>
             </div>
           </div>
@@ -295,8 +290,7 @@ export default function TutorChat({
         className="p-3 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0"
       >
         <input
-          type="text"
-          value={input}
+          type="text" value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={
             isAiDisabled
@@ -309,10 +303,8 @@ export default function TutorChat({
           className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#193446] focus:border-transparent bg-slate-50/50 disabled:bg-slate-100 disabled:cursor-not-allowed"
         />
         <button
-          type="submit"
-          disabled={loading || !input.trim() || isQuizExhausted || isAiDisabled}
-          className="p-2.5 rounded-xl bg-[#193446] hover:bg-[#132836] text-[#E9C77B] font-bold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
-          title="Kirim pesan"
+          type="submit" disabled={loading || !input.trim() || isQuizExhausted || isAiDisabled}
+          className="p-2.5 rounded-xl bg-[#193446] hover:bg-[#132836] text-[#E9C77B] font-bold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0" title="Kirim pesan"
         >
           {loading ? (
             <Loader2 className="w-4 h-4 animate-spin" />

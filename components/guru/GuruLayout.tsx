@@ -138,8 +138,7 @@ function StandaloneGuruLayoutFallback({
         {isMobileOpen && (
           <div
             onClick={() => setIsMobileOpen(false)}
-            className="fixed inset-0 top-16 bg-black/40 z-20 lg:hidden backdrop-blur-xs transition-opacity cursor-pointer"
-            aria-hidden="true"
+            className="fixed inset-0 top-16 bg-black/40 z-20 lg:hidden backdrop-blur-xs transition-opacity cursor-pointer" aria-hidden="true"
           />
         )}
 

@@ -95,10 +95,6 @@ export async function GET() {
         }
       }
       if (u.tipe === "ujian") {
-        const sesi = sesiMap.get(u.id);
-        if (u.status !== "dipublikasi" && sesi?.status !== "selesai") {
-          return false;
-        }
         return true;
       }
       if (u.kelas_id && kelasId && String(u.kelas_id) !== String(kelasId)) return false;

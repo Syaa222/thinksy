@@ -442,14 +442,12 @@ export default function FloatingGuruSpeedDial() {
   };
 
   const filteredNotes = notes.filter(
-    (n) =>
-      n.title.toLowerCase().includes(noteSearch.toLowerCase()) ||
+    (n) => n.title.toLowerCase().includes(noteSearch.toLowerCase()) ||
       n.content.toLowerCase().includes(noteSearch.toLowerCase()) ||
       n.category.toLowerCase().includes(noteSearch.toLowerCase())
   );
 
-  const filteredHistory = chatSessions.filter((s) =>
-    s.title.toLowerCase().includes(historySearch.toLowerCase())
+  const filteredHistory = chatSessions.filter((s) => s.title.toLowerCase().includes(historySearch.toLowerCase())
   );
 
   return (
@@ -463,19 +461,16 @@ export default function FloatingGuruSpeedDial() {
           <div className="flex flex-col items-end gap-2 mb-1 animate-in fade-in slide-in-from-bottom-2 duration-150">
             {/* CARD 1: My Notes */}
             <button
-              type="button"
-              onClick={() => {
+              type="button" onClick={() => {
                 setActiveModal("notes");
                 setIsExpanded(false);
               }}
               className="group flex items-center justify-between gap-4 bg-white border border-zinc-950 px-3.5 py-2.5 shadow-none hover:bg-zinc-50 transition-colors cursor-pointer min-w-[200px] text-left"
             >
               <div>
-                <div className="text-xs font-bold text-zinc-950 tracking-tight">
-                  My Notes
+                <div className="text-xs font-bold text-zinc-950 tracking-tight"> My Notes
                 </div>
-                <div className="text-[10px] text-zinc-500 font-mono mt-0.5">
-                  Catatan Guru ({notes.length})
+                <div className="text-[10px] text-zinc-500 font-mono mt-0.5"> Catatan Guru ({notes.length})
                 </div>
               </div>
               <div className="w-8 h-8 border border-zinc-950 bg-zinc-950 text-white flex items-center justify-center shrink-0">
@@ -485,8 +480,7 @@ export default function FloatingGuruSpeedDial() {
 
             {/* CARD 2: Thinksy AI Assistant Chat */}
             <button
-              type="button"
-              onClick={() => {
+              type="button" onClick={() => {
                 setActiveModal("ai_assistant");
                 setIsExpanded(false);
               }}
@@ -495,12 +489,10 @@ export default function FloatingGuruSpeedDial() {
               <div>
                 <div className="text-xs font-bold text-zinc-950 tracking-tight flex items-center gap-1.5">
                   <span>Thinksy AI</span>
-                  <span className="text-[9px] font-mono font-bold px-1 py-0.5 bg-zinc-200 text-zinc-900 border border-zinc-300">
-                    Guru
+                  <span className="text-[9px] font-mono font-bold px-1 py-0.5 bg-zinc-200 text-zinc-900 border border-zinc-300"> Guru
                   </span>
                 </div>
-                <div className="text-[10px] text-zinc-500 font-mono mt-0.5">
-                  Asisten Pengajaran
+                <div className="text-[10px] text-zinc-500 font-mono mt-0.5"> Asisten Pengajaran
                 </div>
               </div>
               <div className="w-8 h-8 border border-zinc-950 bg-zinc-950 text-white flex items-center justify-center shrink-0">
@@ -512,10 +504,8 @@ export default function FloatingGuruSpeedDial() {
 
         {/* MAIN TRIGGER BUTTON (+ / X) */}
         <button
-          type="button"
-          onClick={() => setIsExpanded(!isExpanded)}
-          aria-label="Toggle Menu Asisten Guru"
-          className="w-12 h-12 bg-zinc-950 text-white border border-zinc-950 flex items-center justify-center hover:bg-zinc-800 transition-colors cursor-pointer shadow-none"
+          type="button" onClick={() => setIsExpanded(!isExpanded)}
+          aria-label="Toggle Menu Asisten Guru" className="w-12 h-12 bg-zinc-950 text-white border border-zinc-950 flex items-center justify-center hover:bg-zinc-800 transition-colors cursor-pointer shadow-none"
         >
           {isExpanded ? (
             <X className="w-5 h-5 stroke-[2.5]" />
@@ -540,18 +530,15 @@ export default function FloatingGuruSpeedDial() {
                 <div>
                   <h2 className="font-bold text-zinc-950 text-sm flex items-center gap-2 uppercase tracking-tight">
                     <span>Catatan & Memo Guru</span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 bg-zinc-100 text-zinc-800 border border-zinc-300">
-                      Memo Privat
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 bg-zinc-100 text-zinc-800 border border-zinc-300"> Memo Privat
                     </span>
                   </h2>
-                  <p className="text-xs text-zinc-500 font-mono mt-0.5">
-                    Kelola pengingat mengajar, evaluasi siswa, dan memo pribadi guru.
+                  <p className="text-xs text-zinc-500 font-mono mt-0.5"> Kelola pengingat mengajar, evaluasi siswa, dan memo pribadi guru.
                   </p>
                 </div>
               </div>
               <button
-                type="button"
-                onClick={() => setActiveModal(null)}
+                type="button" onClick={() => setActiveModal(null)}
                 className="p-1 border border-zinc-200 hover:border-zinc-950 text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -577,22 +564,18 @@ export default function FloatingGuruSpeedDial() {
 
                 <form onSubmit={handleAddNote} className="space-y-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider mb-1">
-                      Judul Catatan *
+                    <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider mb-1"> Judul Catatan *
                     </label>
                     <input
-                      type="text"
-                      required
+                      type="text" required
                       value={noteTitle}
                       onChange={(e) => setNoteTitle(e.target.value)}
-                      placeholder="contoh: Jadwal Remedial RPL"
-                      className="w-full px-3 py-2 bg-white border border-zinc-300 text-xs font-mono text-zinc-950 focus:outline-none focus:border-zinc-950"
+                      placeholder="contoh: Jadwal Remedial RPL" className="w-full px-3 py-2 bg-white border border-zinc-300 text-xs font-mono text-zinc-950 focus:outline-none focus:border-zinc-950"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider mb-1">
-                      Kategori *
+                    <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider mb-1"> Kategori *
                     </label>
                     <select
                       value={noteCategory}
@@ -607,22 +590,19 @@ export default function FloatingGuruSpeedDial() {
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider mb-1">
-                      Isi Memo *
+                    <label className="block text-[10px] font-bold text-zinc-600 uppercase tracking-wider mb-1"> Isi Memo *
                     </label>
                     <textarea
                       rows={5}
                       required
                       value={noteContent}
                       onChange={(e) => setNoteContent(e.target.value)}
-                      placeholder="Tuliskan memo atau pengingat di sini..."
-                      className="w-full p-3 bg-white border border-zinc-300 text-xs font-mono text-zinc-950 focus:outline-none focus:border-zinc-950 resize-none"
+                      placeholder="Tuliskan memo atau pengingat di sini..." className="w-full p-3 bg-white border border-zinc-300 text-xs font-mono text-zinc-950 focus:outline-none focus:border-zinc-950 resize-none"
                     />
                   </div>
 
                   <button
-                    type="submit"
-                    className="w-full py-2 bg-zinc-950 hover:bg-zinc-800 text-white font-mono text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-zinc-950 transition-colors cursor-pointer"
+                    type="submit" className="w-full py-2 bg-zinc-950 hover:bg-zinc-800 text-white font-mono text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-zinc-950 transition-colors cursor-pointer"
                   >
                     <Save className="w-3.5 h-3.5 text-white" />
                     <span>Simpan Catatan</span>
@@ -633,25 +613,21 @@ export default function FloatingGuruSpeedDial() {
               {/* Saved Notes List (7 cols) */}
               <div className="lg:col-span-7 space-y-3">
                 <div className="flex items-center justify-between bg-zinc-50 p-2.5 border border-zinc-200">
-                  <span className="text-xs font-bold text-zinc-950 px-1 uppercase tracking-wider">
-                    Tersimpan ({filteredNotes.length})
+                  <span className="text-xs font-bold text-zinc-950 px-1 uppercase tracking-wider"> Tersimpan ({filteredNotes.length})
                   </span>
                   <div className="relative w-48">
                     <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
-                      type="text"
-                      value={noteSearch}
+                      type="text" value={noteSearch}
                       onChange={(e) => setNoteSearch(e.target.value)}
-                      placeholder="Cari catatan..."
-                      className="w-full pl-8 pr-2.5 py-1 bg-white border border-zinc-300 text-xs font-mono text-zinc-950 focus:outline-none focus:border-zinc-950"
+                      placeholder="Cari catatan..." className="w-full pl-8 pr-2.5 py-1 bg-white border border-zinc-300 text-xs font-mono text-zinc-950 focus:outline-none focus:border-zinc-950"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
                   {filteredNotes.length === 0 ? (
-                    <div className="p-6 text-center text-zinc-400 text-xs font-mono bg-zinc-50 border border-zinc-200">
-                      Belum ada catatan tersimpan.
+                    <div className="p-6 text-center text-zinc-400 text-xs font-mono bg-zinc-50 border border-zinc-200"> Belum ada catatan tersimpan.
                     </div>
                   ) : (
                     filteredNotes.map((note) => (
@@ -671,10 +647,8 @@ export default function FloatingGuruSpeedDial() {
 
                           <div className="flex items-center gap-1.5">
                             <button
-                              type="button"
-                              onClick={() => handleCopyNote(note.id, note.content)}
-                              className="p-1 border border-zinc-200 hover:border-zinc-950 text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer"
-                              title="Salin Teks"
+                              type="button" onClick={() => handleCopyNote(note.id, note.content)}
+                              className="p-1 border border-zinc-200 hover:border-zinc-950 text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer" title="Salin Teks"
                             >
                               {copiedNoteId === note.id ? (
                                 <Check className="w-3.5 h-3.5 text-zinc-950" />
@@ -683,10 +657,8 @@ export default function FloatingGuruSpeedDial() {
                               )}
                             </button>
                             <button
-                              type="button"
-                              onClick={() => handleDeleteNote(note.id)}
-                              className="p-1 border border-zinc-200 hover:border-red-600 text-zinc-500 hover:text-red-600 transition-colors cursor-pointer"
-                              title="Hapus"
+                              type="button" onClick={() => handleDeleteNote(note.id)}
+                              className="p-1 border border-zinc-200 hover:border-red-600 text-zinc-500 hover:text-red-600 transition-colors cursor-pointer" title="Hapus"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -710,11 +682,9 @@ export default function FloatingGuruSpeedDial() {
 
             <div className="pt-3 border-t border-zinc-200 flex justify-end shrink-0">
               <button
-                type="button"
-                onClick={() => setActiveModal(null)}
+                type="button" onClick={() => setActiveModal(null)}
                 className="px-4 py-2 bg-zinc-950 text-white text-xs font-mono uppercase tracking-wider hover:bg-zinc-800 border border-zinc-950 transition-colors cursor-pointer"
-              >
-                Tutup Catatan
+              > Tutup Catatan
               </button>
             </div>
           </div>
@@ -732,8 +702,7 @@ export default function FloatingGuruSpeedDial() {
               <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
               <span>{notification}</span>
               <button
-                type="button"
-                onClick={() => setNotification(null)}
+                type="button" onClick={() => setNotification(null)}
                 className="ml-2 text-zinc-400 hover:text-white"
               >
                 <X className="w-3.5 h-3.5" />
@@ -749,8 +718,7 @@ export default function FloatingGuruSpeedDial() {
             <div className="p-3.5 space-y-3">
               {/* BACK BUTTON TO DASHBOARD */}
               <button
-                type="button"
-                onClick={() => setActiveModal(null)}
+                type="button" onClick={() => setActiveModal(null)}
                 className="w-full flex items-center gap-2 px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white border border-zinc-800 transition-colors text-xs font-mono font-bold cursor-pointer group"
               >
                 <ArrowLeft className="w-4 h-4 text-zinc-400 group-hover:-translate-x-0.5 transition-transform" />
@@ -765,25 +733,21 @@ export default function FloatingGuruSpeedDial() {
                   <div>
                     <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
                       <span>Thinksy AI</span>
-                      <span className="text-[9px] font-mono px-1 py-0.2 bg-zinc-800 text-zinc-300 border border-zinc-700">
-                        Guru
+                      <span className="text-[9px] font-mono px-1 py-0.2 bg-zinc-800 text-zinc-300 border border-zinc-700"> Guru
                       </span>
                     </h3>
-                    <p className="text-[10px] text-zinc-400 font-mono">
-                      Gemini 3.1 Flash Lite
+                    <p className="text-[10px] text-zinc-400 font-mono"> Gemini 3.1 Flash Lite
                     </p>
                   </div>
                 </div>
 
-                <span className="text-[9px] font-mono px-1.5 py-0.5 bg-zinc-900 text-zinc-400 border border-zinc-800">
-                  Multimodal
+                <span className="text-[9px] font-mono px-1.5 py-0.5 bg-zinc-900 text-zinc-400 border border-zinc-800"> Multimodal
                 </span>
               </div>
 
               {/* "+ Chat & Soal Baru" Button */}
               <button
-                type="button"
-                onClick={handleNewChatSession}
+                type="button" onClick={handleNewChatSession}
                 className="w-full py-2 px-3 bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-mono font-bold flex items-center justify-center gap-2 border border-zinc-300 transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -794,24 +758,20 @@ export default function FloatingGuruSpeedDial() {
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
-                  type="text"
-                  value={historySearch}
+                  type="text" value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
-                  placeholder="Cari riwayat chat..."
-                  className="w-full pl-8 pr-2.5 py-1.5 bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
+                  placeholder="Cari riwayat chat..." className="w-full pl-8 pr-2.5 py-1.5 bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
                 />
               </div>
             </div>
 
             {/* Middle Section: Chat History List */}
             <div className="flex-1 overflow-y-auto px-3.5 py-2 space-y-1">
-              <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider px-1 pb-1.5 border-b border-zinc-800">
-                Riwayat Chat ({filteredHistory.length})
+              <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider px-1 pb-1.5 border-b border-zinc-800"> Riwayat Chat ({filteredHistory.length})
               </div>
 
               {filteredHistory.length === 0 ? (
-                <div className="p-4 text-center text-zinc-500 text-xs font-mono">
-                  Belum ada riwayat chat.
+                <div className="p-4 text-center text-zinc-500 text-xs font-mono"> Belum ada riwayat chat.
                 </div>
               ) : (
                 filteredHistory.map((sess) => {
@@ -835,10 +795,8 @@ export default function FloatingGuruSpeedDial() {
                       </div>
 
                       <button
-                        type="button"
-                        onClick={(e) => handleDeleteChatSession(sess.id, e)}
-                        className="opacity-0 group-hover:opacity-100 p-1 text-zinc-500 hover:text-red-400 transition-opacity cursor-pointer"
-                        title="Hapus"
+                        type="button" onClick={(e) => handleDeleteChatSession(sess.id, e)}
+                        className="opacity-0 group-hover:opacity-100 p-1 text-zinc-500 hover:text-red-400 transition-opacity cursor-pointer" title="Hapus"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -866,10 +824,8 @@ export default function FloatingGuruSpeedDial() {
               <div className="flex items-center gap-2.5">
                 {/* Back Button on Mobile */}
                 <button
-                  type="button"
-                  onClick={() => setActiveModal(null)}
-                  className="sm:hidden p-1 border border-zinc-200 text-zinc-700 hover:bg-zinc-100"
-                  title="Kembali"
+                  type="button" onClick={() => setActiveModal(null)}
+                  className="sm:hidden p-1 border border-zinc-200 text-zinc-700 hover:bg-zinc-100" title="Kembali"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
@@ -877,11 +833,9 @@ export default function FloatingGuruSpeedDial() {
                 <div className="flex items-center gap-2 bg-zinc-100 px-2.5 py-1 border border-zinc-300 text-xs font-mono font-bold text-zinc-900">
                   <Bot className="w-3.5 h-3.5 text-zinc-950" />
                   <span>Thinksy AI</span>
-                  <span className="text-[9px] font-mono bg-zinc-200 text-zinc-900 px-1 py-0.2 border border-zinc-300">
-                    Guru
+                  <span className="text-[9px] font-mono bg-zinc-200 text-zinc-900 px-1 py-0.2 border border-zinc-300"> Guru
                   </span>
-                  <span className="text-[9px] font-mono bg-zinc-900 text-white px-1 py-0.2">
-                    Flash Lite
+                  <span className="text-[9px] font-mono bg-zinc-900 text-white px-1 py-0.2"> Flash Lite
                   </span>
                 </div>
 
@@ -893,8 +847,7 @@ export default function FloatingGuruSpeedDial() {
 
               <div className="flex items-center gap-2">
                 <button
-                  type="button"
-                  onClick={handleNewChatSession}
+                  type="button" onClick={handleNewChatSession}
                   className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-mono border border-zinc-300 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -902,10 +855,8 @@ export default function FloatingGuruSpeedDial() {
                 </button>
 
                 <button
-                  type="button"
-                  onClick={() => setActiveModal(null)}
-                  className="p-1 border border-zinc-200 hover:border-zinc-950 text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer"
-                  title="Tutup"
+                  type="button" onClick={() => setActiveModal(null)}
+                  className="p-1 border border-zinc-200 hover:border-zinc-950 text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer" title="Tutup"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -922,11 +873,9 @@ export default function FloatingGuruSpeedDial() {
                   </div>
 
                   <div className="space-y-1 max-w-lg">
-                    <h2 className="text-base font-bold text-zinc-950 font-mono uppercase tracking-tight">
-                      Thinksy AI Guru Assistant
+                    <h2 className="text-base font-bold text-zinc-950 font-mono uppercase tracking-tight"> Thinksy AI Guru Assistant
                     </h2>
-                    <p className="text-xs text-zinc-600 font-mono leading-relaxed">
-                      Asisten cerdas Gemini 3.1 Flash Lite untuk pembuatan bank soal terstruktur, modul RPP, dan analisis materi pengajaran.
+                    <p className="text-xs text-zinc-600 font-mono leading-relaxed"> Asisten cerdas Gemini 3.1 Flash Lite untuk pembuatan bank soal terstruktur, modul RPP, dan analisis materi pengajaran.
                     </p>
                   </div>
 
@@ -939,8 +888,7 @@ export default function FloatingGuruSpeedDial() {
                       <div className="text-xs font-bold text-zinc-950 flex items-center gap-1.5">
                         <span>5 Soal PG HOTS (SPLDV)</span>
                       </div>
-                      <div className="text-[11px] text-zinc-500">
-                        Buat 5 soal Pilihan Ganda tingkat HOTS lengkap dengan pembahasan.
+                      <div className="text-[11px] text-zinc-500"> Buat 5 soal Pilihan Ganda tingkat HOTS lengkap dengan pembahasan.
                       </div>
                     </div>
 
@@ -951,8 +899,7 @@ export default function FloatingGuruSpeedDial() {
                       <div className="text-xs font-bold text-zinc-950 flex items-center gap-1.5">
                         <span>3 Soal Esai & Rubrik</span>
                       </div>
-                      <div className="text-[11px] text-zinc-500">
-                        Buat 3 soal esai uraian beserta rubrik dan pembahasan KaTeX.
+                      <div className="text-[11px] text-zinc-500"> Buat 3 soal esai uraian beserta rubrik dan pembahasan KaTeX.
                       </div>
                     </div>
 
@@ -963,8 +910,7 @@ export default function FloatingGuruSpeedDial() {
                       <div className="text-xs font-bold text-zinc-950 flex items-center gap-1.5">
                         <span>Ekstrak Soal dari Foto/PDF</span>
                       </div>
-                      <div className="text-[11px] text-zinc-500">
-                        Analisis buku/soal terlampir untuk dijadikan paket soal baru.
+                      <div className="text-[11px] text-zinc-500"> Analisis buku/soal terlampir untuk dijadikan paket soal baru.
                       </div>
                     </div>
 
@@ -975,8 +921,7 @@ export default function FloatingGuruSpeedDial() {
                       <div className="text-xs font-bold text-zinc-950 flex items-center gap-1.5">
                         <span>Konsultasi Strategi Mengajar</span>
                       </div>
-                      <div className="text-[11px] text-zinc-500">
-                        Diskusi strategi mengajar, RPP, dan bimbingan remedial siswa.
+                      <div className="text-[11px] text-zinc-500"> Diskusi strategi mengajar, RPP, dan bimbingan remedial siswa.
                       </div>
                     </div>
                   </div>
@@ -1031,8 +976,7 @@ export default function FloatingGuruSpeedDial() {
                           <div className="mt-2.5 p-3.5 bg-zinc-50 border border-zinc-300 text-zinc-950 space-y-2">
                             <div className="text-[10px] font-bold text-zinc-800 font-mono uppercase tracking-wider border-b border-zinc-200 pb-1.5 flex items-center justify-between">
                               <span>MODUL & MATERI PEMBELAJARAN:</span>
-                              <span className="text-zinc-600 bg-zinc-100 px-1.5 py-0.2 border border-zinc-300 font-mono">
-                                Gemini 3.1 Flash Lite
+                              <span className="text-zinc-600 bg-zinc-100 px-1.5 py-0.2 border border-zinc-300 font-mono"> Gemini 3.1 Flash Lite
                               </span>
                             </div>
                             <div className="text-xs sm:text-sm font-mono leading-relaxed">
@@ -1046,8 +990,7 @@ export default function FloatingGuruSpeedDial() {
                           <div className="mt-2.5 p-3.5 bg-zinc-50 border border-zinc-300 text-zinc-950 space-y-3 font-mono">
                             <div className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider border-b border-zinc-200 pb-1.5 flex items-center justify-between">
                               <span>PERTANYAAN HASIL GENERASI:</span>
-                              <span className="text-zinc-700 bg-zinc-200 px-1.5 py-0.2 border border-zinc-300">
-                                KaTeX Native
+                              <span className="text-zinc-700 bg-zinc-200 px-1.5 py-0.2 border border-zinc-300"> KaTeX Native
                               </span>
                             </div>
 
@@ -1076,8 +1019,7 @@ export default function FloatingGuruSpeedDial() {
                                         <MarkdownRenderer content={o.teksOpsi} />
                                       </div>
                                       {o.benar && (
-                                        <span className="text-[9px] font-bold px-1 py-0.2 bg-zinc-200 text-zinc-900 border border-zinc-400">
-                                          Kunci
+                                        <span className="text-[9px] font-bold px-1 py-0.2 bg-zinc-200 text-zinc-900 border border-zinc-400"> Kunci
                                         </span>
                                       )}
                                     </div>
@@ -1100,8 +1042,7 @@ export default function FloatingGuruSpeedDial() {
                             {/* SAVE TO DB BUTTON */}
                             <div className="pt-2 border-t border-zinc-200 flex justify-end">
                               <button
-                                type="button"
-                                onClick={() => handleSaveQuizToDB(msg.id, msg.quizDraft)}
+                                type="button" onClick={() => handleSaveQuizToDB(msg.id, msg.quizDraft)}
                                 disabled={savingQuizId === msg.id}
                                 className="px-3.5 py-1.5 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono uppercase tracking-wider flex items-center gap-2 border border-zinc-950 transition-colors cursor-pointer disabled:opacity-50"
                               >
@@ -1152,13 +1093,11 @@ export default function FloatingGuruSpeedDial() {
                         <Camera className="w-3.5 h-3.5 text-zinc-700 shrink-0" />
                       )}
                       <span className="truncate max-w-[240px]">{attachedFile.name}</span>
-                      <span className="text-[10px] bg-zinc-200 text-zinc-900 px-1.5 py-0.2 border border-zinc-300">
-                        Siap Kirim
+                      <span className="text-[10px] bg-zinc-200 text-zinc-900 px-1.5 py-0.2 border border-zinc-300"> Siap Kirim
                       </span>
                     </div>
                     <button
-                      type="button"
-                      onClick={() => setAttachedFile(null)}
+                      type="button" onClick={() => setAttachedFile(null)}
                       className="p-1 text-zinc-600 hover:text-zinc-950 transition-colors cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -1174,9 +1113,7 @@ export default function FloatingGuruSpeedDial() {
                       <Paperclip className="w-3 h-3 text-zinc-700" />
                       <span>Lampirkan Foto / PDF</span>
                       <input
-                        type="file"
-                        accept="image/*,application/pdf"
-                        onChange={handleFileChange}
+                        type="file" accept="image/*,application/pdf" onChange={handleFileChange}
                         className="hidden"
                       />
                     </label>
@@ -1206,8 +1143,7 @@ export default function FloatingGuruSpeedDial() {
                     </select>
                   </div>
 
-                  <span className="text-[10px] text-zinc-400 font-mono shrink-0 hidden sm:inline">
-                    Gemini 3.1 Flash Lite
+                  <span className="text-[10px] text-zinc-400 font-mono shrink-0 hidden sm:inline"> Gemini 3.1 Flash Lite
                   </span>
                 </div>
 
@@ -1229,15 +1165,12 @@ export default function FloatingGuruSpeedDial() {
                         handleSendMessage();
                       }
                     }}
-                    placeholder="Instruksikan Thinksy AI (contoh: 'Buatkan 5 soal cerita SPLDV HOTS beserta pembahasan')..."
-                    className="flex-1 p-2.5 bg-zinc-50 border border-zinc-300 text-xs sm:text-sm font-mono text-zinc-950 focus:outline-none focus:border-zinc-950 resize-none"
+                    placeholder="Instruksikan Thinksy AI (contoh: 'Buatkan 5 soal cerita SPLDV HOTS beserta pembahasan')..." className="flex-1 p-2.5 bg-zinc-50 border border-zinc-300 text-xs sm:text-sm font-mono text-zinc-950 focus:outline-none focus:border-zinc-950 resize-none"
                   />
 
                   <button
-                    type="submit"
-                    disabled={isGenerating || (!inputPrompt.trim() && !attachedFile)}
-                    className="p-3 bg-zinc-950 hover:bg-zinc-800 text-white font-mono border border-zinc-950 transition-colors cursor-pointer disabled:opacity-40 shrink-0"
-                    title="Kirim ke Thinksy AI"
+                    type="submit" disabled={isGenerating || (!inputPrompt.trim() && !attachedFile)}
+                    className="p-3 bg-zinc-950 hover:bg-zinc-800 text-white font-mono border border-zinc-950 transition-colors cursor-pointer disabled:opacity-40 shrink-0" title="Kirim ke Thinksy AI"
                   >
                     {isGenerating ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

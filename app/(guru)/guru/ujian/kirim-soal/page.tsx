@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import GuruLayout from "@/components/guru/GuruLayout";
 import {
   ArrowLeft,
-  Sparkles,
+  Cpu,
   Send,
   Plus,
   Trash2,
@@ -227,8 +227,7 @@ function GuruKirimSoalUjianContent() {
 
             const matchingJurIds = assigns
               .filter(
-                (a) =>
-                  a.mapel.toLowerCase() === initialMapel.toLowerCase() &&
+                (a) => a.mapel.toLowerCase() === initialMapel.toLowerCase() &&
                   Number(a.tingkat) === resolvedTingkat &&
                   a.jurusan_id
               )
@@ -451,16 +450,14 @@ function GuruKirimSoalUjianContent() {
         {/* Top Navigation */}
         <div className="flex items-center justify-between gap-4">
           <Link
-            href="/guru/ujian"
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-blue-700 bg-white px-4 py-2 rounded-xl border border-slate-200 transition"
+            href="/guru/ujian" className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-blue-700 bg-white px-4 py-2 rounded-xl border border-slate-200 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Kelola CBT</span>
           </Link>
 
           <button
-            type="button"
-            onClick={handleSubmitToAdmin}
+            type="button" onClick={handleSubmitToAdmin}
             disabled={submitting || soalList.length === 0}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-black transition shadow-sm cursor-pointer disabled:opacity-50"
           >
@@ -493,8 +490,7 @@ function GuruKirimSoalUjianContent() {
                   : "Mode Edit Paket Soal (Menunggu Verifikasi Admin)"}
               </p>
               {editingSubmission.catatan_admin && (
-                <p className="font-medium">
-                  Catatan Admin: &ldquo;{editingSubmission.catatan_admin}&rdquo;
+                <p className="font-medium"> Catatan Admin: &ldquo;{editingSubmission.catatan_admin}&rdquo;
                 </p>
               )}
             </div>
@@ -539,8 +535,7 @@ function GuruKirimSoalUjianContent() {
                   {assignments.map((a, idx) => (
                     <button
                       key={`${a.mapel}-${a.tingkat}-${a.jurusan_kode}-${idx}`}
-                      type="button"
-                      onClick={() => {
+                      type="button" onClick={() => {
                         setMapel(a.mapel);
                         setTingkat(
                           ([10, 11, 12].includes(a.tingkat)
@@ -555,8 +550,7 @@ function GuruKirimSoalUjianContent() {
                         );
                       }}
                       className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 hover:text-blue-900 text-slate-700 text-[11px] font-bold transition cursor-pointer"
-                    >
-                      Pakai: {a.mapel} • {tingkatToRoman(a.tingkat)}{" "}
+                    > Pakai: {a.mapel} • {tingkatToRoman(a.tingkat)}{" "}
                       {a.jurusan_kode || "Semua Jurusan"}
                     </button>
                   ))}
@@ -565,16 +559,12 @@ function GuruKirimSoalUjianContent() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Mata Pelajaran *
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Mata Pelajaran *
                   </label>
                   <input
-                    type="text"
-                    list="teacher-mapel-list"
-                    value={mapel}
+                    type="text" list="teacher-mapel-list" value={mapel}
                     onChange={(e) => setMapel(e.target.value)}
-                    placeholder="Mis. Matematika, Coding, TKR..."
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900"
+                    placeholder="Mis. Matematika, Coding, TKR..." className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900"
                   />
                   <datalist id="teacher-mapel-list">
                     {teacherMapels.map((m) => (
@@ -584,8 +574,7 @@ function GuruKirimSoalUjianContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Room Tingkat Kelas *
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Room Tingkat Kelas *
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
                     {TINGKAT_OPTIONS.map((tOpt) => {
@@ -595,8 +584,7 @@ function GuruKirimSoalUjianContent() {
                       return (
                         <button
                           key={tOpt.value}
-                          type="button"
-                          disabled={!allowed}
+                          type="button" disabled={!allowed}
                           title={
                             allowed
                               ? `Pilih Room Kelas ${tOpt.roman}`
@@ -625,13 +613,11 @@ function GuruKirimSoalUjianContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Kategori Ujian
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Kategori Ujian
                   </label>
                   <select
                     value={kategori}
-                    onChange={(e) =>
-                      setKategori(e.target.value as "PTS" | "PAS" | "US")
+                    onChange={(e) => setKategori(e.target.value as "PTS" | "PAS" | "US")
                     }
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
                   >
@@ -643,8 +629,7 @@ function GuruKirimSoalUjianContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Target Jurusan (Kosongkan jika berlaku untuk semua jurusan tingkat{" "}
+                <label className="block text-xs font-bold text-slate-700 mb-1.5"> Target Jurusan (Kosongkan jika berlaku untuk semua jurusan tingkat{" "}
                   {tingkatToRoman(tingkat)})
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -653,10 +638,7 @@ function GuruKirimSoalUjianContent() {
                     return (
                       <button
                         key={j.id}
-                        type="button"
-                        onClick={() =>
-                          setSelectedJurusanIds((prev) =>
-                            active
+                        type="button" onClick={() => setSelectedJurusanIds((prev) => active
                               ? prev.filter((id) => id !== j.id)
                               : [...prev, j.id]
                           )
@@ -677,27 +659,21 @@ function GuruKirimSoalUjianContent() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Judul Paket Soal *
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Judul Paket Soal *
                   </label>
                   <input
-                    type="text"
-                    value={judul}
+                    type="text" value={judul}
                     onChange={(e) => setJudul(e.target.value)}
-                    placeholder="Mis. PAS Coding Kelas X RPL"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900"
+                    placeholder="Mis. PAS Coding Kelas X RPL" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Catatan untuk Admin Sekolah (Opsional)
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Catatan untuk Admin Sekolah (Opsional)
                   </label>
                   <input
-                    type="text"
-                    value={deskripsi}
+                    type="text" value={deskripsi}
                     onChange={(e) => setDeskripsi(e.target.value)}
-                    placeholder="Mis. Mohon acak soal & opsi, durasi 90 menit"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900"
+                    placeholder="Mis. Mohon acak soal & opsi, durasi 90 menit" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900"
                   />
                 </div>
               </div>
@@ -707,11 +683,10 @@ function GuruKirimSoalUjianContent() {
             <div className="bg-blue-50/60 rounded-3xl border border-blue-200 p-6 space-y-4">
               <div>
                 <h2 className="text-sm font-black text-blue-950 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-blue-600" />
+                  <Cpu className="w-4 h-4 text-blue-600" />
                   <span>2. Generate Soal Otomatis dari Materi Kelas (AI)</span>
                 </h2>
-                <p className="text-xs text-blue-900/75 mt-0.5">
-                  Pilih materi dari kelas yang sudah Anda buat di sidebar{" "}
+                <p className="text-xs text-blue-900/75 mt-0.5"> Pilih materi dari kelas yang sudah Anda buat di sidebar{" "}
                   <strong>Teaching</strong> atau tempel ringkasan materinya, lalu
                   generate soal secara instan.
                 </p>
@@ -719,8 +694,7 @@ function GuruKirimSoalUjianContent() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Ambil dari Materi Kelas Anda
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Ambil dari Materi Kelas Anda
                   </label>
                   <select
                     value={selectedMaterialId}
@@ -737,29 +711,24 @@ function GuruKirimSoalUjianContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Topik / Bab Ujian
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Topik / Bab Ujian
                   </label>
                   <input
-                    type="text"
-                    value={aiTopik}
+                    type="text" value={aiTopik}
                     onChange={(e) => setAiTopik(e.target.value)}
-                    placeholder="Mis. Algoritma Dasar & Percabangan"
-                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-slate-900"
+                    placeholder="Mis. Algoritma Dasar & Percabangan" className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-slate-900"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Ringkasan / Isi Materi Referensi (Opsional)
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Ringkasan / Isi Materi Referensi (Opsional)
                 </label>
                 <textarea
                   rows={3}
                   value={aiMateriContext}
                   onChange={(e) => setAiMateriContext(e.target.value)}
-                  placeholder="Tempel poin-poin materi dari kelas Anda agar soal yang dibuat AI persis sesuai dengan yang diajarkan..."
-                  className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs text-slate-800"
+                  placeholder="Tempel poin-poin materi dari kelas Anda agar soal yang dibuat AI persis sesuai dengan yang diajarkan..." className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs text-slate-800"
                 />
               </div>
 
@@ -772,18 +741,15 @@ function GuruKirimSoalUjianContent() {
                         ? uploadedFile.name
                         : "Lampirkan PDF / Foto Materi (Opsional, maks. 5 MB)"}
                     </p>
-                    <p className="text-[11px] text-slate-500">
-                      AI akan membaca dokumen atau gambar materi yang dilampirkan.
+                    <p className="text-[11px] text-slate-500"> AI akan membaca dokumen atau gambar materi yang dilampirkan.
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {uploadedFile && (
                     <button
-                      type="button"
-                      onClick={() => setUploadedFile(null)}
-                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
-                      title="Hapus lampiran"
+                      type="button" onClick={() => setUploadedFile(null)}
+                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer" title="Hapus lampiran"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -792,9 +758,7 @@ function GuruKirimSoalUjianContent() {
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploadedFile ? "Ganti File" : "Upload PDF/Foto"}</span>
                     <input
-                      type="file"
-                      accept="application/pdf,image/*"
-                      onChange={handleFileChange}
+                      type="file" accept="application/pdf,image/*" onChange={handleFileChange}
                       className="hidden"
                     />
                   </label>
@@ -803,8 +767,7 @@ function GuruKirimSoalUjianContent() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Jumlah Soal
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Jumlah Soal
                   </label>
                   <select
                     value={aiJumlah}
@@ -819,8 +782,7 @@ function GuruKirimSoalUjianContent() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Jenis Soal
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Jenis Soal
                   </label>
                   <select
                     value={aiTipe}
@@ -834,8 +796,7 @@ function GuruKirimSoalUjianContent() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Kesulitan
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1"> Kesulitan
                   </label>
                   <select
                     value={aiDifficulty}
@@ -849,15 +810,14 @@ function GuruKirimSoalUjianContent() {
                 </div>
 
                 <button
-                  type="button"
-                  onClick={handleGenerateAi}
+                  type="button" onClick={handleGenerateAi}
                   disabled={generatingAi}
                   className="py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
                 >
                   {generatingAi ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <Sparkles className="w-4 h-4 text-white" />
+                    <Cpu className="w-4 h-4 text-white" />
                   )}
                   <span>{generatingAi ? "Menyusun..." : "Generate AI"}</span>
                 </button>
@@ -873,16 +833,14 @@ function GuruKirimSoalUjianContent() {
                 </h2>
                 <div className="flex items-center gap-2">
                   <button
-                    type="button"
-                    onClick={() => handleAddManualQuestion("pilihan_ganda")}
+                    type="button" onClick={() => handleAddManualQuestion("pilihan_ganda")}
                     className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Soal Pilihan Ganda</span>
                   </button>
                   <button
-                    type="button"
-                    onClick={() => handleAddManualQuestion("esai")}
+                    type="button" onClick={() => handleAddManualQuestion("esai")}
                     className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -892,8 +850,7 @@ function GuruKirimSoalUjianContent() {
               </div>
 
               {soalList.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500 font-semibold">
-                  Belum ada soal. Gunakan tombol <strong>Generate AI</strong> di
+                <div className="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500 font-semibold"> Belum ada soal. Gunakan tombol <strong>Generate AI</strong> di
                   atas atau tambahkan soal manual menggunakan tombol{" "}
                   <strong>+ Soal Pilihan Ganda / Esai</strong>.
                 </div>
@@ -905,8 +862,7 @@ function GuruKirimSoalUjianContent() {
                       className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-black text-slate-700">
-                          Soal #{idx + 1} •{" "}
+                        <span className="text-xs font-black text-slate-700"> Soal #{idx + 1} •{" "}
                           {q.tipeSoal === "pilihan_ganda"
                             ? "Pilihan Ganda"
                             : q.tipeSoal === "isian_singkat"
@@ -914,14 +870,10 @@ function GuruKirimSoalUjianContent() {
                             : "Esai"}
                         </span>
                         <button
-                          type="button"
-                          onClick={() =>
-                            setSoalList((prev) =>
-                              prev.filter((item) => item.id !== q.id)
+                          type="button" onClick={() => setSoalList((prev) => prev.filter((item) => item.id !== q.id)
                             )
                           }
-                          className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer"
-                          title="Hapus soal"
+                          className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer" title="Hapus soal"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -929,13 +881,10 @@ function GuruKirimSoalUjianContent() {
 
                       <textarea
                         rows={2}
-                        placeholder="Tulis teks pertanyaan di sini..."
-                        value={q.pertanyaan}
+                        placeholder="Tulis teks pertanyaan di sini..." value={q.pertanyaan}
                         onChange={(e) => {
                           const val = e.target.value;
-                          setSoalList((prev) =>
-                            prev.map((item) =>
-                              item.id === q.id
+                          setSoalList((prev) => prev.map((item) => item.id === q.id
                                 ? { ...item, pertanyaan: val }
                                 : item
                             )
@@ -956,13 +905,10 @@ function GuruKirimSoalUjianContent() {
                               }`}
                             >
                               <input
-                                type="radio"
-                                name={`benar-${q.id}`}
+                                type="radio" name={`benar-${q.id}`}
                                 checked={opt.benar}
                                 onChange={() => {
-                                  setSoalList((prev) =>
-                                    prev.map((item) =>
-                                      item.id === q.id
+                                  setSoalList((prev) => prev.map((item) => item.id === q.id
                                         ? {
                                             ...item,
                                             opsi: item.opsi.map((o, oi) => ({
@@ -974,25 +920,20 @@ function GuruKirimSoalUjianContent() {
                                     )
                                   );
                                 }}
-                                className="accent-emerald-600 cursor-pointer"
-                                title="Tandai sebagai jawaban benar"
+                                className="accent-emerald-600 cursor-pointer" title="Tandai sebagai jawaban benar"
                               />
                               <span className="text-xs font-black text-slate-500 w-4">
                                 {String.fromCharCode(65 + oIdx)}.
                               </span>
                               <input
-                                type="text"
-                                placeholder={`Teks pilihan ${String.fromCharCode(65 + oIdx)}`}
+                                type="text" placeholder={`Teks pilihan ${String.fromCharCode(65 + oIdx)}`}
                                 value={opt.teks}
                                 onChange={(e) => {
                                   const val = e.target.value;
-                                  setSoalList((prev) =>
-                                    prev.map((item) =>
-                                      item.id === q.id
+                                  setSoalList((prev) => prev.map((item) => item.id === q.id
                                         ? {
                                             ...item,
-                                            opsi: item.opsi.map((o, oi) =>
-                                              oi === oIdx
+                                            opsi: item.opsi.map((o, oi) => oi === oIdx
                                                 ? { ...o, teks: val }
                                                 : o
                                             ),
@@ -1008,14 +949,10 @@ function GuruKirimSoalUjianContent() {
                         </div>
                       ) : (
                         <input
-                          type="text"
-                          placeholder="Kunci jawaban / rubrik penilaian esai..."
-                          value={q.kunciJawaban}
+                          type="text" placeholder="Kunci jawaban / rubrik penilaian esai..." value={q.kunciJawaban}
                           onChange={(e) => {
                             const val = e.target.value;
-                            setSoalList((prev) =>
-                              prev.map((item) =>
-                                item.id === q.id
+                            setSoalList((prev) => prev.map((item) => item.id === q.id
                                   ? { ...item, kunciJawaban: val }
                                   : item
                               )
@@ -1033,8 +970,7 @@ function GuruKirimSoalUjianContent() {
               {soalList.length > 0 && (
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
                   <button
-                    type="button"
-                    onClick={handleSubmitToAdmin}
+                    type="button" onClick={handleSubmitToAdmin}
                     disabled={submitting}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black transition shadow-sm cursor-pointer disabled:opacity-50"
                   >

@@ -129,11 +129,9 @@ export default function AdminPengaturanView() {
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">
-                Pengaturan Identitas &amp; Akademik Sekolah
+              <h2 className="text-base font-extrabold text-slate-900"> Pengaturan Identitas &amp; Akademik Sekolah
               </h2>
-              <p className="text-xs text-slate-500">
-                Atur nama sekolah, tahun ajaran, semester aktif, dan KKM standar.
+              <p className="text-xs text-slate-500"> Atur nama sekolah, tahun ajaran, semester aktif, dan KKM standar.
               </p>
             </div>
           </div>
@@ -145,12 +143,10 @@ export default function AdminPengaturanView() {
           ) : (
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 mb-1 block">
-                  Nama Sekolah
+                <label className="text-xs font-bold text-slate-700 mb-1 block"> Nama Sekolah
                 </label>
                 <input
-                  type="text"
-                  required
+                  type="text" required
                   value={nama}
                   onChange={(e) => setNama(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5574EA]"
@@ -159,21 +155,17 @@ export default function AdminPengaturanView() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 mb-1 block">
-                    Tahun Ajaran
+                  <label className="text-xs font-bold text-slate-700 mb-1 block"> Tahun Ajaran
                   </label>
                   <input
-                    type="text"
-                    value={tahunAjaran}
+                    type="text" value={tahunAjaran}
                     onChange={(e) => setTahunAjaran(e.target.value)}
-                    placeholder="2026/2027"
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#5574EA]"
+                    placeholder="2026/2027" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#5574EA]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 mb-1 block">
-                    Semester Aktif
+                  <label className="text-xs font-bold text-slate-700 mb-1 block"> Semester Aktif
                   </label>
                   <select
                     value={semesterAktif}
@@ -186,12 +178,10 @@ export default function AdminPengaturanView() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 mb-1 block">
-                    KKM Standar
+                  <label className="text-xs font-bold text-slate-700 mb-1 block"> KKM Standar
                   </label>
                   <input
-                    type="number"
-                    min={0}
+                    type="number" min={0}
                     max={100}
                     value={kkmStandar}
                     onChange={(e) => setKkmStandar(Number(e.target.value) || 75)}
@@ -201,22 +191,19 @@ export default function AdminPengaturanView() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 mb-1 block">
-                  Alamat Sekolah (Opsional)
+                <label className="text-xs font-bold text-slate-700 mb-1 block"> Alamat Sekolah (Opsional)
                 </label>
                 <textarea
                   rows={2}
                   value={alamat}
                   onChange={(e) => setAlamat(e.target.value)}
-                  placeholder="Jl. Pendidikan No. 1..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#5574EA] resize-none"
+                  placeholder="Jl. Pendidikan No. 1..." className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#5574EA] resize-none"
                 />
               </div>
 
               <div className="pt-2 flex justify-end">
                 <button
-                  type="submit"
-                  disabled={saving}
+                  type="submit" disabled={saving}
                   className="px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
@@ -237,19 +224,16 @@ export default function AdminPengaturanView() {
               <Megaphone className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">
-                Broadcast Pengumuman Sekolah
+              <h2 className="text-base font-extrabold text-slate-900"> Broadcast Pengumuman Sekolah
               </h2>
-              <p className="text-xs text-slate-500">
-                Kirim info resmi langsung ke lonceng notifikasi Guru &amp; Siswa.
+              <p className="text-xs text-slate-500"> Kirim info resmi langsung ke lonceng notifikasi Guru &amp; Siswa.
               </p>
             </div>
           </div>
 
           <div className="space-y-3">
             <div>
-              <label className="text-xs font-bold text-slate-700 mb-1 block">
-                Target Penerima
+              <label className="text-xs font-bold text-slate-700 mb-1 block"> Target Penerima
               </label>
               <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
                 {[
@@ -259,8 +243,7 @@ export default function AdminPengaturanView() {
                 ].map((opt) => (
                   <button
                     key={opt.id}
-                    type="button"
-                    onClick={() => setAnnounceTarget(opt.id as any)}
+                    type="button" onClick={() => setAnnounceTarget(opt.id as any)}
                     className={`py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                       announceTarget === opt.id
                         ? "bg-white text-[#5574EA] shadow-2xs"
@@ -274,36 +257,30 @@ export default function AdminPengaturanView() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-700 mb-1 block">
-                Judul Pengumuman
+              <label className="text-xs font-bold text-slate-700 mb-1 block"> Judul Pengumuman
               </label>
               <input
-                type="text"
-                required
+                type="text" required
                 value={announceTitle}
                 onChange={(e) => setAnnounceTitle(e.target.value)}
-                placeholder="Contoh: Jadwal PTS Semester Ganjil"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#5574EA]"
+                placeholder="Contoh: Jadwal PTS Semester Ganjil" className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#5574EA]"
               />
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-700 mb-1 block">
-                Isi Pengumuman
+              <label className="text-xs font-bold text-slate-700 mb-1 block"> Isi Pengumuman
               </label>
               <textarea
                 rows={4}
                 required
                 value={announceMsg}
                 onChange={(e) => setAnnounceMsg(e.target.value)}
-                placeholder="Tulis informasi resmi yang ingin dikirim ke notifikasi..."
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs leading-relaxed focus:outline-none focus:border-[#5574EA] resize-none"
+                placeholder="Tulis informasi resmi yang ingin dikirim ke notifikasi..." className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs leading-relaxed focus:outline-none focus:border-[#5574EA] resize-none"
               />
             </div>
 
             <button
-              type="submit"
-              disabled={sendingBroadcast}
+              type="submit" disabled={sendingBroadcast}
               className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {sendingBroadcast ? (

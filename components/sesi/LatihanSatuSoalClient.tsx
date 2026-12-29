@@ -9,7 +9,7 @@ import {
   XCircle,
   HelpCircle,
   Bot,
-  Sparkles,
+  Cpu,
   ChevronRight,
   ChevronLeft,
   ChevronDown,
@@ -249,8 +249,7 @@ export default function LatihanSatuSoalClient({
       <header className={`border-b px-4 py-3 sticky top-0 z-30 backdrop-blur-md ${theme.headerBg}`}>
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
           <Link
-            href="/?tab=matematika"
-            className={`flex items-center gap-2 ${theme.textSecondary} hover:${theme.textPrimary} font-medium text-xs sm:text-sm transition`}
+            href="/?tab=matematika" className={`flex items-center gap-2 ${theme.textSecondary} hover:${theme.textPrimary} font-medium text-xs sm:text-sm transition`}
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Kembali ke Matematika</span>
@@ -259,8 +258,7 @@ export default function LatihanSatuSoalClient({
           {/* Central Progress Info */}
           <div className="flex flex-col items-center">
             <div className="flex items-center gap-2">
-              <span className={`text-[11px] font-semibold uppercase tracking-wider ${theme.textMuted}`}>
-                Latihan Interaktif
+              <span className={`text-[11px] font-semibold uppercase tracking-wider ${theme.textMuted}`}> Latihan Interaktif
               </span>
               <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-blue-500/10 text-white border border-blue-500/20">
                 {totalTerjawab} dari {soalList.length} terjawab
@@ -326,8 +324,7 @@ export default function LatihanSatuSoalClient({
           <div className="space-y-6">
             {/* Question Label (e.g. "Pertanyaan 6") */}
             <div>
-              <p className={`text-sm font-semibold tracking-wide ${theme.textMuted}`}>
-                Pertanyaan {currentIndex + 1}
+              <p className={`text-sm font-semibold tracking-wide ${theme.textMuted}`}> Pertanyaan {currentIndex + 1}
               </p>
             </div>
 
@@ -446,16 +443,13 @@ export default function LatihanSatuSoalClient({
             {/* Isian Singkat UI */}
             {currentQ.tipeSoal === "isian_singkat" && (
               <div className={`p-5 rounded-2xl border ${theme.cardBg} space-y-3`}>
-                <label className={`text-xs font-bold uppercase tracking-wider ${theme.textMuted}`}>
-                  Ketik Jawaban Singkat Kamu:
+                <label className={`text-xs font-bold uppercase tracking-wider ${theme.textMuted}`}> Ketik Jawaban Singkat Kamu:
                 </label>
                 <input
-                  type="text"
-                  value={inputText}
+                  type="text" value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   disabled={Boolean(currentFeedback?.isBenar)}
-                  placeholder="Ketikkan nilai atau rumus jawaban..."
-                  className={`w-full p-4 rounded-xl border text-base focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  placeholder="Ketikkan nilai atau rumus jawaban..." className={`w-full p-4 rounded-xl border text-base focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                     isDarkMode
                       ? "bg-[#131314] border-[#303134] text-white"
                       : "bg-white border-slate-200 text-slate-900"
@@ -475,7 +469,7 @@ export default function LatihanSatuSoalClient({
                     }`}
                   >
                     <p className="font-bold mb-1">
-                      {currentFeedback.isBenar ? "✓ Jawaban Tepat!" : "✗ Belum Tepat"}
+                      {currentFeedback.isBenar ? " Jawaban Tepat!" : " Belum Tepat"}
                     </p>
                     <MarkdownRenderer content={currentFeedback.pembahasan} />
                   </div>
@@ -486,16 +480,14 @@ export default function LatihanSatuSoalClient({
             {/* Esai UI */}
             {currentQ.tipeSoal === "esai" && (
               <div className={`p-5 rounded-2xl border ${theme.cardBg} space-y-3`}>
-                <label className={`text-xs font-bold uppercase tracking-wider ${theme.textMuted}`}>
-                  Tuliskan Langkah Penyelesaian:
+                <label className={`text-xs font-bold uppercase tracking-wider ${theme.textMuted}`}> Tuliskan Langkah Penyelesaian:
                 </label>
                 <textarea
                   rows={5}
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   disabled={Boolean(currentFeedback?.isBenar)}
-                  placeholder="Jelaskan langkah perhitungan dan alasan konsep matematika yang kamu gunakan..."
-                  className={`w-full p-4 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed ${
+                  placeholder="Jelaskan langkah perhitungan dan alasan konsep matematika yang kamu gunakan..." className={`w-full p-4 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed ${
                     isDarkMode
                       ? "bg-[#131314] border-[#303134] text-white"
                       : "bg-white border-slate-200 text-slate-900"
@@ -510,7 +502,7 @@ export default function LatihanSatuSoalClient({
                         : "bg-slate-100 text-slate-800 border border-slate-200"
                     }`}
                   >
-                    <p className="font-bold mb-1">💡 Pembahasan Acuan & Rubrik:</p>
+                    <p className="font-bold mb-1"> Pembahasan Acuan & Rubrik:</p>
                     <MarkdownRenderer content={currentFeedback.pembahasan} />
                   </div>
                 )}
@@ -561,14 +553,12 @@ export default function LatihanSatuSoalClient({
                     : "bg-blue-50 border-blue-200 text-blue-900"
                 }`}
               >
-                <span>
-                  💡 Kamu sudah mencoba 3 kali pada nomor ini. Tanya Kakak Tutor untuk petunjuk konsep!
+                <span> Kamu sudah mencoba 3 kali pada nomor ini. Tanya Kakak Tutor untuk petunjuk konsep!
                 </span>
                 <button
                   onClick={() => setIsTutorOpen(true)}
                   className="ml-3 px-3 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-black font-bold shrink-0 transition"
-                >
-                  Tanya Tutor
+                > Tanya Tutor
                 </button>
               </div>
             )}
@@ -579,19 +569,15 @@ export default function LatihanSatuSoalClient({
             className={`text-center p-10 sm:p-14 rounded-3xl border ${theme.cardBg} space-y-4`}
           >
             <Award className="w-16 h-16 text-emerald-400 mx-auto" />
-            <h2 className={`text-xl sm:text-2xl font-bold ${theme.textPrimary}`}>
-              Selesai! Latihan Bab Telah Rampung
+            <h2 className={`text-xl sm:text-2xl font-bold ${theme.textPrimary}`}> Selesai! Latihan Bab Telah Rampung
             </h2>
-            <p className={`text-sm ${theme.textSecondary} max-w-md mx-auto`}>
-              Kamu telah menjawab {totalTerjawab} dari {soalList.length} soal, dengan total{" "}
+            <p className={`text-sm ${theme.textSecondary} max-w-md mx-auto`}> Kamu telah menjawab {totalTerjawab} dari {soalList.length} soal, dengan total{" "}
               <span className="font-bold text-emerald-400">{totalBenar} benar</span>.
             </p>
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
-                href="/?tab=matematika"
-                className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition"
-              >
-                Kembali ke Menu Matematika
+                href="/?tab=matematika" className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition"
+              > Kembali ke Menu Matematika
               </Link>
               <button
                 onClick={() => {
@@ -601,8 +587,7 @@ export default function LatihanSatuSoalClient({
                   setInputText("");
                 }}
                 className={`w-full sm:w-auto px-6 py-3 rounded-2xl border ${theme.cardBorder} hover:bg-white/5 font-bold text-sm transition`}
-              >
-                Ulangi Latihan
+              > Ulangi Latihan
               </button>
             </div>
           </div>

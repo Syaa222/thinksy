@@ -237,8 +237,7 @@ export default function AdminDataGuruView() {
     if (savingStaffId) return;
     setSavingStaffId(staff.pegawai_id);
     const prev = staffRecords;
-    setStaffRecords((list) =>
-      list.map((r) => (r.pegawai_id === staff.pegawai_id ? { ...r, status } : r))
+    setStaffRecords((list) => list.map((r) => (r.pegawai_id === staff.pegawai_id ? { ...r, status } : r))
     );
     try {
       const res = await fetch("/api/admin/absensi-pegawai", {
@@ -254,9 +253,7 @@ export default function AdminDataGuruView() {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Gagal memperbarui absensi.");
       if (data.record) {
-        setStaffRecords((list) =>
-          list.map((r) =>
-            r.pegawai_id === staff.pegawai_id
+        setStaffRecords((list) => list.map((r) => r.pegawai_id === staff.pegawai_id
               ? {
                   ...r,
                   status: data.record.status,
@@ -337,20 +334,16 @@ export default function AdminDataGuruView() {
       <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Management Data
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500"> Management Data
             </p>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
-              Data Guru &amp; Staf
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5"> Data Guru &amp; Staf
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Pantau kelengkapan biodata guru serta atur penugasan mengajar (Mapel, Tingkat Kelas X/XI/XII &amp; Jurusan).
+            <p className="text-xs text-slate-500 mt-0.5"> Pantau kelengkapan biodata guru serta atur penugasan mengajar (Mapel, Tingkat Kelas X/XI/XII &amp; Jurusan).
             </p>
           </div>
 
           <button
-            type="button"
-            onClick={() => {
+            type="button" onClick={() => {
               loadTeachers();
               loadStaffAttendance(selectedDate);
               loadPegawaiConfig();
@@ -368,8 +361,7 @@ export default function AdminDataGuruView() {
         {/* 2 Tombol Fungsi Internal Data Guru */}
         <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
           <button
-            type="button"
-            onClick={() => setActiveTab("kelengkapan")}
+            type="button" onClick={() => setActiveTab("kelengkapan")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
               activeTab === "kelengkapan"
                 ? "bg-slate-900 text-white border-slate-900"
@@ -381,8 +373,7 @@ export default function AdminDataGuruView() {
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("penugasan")}
+            type="button" onClick={() => setActiveTab("penugasan")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
               activeTab === "penugasan"
                 ? "bg-slate-900 text-white border-slate-900"
@@ -409,8 +400,7 @@ export default function AdminDataGuruView() {
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={completenessFilter}
-                onChange={(e) =>
-                  setCompletenessFilter(e.target.value as "all" | "complete" | "incomplete")
+                onChange={(e) => setCompletenessFilter(e.target.value as "all" | "complete" | "incomplete")
                 }
                 className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none cursor-pointer"
               >
@@ -418,19 +408,16 @@ export default function AdminDataGuruView() {
                 <option value="complete">Data Lengkap (100%)</option>
                 <option value="incomplete">Belum Lengkap</option>
               </select>
-              <span className="text-xs text-slate-500">
-                Menampilkan {filteredTeachers.length} guru
+              <span className="text-xs text-slate-500"> Menampilkan {filteredTeachers.length} guru
               </span>
             </div>
 
             <div className="relative w-full sm:w-64">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                type="text"
-                value={searchQuery}
+                type="text" value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nama, email, atau NIP..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-slate-400"
+                placeholder="Cari nama, email, atau NIP..." className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-slate-400"
               />
             </div>
           </div>
@@ -441,8 +428,7 @@ export default function AdminDataGuruView() {
               <p className="text-xs text-slate-500">Memuat data guru dari database...</p>
             </div>
           ) : filteredTeachers.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-500">
-              Tidak ada data guru yang sesuai filter.
+            <div className="py-12 text-center text-xs text-slate-500"> Tidak ada data guru yang sesuai filter.
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -489,8 +475,7 @@ export default function AdminDataGuruView() {
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap gap-1">
                           {guru.wali_kelas.length > 0 && (
-                            <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-semibold">
-                              Wali {guru.wali_kelas.join(", ")}
+                            <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-semibold"> Wali {guru.wali_kelas.join(", ")}
                             </span>
                           )}
                           {guru.mapel_list.length > 0 ? (
@@ -536,16 +521,14 @@ export default function AdminDataGuruView() {
                             />
                           </div>
                           {guru.completeness.missing.length > 0 && (
-                            <p className="text-[10px] text-slate-500 truncate max-w-[200px]">
-                              Belum ada: {guru.completeness.missing.join(", ")}
+                            <p className="text-[10px] text-slate-500 truncate max-w-[200px]"> Belum ada: {guru.completeness.missing.join(", ")}
                             </p>
                           )}
                         </div>
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             setEditModalTab("biodata");
                             setEditWaliTingkat(10);
                             setNewAssignMapel("");
@@ -573,21 +556,17 @@ export default function AdminDataGuruView() {
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
           <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-extrabold text-slate-900">
-                Penugasan Mengajar Guru (Sinkron Room Ujian X / XI / XII)
+              <h2 className="text-sm font-extrabold text-slate-900"> Penugasan Mengajar Guru (Sinkron Room Ujian X / XI / XII)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Tentukan mata pelajaran, tingkat kelas (X / XI / XII), dan jurusan yang diampu tiap guru.
+              <p className="text-xs text-slate-500 mt-0.5"> Tentukan mata pelajaran, tingkat kelas (X / XI / XII), dan jurusan yang diampu tiap guru.
               </p>
             </div>
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                type="text"
-                value={searchQuery}
+                type="text" value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nama guru..."
-                className="pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium w-52 focus:outline-none focus:border-[#5574EA]"
+                placeholder="Cari nama guru..." className="pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium w-52 focus:outline-none focus:border-[#5574EA]"
               />
             </div>
           </div>
@@ -597,8 +576,7 @@ export default function AdminDataGuruView() {
               <Loader2 className="w-6 h-6 animate-spin text-[#5574EA] mx-auto" />
             </div>
           ) : filteredTeachers.length === 0 ? (
-            <div className="p-12 text-center text-xs text-slate-500">
-              Tidak ada guru yang cocok dengan pencarian.
+            <div className="p-12 text-center text-xs text-slate-500"> Tidak ada guru yang cocok dengan pencarian.
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
@@ -620,8 +598,7 @@ export default function AdminDataGuruView() {
                       </div>
 
                       {assigns.length === 0 ? (
-                        <div className="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-lg inline-block">
-                          Belum ada penugasan tingkat &amp; mapel (Room Ujian X/XI/XII sementara terbuka semua)
+                        <div className="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-lg inline-block"> Belum ada penugasan tingkat &amp; mapel (Room Ujian X/XI/XII sementara terbuka semua)
                         </div>
                       ) : (
                         <div className="flex flex-wrap gap-1.5">
@@ -640,8 +617,7 @@ export default function AdminDataGuruView() {
                     </div>
 
                     <button
-                      type="button"
-                      onClick={() => {
+                      type="button" onClick={() => {
                         setEditingTeacher({ ...t });
                         setEditModalTab("penugasan");
                       }}
@@ -661,8 +637,7 @@ export default function AdminDataGuruView() {
       {/* MODAL EDIT KELENGKAPAN, WALI KELAS & PENUGASAN GURU */}
       {editingTeacher && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
-          onClick={() => setEditingTeacher(null)}
+          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5" onClick={() => setEditingTeacher(null)}
         >
           <form
             onSubmit={handleSaveTeacher}
@@ -687,8 +662,7 @@ export default function AdminDataGuruView() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-base font-black text-slate-900 truncate">
-                    Kelola Data &amp; Penugasan Guru
+                  <h3 className="text-base font-black text-slate-900 truncate"> Kelola Data &amp; Penugasan Guru
                   </h3>
                   <p className="text-xs text-slate-500 truncate">
                     {editingTeacher.nama_lengkap} •{" "}
@@ -697,8 +671,7 @@ export default function AdminDataGuruView() {
                 </div>
               </div>
               <button
-                type="button"
-                onClick={() => setEditingTeacher(null)}
+                type="button" onClick={() => setEditingTeacher(null)}
                 className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
@@ -708,19 +681,16 @@ export default function AdminDataGuruView() {
             {/* 2. MODAL SECTION TABS */}
             <div className="px-6 pt-3 pb-2.5 border-b border-slate-100 bg-white flex flex-wrap items-center gap-2 shrink-0">
               <button
-                type="button"
-                onClick={() => setEditModalTab("biodata")}
+                type="button" onClick={() => setEditModalTab("biodata")}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   editModalTab === "biodata"
                     ? "bg-slate-900 text-white shadow-2xs"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
                 }`}
-              >
-                1. Biodata Guru
+              > 1. Biodata Guru
               </button>
               <button
-                type="button"
-                onClick={() => setEditModalTab("wali")}
+                type="button" onClick={() => setEditModalTab("wali")}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                   editModalTab === "wali"
                     ? "bg-slate-900 text-white shadow-2xs"
@@ -739,8 +709,7 @@ export default function AdminDataGuruView() {
                 </span>
               </button>
               <button
-                type="button"
-                onClick={() => setEditModalTab("penugasan")}
+                type="button" onClick={() => setEditModalTab("penugasan")}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                   editModalTab === "penugasan"
                     ? "bg-slate-900 text-white shadow-2xs"
@@ -765,15 +734,12 @@ export default function AdminDataGuruView() {
               {editModalTab === "biodata" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="block font-bold text-slate-700 mb-1.5">
-                      Nama Lengkap <span className="text-rose-500">*</span>
+                    <label className="block font-bold text-slate-700 mb-1.5"> Nama Lengkap <span className="text-rose-500">*</span>
                     </label>
                     <input
-                      type="text"
-                      required
+                      type="text" required
                       value={editingTeacher.nama_lengkap}
-                      onChange={(e) =>
-                        setEditingTeacher({
+                      onChange={(e) => setEditingTeacher({
                           ...editingTeacher,
                           nama_lengkap: e.target.value,
                         })
@@ -783,14 +749,11 @@ export default function AdminDataGuruView() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1.5">
-                      NIP / Identitas
+                    <label className="block font-bold text-slate-700 mb-1.5"> NIP / Identitas
                     </label>
                     <input
-                      type="text"
-                      value={editingTeacher.nip_nisn}
-                      onChange={(e) =>
-                        setEditingTeacher({
+                      type="text" value={editingTeacher.nip_nisn}
+                      onChange={(e) => setEditingTeacher({
                           ...editingTeacher,
                           nip_nisn: e.target.value,
                         })
@@ -800,14 +763,11 @@ export default function AdminDataGuruView() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1.5">
-                      No. WhatsApp
+                    <label className="block font-bold text-slate-700 mb-1.5"> No. WhatsApp
                     </label>
                     <input
-                      type="text"
-                      value={editingTeacher.no_wa}
-                      onChange={(e) =>
-                        setEditingTeacher({
+                      type="text" value={editingTeacher.no_wa}
+                      onChange={(e) => setEditingTeacher({
                           ...editingTeacher,
                           no_wa: e.target.value,
                         })
@@ -817,13 +777,11 @@ export default function AdminDataGuruView() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1.5">
-                      Jenis Kelamin
+                    <label className="block font-bold text-slate-700 mb-1.5"> Jenis Kelamin
                     </label>
                     <select
                       value={editingTeacher.jenis_kelamin}
-                      onChange={(e) =>
-                        setEditingTeacher({
+                      onChange={(e) => setEditingTeacher({
                           ...editingTeacher,
                           jenis_kelamin: e.target.value,
                         })
@@ -837,14 +795,11 @@ export default function AdminDataGuruView() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1.5">
-                      Tempat Lahir
+                    <label className="block font-bold text-slate-700 mb-1.5"> Tempat Lahir
                     </label>
                     <input
-                      type="text"
-                      value={editingTeacher.tempat_lahir}
-                      onChange={(e) =>
-                        setEditingTeacher({
+                      type="text" value={editingTeacher.tempat_lahir}
+                      onChange={(e) => setEditingTeacher({
                           ...editingTeacher,
                           tempat_lahir: e.target.value,
                         })
@@ -854,14 +809,11 @@ export default function AdminDataGuruView() {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block font-bold text-slate-700 mb-1.5">
-                      Tanggal Lahir
+                    <label className="block font-bold text-slate-700 mb-1.5"> Tanggal Lahir
                     </label>
                     <input
-                      type="date"
-                      value={editingTeacher.tanggal_lahir}
-                      onChange={(e) =>
-                        setEditingTeacher({
+                      type="date" value={editingTeacher.tanggal_lahir}
+                      onChange={(e) => setEditingTeacher({
                           ...editingTeacher,
                           tanggal_lahir: e.target.value,
                         })
@@ -875,11 +827,9 @@ export default function AdminDataGuruView() {
               {editModalTab === "wali" && (
                 <div className="space-y-4">
                   <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                    <div className="font-bold text-slate-800">
-                      Penetapan Wali Kelas (Tingkat X, XI, XII)
+                    <div className="font-bold text-slate-800"> Penetapan Wali Kelas (Tingkat X, XI, XII)
                     </div>
-                    <p className="text-[11px] text-slate-500">
-                      Nama guru ini akan otomatis tampil sebagai Wali Kelas di
+                    <p className="text-[11px] text-slate-500"> Nama guru ini akan otomatis tampil sebagai Wali Kelas di
                       Informasi Akademik siswa pada kelas yang dipilih.
                     </p>
                   </div>
@@ -889,15 +839,13 @@ export default function AdminDataGuruView() {
                     {([10, 11, 12] as const).map((t) => {
                       const roman = t === 12 ? "XII" : t === 11 ? "XI" : "X";
                       const countInT = availableKelas.filter(
-                        (k) =>
-                          Number(k.tingkat || 10) === t &&
+                        (k) => Number(k.tingkat || 10) === t &&
                           (editingTeacher.wali_kelas_ids || []).includes(k.id)
                       ).length;
                       return (
                         <button
                           key={t}
-                          type="button"
-                          onClick={() => setEditWaliTingkat(t)}
+                          type="button" onClick={() => setEditWaliTingkat(t)}
                           className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 ${
                             editWaliTingkat === t
                               ? "bg-[#5574EA] text-white border-[#5574EA] shadow-2xs"
@@ -935,8 +883,7 @@ export default function AdminDataGuruView() {
                         return (
                           <button
                             key={kls.id}
-                            type="button"
-                            onClick={() => {
+                            type="button" onClick={() => {
                               const nextIds = selected
                                 ? currentIds.filter((x) => x !== kls.id)
                                 : [...currentIds, kls.id];
@@ -989,12 +936,10 @@ export default function AdminDataGuruView() {
                   {/* Legenda ringkas */}
                   <div className="flex flex-wrap items-center gap-4 pt-2 text-[11px] text-slate-500">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-slate-900" />
-                      Dipilih untuk guru ini
+                      <span className="w-2.5 h-2.5 rounded-full bg-slate-900" /> Dipilih untuk guru ini
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-blue-400" />
-                      Sudah dipegang guru lain
+                      <span className="w-2.5 h-2.5 rounded-full bg-blue-400" /> Sudah dipegang guru lain
                     </span>
                   </div>
                 </div>
@@ -1004,11 +949,9 @@ export default function AdminDataGuruView() {
                 <div className="space-y-4">
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
                     <div>
-                      <div className="font-bold text-slate-800">
-                        Tambah Penugasan Mengajar
+                      <div className="font-bold text-slate-800"> Tambah Penugasan Mengajar
                       </div>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
-                        Menentukan Room Tingkat (X / XI / XII), Mapel, dan
+                      <p className="text-[11px] text-slate-500 mt-0.5"> Menentukan Room Tingkat (X / XI / XII), Mapel, dan
                         Jurusan yang terbuka saat guru meng-upload soal ujian ke
                         Admin.
                       </p>
@@ -1016,13 +959,10 @@ export default function AdminDataGuruView() {
 
                     <div className="space-y-2.5">
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                          Nama Mata Pelajaran
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1"> Nama Mata Pelajaran
                         </label>
                         <input
-                          type="text"
-                          placeholder="Contoh: Matematika, Coding, Bahasa Inggris, TKR..."
-                          value={newAssignMapel}
+                          type="text" placeholder="Contoh: Matematika, Coding, Bahasa Inggris, TKR..." value={newAssignMapel}
                           onChange={(e) => setNewAssignMapel(e.target.value)}
                           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
                         />
@@ -1030,13 +970,11 @@ export default function AdminDataGuruView() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                            Tingkat Kelas
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1"> Tingkat Kelas
                           </label>
                           <select
                             value={newAssignTingkat}
-                            onChange={(e) =>
-                              setNewAssignTingkat(
+                            onChange={(e) => setNewAssignTingkat(
                                 Number(e.target.value) as 10 | 11 | 12
                               )
                             }
@@ -1049,13 +987,11 @@ export default function AdminDataGuruView() {
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                            Jurusan
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1"> Jurusan
                           </label>
                           <select
                             value={newAssignJurusanId}
-                            onChange={(e) =>
-                              setNewAssignJurusanId(e.target.value)
+                            onChange={(e) => setNewAssignJurusanId(e.target.value)
                             }
                             className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
                           >
@@ -1069,8 +1005,7 @@ export default function AdminDataGuruView() {
                         </div>
 
                         <button
-                          type="button"
-                          onClick={() => {
+                          type="button" onClick={() => {
                             const cleanMapel = newAssignMapel.trim();
                             if (!cleanMapel) return;
                             const foundJ = availableJurusan.find(
@@ -1101,13 +1036,11 @@ export default function AdminDataGuruView() {
 
                   {/* Daftar Penugasan Aktif */}
                   <div className="space-y-2">
-                    <div className="font-bold text-slate-700">
-                      Daftar Penugasan Guru (
+                    <div className="font-bold text-slate-700"> Daftar Penugasan Guru (
                       {(editingTeacher.penugasan_ajar || []).length})
                     </div>
                     {(editingTeacher.penugasan_ajar || []).length === 0 ? (
-                      <div className="p-5 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-[11px] text-slate-500">
-                        Belum ada penugasan mengajar ditambahkan. Tambahkan
+                      <div className="p-5 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-[11px] text-slate-500"> Belum ada penugasan mengajar ditambahkan. Tambahkan
                         mapel &amp; tingkat di atas agar Room Ujian guru ini
                         otomatis terstruktur.
                       </div>
@@ -1127,8 +1060,7 @@ export default function AdminDataGuruView() {
                                 className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-3"
                               >
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[10px] font-black">
-                                    Kelas {roman}
+                                  <span className="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[10px] font-black"> Kelas {roman}
                                   </span>
                                   <span className="font-bold text-slate-900">
                                     {item.mapel}
@@ -1138,8 +1070,7 @@ export default function AdminDataGuruView() {
                                   </span>
                                 </div>
                                 <button
-                                  type="button"
-                                  onClick={() => {
+                                  type="button" onClick={() => {
                                     setEditingTeacher({
                                       ...editingTeacher,
                                       penugasan_ajar: (
@@ -1148,8 +1079,7 @@ export default function AdminDataGuruView() {
                                     });
                                   }}
                                   className="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                                >
-                                  Hapus
+                                > Hapus
                                 </button>
                               </div>
                             );
@@ -1170,15 +1100,12 @@ export default function AdminDataGuruView() {
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  type="button"
-                  onClick={() => setEditingTeacher(null)}
+                  type="button" onClick={() => setEditingTeacher(null)}
                   className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={savingTeacher}
+                  type="submit" disabled={savingTeacher}
                   className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {savingTeacher ? (

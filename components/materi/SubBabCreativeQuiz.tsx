@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  Sparkles,
+  Cpu,
   CheckCircle2,
   Lightbulb,
   RotateCcw,
@@ -406,7 +406,7 @@ export default function SubBabCreativeQuiz({
         {/* Konteks Studi Kasus & Pertanyaan */}
         <div className="py-4 space-y-3">
           <div className="p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            <span className="font-bold text-blue-700 dark:text-white mr-1.5">📖 Kasus Nyata:</span>
+            <span className="font-bold text-blue-700 dark:text-white mr-1.5"> Kasus Nyata:</span>
             <MarkdownRenderer content={quiz.scenario} isCompact inline />
           </div>
 
@@ -419,12 +419,11 @@ export default function SubBabCreativeQuiz({
         {!solved && (
           <div className="mb-4">
           <button
-            type="button"
-            onClick={() => setShowHints(!showHints)}
+            type="button" onClick={() => setShowHints(!showHints)}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-white hover:text-blue-800 py-1.5 px-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/50 hover:bg-blue-100 transition cursor-pointer border border-blue-200/60 dark:border-blue-800/50"
           >
             <Lightbulb className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-            <span>{showHints ? "Tutup Petunjuk Penalaran" : "💡 Butuh Bantuan? Buka Petunjuk Bertahap"}</span>
+            <span>{showHints ? "Tutup Petunjuk Penalaran" : " Butuh Bantuan? Buka Petunjuk Bertahap"}</span>
             {showHints ? <ChevronUp className="w-3.5 h-3.5 ml-0.5" /> : <ChevronDown className="w-3.5 h-3.5 ml-0.5" />}
           </button>
 
@@ -432,8 +431,7 @@ export default function SubBabCreativeQuiz({
             <div className="mt-2.5 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-900/40 space-y-2.5 text-xs animate-in fade-in duration-150">
               <div className="font-bold text-blue-900 dark:text-white flex items-center justify-between">
                 <span>Panduan Berpikir Langkah demi Langkah:</span>
-                <span className="text-[10px] font-semibold text-blue-700 dark:text-white">
-                  Petunjuk 1 sampai {revealedHintCount} dari {quiz.hints.length}
+                <span className="text-[10px] font-semibold text-blue-700 dark:text-white"> Petunjuk 1 sampai {revealedHintCount} dari {quiz.hints.length}
                 </span>
               </div>
 
@@ -453,8 +451,7 @@ export default function SubBabCreativeQuiz({
               <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-blue-200/60 dark:border-blue-900/40">
                 {revealedHintCount < quiz.hints.length && (
                   <button
-                    type="button"
-                    onClick={() => setRevealedHintCount((prev) => Math.min(quiz.hints.length, prev + 1))}
+                    type="button" onClick={() => setRevealedHintCount((prev) => Math.min(quiz.hints.length, prev + 1))}
                     className="text-[11px] font-bold text-blue-800 dark:text-white hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Buka Langkah Petunjuk Berikutnya ({revealedHintCount + 1}) →</span>
@@ -463,15 +460,13 @@ export default function SubBabCreativeQuiz({
 
                 {onAskAiHint && (
                   <button
-                    type="button"
-                    onClick={() =>
-                      onAskAiHint(
+                    type="button" onClick={() => onAskAiHint(
                         `Tolong beri panduan berpikir sokratik langkah demi langkah untuk memecahkan kuis sub-bab ${subBabUrutan}: "${quiz.problem}". Jangan langsung berikan jawaban akhir, bimbing saya memahami konsep dasarnya.`
                       )
                     }
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 dark:text-white hover:underline cursor-pointer"
                   >
-                    <Sparkles className="w-3 h-3 text-blue-500" />
+                    <Cpu className="w-3 h-3 text-blue-500" />
                     <span>Tanya Asisten AI Sokratik</span>
                   </button>
                 )}
@@ -524,8 +519,7 @@ export default function SubBabCreativeQuiz({
               return (
                 <button
                   key={idx}
-                  type="button"
-                  disabled={solved}
+                  type="button" disabled={solved}
                   onClick={() => handleSelectOption(idx)}
                   className={`p-3 rounded-xl border text-left transition flex items-start gap-2.5 shadow-2xs ${btnStyle}`}
                 >
@@ -577,8 +571,7 @@ export default function SubBabCreativeQuiz({
                   <MarkdownRenderer content={quiz.explanation} isCompact />
                 </div>
                 <div className="pt-2 flex items-center justify-between gap-2 flex-wrap text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 border-t border-emerald-200/60 dark:border-emerald-800/50">
-                  <span>
-                    ✓ Tema ini sudah tuntas dan hanya dapat dilihat hasilnya. Hubungi guru apabila perlu membuka akses untuk mengulang.
+                  <span> Tema ini sudah tuntas dan hanya dapat dilihat hasilnya. Hubungi guru apabila perlu membuka akses untuk mengulang.
                   </span>
                 </div>
               </div>
@@ -594,8 +587,7 @@ export default function SubBabCreativeQuiz({
                   </div>
                   <div className="pt-1">
                     <button
-                      type="button"
-                      onClick={handleReset}
+                      type="button" onClick={handleReset}
                       className="inline-flex items-center gap-1.5 py-1 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] transition cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />

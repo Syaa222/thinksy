@@ -427,13 +427,11 @@ export default function DonelineDriveView() {
         {activeFolder ? (
           <div className="flex items-center gap-3 min-w-0">
             <button
-              type="button"
-              onClick={() => {
+              type="button" onClick={() => {
                 setActiveFolder(null);
                 setSearchQuery("");
               }}
-              className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer shrink-0"
-              title="Kembali ke semua folder"
+              className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer shrink-0" title="Kembali ke semua folder"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -445,10 +443,8 @@ export default function DonelineDriveView() {
                 </h1>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <button
-                    type="button"
-                    onClick={() => handleCopyCode(activeFolder.kode_join)}
-                    className="px-2.5 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
-                    title="Salin kode folder"
+                    type="button" onClick={() => handleCopyCode(activeFolder.kode_join)}
+                    className="px-2.5 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer" title="Salin kode folder"
                   >
                     <span>Kode: {activeFolder.kode_join}</span>
                     {copiedCode === activeFolder.kode_join ? (
@@ -458,10 +454,8 @@ export default function DonelineDriveView() {
                     )}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => handleCopyFolderLink(activeFolder.kode_join)}
-                    className="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                    title="Salin link folder untuk dibagikan"
+                    type="button" onClick={() => handleCopyFolderLink(activeFolder.kode_join)}
+                    className="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer" title="Salin link folder untuk dibagikan"
                   >
                     <Link2 className="w-3 h-3" />
                     <span>
@@ -487,8 +481,7 @@ export default function DonelineDriveView() {
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                type="text"
-                value={searchQuery}
+                type="text" value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (
@@ -507,8 +500,7 @@ export default function DonelineDriveView() {
             {!activeFolder &&
               /(?:join=|https?:\/\/|\bDL[A-Z0-9]{4,8}\b)/i.test(searchQuery) && (
                 <button
-                  type="button"
-                  disabled={submittingJoin}
+                  type="button" disabled={submittingJoin}
                   onClick={() => quickJoinFromInput(searchQuery)}
                   className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shrink-0 disabled:opacity-50"
                 >
@@ -520,16 +512,14 @@ export default function DonelineDriveView() {
           {!activeFolder ? (
             <>
               <button
-                type="button"
-                onClick={() => setIsJoinOpen(true)}
+                type="button" onClick={() => setIsJoinOpen(true)}
                 className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
                 <KeyRound className="w-3.5 h-3.5 text-blue-600" />
                 <span>Gabung Folder</span>
               </button>
               <button
-                type="button"
-                onClick={() => setIsCreateOpen(true)}
+                type="button" onClick={() => setIsCreateOpen(true)}
                 className="px-3.5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <FolderPlus className="w-4 h-4" />
@@ -540,14 +530,11 @@ export default function DonelineDriveView() {
             <>
               <input
                 ref={fileInputRef}
-                type="file"
-                accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.png,.jpg,.jpeg,.webp"
-                onChange={handleUploadFile}
+                type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.png,.jpg,.jpeg,.webp" onChange={handleUploadFile}
                 className="hidden"
               />
               <button
-                type="button"
-                disabled={uploadingFile}
+                type="button" disabled={uploadingFile}
                 onClick={() => fileInputRef.current?.click()}
                 className="px-3.5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
               >
@@ -557,14 +544,6 @@ export default function DonelineDriveView() {
                   <Upload className="w-3.5 h-3.5" />
                 )}
                 <span>{uploadingFile ? "Mengupload..." : "Upload File"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsGoogleLinkOpen(true)}
-                className="px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-              >
-                <Link2 className="w-3.5 h-3.5" />
-                <span>+ Produk Google</span>
               </button>
             </>
           )}
@@ -586,8 +565,7 @@ export default function DonelineDriveView() {
               <Folder className="w-10 h-10 text-slate-300 mx-auto" />
               <div className="space-y-1">
                 <p className="text-sm font-bold text-slate-700">Belum ada folder di Doneline</p>
-                <p className="text-xs text-slate-500">
-                  Klik <strong>Buat Folder</strong> untuk membuat ruang penyimpanan baru, atau{" "}
+                <p className="text-xs text-slate-500"> Klik <strong>Buat Folder</strong> untuk membuat ruang penyimpanan baru, atau{" "}
                   <strong>Gabung Folder</strong> menggunakan kode dari guru/teman/admin.
                 </p>
               </div>
@@ -606,8 +584,7 @@ export default function DonelineDriveView() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className="w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0 shadow-2xs"
-                        style={{ backgroundColor: folder.warna || "#5574EA" }}
+                        className="w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0 shadow-2xs" style={{ backgroundColor: folder.warna || "#5574EA" }}
                       >
                         <Folder className="w-5 h-5" />
                       </div>
@@ -625,8 +602,7 @@ export default function DonelineDriveView() {
                     </div>
 
                     <button
-                      type="button"
-                      onClick={(e) => {
+                      type="button" onClick={(e) => {
                         e.stopPropagation();
                         handleDeleteOrLeaveFolder(folder);
                       }}
@@ -651,8 +627,7 @@ export default function DonelineDriveView() {
                     </div>
 
                     <button
-                      type="button"
-                      onClick={(e) => {
+                      type="button" onClick={(e) => {
                         e.stopPropagation();
                         handleCopyCode(folder.kode_join);
                       }}
@@ -687,8 +662,7 @@ export default function DonelineDriveView() {
             <div className="p-12 text-center space-y-2">
               <Upload className="w-8 h-8 text-slate-300 mx-auto" />
               <p className="text-sm font-bold text-slate-700">Folder ini masih kosong</p>
-              <p className="text-xs text-slate-500">
-                Upload file <strong>PDF, Word, Excel, PowerPoint</strong> atau tambahkan tautan{" "}
+              <p className="text-xs text-slate-500"> Upload file <strong>PDF, Word, Excel, PowerPoint</strong> atau tambahkan tautan{" "}
                 <strong>Google Docs / Sheets / Slides / Forms / Drive</strong> lewat tombol di atas.
               </p>
             </div>
@@ -745,9 +719,7 @@ export default function DonelineDriveView() {
                     <div className="flex items-center gap-1.5 shrink-0">
                       <a
                         href={item.file_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-[#5574EA] inline-flex items-center gap-1 transition"
+                        target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-[#5574EA] inline-flex items-center gap-1 transition"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Buka</span>
@@ -757,8 +729,7 @@ export default function DonelineDriveView() {
                         <a
                           href={item.file_url}
                           download={item.nama_file}
-                          className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition"
-                          title="Download file"
+                          className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition" title="Download file"
                         >
                           <Download className="w-3.5 h-3.5" />
                         </a>
@@ -766,10 +737,8 @@ export default function DonelineDriveView() {
 
                       {canDelete && (
                         <button
-                          type="button"
-                          onClick={() => handleDeleteFile(item)}
-                          className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                          title="Hapus file"
+                          type="button" onClick={() => handleDeleteFile(item)}
+                          className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus file"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -788,8 +757,7 @@ export default function DonelineDriveView() {
       {/* ================================================================== */}
       {isCreateOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setIsCreateOpen(false)}
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setIsCreateOpen(false)}
         >
           <form
             onSubmit={handleCreateFolder}
@@ -799,8 +767,7 @@ export default function DonelineDriveView() {
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-slate-900">Buat Folder Baru</h3>
               <button
-                type="button"
-                onClick={() => setIsCreateOpen(false)}
+                type="button" onClick={() => setIsCreateOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -811,24 +778,19 @@ export default function DonelineDriveView() {
               <div>
                 <label className="text-xs font-bold text-slate-700 mb-1 block">Nama Folder</label>
                 <input
-                  type="text"
-                  required
+                  type="text" required
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
-                  placeholder="Contoh: Modul Matematika XI / Tugas Kelompok"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-blue-500"
+                  placeholder="Contoh: Modul Matematika XI / Tugas Kelompok" className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-blue-500"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 mb-1 block">
-                  Deskripsi (Opsional)
+                <label className="text-xs font-bold text-slate-700 mb-1 block"> Deskripsi (Opsional)
                 </label>
                 <input
-                  type="text"
-                  value={newFolderDesc}
+                  type="text" value={newFolderDesc}
                   onChange={(e) => setNewFolderDesc(e.target.value)}
-                  placeholder="Keterangan isi folder..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                  placeholder="Keterangan isi folder..." className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500"
                 />
               </div>
               <div>
@@ -837,8 +799,7 @@ export default function DonelineDriveView() {
                   {FOLDER_COLORS.map((c) => (
                     <button
                       key={c}
-                      type="button"
-                      onClick={() => setNewFolderColor(c)}
+                      type="button" onClick={() => setNewFolderColor(c)}
                       className={`w-7 h-7 rounded-lg cursor-pointer transition ${
                         newFolderColor === c ? "ring-2 ring-offset-2 ring-slate-900 scale-105" : ""
                       }`}
@@ -851,15 +812,12 @@ export default function DonelineDriveView() {
 
             <div className="flex justify-end gap-2 pt-2">
               <button
-                type="button"
-                onClick={() => setIsCreateOpen(false)}
+                type="button" onClick={() => setIsCreateOpen(false)}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-              >
-                Batal
+              > Batal
               </button>
               <button
-                type="submit"
-                disabled={submittingCreate}
+                type="submit" disabled={submittingCreate}
                 className="px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {submittingCreate ? "Membuat..." : "Buat Folder"}
@@ -874,8 +832,7 @@ export default function DonelineDriveView() {
       {/* ================================================================== */}
       {isJoinOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setIsJoinOpen(false)}
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setIsJoinOpen(false)}
         >
           <form
             onSubmit={handleJoinFolder}
@@ -885,8 +842,7 @@ export default function DonelineDriveView() {
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-slate-900">Gabung Folder Doneline</h3>
               <button
-                type="button"
-                onClick={() => setIsJoinOpen(false)}
+                type="button" onClick={() => setIsJoinOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -894,30 +850,24 @@ export default function DonelineDriveView() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-700 mb-1 block">
-                Masukkan Kode atau Paste Link Folder
+              <label className="text-xs font-bold text-slate-700 mb-1 block"> Masukkan Kode atau Paste Link Folder
               </label>
               <input
-                type="text"
-                required
+                type="text" required
                 value={joinCodeInput}
                 onChange={(e) => setJoinCodeInput(e.target.value)}
-                placeholder="Contoh: DL8X2K atau https://.../doneline?join=DL8X2K"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500"
+                placeholder="Contoh: DL8X2K atau https://.../doneline?join=DL8X2K" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-500"
               />
             </div>
 
             <div className="flex justify-end gap-2">
               <button
-                type="button"
-                onClick={() => setIsJoinOpen(false)}
+                type="button" onClick={() => setIsJoinOpen(false)}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-              >
-                Batal
+              > Batal
               </button>
               <button
-                type="submit"
-                disabled={submittingJoin}
+                type="submit" disabled={submittingJoin}
                 className="px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {submittingJoin ? "Memproses..." : "Gabung"}
@@ -932,8 +882,7 @@ export default function DonelineDriveView() {
       {/* ================================================================== */}
       {isGoogleLinkOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setIsGoogleLinkOpen(false)}
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setIsGoogleLinkOpen(false)}
         >
           <form
             onSubmit={handleAddGoogleLink}
@@ -941,12 +890,10 @@ export default function DonelineDriveView() {
             className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-slate-900">
-                Tambah Tautan Produk Google
+              <h3 className="text-base font-extrabold text-slate-900"> Tambah Tautan Produk Google
               </h3>
               <button
-                type="button"
-                onClick={() => setIsGoogleLinkOpen(false)}
+                type="button" onClick={() => setIsGoogleLinkOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -971,40 +918,32 @@ export default function DonelineDriveView() {
               <div>
                 <label className="text-xs font-bold text-slate-700 mb-1 block">Nama Dokumen</label>
                 <input
-                  type="text"
-                  required
+                  type="text" required
                   value={googleTitle}
                   onChange={(e) => setGoogleTitle(e.target.value)}
-                  placeholder="Contoh: Presentasi Bab 1 / Rekap Nilai"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-blue-500"
+                  placeholder="Contoh: Presentasi Bab 1 / Rekap Nilai" className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-blue-500"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 mb-1 block">
-                  Link Google (Docs / Sheets / Slides / Drive / Forms)
+                <label className="text-xs font-bold text-slate-700 mb-1 block"> Link Google (Docs / Sheets / Slides / Drive / Forms)
                 </label>
                 <input
-                  type="url"
-                  required
+                  type="url" required
                   value={googleUrl}
                   onChange={(e) => setGoogleUrl(e.target.value)}
-                  placeholder="https://docs.google.com/..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                  placeholder="https://docs.google.com/..." className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
               <button
-                type="button"
-                onClick={() => setIsGoogleLinkOpen(false)}
+                type="button" onClick={() => setIsGoogleLinkOpen(false)}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-              >
-                Batal
+              > Batal
               </button>
               <button
-                type="submit"
-                disabled={submittingLink}
+                type="submit" disabled={submittingLink}
                 className="px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {submittingLink ? "Menyimpan..." : "Simpan Tautan"}

@@ -108,8 +108,7 @@ export default function RuangUjianSubjectsView({
     try {
       // Find matching exam from examsData if available, otherwise use subject id
       const matchedExam = examsData.find(
-        (ex) =>
-          ex.mapel?.toLowerCase().includes(selectedSubject.name.toLowerCase()) ||
+        (ex) => ex.mapel?.toLowerCase().includes(selectedSubject.name.toLowerCase()) ||
           ex.id === selectedSubject.id
       );
 
@@ -191,11 +190,9 @@ export default function RuangUjianSubjectsView({
       <div className="rounded-3xl bg-slate-900 border border-slate-800 text-white p-6 sm:p-8 shadow-sm relative overflow-hidden">
         <div className="relative z-10 space-y-4 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-blue-600/20 text-white border border-blue-500/30 text-[11px] font-bold">
-              PENILAIAN SUMATIF RESMI SEKOLAH
+            <span className="px-3 py-1 rounded-full bg-blue-600/20 text-white border border-blue-500/30 text-[11px] font-bold"> PENILAIAN SUMATIF RESMI SEKOLAH
             </span>
-            <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-medium">
-              Tahun Ajaran 2026/2027
+            <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-medium"> Tahun Ajaran 2026/2027
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-medium">
               {userProfile?.nama_kelas || "Kelas Aktif"}
@@ -207,11 +204,9 @@ export default function RuangUjianSubjectsView({
               <GraduationCap className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                Ruang Ujian Resmi Siswa
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"> Ruang Ujian Resmi Siswa
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 font-normal mt-0.5">
-                Pilih mata pelajaran yang akan diujikan di bawah ini, masukkan kode token resmi dari pengawas ruang, lalu mulai pengerjaan ujian.
+              <p className="text-xs sm:text-sm text-slate-300 font-normal mt-0.5"> Pilih mata pelajaran yang akan diujikan di bawah ini, masukkan kode token resmi dari pengawas ruang, lalu mulai pengerjaan ujian.
               </p>
             </div>
           </div>
@@ -237,15 +232,12 @@ export default function RuangUjianSubjectsView({
       {/* 3. Section Title & Guidance */}
       <div className="flex items-center justify-between pb-1">
         <div>
-          <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-            Daftar Mata Pelajaran Ujian Resmi
+          <h2 className="text-base sm:text-lg font-extrabold text-slate-900"> Daftar Mata Pelajaran Ujian Resmi
           </h2>
-          <p className="text-xs text-slate-500 font-normal">
-            Klik tombol mata pelajaran untuk memasukkan token dan membuka lembar soal ujian.
+          <p className="text-xs text-slate-500 font-normal"> Klik tombol mata pelajaran untuk memasukkan token dan membuka lembar soal ujian.
           </p>
         </div>
-        <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
-          Ujian Resmi Aktif
+        <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200"> Ujian Resmi Aktif
         </span>
       </div>
 
@@ -254,8 +246,7 @@ export default function RuangUjianSubjectsView({
         {OFFICIAL_EXAM_SUBJECTS.map((subj) => {
           const Icon = subj.icon;
           const matchedExam = examsData.find(
-            (ex) =>
-              ex.mapel?.toLowerCase().includes(subj.name.toLowerCase()) ||
+            (ex) => ex.mapel?.toLowerCase().includes(subj.name.toLowerCase()) ||
               ex.id === subj.id
           );
           const isClosed = matchedExam?.status === "ditutup";
@@ -321,8 +312,7 @@ export default function RuangUjianSubjectsView({
               {/* Action Button */}
               {isClosed ? (
                 <button
-                  type="button"
-                  disabled
+                  type="button" disabled
                   className="w-full py-3 px-4 rounded-xl bg-slate-200 text-slate-500 font-bold text-xs flex items-center justify-center gap-2 cursor-not-allowed select-none"
                 >
                   <Lock className="w-3.5 h-3.5" />
@@ -330,8 +320,7 @@ export default function RuangUjianSubjectsView({
                 </button>
               ) : (
                 <button
-                  type="button"
-                  onClick={() => handleOpenTokenModal(subj)}
+                  type="button" onClick={() => handleOpenTokenModal(subj)}
                   className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition cursor-pointer shadow-xs flex items-center justify-center gap-2 group-hover:bg-blue-600"
                 >
                   <KeyRound className="w-3.5 h-3.5 text-white" />
@@ -355,8 +344,7 @@ export default function RuangUjianSubjectsView({
                   <KeyRound className="w-5 h-5 text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base text-slate-900">
-                    Token Ujian {selectedSubject.name}
+                  <h3 className="font-extrabold text-base text-slate-900"> Token Ujian {selectedSubject.name}
                   </h3>
                   <span className="text-xs text-slate-500">
                     {selectedSubject.code} • KKM {selectedSubject.kkm}
@@ -364,8 +352,7 @@ export default function RuangUjianSubjectsView({
                 </div>
               </div>
               <button
-                type="button"
-                onClick={handleCloseModal}
+                type="button" onClick={handleCloseModal}
                 disabled={isVerifying}
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer disabled:opacity-40"
               >
@@ -392,8 +379,7 @@ export default function RuangUjianSubjectsView({
             {/* Token Input Form */}
             <form onSubmit={handleVerifyAndStartExam} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Kode Token / Password Ujian
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider"> Kode Token / Password Ujian
                 </label>
                 <div className="relative">
                   <input
@@ -405,26 +391,21 @@ export default function RuangUjianSubjectsView({
                     }}
                     placeholder={`Masukkan token (contoh: ${selectedSubject.defaultToken})`}
                     disabled={isVerifying}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 font-mono text-center font-bold tracking-widest text-sm transition text-slate-900"
-                    autoFocus
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 font-mono text-center font-bold tracking-widest text-sm transition text-slate-900" autoFocus
                   />
                   <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"
-                    tabIndex={-1}
+                    type="button" onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" tabIndex={-1}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-[11px] text-slate-500 pt-0.5">
-                  Minta kode token resmi terbaru dari Pengawas Ruang (berubah tiap 5 menit).
+                <p className="text-[11px] text-slate-500 pt-0.5"> Minta kode token resmi terbaru dari Pengawas Ruang (berubah tiap 5 menit).
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Password Kartu Ujian (Pribadi)
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider"> Password Kartu Ujian (Pribadi)
                 </label>
                 <div className="relative">
                   <input
@@ -434,15 +415,12 @@ export default function RuangUjianSubjectsView({
                       setPasswordKartuInput(e.target.value.toUpperCase());
                       setErrorMessage(null);
                     }}
-                    placeholder="Masukkan password kartu ujian (mis. THK-4821)"
-                    disabled={isVerifying}
+                    placeholder="Masukkan password kartu ujian (mis. THK-4821)" disabled={isVerifying}
                     className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 font-mono text-center font-bold tracking-widest text-sm transition text-slate-900"
                   />
                   <button
-                    type="button"
-                    onClick={() => setShowCardPassword(!showCardPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"
-                    tabIndex={-1}
+                    type="button" onClick={() => setShowCardPassword(!showCardPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" tabIndex={-1}
                   >
                     {showCardPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -460,16 +438,13 @@ export default function RuangUjianSubjectsView({
               {/* Action Buttons */}
               <div className="flex items-center justify-end gap-2.5 pt-2">
                 <button
-                  type="button"
-                  onClick={handleCloseModal}
+                  type="button" onClick={handleCloseModal}
                   disabled={isVerifying}
                   className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={isVerifying || !tokenInput.trim()}
+                  type="submit" disabled={isVerifying || !tokenInput.trim()}
                   className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-2"
                 >
                   {isVerifying ? (

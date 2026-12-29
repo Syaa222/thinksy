@@ -18,7 +18,7 @@ import {
   RefreshCw,
   CheckCircle2,
   BookOpen,
-  Sparkles,
+  Cpu,
 } from "lucide-react";
 
 interface RoomUsageItem {
@@ -271,11 +271,9 @@ export default function AdminRuanganView() {
               <DoorOpen className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight">
-                Management Ruangan & Ketersediaan
+              <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight"> Management Ruangan & Ketersediaan
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5 max-w-2xl">
-                Kelola master ruangan sekolah (CRUD) sekaligus pantau status
+              <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5 max-w-2xl"> Kelola master ruangan sekolah (CRUD) sekaligus pantau status
                 pemakaian ruangan berdasarkan tanggal dan jam dari jadwal KBM
                 maupun event sekolah.
               </p>
@@ -284,8 +282,7 @@ export default function AdminRuanganView() {
 
           <div className="flex items-center gap-2 self-start sm:self-center">
             <button
-              type="button"
-              onClick={loadRooms}
+              type="button" onClick={loadRooms}
               disabled={loading}
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer"
             >
@@ -297,8 +294,7 @@ export default function AdminRuanganView() {
               <span>Muat Ulang</span>
             </button>
             <button
-              type="button"
-              onClick={openCreateModal}
+              type="button" onClick={openCreateModal}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold shadow-xs transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
@@ -310,49 +306,41 @@ export default function AdminRuanganView() {
         {/* Live Availability Filter Bar */}
         <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Cek Tanggal ({activeDayLabel || "Hari"})
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1"> Cek Tanggal ({activeDayLabel || "Hari"})
             </label>
             <input
-              type="date"
-              value={checkDate}
+              type="date" value={checkDate}
               onChange={(e) => setCheckDate(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Cek Jam Mulai (Opsional)
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1"> Cek Jam Mulai (Opsional)
             </label>
             <input
-              type="time"
-              value={checkJamMulai}
+              type="time" value={checkJamMulai}
               onChange={(e) => setCheckJamMulai(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Cek Jam Selesai (Opsional)
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1"> Cek Jam Selesai (Opsional)
             </label>
             <div className="flex items-center gap-1.5">
               <input
-                type="time"
-                value={checkJamSelesai}
+                type="time" value={checkJamSelesai}
                 onChange={(e) => setCheckJamSelesai(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               {(checkJamMulai || checkJamSelesai) && (
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     setCheckJamMulai("");
                     setCheckJamSelesai("");
                   }}
-                  className="px-2.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-500 hover:bg-slate-100 cursor-pointer"
-                  title="Reset filter jam"
+                  className="px-2.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-500 hover:bg-slate-100 cursor-pointer" title="Reset filter jam"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -361,8 +349,7 @@ export default function AdminRuanganView() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Status Ketersediaan
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1"> Status Ketersediaan
             </label>
             <select
               value={availabilityFilter}
@@ -370,27 +357,22 @@ export default function AdminRuanganView() {
               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
               <option value="all">Semua Ruangan ({rooms.length})</option>
-              <option value="available">
-                Tersedia ({totalAvailable})
+              <option value="available"> Tersedia ({totalAvailable})
               </option>
-              <option value="occupied">
-                Terpakai / Terjadwal ({totalOccupied})
+              <option value="occupied"> Terpakai / Terjadwal ({totalOccupied})
               </option>
             </select>
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Cari Ruangan
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1"> Cari Ruangan
             </label>
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                type="text"
-                value={searchQuery}
+                type="text" value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Nama, kode, gedung..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Nama, kode, gedung..." className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -408,18 +390,15 @@ export default function AdminRuanganView() {
       {loading ? (
         <div className="py-16 text-center bg-white rounded-3xl border border-slate-200/80 space-y-2.5">
           <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />
-          <p className="text-xs font-bold text-slate-500">
-            Memuat data ruangan & status pemakaian...
+          <p className="text-xs font-bold text-slate-500"> Memuat data ruangan & status pemakaian...
           </p>
         </div>
       ) : filteredRooms.length === 0 ? (
         <div className="py-14 text-center bg-white rounded-3xl border border-slate-200/80 space-y-2">
           <DoorOpen className="w-10 h-10 text-slate-300 mx-auto" />
-          <h3 className="text-sm font-bold text-slate-700">
-            Tidak Ada Ruangan yang Sesuai Filter
+          <h3 className="text-sm font-bold text-slate-700"> Tidak Ada Ruangan yang Sesuai Filter
           </h3>
-          <p className="text-xs text-slate-500">
-            Tambahkan ruangan baru atau ubah filter pencarian Anda.
+          <p className="text-xs text-slate-500"> Tambahkan ruangan baru atau ubah filter pencarian Anda.
           </p>
         </div>
       ) : (
@@ -475,18 +454,14 @@ export default function AdminRuanganView() {
 
                     <div className="flex items-center gap-1 shrink-0">
                       <button
-                        type="button"
-                        onClick={() => openEditModal(room)}
-                        className="p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer"
-                        title="Edit ruangan"
+                        type="button" onClick={() => openEditModal(room)}
+                        className="p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer" title="Edit ruangan"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        type="button"
-                        onClick={() => handleDeleteRoom(room)}
-                        className="p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                        title="Hapus ruangan"
+                        type="button" onClick={() => handleDeleteRoom(room)}
+                        className="p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus ruangan"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -515,14 +490,12 @@ export default function AdminRuanganView() {
                   <div className="pt-2 border-t border-slate-100 space-y-2">
                     <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                       <Calendar className="w-3 h-3 text-blue-600" />
-                      <span>
-                        Pemakaian pada {checkDate} ({activeDayLabel})
+                      <span> Pemakaian pada {checkDate} ({activeDayLabel})
                       </span>
                     </div>
 
                     {room.usages.length === 0 ? (
-                      <div className="text-xs text-emerald-700 bg-emerald-50/60 border border-emerald-200/70 rounded-xl px-3 py-2 font-semibold">
-                        Kosong / belum ditempati pada tanggal ini.
+                      <div className="text-xs text-emerald-700 bg-emerald-50/60 border border-emerald-200/70 rounded-xl px-3 py-2 font-semibold"> Kosong / belum ditempati pada tanggal ini.
                       </div>
                     ) : (
                       <div className="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
@@ -542,7 +515,7 @@ export default function AdminRuanganView() {
                                 {u.type === "kbm" ? (
                                   <BookOpen className="w-3 h-3 text-sky-600 shrink-0" />
                                 ) : (
-                                  <Sparkles className="w-3 h-3 text-emerald-600 shrink-0" />
+                                  <Cpu className="w-3 h-3 text-emerald-600 shrink-0" />
                                 )}
                                 <span className="truncate">{u.judul}</span>
                               </span>
@@ -568,26 +541,22 @@ export default function AdminRuanganView() {
       {/* CRUD Modal Tambah / Edit Ruangan */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setIsModalOpen(false)}
+          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setIsModalOpen(false)}
         >
           <div
-            className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden" onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
               <div>
                 <h3 className="text-base font-black text-slate-900">
                   {editingRoom ? "Ubah Data Ruangan" : "Tambah Ruangan Baru"}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Ruangan aktif otomatis tersedia di dropdown jadwal KBM dan
+                <p className="text-xs text-slate-500 mt-0.5"> Ruangan aktif otomatis tersedia di dropdown jadwal KBM dan
                   event kalender.
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
+                type="button" onClick={() => setIsModalOpen(false)}
                 className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -603,60 +572,48 @@ export default function AdminRuanganView() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Nama Ruangan *
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Nama Ruangan *
                   </label>
                   <input
-                    type="text"
-                    required
+                    type="text" required
                     value={namaRuangan}
                     onChange={(e) => setNamaRuangan(e.target.value)}
-                    placeholder="Misal: Lab Komputer 1 / Ruang RPL"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
+                    placeholder="Misal: Lab Komputer 1 / Ruang RPL" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Kode
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Kode
                   </label>
                   <input
-                    type="text"
-                    value={kodeRuangan}
+                    type="text" value={kodeRuangan}
                     onChange={(e) => setKodeRuangan(e.target.value)}
-                    placeholder="R-RPL1"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
+                    placeholder="R-RPL1" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Gedung / Lokasi
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Gedung / Lokasi
                   </label>
                   <input
-                    type="text"
-                    value={gedung}
+                    type="text" value={gedung}
                     onChange={(e) => setGedung(e.target.value)}
-                    placeholder="Gedung A"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
+                    placeholder="Gedung A" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Kapasitas
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Kapasitas
                   </label>
                   <input
-                    type="number"
-                    min={1}
+                    type="number" min={1}
                     value={kapasitas}
                     onChange={(e) => setKapasitas(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Status
+                  <label className="block text-xs font-bold text-slate-700 mb-1"> Status
                   </label>
                   <select
                     value={status}
@@ -671,29 +628,23 @@ export default function AdminRuanganView() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Fasilitas Ruangan
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Fasilitas Ruangan
                 </label>
                 <input
-                  type="text"
-                  value={fasilitas}
+                  type="text" value={fasilitas}
                   onChange={(e) => setFasilitas(e.target.value)}
-                  placeholder="Proyektor, AC, 36 Kursi, Papan Tulis..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium text-slate-900"
+                  placeholder="Proyektor, AC, 36 Kursi, Papan Tulis..." className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium text-slate-900"
                 />
               </div>
 
               <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                 <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  type="button" onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={saving}
+                  type="submit" disabled={saving}
                   className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {saving ? (

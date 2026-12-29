@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
   X,
-  Sparkles,
+  Cpu,
   RefreshCw,
   Copy,
   Check,
@@ -61,7 +61,7 @@ const MAPEL_PRESETS = [
     bgGradient: "from-blue-600 via-blue-600 to-slate-950",
     illustration: "math",
     defaultRoom: "Ruang TKR",
-    icon: "📐",
+    icon: "",
     category: "Sains & Logika",
     tags: ["matematika", "mtk", "aljabar", "geometri", "hitung", "math"],
   },
@@ -72,7 +72,7 @@ const MAPEL_PRESETS = [
     bgGradient: "from-emerald-600 via-teal-700 to-slate-950",
     illustration: "science",
     defaultRoom: "Lab IPA",
-    icon: "🔬",
+    icon: "",
     category: "Sains & Alam",
     tags: ["ipa", "sains", "fisika", "biologi", "kimia", "alam"],
   },
@@ -83,7 +83,7 @@ const MAPEL_PRESETS = [
     bgGradient: "from-blue-600 via-blue-700 to-blue-950",
     illustration: "book",
     defaultRoom: "Ruang RPL",
-    icon: "📚",
+    icon: "",
     category: "Bahasa & Literasi",
     tags: ["bahasa", "indonesia", "sastra", "literasi", "bin"],
   },
@@ -105,7 +105,7 @@ const MAPEL_PRESETS = [
     bgGradient: "from-cyan-500 via-blue-600 to-slate-950",
     illustration: "tech",
     defaultRoom: "Lab Komputer",
-    icon: "💻",
+    icon: "",
     category: "Teknologi Digital",
     tags: ["informatika", "tik", "komputer", "coding", "teknologi", "inf"],
   },
@@ -116,7 +116,7 @@ const MAPEL_PRESETS = [
     bgGradient: "from-blue-500 via-orange-600 to-stone-950",
     illustration: "social",
     defaultRoom: "Ruang PBS",
-    icon: "🌍",
+    icon: "",
     category: "Sosial & Humaniora",
     tags: ["ips", "sejarah", "geografi", "sosiologi", "ekonomi"],
   },
@@ -127,7 +127,7 @@ const MAPEL_PRESETS = [
     bgGradient: "from-blue-600 via-blue-700 to-slate-950",
     illustration: "civics",
     defaultRoom: "Ruang TKR",
-    icon: "🏛️",
+    icon: "",
     category: "Kewarganegaraan",
     tags: ["ppkn", "pancasila", "kewarganegaraan", "hukum", "ppk"],
   },
@@ -138,7 +138,7 @@ const MAPEL_PRESETS = [
     bgGradient: "from-pink-500 via-rose-600 to-blue-950",
     illustration: "art",
     defaultRoom: "Ruang Kesenian",
-    icon: "🎨",
+    icon: "",
     category: "Seni & Estetika",
     tags: ["seni", "budaya", "musik", "rupa", "tari", "kreatif", "sbd"],
   },
@@ -149,7 +149,7 @@ const MAPEL_PRESETS = [
     bgGradient: "from-teal-600 via-emerald-700 to-slate-950",
     illustration: "book",
     defaultRoom: "Ruang Keagamaan",
-    icon: "🕌",
+    icon: "",
     category: "Agama & Budi Pekerti",
     tags: ["agama", "islam", "pai", "budi pekerti", "akhlak"],
   },
@@ -160,7 +160,7 @@ const MAPEL_PRESETS = [
     bgGradient: "from-orange-500 via-blue-600 to-slate-950",
     illustration: "sport",
     defaultRoom: "Lapangan Olahraga",
-    icon: "⚽",
+    icon: "",
     category: "Olahraga & Kesehatan",
     tags: ["pjok", "olahraga", "jasmani", "kesehatan", "atletik", "pjk"],
   },
@@ -352,8 +352,7 @@ export default function CreateClassModal({
     const query = className.toLowerCase().trim();
     if (!query) return MAPEL_PRESETS;
     return MAPEL_PRESETS.filter(
-      (p) =>
-        p.mapel.toLowerCase().includes(query) ||
+      (p) => p.mapel.toLowerCase().includes(query) ||
         p.prefix.toLowerCase().includes(query) ||
         p.category.toLowerCase().includes(query) ||
         (p.tags && p.tags.some((t) => t.toLowerCase().includes(query)))
@@ -508,12 +507,10 @@ export default function CreateClassModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto"
-      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto" onClick={onClose}
     >
       <div
-        className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-slate-800 animate-in zoom-in-95 duration-150 my-6"
-        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-slate-800 animate-in zoom-in-95 duration-150 my-6" onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 bg-slate-50/70">
@@ -522,19 +519,15 @@ export default function CreateClassModal({
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                Buat Mapel Baru &amp; Token
+              <h2 className="text-base sm:text-lg font-bold text-slate-900"> Buat Mapel Baru &amp; Token
               </h2>
-              <p className="text-xs text-slate-500 font-medium">
-                Ketik nama mapel untuk melihat rekomendasi, atur ruang, dan bagikan token mapel ke siswa
+              <p className="text-xs text-slate-500 font-medium"> Ketik nama mapel untuk melihat rekomendasi, atur ruang, dan bagikan token mapel ke siswa
               </p>
             </div>
           </div>
           <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer"
-            title="Tutup"
+            type="button" onClick={onClose}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer" title="Tutup"
           >
             <X className="w-5 h-5" />
           </button>
@@ -553,15 +546,13 @@ export default function CreateClassModal({
             {/* Nama Kelas / Mata Pelajaran dengan Autocomplete Rekomendasi */}
             <div className="relative" ref={searchContainerRef}>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-slate-700">
-                  Nama Mata Pelajaran (Mapel) <span className="text-red-500">*</span>
+                <label className="block text-xs font-bold text-slate-700"> Nama Mata Pelajaran (Mapel) <span className="text-red-500">*</span>
                 </label>
                 <button
-                  type="button"
-                  onClick={() => setShowRecommendations((prev) => !prev)}
+                  type="button" onClick={() => setShowRecommendations((prev) => !prev)}
                   className="text-[11px] font-bold text-[#5574EA] hover:text-blue-800 flex items-center gap-1 cursor-pointer transition"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+                  <Cpu className="w-3.5 h-3.5 text-blue-500" />
                   <span>{showRecommendations ? "Tutup Rekomendasi" : "Lihat Rekomendasi"}</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform ${
@@ -573,8 +564,7 @@ export default function CreateClassModal({
 
               <div className="relative">
                 <input
-                  type="text"
-                  value={className}
+                  type="text" value={className}
                   onChange={(e) => {
                     const val = e.target.value;
                     setClassName(val);
@@ -584,8 +574,7 @@ export default function CreateClassModal({
                     setShowRecommendations(true);
                   }}
                   onFocus={() => setShowRecommendations(true)}
-                  placeholder="Ketik untuk mencari mata pelajaran, misal: Matematika, IPA, Bahasa..."
-                  required
+                  placeholder="Ketik untuk mencari mata pelajaran, misal: Matematika, IPA, Bahasa..." required
                   className="w-full pl-10 pr-10 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5574EA]/20 focus:border-[#5574EA] transition shadow-2xs placeholder:font-normal placeholder:text-slate-400"
                 />
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -597,11 +586,10 @@ export default function CreateClassModal({
                 <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-2xl z-30 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                   <div className="px-4 py-2.5 bg-[#5574EA]  border-b border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-600">
                     <span className="flex items-center gap-1.5 text-[#5574EA]">
-                      <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+                      <Cpu className="w-3.5 h-3.5 text-blue-500" />
                       <span>Rekomendasi Mata Pelajaran ({filteredPresets.length})</span>
                     </span>
-                    <span className="text-[10px] text-slate-400 font-normal">
-                      Pilih salah satu untuk mengisi otomatis
+                    <span className="text-[10px] text-slate-400 font-normal"> Pilih salah satu untuk mengisi otomatis
                     </span>
                   </div>
 
@@ -610,8 +598,7 @@ export default function CreateClassModal({
                       filteredPresets.map((preset) => (
                         <button
                           key={preset.mapel}
-                          type="button"
-                          onClick={() => handleSelectRecommendation(preset)}
+                          type="button" onClick={() => handleSelectRecommendation(preset)}
                           className="w-full px-3 py-2.5 rounded-xl hover:bg-blue-50/80 transition flex items-center justify-between gap-3 text-left group cursor-pointer"
                         >
                           <div className="flex items-center gap-3 min-w-0">
@@ -630,12 +617,10 @@ export default function CreateClassModal({
 
                           <div className="flex items-center gap-2 shrink-0">
                             <span
-                              className="w-3 h-3 rounded-full border border-white shadow-2xs"
-                              style={{ backgroundColor: preset.color }}
+                              className="w-3 h-3 rounded-full border border-white shadow-2xs" style={{ backgroundColor: preset.color }}
                               title={`Warna tema: ${preset.mapel}`}
                             />
-                            <span className="text-[10px] font-bold text-[#5574EA] bg-blue-100/70 group-hover:bg-[#5574EA] group-hover:text-white px-2.5 py-1 rounded-md transition shadow-2xs">
-                              Pilih
+                            <span className="text-[10px] font-bold text-[#5574EA] bg-blue-100/70 group-hover:bg-[#5574EA] group-hover:text-white px-2.5 py-1 rounded-md transition shadow-2xs"> Pilih
                             </span>
                           </div>
                         </button>
@@ -643,8 +628,7 @@ export default function CreateClassModal({
                     ) : (
                       <div className="p-4 text-center text-xs text-slate-500 space-y-1">
                         <p className="font-semibold text-slate-700">Tidak ada rekomendasi mata pelajaran yang cocok.</p>
-                        <p className="text-[11px] text-slate-400">
-                          Anda dapat tetap melanjutkan dengan nama &quot;{className}&quot; untuk mapel kustom.
+                        <p className="text-[11px] text-slate-400"> Anda dapat tetap melanjutkan dengan nama &quot;{className}&quot; untuk mapel kustom.
                         </p>
                       </div>
                     )}
@@ -656,8 +640,7 @@ export default function CreateClassModal({
             {/* Tingkat Kelas (X / XI / XII) & Jurusan Terpisah */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Tingkat Kelas <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Tingkat Kelas <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={selectedTingkat}
@@ -674,8 +657,7 @@ export default function CreateClassModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Jurusan Target <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Jurusan Target <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={selectedJurusan}
@@ -695,32 +677,26 @@ export default function CreateClassModal({
             {/* Bagian / Tingkat & Ruangan Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Bagian / Kurikulum
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Bagian / Kurikulum
                 </label>
                 <div className="relative">
                   <input
-                    type="text"
-                    value={section}
+                    type="text" value={section}
                     onChange={(e) => setSection(e.target.value)}
-                    placeholder="Misal: Kelas X • Kurikulum Merdeka"
-                    className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5574EA]/20 focus:border-[#5574EA] transition"
+                    placeholder="Misal: Kelas X • Kurikulum Merdeka" className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5574EA]/20 focus:border-[#5574EA] transition"
                   />
                   <Layers className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Ruangan
+                <label className="block text-xs font-bold text-slate-700 mb-1"> Ruangan
                 </label>
                 <div className="relative">
                   <input
-                    type="text"
-                    value={room}
+                    type="text" value={room}
                     onChange={(e) => setRoom(e.target.value)}
-                    placeholder="Misal: Ruang RPL atau Lab"
-                    className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5574EA]/20 focus:border-[#5574EA] transition"
+                    placeholder="Misal: Ruang RPL atau Lab" className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5574EA]/20 focus:border-[#5574EA] transition"
                   />
                   <MapPin className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
@@ -735,36 +711,30 @@ export default function CreateClassModal({
                 <ShieldCheck className="w-4 h-4" />
                 <span>Token Gabung Mapel Siswa</span>
               </div>
-              <span className="text-[11px] text-blue-700 font-medium">
-                Otomatis Dibuat
+              <span className="text-[11px] text-blue-700 font-medium"> Otomatis Dibuat
               </span>
             </div>
 
             <div className="flex items-center gap-2">
               <div className="flex-1 bg-white border border-blue-200 rounded-2xl px-4 py-2.5 flex items-center justify-between shadow-2xs">
                 <input
-                  type="text"
-                  value={classToken}
+                  type="text" value={classToken}
                   onChange={(e) => setClassToken(e.target.value.toLowerCase())}
-                  placeholder="token-mapel"
-                  className="font-mono text-lg sm:text-xl font-black text-[#5574EA] tracking-wider bg-transparent outline-none w-full"
+                  placeholder="token-mapel" className="font-mono text-lg sm:text-xl font-black text-[#5574EA] tracking-wider bg-transparent outline-none w-full"
                 />
               </div>
 
               {/* Refresh / Acak Ulang Button */}
               <button
-                type="button"
-                onClick={handleRegenerateToken}
-                className="p-3 rounded-2xl bg-white border border-blue-200 text-slate-600 hover:text-[#5574EA] hover:bg-blue-100/50 transition cursor-pointer shadow-2xs active:scale-95"
-                title="Acak Ulang Token"
+                type="button" onClick={handleRegenerateToken}
+                className="p-3 rounded-2xl bg-white border border-blue-200 text-slate-600 hover:text-[#5574EA] hover:bg-blue-100/50 transition cursor-pointer shadow-2xs active:scale-95" title="Acak Ulang Token"
               >
                 <RefreshCw className="w-4 h-4" />
               </button>
 
               {/* Salin Token Button */}
               <button
-                type="button"
-                onClick={handleCopyToken}
+                type="button" onClick={handleCopyToken}
                 className={`px-4 py-3 rounded-2xl font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-2xs active:scale-95 ${
                   isCopied
                     ? "bg-emerald-600 text-white"
@@ -787,7 +757,7 @@ export default function CreateClassModal({
             </div>
 
             <p className="text-[11px] text-blue-900/80 leading-relaxed font-medium">
-              💡 <strong>Cara Kerja:</strong> Berikan token ini kepada siswa. Siswa dapat memasukkan token ini pada tombol <strong>&quot;+&quot; &gt; Gabung ke Mapel</strong> di dashboard siswa mereka untuk terdaftar langsung ke mapel ini.
+               <strong>Cara Kerja:</strong> Berikan token ini kepada siswa. Siswa dapat memasukkan token ini pada tombol <strong>&quot;+&quot; &gt; Gabung ke Mapel</strong> di dashboard siswa mereka untuk terdaftar langsung ke mapel ini.
             </p>
           </div>
 
@@ -799,8 +769,7 @@ export default function CreateClassModal({
                 <span>Kustomisasi Banner &amp; Tampilan Mapel</span>
               </label>
 
-              <span className="text-[11px] font-bold text-slate-700 bg-white px-2.5 py-0.5 rounded-full border border-slate-200 shadow-2xs">
-                Tema: <span className="text-blue-700">{currentTheme.label}</span>
+              <span className="text-[11px] font-bold text-slate-700 bg-white px-2.5 py-0.5 rounded-full border border-slate-200 shadow-2xs"> Tema: <span className="text-blue-700">{currentTheme.label}</span>
               </span>
             </div>
 
@@ -821,8 +790,7 @@ export default function CreateClassModal({
               <div className="relative z-10 flex items-start justify-between gap-3 drop-shadow-sm">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/20">
-                      Pratinjau Banner
+                    <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/20"> Pratinjau Banner
                     </span>
                     <span className="text-[10px] text-white/80 font-medium truncate">
                       {room || "Ruang RPL"}
@@ -840,8 +808,7 @@ export default function CreateClassModal({
 
                 <div className="shrink-0 text-right">
                   <div className="px-2.5 py-1 rounded-xl bg-black/25 backdrop-blur-md border border-white/20 text-center">
-                    <span className="text-[9px] uppercase tracking-wider text-white/70 block font-semibold">
-                      Kode Token
+                    <span className="text-[9px] uppercase tracking-wider text-white/70 block font-semibold"> Kode Token
                     </span>
                     <span className="font-mono text-xs font-black text-white tracking-widest">
                       {classToken || "token"}
@@ -851,16 +818,14 @@ export default function CreateClassModal({
               </div>
 
               {/* Bottom tag preview */}
-              <div className="relative z-10 text-[10px] text-white/80 font-medium pt-2">
-                Mode Tampilan: {bannerType === "photo" ? "📷 Foto Kustom" : "🎨 Ikon Ilustrasi Mapel"}
+              <div className="relative z-10 text-[10px] text-white/80 font-medium pt-2"> Mode Tampilan: {bannerType === "photo" ? " Foto Kustom" : " Ikon Ilustrasi Mapel"}
               </div>
             </div>
 
             {/* BANNER TYPE SWITCHER: IKON VS FOTO */}
             <div className="flex p-1 bg-white rounded-2xl gap-1 border border-slate-200 shadow-2xs">
               <button
-                type="button"
-                onClick={() => setBannerType("illustration")}
+                type="button" onClick={() => setBannerType("illustration")}
                 className={`flex-1 py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer ${
                   bannerType === "illustration"
                     ? "bg-blue-50 text-[#5574EA] border border-blue-200"
@@ -872,8 +837,7 @@ export default function CreateClassModal({
               </button>
 
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   setBannerType("photo");
                   if (!bannerPhotoUrl) {
                     setBannerPhotoUrl(PRESET_BANNER_PHOTOS[0].url);
@@ -899,29 +863,22 @@ export default function CreateClassModal({
                       <Upload className="w-4 h-4" />
                     </div>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-800">
-                        Unggah Foto Sendiri
+                      <h5 className="text-xs font-bold text-slate-800"> Unggah Foto Sendiri
                       </h5>
-                      <p className="text-[10px] text-slate-500">
-                        JPG, PNG, atau WEBP dari laptop
+                      <p className="text-[10px] text-slate-500"> JPG, PNG, atau WEBP dari laptop
                       </p>
                     </div>
                   </div>
 
                   <input
                     ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleFileUpload}
+                    type="file" accept="image/*" className="hidden" onChange={handleFileUpload}
                   />
 
                   <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
+                    type="button" onClick={() => fileInputRef.current?.click()}
                     className="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-[#5574EA] hover:bg-blue-100 font-bold text-xs transition cursor-pointer shadow-2xs whitespace-nowrap"
-                  >
-                    Pilih File Foto
+                  > Pilih File Foto
                   </button>
                 </div>
 
@@ -933,8 +890,7 @@ export default function CreateClassModal({
 
                 {/* Preset Galeri Foto Sekolah */}
                 <div className="space-y-1.5 pt-1">
-                  <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
-                    Atau Pilih Foto Sekolah
+                  <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider"> Atau Pilih Foto Sekolah
                   </span>
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                     {PRESET_BANNER_PHOTOS.slice(0, 4).map((p) => {
@@ -942,8 +898,7 @@ export default function CreateClassModal({
                       return (
                         <button
                           key={p.id}
-                          type="button"
-                          onClick={() => setBannerPhotoUrl(p.url)}
+                          type="button" onClick={() => setBannerPhotoUrl(p.url)}
                           className={`relative rounded-xl overflow-hidden aspect-video border text-left transition cursor-pointer ${
                             isSelected
                               ? "border-[#5574EA] ring-2 ring-blue-500/30 scale-102"
@@ -976,8 +931,7 @@ export default function CreateClassModal({
                   return (
                     <button
                       key={t.id}
-                      type="button"
-                      onClick={() => {
+                      type="button" onClick={() => {
                         setThemeColor(t.color);
                         setBgGradient(t.gradient);
                       }}
@@ -1021,22 +975,18 @@ export default function CreateClassModal({
                   <Clock className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                    Jadwalkan Rilis Mapel (Due Soon)
-                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-blue-100 text-blue-700">
-                      Opsional
+                  <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5"> Jadwalkan Rilis Mapel (Due Soon)
+                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-blue-100 text-blue-700"> Opsional
                     </span>
                   </h4>
-                  <p className="text-[11px] text-slate-500 leading-relaxed mt-0.5">
-                    Mapel akan tampil di dashboard siswa dalam status abu-abu (terkunci), dan otomatis bisa diakses saat tanggal/jam rilis tiba.
+                  <p className="text-[11px] text-slate-500 leading-relaxed mt-0.5"> Mapel akan tampil di dashboard siswa dalam status abu-abu (terkunci), dan otomatis bisa diakses saat tanggal/jam rilis tiba.
                   </p>
                 </div>
               </div>
 
               <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
                 <input
-                  type="checkbox"
-                  checked={isScheduled}
+                  type="checkbox" checked={isScheduled}
                   onChange={(e) => setIsScheduled(e.target.checked)}
                   className="sr-only peer"
                 />
@@ -1048,12 +998,10 @@ export default function CreateClassModal({
               <div className="pt-2 border-t border-blue-200/60 space-y-2.5 animate-in fade-in slide-in-from-top-1 duration-150">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <label className="text-[11px] font-bold text-slate-700 sm:w-28 shrink-0 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                    Waktu Rilis:
+                    <Calendar className="w-3.5 h-3.5 text-blue-600" /> Waktu Rilis:
                   </label>
                   <input
-                    type="datetime-local"
-                    value={dueSoonDate}
+                    type="datetime-local" value={dueSoonDate}
                     onChange={(e) => setDueSoonDate(e.target.value)}
                     className="flex-1 px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-blue-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition shadow-2xs"
                   />
@@ -1063,8 +1011,7 @@ export default function CreateClassModal({
                 <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                   <span className="text-[10px] text-slate-500 font-medium">Preset cepat:</span>
                   <button
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       const d = new Date();
                       d.setDate(d.getDate() + 1);
                       d.setHours(7, 30, 0, 0);
@@ -1074,12 +1021,10 @@ export default function CreateClassModal({
                       setDueSoonDate(`${yr}-${mo}-${dy}T07:30`);
                     }}
                     className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-blue-100/80 text-blue-900 border border-blue-200 transition cursor-pointer"
-                  >
-                    Besok 07:30
+                  > Besok 07:30
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       const d = new Date();
                       d.setDate(d.getDate() + 3);
                       d.setHours(8, 0, 0, 0);
@@ -1089,12 +1034,10 @@ export default function CreateClassModal({
                       setDueSoonDate(`${yr}-${mo}-${dy}T08:00`);
                     }}
                     className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-blue-100/80 text-blue-900 border border-blue-200 transition cursor-pointer"
-                  >
-                    3 Hari Lagi 08:00
+                  > 3 Hari Lagi 08:00
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       const d = new Date();
                       d.setDate(d.getDate() + 7);
                       d.setHours(7, 30, 0, 0);
@@ -1104,15 +1047,13 @@ export default function CreateClassModal({
                       setDueSoonDate(`${yr}-${mo}-${dy}T07:30`);
                     }}
                     className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-blue-100/80 text-blue-900 border border-blue-200 transition cursor-pointer"
-                  >
-                    1 Pekan Lagi
+                  > 1 Pekan Lagi
                   </button>
                 </div>
 
                 <label className="flex items-center gap-2 pt-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={scheduleToCalendar}
+                    type="checkbox" checked={scheduleToCalendar}
                     onChange={(e) => setScheduleToCalendar(e.target.checked)}
                     className="rounded border-slate-300 text-[#5574EA]"
                   />
@@ -1125,16 +1066,13 @@ export default function CreateClassModal({
           {/* 5. ACTION BUTTONS */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
             <button
-              type="button"
-              onClick={onClose}
+              type="button" onClick={onClose}
               disabled={isSubmitting}
               className="px-5 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
-            >
-              Batal
+            > Batal
             </button>
             <button
-              type="submit"
-              disabled={isSubmitting}
+              type="submit" disabled={isSubmitting}
               className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#5574EA] hover:bg-blue-700 transition shadow-sm active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <GraduationCap className="w-4 h-4" />

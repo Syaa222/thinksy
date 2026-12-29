@@ -14,7 +14,7 @@ import {
   Settings,
   User,
   LogOut,
-  Sparkles,
+  Cpu,
   BookOpen,
   FileText,
   HelpCircle,
@@ -125,27 +125,22 @@ export default function ClassroomTopBar({
         {/* Hamburger Menu Button */}
         <button
           onClick={onToggleSidebar}
-          aria-label="Main menu"
-          className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
+          aria-label="Main menu" className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         {/* THINKSY Branding */}
         <Link
-          href="/"
-          className="flex items-center gap-2.5 hover:opacity-90 transition group"
+          href="/" className="flex items-center gap-2.5 hover:opacity-90 transition group"
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 relative shrink-0 flex items-center justify-center">
             <img
-              src="/logo.png"
-              alt="THINKSY Logo"
-              className="w-full h-full object-contain"
+              src="/logo.png" alt="THINKSY Logo" className="w-full h-full object-contain"
             />
           </div>
 
-          <span className="text-[20px] font-black text-[#0F172A] tracking-tight font-sans">
-            THINKSY
+          <span className="text-[20px] font-black text-[#0F172A] tracking-tight font-sans"> THINKSY
           </span>
         </Link>
       </div>
@@ -169,8 +164,7 @@ export default function ClassroomTopBar({
             </div>
           ) : isClosed ? (
             <div
-              title="Batas waktu presensi telah berakhir"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"
+              title="Batas waktu presensi telah berakhir" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"
             >
               <Clock className="w-3.5 h-3.5 text-rose-500" />
               <span className="hidden sm:inline">{t.checkInClosed}</span>
@@ -198,8 +192,7 @@ export default function ClassroomTopBar({
               setIsProfileMenuOpen(false);
               setIsNotificationOpen(false);
             }}
-            aria-label="Create or join a class"
-            className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
+            aria-label="Create or join a class" className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
           >
             <Plus className="w-5 h-5" />
           </button>
@@ -207,8 +200,7 @@ export default function ClassroomTopBar({
           {isPlusMenuOpen && (
             <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   setIsPlusMenuOpen(false);
                   if (onOpenJoinClass) onOpenJoinClass();
                 }}
@@ -240,16 +232,14 @@ export default function ClassroomTopBar({
               setIsProfileMenuOpen(false);
               setIsNotificationOpen(false);
             }}
-            aria-label="Google apps"
-            className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
+            aria-label="Google apps" className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer"
           >
             <LayoutGrid className="w-5 h-5" />
           </button>
 
           {isAppsMenuOpen && (
             <div className="absolute right-0 mt-2 w-72 bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 z-50 animate-in fade-in zoom-in-95 duration-150">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-2 mb-2">
-                Aplikasi & Fitur Belajar
+              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-2 mb-2"> Aplikasi & Fitur Belajar
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <button
@@ -291,8 +281,7 @@ export default function ClassroomTopBar({
               setIsPlusMenuOpen(false);
               setIsProfileMenuOpen(false);
             }}
-            aria-label="Notifications"
-            className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer relative"
+            aria-label="Notifications" className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95 cursor-pointer relative"
           >
             <Bell className="w-5 h-5" />
             {unreadNotifCount > 0 && (
@@ -310,15 +299,13 @@ export default function ClassroomTopBar({
                   <button
                     onClick={onMarkAllNotificationsAsRead}
                     className="text-xs text-blue-600 hover:underline font-medium cursor-pointer"
-                  >
-                    Tandai dibaca
+                  > Tandai dibaca
                   </button>
                 )}
               </div>
               <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
                 {notifications.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-slate-400">
-                    Tidak ada notifikasi baru
+                  <div className="p-6 text-center text-xs text-slate-400"> Tidak ada notifikasi baru
                   </div>
                 ) : (
                   notifications.slice(0, 15).map((n) => (
@@ -370,8 +357,7 @@ export default function ClassroomTopBar({
               setIsPlusMenuOpen(false);
               setIsNotificationOpen(false);
             }}
-            aria-label="Profil Siswa"
-            className="w-10 h-10 rounded-full bg-white hover:ring-2 hover:ring-blue-400 text-slate-800 flex items-center justify-center font-semibold text-sm shadow-xs transition active:scale-95 cursor-pointer overflow-hidden border border-slate-200"
+            aria-label="Profil Siswa" className="w-10 h-10 rounded-full bg-white hover:ring-2 hover:ring-blue-400 text-slate-800 flex items-center justify-center font-semibold text-sm shadow-xs transition active:scale-95 cursor-pointer overflow-hidden border border-slate-200"
           >
             {studentPhoto ? (
               <img
@@ -388,8 +374,7 @@ export default function ClassroomTopBar({
             <div className="absolute right-0 mt-2 w-80 sm:w-84 bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-5 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-900">
               {/* Header: Profil Pengguna */}
               <div className="flex items-center justify-between pb-3">
-                <h3 className="text-base font-bold text-slate-800 font-sans tracking-tight">
-                  Profil Pengguna
+                <h3 className="text-base font-bold text-slate-800 font-sans tracking-tight"> Profil Pengguna
                 </h3>
               </div>
 
@@ -428,14 +413,12 @@ export default function ClassroomTopBar({
 
               {/* Informasi Akademik: Jurusan & Wali Kelas (terhubung dengan pengaturan Admin) */}
               <div className="space-y-2">
-                <div className="text-xs font-bold text-slate-800">
-                  Informasi Akademik
+                <div className="text-xs font-bold text-slate-800"> Informasi Akademik
                 </div>
                 <div className="space-y-1.5 pt-0.5">
                   <div className="flex items-center gap-2.5 text-xs text-slate-700">
                     <GraduationCap className="w-4 h-4 text-slate-500 shrink-0" />
-                    <span>
-                      Kelas / Jurusan:{" "}
+                    <span> Kelas / Jurusan:{" "}
                       <strong className="font-semibold text-slate-900">
                         {studentClass && studentClass !== "-" ? studentClass : "Belum diatur"}
                       </strong>
@@ -443,8 +426,7 @@ export default function ClassroomTopBar({
                   </div>
                   <div className="flex items-center gap-2.5 text-xs text-slate-700">
                     <User className="w-4 h-4 text-slate-500 shrink-0" />
-                    <span>
-                      Wali Kelas:{" "}
+                    <span> Wali Kelas:{" "}
                       <strong className="font-semibold text-slate-900">
                         {waliKelas && waliKelas !== "-" ? waliKelas : "Belum diatur"}
                       </strong>
@@ -458,8 +440,7 @@ export default function ClassroomTopBar({
 
               {/* Button Keluar */}
               <button
-                type="button"
-                onClick={async () => {
+                type="button" onClick={async () => {
                   setIsProfileMenuOpen(false);
                   await logoutAction();
                 }}

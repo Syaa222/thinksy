@@ -171,11 +171,9 @@ export default function GuruAppShell({
     setIsMobileOpen(false);
   }, []);
 
-  const [classes, setClasses] = useState<any[]>(() =>
-    Array.isArray(initialClasses) ? initialClasses : []
+  const [classes, setClasses] = useState<any[]>(() => Array.isArray(initialClasses) ? initialClasses : []
   );
-  const [archivedClassIds, setArchivedClassIds] = useState<string[]>(() =>
-    Array.isArray(initialArchivedIds) ? initialArchivedIds : []
+  const [archivedClassIds, setArchivedClassIds] = useState<string[]>(() => Array.isArray(initialArchivedIds) ? initialArchivedIds : []
   );
 
   const [activeClassId, setActiveClassId] = useState<string>(
@@ -456,8 +454,7 @@ export default function GuruAppShell({
           const joined = JSON.parse(joinedStr);
           if (Array.isArray(joined)) {
             const filtered = joined.filter(
-              (c: any) =>
-                c.id?.toLowerCase() !== cleanId &&
+              (c: any) => c.id?.toLowerCase() !== cleanId &&
                 c.kode_kelas?.toLowerCase() !== cleanId &&
                 c.subjectCode?.toLowerCase() !== cleanId &&
                 !c.nama_kelas?.toLowerCase().includes(cleanId)
@@ -546,8 +543,7 @@ export default function GuruAppShell({
       const cleanId = (classId || "").toLowerCase();
       setClasses((prev) => {
         const updatedClasses = prev.filter(
-          (c) =>
-            c.id?.toLowerCase() !== cleanId &&
+          (c) => c.id?.toLowerCase() !== cleanId &&
             c.kode_kelas?.toLowerCase() !== cleanId &&
             c.subjectCode?.toLowerCase() !== cleanId
         );
@@ -564,8 +560,7 @@ export default function GuruAppShell({
 
       setArchivedClassIds((prev) => {
         const updated = prev.filter(
-          (id) =>
-            id?.toLowerCase() !== cleanId &&
+          (id) => id?.toLowerCase() !== cleanId &&
             !cleanId.includes(id?.toLowerCase())
         );
         try {
@@ -594,8 +589,7 @@ export default function GuruAppShell({
           const joined = JSON.parse(joinedStr);
           if (Array.isArray(joined)) {
             const filtered = joined.filter(
-              (c: any) =>
-                c.id?.toLowerCase() !== cleanId &&
+              (c: any) => c.id?.toLowerCase() !== cleanId &&
                 c.kode_kelas?.toLowerCase() !== cleanId &&
                 c.subjectCode?.toLowerCase() !== cleanId &&
                 !c.nama_kelas?.toLowerCase().includes(cleanId)
@@ -634,8 +628,7 @@ export default function GuruAppShell({
   const handleUpdateClass = useCallback(
     async (updatedClass: any) => {
       setClasses((prev) => {
-        const next = prev.map((c) =>
-          c.id === updatedClass.id ? { ...c, ...updatedClass } : c
+        const next = prev.map((c) => c.id === updatedClass.id ? { ...c, ...updatedClass } : c
         );
         try {
           if (guruClassesStorageKey) {
@@ -862,8 +855,7 @@ export default function GuruAppShell({
           {isMobileOpen && (
             <div
               onClick={handleCloseMobile}
-              className="fixed inset-0 top-16 bg-black/40 z-20 lg:hidden backdrop-blur-xs transition-opacity cursor-pointer"
-              aria-hidden="true"
+              className="fixed inset-0 top-16 bg-black/40 z-20 lg:hidden backdrop-blur-xs transition-opacity cursor-pointer" aria-hidden="true"
             />
           )}
 

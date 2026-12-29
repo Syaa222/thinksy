@@ -59,10 +59,8 @@ export default function DeleteExamButton({
   return (
     <>
       <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className="p-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 transition cursor-pointer shrink-0"
-        title="Hapus kartu ujian ini"
+        type="button" onClick={() => setIsOpen(true)}
+        className="p-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 transition cursor-pointer shrink-0" title="Hapus kartu ujian ini"
       >
         <Trash2 className="w-3.5 h-3.5" />
       </button>
@@ -76,18 +74,15 @@ export default function DeleteExamButton({
                   <AlertTriangle className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-                    Konfirmasi Hapus
+                  <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200"> Konfirmasi Hapus
                   </span>
-                  <h3 className="text-base font-black text-slate-900 mt-0.5">
-                    Hapus Kartu Ujian?
+                  <h3 className="text-base font-black text-slate-900 mt-0.5"> Hapus Kartu Ujian?
                   </h3>
                 </div>
               </div>
 
               <button
-                type="button"
-                disabled={isDeleting}
+                type="button" disabled={isDeleting}
                 onClick={() => setIsOpen(false)}
                 className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition cursor-pointer"
               >
@@ -96,19 +91,16 @@ export default function DeleteExamButton({
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                Apakah Anda yakin ingin menghapus kartu ujian berikut?
+              <p className="text-xs text-slate-600 leading-relaxed font-medium"> Apakah Anda yakin ingin menghapus kartu ujian berikut?
               </p>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <div className="text-xs font-black text-slate-900 line-clamp-2">
                   {judul}
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1 font-mono">
-                  ID: {ujianId}
+                <div className="text-[10px] text-slate-400 mt-1 font-mono"> ID: {ujianId}
                 </div>
               </div>
-              <p className="text-[11px] text-rose-600 font-bold leading-normal">
-                ⚠️ Seluruh butir soal, sesi penilaian siswa, dan statistik terkait pada kartu ini akan dihapus secara permanen.
+              <p className="text-[11px] text-rose-600 font-bold leading-normal"> Seluruh butir soal, sesi penilaian siswa, dan statistik terkait pada kartu ini akan dihapus secara permanen.
               </p>
             </div>
 
@@ -120,16 +112,13 @@ export default function DeleteExamButton({
 
             <div className="pt-2 flex items-center justify-end gap-2.5">
               <button
-                type="button"
-                disabled={isDeleting}
+                type="button" disabled={isDeleting}
                 onClick={() => setIsOpen(false)}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
-              >
-                Batal
+              > Batal
               </button>
               <button
-                type="button"
-                disabled={isDeleting}
+                type="button" disabled={isDeleting}
                 onClick={handleDelete}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
               >

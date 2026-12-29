@@ -225,13 +225,9 @@ export default async function DaftarUjianPage() {
       }
     }
 
-    // Ujian resmi yang dipublikasi Admin Sekolah tampil untuk dipilih siswa berdasarkan tab Kelas X / XI / XII
-    // Hanya tampilkan yang statusnya 'dipublikasi' (atau sudah selesai dikerjakan siswa agar bukti jawaban tetap bisa dilihat)
+    // Ujian resmi dari Admin Sekolah tampil di tab Kelas X / XI / XII
+    // Jika status 'ditutup' (dinonaktifkan Admin), tetap tampil berwarna abu-abu & nonaktif sampai di-ON-kan lagi
     if (u.tipe === "ujian") {
-      const sesi = userSessions[u.id];
-      if (u.status !== "dipublikasi" && sesi?.status !== "selesai") {
-        return false;
-      }
       return true;
     }
 

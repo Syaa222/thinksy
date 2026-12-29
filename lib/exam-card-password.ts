@@ -31,6 +31,7 @@ export interface ExamCardTemplateConfig {
   kota_tanggal: string;
   kepala_sekolah_nama: string;
   kepala_sekolah_nbm: string;
+  ttd_kepala_sekolah_url?: string | null;
 }
 
 export const DEFAULT_EXAM_CARD_TEMPLATE: ExamCardTemplateConfig = {
@@ -41,6 +42,7 @@ export const DEFAULT_EXAM_CARD_TEMPLATE: ExamCardTemplateConfig = {
   kota_tanggal: "Pakem, 7 September 2026",
   kepala_sekolah_nama: "Kepala Sekolah",
   kepala_sekolah_nbm: "NBM -",
+  ttd_kepala_sekolah_url: null,
 };
 
 export function normalizePaymentStatus(raw: unknown): PaymentExamStatus {
@@ -99,8 +101,12 @@ export async function ensureExamCardSchema(pool: Pool): Promise<void> {
       kota_tanggal TEXT NOT NULL DEFAULT 'Pakem, 7 September 2026',
       kepala_sekolah_nama TEXT NOT NULL DEFAULT 'Kepala Sekolah',
       kepala_sekolah_nbm TEXT NOT NULL DEFAULT 'NBM -',
+      ttd_kepala_sekolah_url TEXT,
       diperbarui_pada TIMESTAMPTZ DEFAULT now()
     );
+
+    ALTER TABLE public.kartu_ujian_config
+      ADD COLUMN IF NOT EXISTS ttd_kepala_sekolah_url TEXT;
   `);
   schemaEnsured = true;
 }
@@ -111,7 +117,8 @@ export async function getExamCardTemplateConfig(
   await ensureExamCardSchema(pool);
   const { rows } = await pool.query(
     `SELECT yayasan, sekolah_nama, judul_ujian, tahun_ajaran,
-            kota_tanggal, kepala_sekolah_nama, kepala_sekolah_nbm
+            kota_tanggal, kepala_sekolah_nama, kepala_sekolah_nbm,
+            ttd_kepala_sekolah_url
      FROM public.kartu_ujian_config
      WHERE id = 'default'
      LIMIT 1`
@@ -129,6 +136,9 @@ export async function getExamCardTemplateConfig(
     kepala_sekolah_nbm: String(
       rows[0].kepala_sekolah_nbm || DEFAULT_EXAM_CARD_TEMPLATE.kepala_sekolah_nbm
     ),
+    ttd_kepala_sekolah_url: rows[0].ttd_kepala_sekolah_url
+      ? String(rows[0].ttd_kepala_sekolah_url)
+      : null,
   };
 }
 
@@ -156,11 +166,17 @@ export async function saveExamCardTemplateConfig(
       patch.kepala_sekolah_nbm !== undefined
         ? String(patch.kepala_sekolah_nbm).trim()
         : cur.kepala_sekolah_nbm,
+    ttd_kepala_sekolah_url:
+      patch.ttd_kepala_sekolah_url !== undefined
+        ? patch.ttd_kepala_sekolah_url
+          ? String(patch.ttd_kepala_sekolah_url)
+          : null
+        : cur.ttd_kepala_sekolah_url || null,
   };
   await pool.query(
     `INSERT INTO public.kartu_ujian_config
-       (id, yayasan, sekolah_nama, judul_ujian, tahun_ajaran, kota_tanggal, kepala_sekolah_nama, kepala_sekolah_nbm, diperbarui_pada)
-     VALUES ('default', $1, $2, $3, $4, $5, $6, $7, now())
+       (id, yayasan, sekolah_nama, judul_ujian, tahun_ajaran, kota_tanggal, kepala_sekolah_nama, kepala_sekolah_nbm, ttd_kepala_sekolah_url, diperbarui_pada)
+     VALUES ('default', $1, $2, $3, $4, $5, $6, $7, $8, now())
      ON CONFLICT (id) DO UPDATE SET
        yayasan = EXCLUDED.yayasan,
        sekolah_nama = EXCLUDED.sekolah_nama,
@@ -169,6 +185,7 @@ export async function saveExamCardTemplateConfig(
        kota_tanggal = EXCLUDED.kota_tanggal,
        kepala_sekolah_nama = EXCLUDED.kepala_sekolah_nama,
        kepala_sekolah_nbm = EXCLUDED.kepala_sekolah_nbm,
+       ttd_kepala_sekolah_url = EXCLUDED.ttd_kepala_sekolah_url,
        diperbarui_pada = now()`,
     [
       next.yayasan,
@@ -178,6 +195,7 @@ export async function saveExamCardTemplateConfig(
       next.kota_tanggal,
       next.kepala_sekolah_nama,
       next.kepala_sekolah_nbm,
+      next.ttd_kepala_sekolah_url || null,
     ]
   );
   return next;

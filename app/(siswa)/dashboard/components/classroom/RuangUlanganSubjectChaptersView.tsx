@@ -104,8 +104,7 @@ export default function RuangUlanganSubjectChaptersView({
             <button
               onClick={() => onSelectExamTab("ujian")}
               className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
-            >
-              Ujian Resmi (PTS/PAS) →
+            > Ujian Resmi (PTS/PAS) →
             </button>
           </div>
         )}
@@ -115,8 +114,7 @@ export default function RuangUlanganSubjectChaptersView({
       <div className="rounded-3xl bg-slate-900 border border-slate-800 text-white p-6 sm:p-8 shadow-sm relative overflow-hidden">
         <div className="relative z-10 space-y-4 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-blue-600/20 text-white border border-blue-500/30 text-[11px] font-bold">
-              ULANGAN HARIAN FORMATIF
+            <span className="px-3 py-1 rounded-full bg-blue-600/20 text-white border border-blue-500/30 text-[11px] font-bold"> ULANGAN HARIAN FORMATIF
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-medium">
               {activeSubjectMeta.code} • Kurikulum Merdeka
@@ -131,8 +129,7 @@ export default function RuangUlanganSubjectChaptersView({
               <SubjectIcon className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                Ulangan Harian: {selectedSubject}
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"> Ulangan Harian: {selectedSubject}
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 font-normal mt-0.5">
                 {activeSubjectMeta.desc}
@@ -192,8 +189,7 @@ export default function RuangUlanganSubjectChaptersView({
                   ? "bg-white text-blue-600 shadow-2xs font-extrabold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
-            >
-              Semester 1
+            > Semester 1
             </button>
             <button
               onClick={() => setSelectedSemester(2)}
@@ -202,8 +198,7 @@ export default function RuangUlanganSubjectChaptersView({
                   ? "bg-white text-blue-600 shadow-2xs font-extrabold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
-            >
-              Semester 2
+            > Semester 2
             </button>
           </div>
         </div>
@@ -250,20 +245,17 @@ export default function RuangUlanganSubjectChaptersView({
                       <span>Sedang Berjalan ({progressPercent}%)</span>
                     </span>
                   ) : (
-                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200/70">
-                      Belum Dimulai
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200/70"> Belum Dimulai
                     </span>
                   )}
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    KKM 75
+                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"> KKM 75
                   </span>
                 </div>
               </div>
 
               {/* Grid 3 Kolom Komponen Soal & Evaluasi Bab */}
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-                  Komponen Asesmen & Soal Bab (3 Bagian)
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5"> Komponen Asesmen & Soal Bab (3 Bagian)
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                   <Link
@@ -271,12 +263,10 @@ export default function RuangUlanganSubjectChaptersView({
                     className="p-3.5 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/70 hover:border-blue-200 transition flex items-center justify-between gap-2 group/m cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                        1
+                      <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs"> 1
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs font-bold text-slate-800 group-hover/m:text-blue-700 truncate block">
-                          Pilihan Ganda Konsep
+                        <span className="text-xs font-bold text-slate-800 group-hover/m:text-blue-700 truncate block"> Pilihan Ganda Konsep
                         </span>
                         <span className="text-[10px] text-slate-500 block">15 Soal Standar KKM</span>
                       </div>
@@ -289,12 +279,10 @@ export default function RuangUlanganSubjectChaptersView({
                     className="p-3.5 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/70 hover:border-blue-200 transition flex items-center justify-between gap-2 group/m cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                        2
+                      <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs"> 2
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs font-bold text-slate-800 group-hover/m:text-blue-700 truncate block">
-                          Penalaran & Analisis
+                        <span className="text-xs font-bold text-slate-800 group-hover/m:text-blue-700 truncate block"> Penalaran & Analisis
                         </span>
                         <span className="text-[10px] text-slate-500 block">Studi Kasus & Eksplorasi</span>
                       </div>
@@ -307,12 +295,10 @@ export default function RuangUlanganSubjectChaptersView({
                     className="p-3.5 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/70 hover:border-blue-200 transition flex items-center justify-between gap-2 group/m cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                        3
+                      <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs"> 3
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs font-bold text-slate-800 group-hover/m:text-blue-700 truncate block">
-                          Bahan Pendalaman Bab
+                        <span className="text-xs font-bold text-slate-800 group-hover/m:text-blue-700 truncate block"> Bahan Pendalaman Bab
                         </span>
                         <span className="text-[10px] text-slate-500 block">Rangkuman Materi & Teori</span>
                       </div>
@@ -333,8 +319,7 @@ export default function RuangUlanganSubjectChaptersView({
                   <Link
                     href={`/bab/${chap.id}`}
                     className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition cursor-pointer"
-                  >
-                    Materi Bab
+                  > Materi Bab
                   </Link>
                   <Link
                     href={`/quiz/${chap.id}?mode=inclass&babId=${chap.id}`}

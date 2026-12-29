@@ -69,9 +69,7 @@ export default async function AssessmentPage({
   return (
     <SessionQuizClient
       sesiId={sesiId}
-      jenisSesi="Assessment"
-      judulBab="Bab 1: Pola Bilangan & Barisan Bilangan"
-      soalList={formattedQuestions}
+      jenisSesi="Assessment" judulBab="Bab 1: Pola Bilangan & Barisan Bilangan" soalList={formattedQuestions}
       namaSiswa={profil?.nama_lengkap ?? undefined}
     />
   );

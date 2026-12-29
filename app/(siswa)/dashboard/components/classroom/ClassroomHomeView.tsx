@@ -6,7 +6,7 @@ import {
   Folder,
   MoreVertical,
   ClipboardList,
-  Sparkles,
+  Cpu,
   CheckCircle2,
   Trophy,
   BookOpen,
@@ -125,8 +125,7 @@ export default function ClassroomHomeView({
       <section className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-normal text-slate-800 tracking-tight font-sans">
-              Due soon
+            <h2 className="text-xl sm:text-2xl font-normal text-slate-800 tracking-tight font-sans"> Due soon
             </h2>
             {dueSoonItems.length > 0 && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700">
@@ -144,8 +143,7 @@ export default function ClassroomHomeView({
             {upcomingExams.length > 0 && (
               <button
                 onClick={() => setShowDueDetails(!showDueDetails)}
-                title="Filter / Toggle Tugas Mendatang"
-                className="text-slate-500 hover:text-slate-800 p-1 rounded-full hover:bg-slate-200/60 transition cursor-pointer"
+                title="Filter / Toggle Tugas Mendatang" className="text-slate-500 hover:text-slate-800 p-1 rounded-full hover:bg-slate-200/60 transition cursor-pointer"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
@@ -199,7 +197,7 @@ export default function ClassroomHomeView({
                         ) : isBab ? (
                           <BookOpen className="w-5 h-5 text-white" />
                         ) : (
-                          <Sparkles className="w-5 h-5 text-white" />
+                          <Cpu className="w-5 h-5 text-white" />
                         )}
                       </div>
 
@@ -263,8 +261,7 @@ export default function ClassroomHomeView({
                         </div>
                       ) : (
                         <button
-                          type="button"
-                          className="px-4 py-2 rounded-xl bg-[#1967D2] group-hover:bg-blue-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                          type="button" className="px-4 py-2 rounded-xl bg-[#1967D2] group-hover:bg-blue-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
                         >
                           <span>{isBab ? "Buka Bab" : "Buka Mapel"}</span>
                           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -287,8 +284,7 @@ export default function ClassroomHomeView({
                   onClick={() => setShowDueDetails(true)}
                   className="inline-flex items-center gap-1.5 text-xs text-[#1967D2] hover:underline font-medium pt-1 cursor-pointer"
                 >
-                  <span>
-                    Lihat {upcomingExams.length} Ulangan & Asesmen Terjadwal
+                  <span> Lihat {upcomingExams.length} Ulangan & Asesmen Terjadwal
                   </span>
                   <ChevronDown className="w-3.5 h-3.5" />
                 </button>
@@ -297,8 +293,7 @@ export default function ClassroomHomeView({
           ) : (
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Daftar Ulangan & Asesmen Terjadwal
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500"> Daftar Ulangan & Asesmen Terjadwal
                 </span>
                 <button
                   onClick={() => setShowDueDetails(false)}
@@ -324,17 +319,14 @@ export default function ClassroomHomeView({
                         </div>
                       </div>
                       <Link
-                        href="/ujian"
-                        className="text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 rounded-xl transition shrink-0"
-                      >
-                        Buka Ujian →
+                        href="/ujian" className="text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 rounded-xl transition shrink-0"
+                      > Buka Ujian →
                       </Link>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="p-4 bg-slate-50 rounded-xl text-center text-xs text-slate-500">
-                  Tidak ada ulangan atau ujian aktif saat ini.
+                <div className="p-4 bg-slate-50 rounded-xl text-center text-xs text-slate-500"> Tidak ada ulangan atau ujian aktif saat ini.
                 </div>
               )}
             </div>
@@ -346,11 +338,9 @@ export default function ClassroomHomeView({
       <section className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <div>
-            <h2 className="text-xl sm:text-2xl font-normal text-slate-800 tracking-tight font-sans">
-              Mata Pelajaran
+            <h2 className="text-xl sm:text-2xl font-normal text-slate-800 tracking-tight font-sans"> Mata Pelajaran
             </h2>
-            <p className="text-xs text-slate-500 font-normal">
-              Mapel aktif yang terintegrasi langsung dengan Ruang Belajar Matematika Anda
+            <p className="text-xs text-slate-500 font-normal"> Mapel aktif yang terintegrasi langsung dengan Ruang Belajar Matematika Anda
             </p>
           </div>
         </div>
@@ -371,8 +361,7 @@ export default function ClassroomHomeView({
                   bannerType={mathTheme.bannerType}
                   bannerIllustration={mathTheme.bannerIllustration}
                   bannerPhotoUrl={mathTheme.bannerPhotoUrl}
-                  subjectName="Matematika"
-                  isCompact={true}
+                  subjectName="Matematika" isCompact={true}
                 />
 
                 {/* Title & Teacher */}
@@ -404,8 +393,7 @@ export default function ClassroomHomeView({
               className="pt-9 pb-4 px-4 min-h-[95px] flex flex-col justify-between cursor-pointer hover:bg-slate-50/50 transition relative z-0"
             >
               <div className="space-y-1">
-                <div className="text-xs font-semibold text-slate-700">
-                  Semester Ganjil • Kurikulum Merdeka
+                <div className="text-xs font-semibold text-slate-700"> Semester Ganjil • Kurikulum Merdeka
                 </div>
                 <div className="text-[11px] text-slate-500">
                   {chapters.filter((c) => c.mapel?.toLowerCase().includes("matematika")).length || 5} Bab Pembelajaran • Tersedia Materi & Latihan Sokratik
@@ -419,10 +407,9 @@ export default function ClassroomHomeView({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1 text-[10px]">
                       <span className="font-extrabold text-blue-800 truncate flex items-center gap-1.5">
-                        <span>📢 Pengumuman Guru</span>
+                        <span> Pengumuman Guru</span>
                         {latestMathAnnouncement.isPinned && (
-                          <span className="text-[9px] bg-blue-200/80 text-blue-900 px-1.5 py-0.2 rounded font-bold">
-                            Disematkan
+                          <span className="text-[9px] bg-blue-200/80 text-blue-900 px-1.5 py-0.2 rounded font-bold"> Disematkan
                           </span>
                         )}
                       </span>
@@ -435,7 +422,7 @@ export default function ClassroomHomeView({
                     </p>
                     {latestMathAnnouncement.comments && latestMathAnnouncement.comments.length > 0 && (
                       <span className="text-[10px] text-blue-600 font-semibold mt-1 inline-block">
-                        💬 {latestMathAnnouncement.comments.length} komentar mapel
+                         {latestMathAnnouncement.comments.length} komentar mapel
                       </span>
                     )}
                   </div>
@@ -452,27 +439,23 @@ export default function ClassroomHomeView({
             <div className="border-t border-slate-100 py-2.5 px-4 flex items-center justify-end gap-3 text-slate-500 bg-white">
               <button
                 onClick={onOpenTodo}
-                title="Buka Tugas & Pekerjaan Anda (To-do)"
-                className="p-1.5 rounded-full hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
+                title="Buka Tugas & Pekerjaan Anda (To-do)" className="p-1.5 rounded-full hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
               >
                 <ClipboardList className="w-5 h-5" />
               </button>
               <button
                 onClick={() => onOpenClass("matematika")}
-                title="Buka Folder Materi"
-                className="p-1.5 rounded-full hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
+                title="Buka Folder Materi" className="p-1.5 rounded-full hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
               >
                 <Folder className="w-5 h-5" />
               </button>
               <div className="relative">
                 <button
-                  type="button"
-                  onClick={(e) => {
+                  type="button" onClick={(e) => {
                     e.stopPropagation();
                     setIsMenuOpen(!isMenuOpen);
                   }}
-                  title="Opsi Mapel"
-                  className="p-1.5 rounded-full hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
+                  title="Opsi Mapel" className="p-1.5 rounded-full hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
                 >
                   <MoreVertical className="w-5 h-5" />
                 </button>
@@ -481,24 +464,20 @@ export default function ClassroomHomeView({
                     <div className="fixed inset-0 z-20" onClick={() => setIsMenuOpen(false)} />
                     <div className="absolute right-0 bottom-10 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-30 text-xs font-medium text-slate-700 animate-in fade-in zoom-in-95">
                       <button
-                        type="button"
-                        onClick={() => {
+                        type="button" onClick={() => {
                           setIsMenuOpen(false);
                           onOpenClass("matematika");
                         }}
                         className="w-full text-left px-4 py-2 hover:bg-slate-50 text-blue-600 font-semibold cursor-pointer block"
-                      >
-                        Buka Ruang Belajar
+                      > Buka Ruang Belajar
                       </button>
                       <button
-                        type="button"
-                        onClick={() => {
+                        type="button" onClick={() => {
                           setIsMenuOpen(false);
                           onOpenClass("matematika");
                         }}
                         className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-600 cursor-pointer block"
-                      >
-                        Lihat Bab & Materi
+                      > Lihat Bab & Materi
                       </button>
                     </div>
                   </>

@@ -63,8 +63,7 @@ export default function GuruClassroomSidebar({
   const [isTeachingOpen, setIsTeachingOpen] = useState(true);
 
   // Muat daftar mapel milik guru yang login dari server (tanpa fallback hardcoded milik guru lain)
-  const [internalClasses, setInternalClasses] = useState<SidebarClassItem[]>(() =>
-    classesProp !== undefined ? classesProp : []
+  const [internalClasses, setInternalClasses] = useState<SidebarClassItem[]>(() => classesProp !== undefined ? classesProp : []
   );
 
   useEffect(() => {
@@ -177,15 +176,13 @@ export default function GuruClassroomSidebar({
       <div className="flex-1 overflow-y-auto custom-scrollbar py-4 px-3 space-y-5">
         {/* SECTION 1: BERANDA */}
         <div>
-          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            BERANDA
+          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider"> BERANDA
           </div>
           <div className="space-y-1 pl-2.5">
             {/* 1. Home */}
             <button
               key={`home-${isHome ? "active" : "idle"}`}
-              type="button"
-              aria-current={isHome ? "page" : undefined}
+              type="button" aria-current={isHome ? "page" : undefined}
               onClick={() => handleNavigate("home", "/guru")}
               className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 isHome
@@ -204,8 +201,7 @@ export default function GuruClassroomSidebar({
             {/* 2. Calendar */}
             <button
               key={`calendar-${isCalendar ? "active" : "idle"}`}
-              type="button"
-              aria-current={isCalendar ? "page" : undefined}
+              type="button" aria-current={isCalendar ? "page" : undefined}
               onClick={() => handleNavigate("calendar", "/guru?view=calendar")}
               className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 isCalendar
@@ -225,15 +221,13 @@ export default function GuruClassroomSidebar({
 
         {/* SECTION 2: MANAJEMEN KELAS & ASESMEN */}
         <div>
-          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            MANAJEMEN KELAS
+          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider"> MANAJEMEN KELAS
           </div>
           <div className="space-y-1 pl-2.5">
             {/* 3. Kelola Siswa */}
             <button
               key={`kelola_siswa-${isKelolaSiswa ? "active" : "idle"}`}
-              type="button"
-              aria-current={isKelolaSiswa ? "page" : undefined}
+              type="button" aria-current={isKelolaSiswa ? "page" : undefined}
               onClick={() => handleNavigate("kelola_siswa", "/guru/siswa")}
               className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 isKelolaSiswa
@@ -252,8 +246,7 @@ export default function GuruClassroomSidebar({
             {/* 4. Atur Presensi Siswa */}
             <button
               key={`presensi-${isPresensi ? "active" : "idle"}`}
-              type="button"
-              aria-current={isPresensi ? "page" : undefined}
+              type="button" aria-current={isPresensi ? "page" : undefined}
               onClick={() => handleNavigate("presensi", "/guru?view=presensi")}
               className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 isPresensi
@@ -272,8 +265,7 @@ export default function GuruClassroomSidebar({
             {/* 5. Kelola CBT */}
             <button
               key={`ujian-${isUjian ? "active" : "idle"}`}
-              type="button"
-              aria-current={isUjian ? "page" : undefined}
+              type="button" aria-current={isUjian ? "page" : undefined}
               onClick={() => handleNavigate("ujian", "/guru/ujian")}
               className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 isUjian
@@ -292,8 +284,7 @@ export default function GuruClassroomSidebar({
             {/* 6. Rekapan */}
             <button
               key={`rekapan-${isRekapan ? "active" : "idle"}`}
-              type="button"
-              aria-current={isRekapan ? "page" : undefined}
+              type="button" aria-current={isRekapan ? "page" : undefined}
               onClick={() => handleNavigate("rekapan", "/guru/rekapan")}
               className={`w-full py-2 px-3 flex items-center gap-3 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 isRekapan
@@ -314,8 +305,7 @@ export default function GuruClassroomSidebar({
         {/* SECTION 3: TEACHING (Accordion dengan border hierarki seperti Ruang Belajar Siswa) */}
         <div>
           <button
-            type="button"
-            onClick={() => setIsTeachingOpen((prev) => !prev)}
+            type="button" onClick={() => setIsTeachingOpen((prev) => !prev)}
             className="w-full px-3 pb-1.5 flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider hover:text-slate-600 transition cursor-pointer"
           >
             <span>TEACHING</span>
@@ -329,8 +319,7 @@ export default function GuruClassroomSidebar({
           {isTeachingOpen && (
             <div className="border-l-2 border-slate-100 ml-4 pl-2 space-y-1">
               {displayClasses.length === 0 ? (
-                <div className="px-3 py-2 text-[11px] text-slate-400 italic">
-                  Belum ada mapel yang dibuat
+                <div className="px-3 py-2 text-[11px] text-slate-400 italic"> Belum ada mapel yang dibuat
                 </div>
               ) : (
                 displayClasses.map((cls) => {
@@ -340,8 +329,7 @@ export default function GuruClassroomSidebar({
                   return (
                     <button
                       key={`${cls.id}-${isSelected ? "active" : "idle"}`}
-                      type="button"
-                      aria-current={isSelected ? "page" : undefined}
+                      type="button" aria-current={isSelected ? "page" : undefined}
                       onClick={() => handleNavigate(cls.id, `/guru?class=${cls.id}`)}
                       className={`w-full py-2 px-3 flex items-center gap-2.5 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                         isSelected
@@ -369,8 +357,7 @@ export default function GuruClassroomSidebar({
 
               {/* + Buat Mapel Baru */}
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   closeMobileOnly();
                   if (onCreateClassClick) {
                     onCreateClassClick();
@@ -389,14 +376,12 @@ export default function GuruClassroomSidebar({
 
         {/* SECTION 4: RUANG FILE -> DONELINE */}
         <div>
-          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            RUANG FILE
+          <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider"> RUANG FILE
           </div>
           <div className="border-l-2 border-slate-100 ml-4 pl-2 space-y-1">
             <button
               key={`doneline-${pathname.startsWith("/guru/doneline") ? "active" : "idle"}`}
-              type="button"
-              aria-current={pathname.startsWith("/guru/doneline") ? "page" : undefined}
+              type="button" aria-current={pathname.startsWith("/guru/doneline") ? "page" : undefined}
               onClick={() => handleNavigate("doneline", "/guru/doneline")}
               className={`w-full py-2 px-3 flex items-center gap-2.5 text-xs rounded-xl transition-colors duration-150 cursor-pointer text-left focus:outline-none ${
                 pathname.startsWith("/guru/doneline")

@@ -95,26 +95,21 @@ export default function StudentProfileModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150"
-      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150" onClick={onClose}
     >
       <div
-        className="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-5 sm:p-6 text-slate-900 animate-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-5 sm:p-6 text-slate-900 animate-in zoom-in-95 duration-150" onClick={(e) => e.stopPropagation()}
       >
         {/* Tombol Tutup X */}
         <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer"
-          title="Tutup"
+          type="button" onClick={onClose}
+          className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer" title="Tutup"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header: Profil Pengguna */}
-        <h3 className="text-base sm:text-lg font-bold text-slate-800 mb-4 font-sans tracking-tight">
-          Profil Pengguna
+        <h3 className="text-base sm:text-lg font-bold text-slate-800 mb-4 font-sans tracking-tight"> Profil Pengguna
         </h3>
 
         {/* Baris Identitas: Avatar, Nama, Asal Sekolah, Email */}
@@ -154,14 +149,12 @@ export default function StudentProfileModal({
 
         {/* Informasi Akademik: Jurusan & Wali Kelas (terhubung dengan pengaturan Admin) */}
         <div className="space-y-2">
-          <div className="text-xs font-bold text-slate-800">
-            Informasi Akademik
+          <div className="text-xs font-bold text-slate-800"> Informasi Akademik
           </div>
           <div className="space-y-1.5 pt-0.5">
             <div className="flex items-center gap-2.5 text-xs text-slate-700">
               <GraduationCap className="w-4 h-4 text-slate-500 shrink-0" />
-              <span>
-                Kelas / Jurusan:{" "}
+              <span> Kelas / Jurusan:{" "}
                 <strong className="font-semibold text-slate-900">
                   {activeClass || "Belum diatur"}
                 </strong>
@@ -169,8 +162,7 @@ export default function StudentProfileModal({
             </div>
             <div className="flex items-center gap-2.5 text-xs text-slate-700">
               <User className="w-4 h-4 text-slate-500 shrink-0" />
-              <span>
-                Wali Kelas:{" "}
+              <span> Wali Kelas:{" "}
                 <strong className="font-semibold text-slate-900">
                   {waliKelas && waliKelas !== "-" ? waliKelas : "Belum diatur"}
                 </strong>
@@ -184,8 +176,7 @@ export default function StudentProfileModal({
 
         {/* Button Keluar */}
         <button
-          type="button"
-          onClick={async () => {
+          type="button" onClick={async () => {
             onClose();
             await logoutAction();
           }}

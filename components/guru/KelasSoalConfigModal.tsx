@@ -440,8 +440,7 @@ export default function KelasSoalConfigModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-                  Konfigurasi Soal
+                <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400"> Konfigurasi Soal
                 </span>
                 {activeExam && (
                   <span className={`text-[10px] font-mono px-1.5 py-0.5 border ${
@@ -460,8 +459,7 @@ export default function KelasSoalConfigModal({
           </div>
 
           <button
-            type="button"
-            onClick={onClose}
+            type="button" onClick={onClose}
             className="p-1.5 text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-600 transition"
           >
             <X className="w-4 h-4" />
@@ -471,20 +469,17 @@ export default function KelasSoalConfigModal({
         {/* Tab Navigation */}
         <div className="px-4 bg-zinc-100 border-b border-zinc-300 flex items-center gap-1 shrink-0">
           <button
-            type="button"
-            onClick={() => setActiveTab("active_soal")}
+            type="button" onClick={() => setActiveTab("active_soal")}
             className={`px-3 py-2 text-xs font-mono font-bold border-b-2 transition ${
               activeTab === "active_soal"
                 ? "border-zinc-950 text-zinc-950 bg-white"
                 : "border-transparent text-zinc-500 hover:text-zinc-900"
             }`}
-          >
-            Soal Aktif ({attachedQuestions.length})
+          > Soal Aktif ({attachedQuestions.length})
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("add_soal")}
+            type="button" onClick={() => setActiveTab("add_soal")}
             className={`px-3 py-2 text-xs font-mono font-bold border-b-2 transition ${
               activeTab === "add_soal"
                 ? "border-zinc-950 text-zinc-950 bg-white"
@@ -495,15 +490,13 @@ export default function KelasSoalConfigModal({
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("settings")}
+            type="button" onClick={() => setActiveTab("settings")}
             className={`px-3 py-2 text-xs font-mono font-bold border-b-2 transition ${
               activeTab === "settings"
                 ? "border-zinc-950 text-zinc-950 bg-white"
                 : "border-transparent text-zinc-500 hover:text-zinc-900"
             }`}
-          >
-            Parameter Ujian
+          > Parameter Ujian
           </button>
         </div>
 
@@ -523,35 +516,29 @@ export default function KelasSoalConfigModal({
                   <div className="border border-zinc-300 bg-zinc-50 p-3 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-200">
                       <div>
-                        <div className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider">
-                          Paket Ujian Terintegrasi
+                        <div className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider"> Paket Ujian Terintegrasi
                         </div>
                         <div className="text-sm font-bold text-zinc-900">
                           {activeExam?.judul || `Ujian ${kelasName}`}
                         </div>
-                        <div className="text-xs font-mono text-zinc-600">
-                          Token: <span className="font-bold text-zinc-950 bg-zinc-200 px-1 py-0.5 border border-zinc-300">{activeExam?.token || examToken}</span>
+                        <div className="text-xs font-mono text-zinc-600"> Token: <span className="font-bold text-zinc-950 bg-zinc-200 px-1 py-0.5 border border-zinc-300">{activeExam?.token || examToken}</span>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2">
                         {activeExam?.status === "dipublikasi" ? (
                           <button
-                            type="button"
-                            onClick={() => handleToggleExamStatus("draft")}
+                            type="button" onClick={() => handleToggleExamStatus("draft")}
                             disabled={submitting}
                             className="px-3 py-1.5 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono font-bold border border-zinc-950 transition"
-                          >
-                            Matikan Akses Siswa
+                          > Matikan Akses Siswa
                           </button>
                         ) : (
                           <button
-                            type="button"
-                            onClick={() => handleToggleExamStatus("dipublikasi")}
+                            type="button" onClick={() => handleToggleExamStatus("dipublikasi")}
                             disabled={submitting}
                             className="px-3 py-1.5 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono font-bold border border-zinc-950 transition"
-                          >
-                            Aktifkan di Siswa
+                          > Aktifkan di Siswa
                           </button>
                         )}
                       </div>
@@ -581,12 +568,10 @@ export default function KelasSoalConfigModal({
                   {/* Question Rows */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between pb-1 border-b border-zinc-200">
-                      <span className="text-xs font-bold text-zinc-800 uppercase tracking-wider font-mono">
-                        Daftar Soal Kelas ({attachedQuestions.length})
+                      <span className="text-xs font-bold text-zinc-800 uppercase tracking-wider font-mono"> Daftar Soal Kelas ({attachedQuestions.length})
                       </span>
                       <button
-                        type="button"
-                        onClick={() => setActiveTab("add_soal")}
+                        type="button" onClick={() => setActiveTab("add_soal")}
                         className="px-2 py-1 bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-mono font-bold border border-zinc-300"
                       >
                         + Tambah Soal
@@ -597,11 +582,9 @@ export default function KelasSoalConfigModal({
                       <div className="p-6 border border-zinc-300 bg-zinc-50 text-center space-y-2">
                         <p className="text-xs font-mono text-zinc-600">Belum ada soal terpasang pada kelas ini.</p>
                         <button
-                          type="button"
-                          onClick={() => setActiveTab("add_soal")}
+                          type="button" onClick={() => setActiveTab("add_soal")}
                           className="px-3 py-1.5 bg-zinc-950 text-white text-xs font-mono font-bold border border-zinc-950"
-                        >
-                          Masukkan Soal Sekarang
+                        > Masukkan Soal Sekarang
                         </button>
                       </div>
                     ) : (
@@ -631,10 +614,8 @@ export default function KelasSoalConfigModal({
                               </div>
 
                               <button
-                                type="button"
-                                onClick={() => handleDetachQuestion(q.id)}
-                                className="p-1 text-zinc-400 hover:text-red-700 border border-transparent hover:border-zinc-300 transition"
-                                title="Lepas soal"
+                                type="button" onClick={() => handleDetachQuestion(q.id)}
+                                className="p-1 text-zinc-400 hover:text-red-700 border border-transparent hover:border-zinc-300 transition" title="Lepas soal"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -687,39 +668,33 @@ export default function KelasSoalConfigModal({
                   {/* Submode Switcher */}
                   <div className="flex border border-zinc-300 bg-zinc-100 p-0.5 gap-0.5 text-xs font-mono font-bold">
                     <button
-                      type="button"
-                      onClick={() => setAddMode("bank")}
+                      type="button" onClick={() => setAddMode("bank")}
                       className={`flex-1 py-1.5 border transition ${
                         addMode === "bank"
                           ? "bg-white text-zinc-950 border-zinc-400"
                           : "border-transparent text-zinc-500 hover:text-zinc-900"
                       }`}
-                    >
-                      Pilih dari Bank Soal ({bankSoalList.length})
+                    > Pilih dari Bank Soal ({bankSoalList.length})
                     </button>
 
                     <button
-                      type="button"
-                      onClick={() => setAddMode("manual")}
+                      type="button" onClick={() => setAddMode("manual")}
                       className={`flex-1 py-1.5 border transition ${
                         addMode === "manual"
                           ? "bg-white text-zinc-950 border-zinc-400"
                           : "border-transparent text-zinc-500 hover:text-zinc-900"
                       }`}
-                    >
-                      Input Soal Manual
+                    > Input Soal Manual
                     </button>
 
                     <button
-                      type="button"
-                      onClick={() => setAddMode("ai")}
+                      type="button" onClick={() => setAddMode("ai")}
                       className={`flex-1 py-1.5 border transition ${
                         addMode === "ai"
                           ? "bg-white text-zinc-950 border-zinc-400"
                           : "border-transparent text-zinc-500 hover:text-zinc-900"
                       }`}
-                    >
-                      Generator Kurikulum
+                    > Generator Kurikulum
                     </button>
                   </div>
 
@@ -730,17 +705,14 @@ export default function KelasSoalConfigModal({
                         <div className="relative flex-1">
                           <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                           <input
-                            type="text"
-                            placeholder="Cari kata kunci dalam bank soal..."
-                            value={bankSearchQuery}
+                            type="text" placeholder="Cari kata kunci dalam bank soal..." value={bankSearchQuery}
                             onChange={(e) => setBankSearchQuery(e.target.value)}
                             className="w-full pl-8 pr-2.5 py-1.5 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
                           />
                         </div>
 
                         <button
-                          type="button"
-                          onClick={handleAttachBankSoal}
+                          type="button" onClick={handleAttachBankSoal}
                           disabled={submitting || selectedBankIds.length === 0}
                           className="px-4 py-1.5 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono font-bold border border-zinc-950 disabled:opacity-50"
                         >
@@ -758,8 +730,7 @@ export default function KelasSoalConfigModal({
                               key={b.id}
                               onClick={() => {
                                 if (isAlreadyAttached) return;
-                                setSelectedBankIds((prev) =>
-                                  isSelected ? prev.filter((id) => id !== b.id) : [...prev, b.id]
+                                setSelectedBankIds((prev) => isSelected ? prev.filter((id) => id !== b.id) : [...prev, b.id]
                                 );
                               }}
                               className={`p-2.5 border transition cursor-pointer flex items-start gap-2.5 ${
@@ -777,7 +748,7 @@ export default function KelasSoalConfigModal({
                                     : "border-zinc-300 bg-white"
                                 }`}
                               >
-                                {(isSelected || isAlreadyAttached) && "✓"}
+                                {(isSelected || isAlreadyAttached) && ""}
                               </div>
 
                               <div className="space-y-0.5 flex-1">
@@ -805,8 +776,7 @@ export default function KelasSoalConfigModal({
                     <form onSubmit={handleSaveManualQuestion} className="space-y-3">
                       <div>
                         <div className="flex items-center justify-between mb-1">
-                          <label className="block text-[10px] font-mono uppercase text-zinc-500">
-                            Teks Pertanyaan
+                          <label className="block text-[10px] font-mono uppercase text-zinc-500"> Teks Pertanyaan
                           </label>
                           <span className="text-[10px] text-zinc-400 font-mono">Format KaTeX ($...$)</span>
                         </div>
@@ -824,10 +794,8 @@ export default function KelasSoalConfigModal({
                           ].map((item) => (
                             <button
                               key={item.label}
-                              type="button"
-                              onClick={() => setManualQuestion((prev) => `${prev} ${item.snippet} `)}
-                              className="px-2 py-0.5 text-[9px] font-mono font-bold bg-zinc-100 hover:bg-blue-50 text-zinc-700 hover:text-blue-700 border border-zinc-200 hover:border-blue-400 rounded transition cursor-pointer"
-                              title={item.title}
+                              type="button" onClick={() => setManualQuestion((prev) => `${prev} ${item.snippet} `)}
+                              className="px-2 py-0.5 text-[9px] font-mono font-bold bg-zinc-100 hover:bg-blue-50 text-zinc-700 hover:text-blue-700 border border-zinc-200 hover:border-blue-400 rounded transition cursor-pointer" title={item.title}
                             >
                               {item.label}
                             </button>
@@ -838,13 +806,11 @@ export default function KelasSoalConfigModal({
                           value={manualQuestion}
                           onChange={(e) => setManualQuestion(e.target.value)}
                           required
-                          placeholder="Masukkan teks soal (contoh: Hitung $\sqrt{144} + \frac{1}{2}$)..."
-                          className="w-full px-3 py-2 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
+                          placeholder="Masukkan teks soal (contoh: Hitung $\sqrt{144} + \frac{1}{2}$)..." className="w-full px-3 py-2 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
                         />
                         {manualQuestion && (
                           <div className="mt-2 p-2.5 bg-zinc-50 border border-zinc-200 rounded text-xs space-y-1">
-                            <span className="text-[10px] font-mono font-bold text-zinc-400 block uppercase">
-                              Live Preview Formula KaTeX:
+                            <span className="text-[10px] font-mono font-bold text-zinc-400 block uppercase"> Live Preview Formula KaTeX:
                             </span>
                             <MarkdownRenderer content={manualQuestion} isCompact />
                           </div>
@@ -853,8 +819,7 @@ export default function KelasSoalConfigModal({
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
-                            Tipe Soal
+                          <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1"> Tipe Soal
                           </label>
                           <select
                             value={manualType}
@@ -866,8 +831,7 @@ export default function KelasSoalConfigModal({
                           </select>
                         </div>
                         <div>
-                          <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
-                            Tingkat Kesulitan
+                          <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1"> Tingkat Kesulitan
                           </label>
                           <select
                             value={manualDifficulty}
@@ -883,8 +847,7 @@ export default function KelasSoalConfigModal({
 
                       {manualType === "pilihan_ganda" && (
                         <div className="space-y-1.5 pt-2 border-t border-zinc-200">
-                          <label className="block text-[10px] font-mono uppercase text-zinc-500">
-                            Pilihan Opsi Jawaban (Pilih Radio untuk Jawaban Benar)
+                          <label className="block text-[10px] font-mono uppercase text-zinc-500"> Pilihan Opsi Jawaban (Pilih Radio untuk Jawaban Benar)
                           </label>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {[
@@ -895,16 +858,13 @@ export default function KelasSoalConfigModal({
                             ].map((opt) => (
                               <div key={opt.key} className="flex items-center gap-2 border border-zinc-200 p-1 bg-white">
                                 <input
-                                  type="radio"
-                                  name="correctOpt"
-                                  checked={manualCorrectOption === opt.key}
+                                  type="radio" name="correctOpt" checked={manualCorrectOption === opt.key}
                                   onChange={() => setManualCorrectOption(opt.key as any)}
                                   className="w-3.5 h-3.5 accent-zinc-900"
                                 />
                                 <span className="font-mono text-xs font-bold text-zinc-700 w-4">{opt.key}.</span>
                                 <input
-                                  type="text"
-                                  placeholder={`Teks Opsi ${opt.key}`}
+                                  type="text" placeholder={`Teks Opsi ${opt.key}`}
                                   value={opt.val}
                                   onChange={(e) => opt.setVal(e.target.value)}
                                   className="w-full px-2 py-1 text-xs font-mono border-none focus:outline-none"
@@ -917,35 +877,29 @@ export default function KelasSoalConfigModal({
 
                       {manualType === "esai" && (
                         <div>
-                          <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
-                            Kunci Jawaban Esai
+                          <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1"> Kunci Jawaban Esai
                           </label>
                           <textarea
                             rows={2}
                             value={manualEssayKey}
                             onChange={(e) => setManualEssayKey(e.target.value)}
-                            placeholder="Kata kunci jawaban yang diharapkan..."
-                            className="w-full px-3 py-2 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
+                            placeholder="Kata kunci jawaban yang diharapkan..." className="w-full px-3 py-2 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
                           />
                         </div>
                       )}
 
                       <div>
-                        <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
-                          Pembahasan (Opsional)
+                        <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1"> Pembahasan (Opsional)
                         </label>
                         <input
-                          type="text"
-                          value={manualExplanation}
+                          type="text" value={manualExplanation}
                           onChange={(e) => setManualExplanation(e.target.value)}
-                          placeholder="Penjelasan ringkas cara pengerjaan..."
-                          className="w-full px-3 py-1.5 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
+                          placeholder="Penjelasan ringkas cara pengerjaan..." className="w-full px-3 py-1.5 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
                         />
                       </div>
 
                       <button
-                        type="submit"
-                        disabled={submitting}
+                        type="submit" disabled={submitting}
                         className="w-full py-2 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono font-bold border border-zinc-950 transition"
                       >
                         {submitting ? "Menyimpan..." : "Simpan Soal ke Kelas"}
@@ -957,30 +911,24 @@ export default function KelasSoalConfigModal({
                   {addMode === "ai" && (
                     <div className="p-4 border border-zinc-300 bg-zinc-50 space-y-3">
                       <div>
-                        <div className="text-xs font-bold text-zinc-900 uppercase font-mono">
-                          Generator Soal Kurikulum Merdeka
+                        <div className="text-xs font-bold text-zinc-900 uppercase font-mono"> Generator Soal Kurikulum Merdeka
                         </div>
-                        <p className="text-xs text-zinc-600 font-mono mt-0.5">
-                          Menyusun soal terstruktur berdasarkan capaian pembelajaran kelas.
+                        <p className="text-xs text-zinc-600 font-mono mt-0.5"> Menyusun soal terstruktur berdasarkan capaian pembelajaran kelas.
                         </p>
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
-                          Topik Materi
+                        <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1"> Topik Materi
                         </label>
                         <input
-                          type="text"
-                          value={aiTopic}
+                          type="text" value={aiTopic}
                           onChange={(e) => setAiTopic(e.target.value)}
-                          placeholder="Contoh: Persamaan Linear Dua Variabel, Sistem Grafik..."
-                          className="w-full px-3 py-1.5 text-xs font-mono border border-zinc-300 bg-white focus:outline-none focus:border-zinc-900"
+                          placeholder="Contoh: Persamaan Linear Dua Variabel, Sistem Grafik..." className="w-full px-3 py-1.5 text-xs font-mono border border-zinc-300 bg-white focus:outline-none focus:border-zinc-900"
                         />
                       </div>
 
                       <button
-                        type="button"
-                        onClick={handleGenerateAISoal}
+                        type="button" onClick={handleGenerateAISoal}
                         disabled={aiGenerating}
                         className="w-full py-2 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono font-bold border border-zinc-950 transition flex items-center justify-center gap-2"
                       >
@@ -1001,17 +949,14 @@ export default function KelasSoalConfigModal({
               {/* TAB 3: PARAMETER UJIAN */}
               {activeTab === "settings" && (
                 <form onSubmit={handleSaveExamConfig} className="space-y-3">
-                  <div className="p-2.5 border border-zinc-300 bg-zinc-50 text-xs font-mono text-zinc-800">
-                    Konfigurasi parameter teknis pengerjaan ujian untuk kelas **{kelasName}**.
+                  <div className="p-2.5 border border-zinc-300 bg-zinc-50 text-xs font-mono text-zinc-800"> Konfigurasi parameter teknis pengerjaan ujian untuk kelas **{kelasName}**.
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
-                      Judul Paket Ujian
+                    <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1"> Judul Paket Ujian
                     </label>
                     <input
-                      type="text"
-                      value={examJudul}
+                      type="text" value={examJudul}
                       onChange={(e) => setExamJudul(e.target.value)}
                       required
                       className="w-full px-3 py-1.5 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
@@ -1019,12 +964,10 @@ export default function KelasSoalConfigModal({
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
-                      Deskripsi
+                    <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1"> Deskripsi
                     </label>
                     <input
-                      type="text"
-                      value={examDeskripsi}
+                      type="text" value={examDeskripsi}
                       onChange={(e) => setExamDeskripsi(e.target.value)}
                       className="w-full px-3 py-1.5 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
                     />
@@ -1032,36 +975,30 @@ export default function KelasSoalConfigModal({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
-                        Durasi (Menit)
+                      <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1"> Durasi (Menit)
                       </label>
                       <input
-                        type="number"
-                        value={examDurasi}
+                        type="number" value={examDurasi}
                         onChange={(e) => setExamDurasi(e.target.value)}
                         required
                         className="w-full px-3 py-1.5 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
-                        KKM (Passing Grade)
+                      <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1"> KKM (Passing Grade)
                       </label>
                       <input
-                        type="number"
-                        value={examKKM}
+                        type="number" value={examKKM}
                         onChange={(e) => setExamKKM(e.target.value)}
                         required
                         className="w-full px-3 py-1.5 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1">
-                        Token Akses
+                      <label className="block text-[10px] font-mono uppercase text-zinc-500 mb-1"> Token Akses
                       </label>
                       <input
-                        type="text"
-                        value={examToken}
+                        type="text" value={examToken}
                         onChange={(e) => setExamToken(e.target.value.toUpperCase())}
                         required
                         className="w-full px-3 py-1.5 text-xs font-mono border border-zinc-300 focus:outline-none focus:border-zinc-900"
@@ -1072,8 +1009,7 @@ export default function KelasSoalConfigModal({
                   <div className="pt-2 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
                     <label className="flex items-center gap-2 p-2 border border-zinc-200 bg-white cursor-pointer">
                       <input
-                        type="checkbox"
-                        checked={examAcakSoal}
+                        type="checkbox" checked={examAcakSoal}
                         onChange={(e) => setExamAcakSoal(e.target.checked)}
                         className="w-3.5 h-3.5 accent-zinc-900"
                       />
@@ -1082,8 +1018,7 @@ export default function KelasSoalConfigModal({
 
                     <label className="flex items-center gap-2 p-2 border border-zinc-200 bg-white cursor-pointer">
                       <input
-                        type="checkbox"
-                        checked={examAcakOpsi}
+                        type="checkbox" checked={examAcakOpsi}
                         onChange={(e) => setExamAcakOpsi(e.target.checked)}
                         className="w-3.5 h-3.5 accent-zinc-900"
                       />
@@ -1092,8 +1027,7 @@ export default function KelasSoalConfigModal({
                   </div>
 
                   <button
-                    type="submit"
-                    disabled={submitting}
+                    type="submit" disabled={submitting}
                     className="w-full py-2 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono font-bold border border-zinc-950 transition"
                   >
                     {submitting ? "Menyimpan..." : "Simpan Parameter Ujian"}
@@ -1106,16 +1040,13 @@ export default function KelasSoalConfigModal({
 
         {/* Utilitarian Footer */}
         <div className="px-4 py-2.5 bg-zinc-100 border-t border-zinc-300 flex items-center justify-between shrink-0">
-          <span className="text-[11px] font-mono text-zinc-500">
-            Sinkronisasi instan ke dashboard siswa.
+          <span className="text-[11px] font-mono text-zinc-500"> Sinkronisasi instan ke dashboard siswa.
           </span>
 
           <button
-            type="button"
-            onClick={onClose}
+            type="button" onClick={onClose}
             className="px-3 py-1 bg-white hover:bg-zinc-200 text-zinc-900 text-xs font-mono font-bold border border-zinc-300 transition"
-          >
-            Tutup
+          > Tutup
           </button>
         </div>
       </div>

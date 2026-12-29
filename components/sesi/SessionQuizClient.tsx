@@ -13,7 +13,7 @@ import {
   ChevronRight,
   HelpCircle,
   ArrowLeft,
-  Sparkles,
+  Cpu,
   FileDown,
 } from "lucide-react";
 import Link from "next/link";
@@ -99,7 +99,7 @@ export default function SessionQuizClient({
               <div class="soal-header">
                 <span class="soal-badge">Soal #${idx + 1} &bull; ${q.tipeSoal === "pilihan_ganda" ? "Pilihan Ganda" : "Esai"}</span>
                 <span class="nilai-badge ${isBenar ? "benar" : "salah"}">
-                  ${isBenar ? "✓ Benar" : "✗ Perlu Perbaikan"} &mdash; Nilai: ${nilai}
+                  ${isBenar ? " Benar" : " Perlu Perbaikan"} &mdash; Nilai: ${nilai}
                 </span>
               </div>
               <p class="pertanyaan">${q.pertanyaan.replace(/\*\*/g, "").replace(/\$/g, "")}</p>
@@ -191,8 +191,7 @@ export default function SessionQuizClient({
   <div class="section-title">Ulasan &amp; Penilaian Otomatis</div>
   ${soalRows}
 
-  <div class="footer">
-    Dokumen ini digenerate otomatis oleh thinksy &bull; Laporan Hasil Belajar Siswa
+  <div class="footer"> Dokumen ini digenerate otomatis oleh thinksy &bull; Laporan Hasil Belajar Siswa
   </div>
   <script>window.onload = () => { window.print(); window.onafterprint = () => window.close(); };<\/script>
 </body>
@@ -329,14 +328,12 @@ export default function SessionQuizClient({
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#E9C77B]/20 border border-[#E9C77B]/40 text-[#193446]">
               <Award className="w-8 h-8 text-[#193446]" />
             </div>
-            <h1 className="text-2xl font-bold text-[#193446]">
-              Laporan Hasil {jenisSesi.toUpperCase()}
+            <h1 className="text-2xl font-bold text-[#193446]"> Laporan Hasil {jenisSesi.toUpperCase()}
             </h1>
             <p className="text-xs text-slate-500">{judulBab}</p>
 
             <div className="mt-4 inline-block bg-slate-50 px-6 py-4 rounded-2xl border border-slate-200">
-              <div className="text-xs font-bold text-slate-500 uppercase">
-                Skor Akhir Siswa
+              <div className="text-xs font-bold text-slate-500 uppercase"> Skor Akhir Siswa
               </div>
               <div
                 className={`text-4xl font-extrabold mt-1 ${
@@ -354,8 +351,7 @@ export default function SessionQuizClient({
 
           {/* Breakdown Items */}
           <div className="space-y-4">
-            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-              Ulasan & Penilaian Otomatis:
+            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider"> Ulasan & Penilaian Otomatis:
             </h2>
 
             <div className="space-y-4">
@@ -371,8 +367,7 @@ export default function SessionQuizClient({
                     className="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#193446] bg-slate-200 px-2.5 py-1 rounded-md">
-                        Soal #{idx + 1} ({q.tipeSoal.toUpperCase()})
+                      <span className="text-xs font-bold text-[#193446] bg-slate-200 px-2.5 py-1 rounded-md"> Soal #{idx + 1} ({q.tipeSoal.toUpperCase()})
                       </span>
                       <div className="flex items-center gap-1.5 text-xs font-bold">
                         {isBenar ? (
@@ -395,8 +390,7 @@ export default function SessionQuizClient({
                     {evalItem?.umpanBalik && (
                       <div className="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 space-y-1">
                         <div className="font-bold text-[#193446] flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-[#E9C77B]" />
-                          Umpan Balik AI:
+                          <Cpu className="w-3.5 h-3.5 text-[#E9C77B]" /> Umpan Balik AI:
                         </div>
                         <p>{evalItem.umpanBalik}</p>
                       </div>
@@ -426,8 +420,7 @@ export default function SessionQuizClient({
               )}
             </button>
             <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#193446] text-[#E9C77B] font-bold text-sm shadow-md hover:bg-[#132836] transition"
+              href="/dashboard" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#193446] text-[#E9C77B] font-bold text-sm shadow-md hover:bg-[#132836] transition"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Kembali ke Dashboard</span>
@@ -444,8 +437,7 @@ export default function SessionQuizClient({
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 sm:px-6 py-3.5">
           <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#193446] bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition"
+            href="/dashboard" className="inline-flex items-center gap-2 text-xs font-bold text-[#193446] bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Keluar Sesi</span>
@@ -491,8 +483,7 @@ export default function SessionQuizClient({
           <div className={hasAI ? "lg:col-span-7 space-y-6" : "space-y-6"}>
             {/* Navigation Indicator Dots */}
             <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider shrink-0 mr-3">
-                Daftar Soal ({soalList.length}):
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider shrink-0 mr-3"> Daftar Soal ({soalList.length}):
               </span>
               <div className="flex items-center gap-2">
                 {soalList.map((q, idx) => {
@@ -524,8 +515,7 @@ export default function SessionQuizClient({
             {currentQuestion ? (
               <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                  <span className="text-xs font-bold text-[#193446] bg-[#193446]/10 px-3 py-1 rounded-full">
-                    Soal #{currentIndex + 1} dari {soalList.length} (
+                  <span className="text-xs font-bold text-[#193446] bg-[#193446]/10 px-3 py-1 rounded-full"> Soal #{currentIndex + 1} dari {soalList.length} (
                     {currentQuestion.tipeSoal === "pilihan_ganda"
                       ? "Pilihan Ganda"
                       : "Esai"}
@@ -573,15 +563,13 @@ export default function SessionQuizClient({
                   </div>
                 ) : (
                   <div className="space-y-2 pt-2">
-                    <label className="block text-xs font-bold text-slate-700">
-                      Tuliskan Jawaban & Langkah Penyelesaian Esai:
+                    <label className="block text-xs font-bold text-slate-700"> Tuliskan Jawaban & Langkah Penyelesaian Esai:
                     </label>
                     <textarea
                       rows={6}
                       value={jawabanState[currentQuestion.id]?.jawabanTeks || ""}
                       onChange={(e) => handleTextChange(e.target.value)}
-                      placeholder="Ketik uraian jawaban esai di sini..."
-                      className="w-full p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#193446] bg-slate-50/50"
+                      placeholder="Ketik uraian jawaban esai di sini..." className="w-full p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#193446] bg-slate-50/50"
                     />
                   </div>
                 )}
@@ -598,9 +586,7 @@ export default function SessionQuizClient({
                   </button>
 
                   <button
-                    onClick={() =>
-                      setCurrentIndex((prev) =>
-                        Math.min(soalList.length - 1, prev + 1)
+                    onClick={() => setCurrentIndex((prev) => Math.min(soalList.length - 1, prev + 1)
                       )
                     }
                     disabled={currentIndex === soalList.length - 1}
@@ -612,8 +598,7 @@ export default function SessionQuizClient({
                 </div>
               </div>
             ) : (
-              <div className="p-8 text-center bg-white rounded-3xl border border-slate-200">
-                Tidak ada soal untuk sesi ini.
+              <div className="p-8 text-center bg-white rounded-3xl border border-slate-200"> Tidak ada soal untuk sesi ini.
               </div>
             )}
           </div>

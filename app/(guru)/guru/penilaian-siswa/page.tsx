@@ -15,7 +15,7 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Sparkles,
+  Cpu,
   BookOpen,
   ArrowLeft,
   X,
@@ -207,18 +207,15 @@ function PenilaianSiswaInner() {
               <GraduationCap className="w-4 h-4" />
               <span>Portal Penilaian & Rapor Seluruh Guru</span>
             </div>
-            <h1 className="text-xl sm:text-3xl font-black tracking-tight">
-              Laporan Penilaian & Evaluasi Siswa
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight"> Laporan Penilaian & Evaluasi Siswa
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 font-medium max-w-2xl">
-              Pilih kelas dan siswa untuk melihat hasil Ujian, Kuis, Streak Belajar, Poin XP, serta inspeksi detail soal & jawaban siswa.
+            <p className="text-xs sm:text-sm text-slate-400 font-medium max-w-2xl"> Pilih kelas dan siswa untuk melihat hasil Ujian, Kuis, Streak Belajar, Poin XP, serta inspeksi detail soal & jawaban siswa.
             </p>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
             <Link
-              href="/guru"
-              className="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-2 transition border border-slate-700 shadow-sm"
+              href="/guru" className="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-2 transition border border-slate-700 shadow-sm"
             >
               <ArrowLeft className="w-4 h-4 text-white" />
               <span>Dashboard Utama</span>
@@ -232,19 +229,15 @@ function PenilaianSiswaInner() {
             <div className="flex items-center gap-2.5">
               <BookOpen className="w-5 h-5 text-blue-600 shrink-0" />
               <div>
-                <span className="text-xs font-black">
-                  Filter Nilai Mata Pelajaran: {mapelParam}
+                <span className="text-xs font-black"> Filter Nilai Mata Pelajaran: {mapelParam}
                 </span>
-                <p className="text-[11px] text-blue-700 font-medium">
-                  Menampilkan nilai dan sesi ujian siswa khusus mata pelajaran {mapelParam} dari Pengaturan Kelas Aktif.
+                <p className="text-[11px] text-blue-700 font-medium"> Menampilkan nilai dan sesi ujian siswa khusus mata pelajaran {mapelParam} dari Pengaturan Kelas Aktif.
                 </p>
               </div>
             </div>
             <Link
-              href="/guru/penilaian-siswa"
-              className="px-3 py-1.5 rounded-xl bg-white text-blue-900 hover:bg-blue-100 text-xs font-bold transition border border-blue-300 shrink-0"
-            >
-              Reset Filter Mapel
+              href="/guru/penilaian-siswa" className="px-3 py-1.5 rounded-xl bg-white text-blue-900 hover:bg-blue-100 text-xs font-bold transition border border-blue-300 shrink-0"
+            > Reset Filter Mapel
             </Link>
           </div>
         )}
@@ -256,12 +249,10 @@ function PenilaianSiswaInner() {
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-blue-600" />
-              <h2 className="text-sm font-black text-[#0F172A]">
-                Langkah 1: Pilih Jurusan Siswa ({classes.length} Jurusan Aktif)
+              <h2 className="text-sm font-black text-[#0F172A]"> Langkah 1: Pilih Jurusan Siswa ({classes.length} Jurusan Aktif)
               </h2>
             </div>
-            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-              Dapat Diakses Semua Guru
+            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider"> Dapat Diakses Semua Guru
             </span>
           </div>
 
@@ -326,19 +317,16 @@ function PenilaianSiswaInner() {
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="text"
-                  value={studentSearch}
+                  type="text" value={studentSearch}
                   onChange={(e) => setStudentSearch(e.target.value)}
-                  placeholder="Cari nama siswa atau NISN..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A] focus:outline-none"
+                  placeholder="Cari nama siswa atau NISN..." className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A] focus:outline-none"
                 />
               </div>
 
               {/* Student Cards List */}
               <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
                 {filteredStudents.length === 0 ? (
-                  <div className="p-6 text-center text-slate-400 text-xs font-medium bg-slate-50 rounded-2xl border border-slate-200">
-                    Siswa tidak ditemukan.
+                  <div className="p-6 text-center text-slate-400 text-xs font-medium bg-slate-50 rounded-2xl border border-slate-200"> Siswa tidak ditemukan.
                   </div>
                 ) : (
                   filteredStudents.map((st) => {
@@ -405,8 +393,7 @@ function PenilaianSiswaInner() {
                           {selectedStudent.namaKelas}
                         </span>
                       </h3>
-                      <p className="text-xs text-slate-400 font-medium">
-                        NISN: {selectedStudent.nisn} • {selectedStudent.email}
+                      <p className="text-xs text-slate-400 font-medium"> NISN: {selectedStudent.nisn} • {selectedStudent.email}
                       </p>
                     </div>
                   </div>
@@ -441,7 +428,7 @@ function PenilaianSiswaInner() {
                     }`}
                   >
                     <FileCheck className="w-4 h-4" />
-                    <span>📝 Hasil Ujian</span>
+                    <span> Hasil Ujian</span>
                   </button>
 
                   <button
@@ -453,7 +440,7 @@ function PenilaianSiswaInner() {
                     }`}
                   >
                     <Zap className="w-4 h-4" />
-                    <span>⚡ Kuis & Latihan</span>
+                    <span> Kuis & Latihan</span>
                   </button>
 
                   <button
@@ -465,7 +452,7 @@ function PenilaianSiswaInner() {
                     }`}
                   >
                     <Flame className="w-4 h-4 text-orange-400" />
-                    <span>🔥 Streak Belajar</span>
+                    <span> Streak Belajar</span>
                   </button>
 
                   <button
@@ -477,7 +464,7 @@ function PenilaianSiswaInner() {
                     }`}
                   >
                     <Award className="w-4 h-4 text-white" />
-                    <span>💎 Poin & Lencana</span>
+                    <span> Poin & Lencana</span>
                   </button>
 
                   <button
@@ -489,7 +476,7 @@ function PenilaianSiswaInner() {
                     }`}
                   >
                     <Bot className="w-4 h-4 text-white" />
-                    <span>🤖 Diagnostik AI & Remedial</span>
+                    <span> Diagnostik AI & Remedial</span>
                   </button>
                 </div>
 
@@ -609,8 +596,7 @@ function PenilaianSiswaInner() {
                         <Bot className="w-4 h-4 text-blue-600" />
                         <span>Analisis Diagnostik AI Gemini:</span>
                       </div>
-                      <p className="text-xs leading-relaxed">
-                        Siswa **{selectedStudent.nama}** menunjukkan pemahaman tinggi pada konsep Pythagoras, namun masih perlu penguatan pada **Pemfaktoran Persamaan Kuadrat**. Rekomendasi 3 soal remedial otomatis.
+                      <p className="text-xs leading-relaxed"> Siswa **{selectedStudent.nama}** menunjukkan pemahaman tinggi pada konsep Pythagoras, namun masih perlu penguatan pada **Pemfaktoran Persamaan Kuadrat**. Rekomendasi 3 soal remedial otomatis.
                       </p>
                     </div>
                   </div>
@@ -641,12 +627,10 @@ function PenilaianSiswaInner() {
                   <div>
                     <h3 className="font-extrabold text-[#0F172A] text-lg flex items-center gap-2">
                       <span>{selectedExam.judulUjian}</span>
-                      <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${selectedExam.status === "Tuntas" ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}>
-                        Skor: {selectedExam.skorAkhir}/100
+                      <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${selectedExam.status === "Tuntas" ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}> Skor: {selectedExam.skorAkhir}/100
                       </span>
                     </h3>
-                    <p className="text-xs text-slate-500 font-medium">
-                      Inspeksi Detail Soal, Kunci Jawaban, Pembahasan KaTeX & Jawaban Siswa
+                    <p className="text-xs text-slate-500 font-medium"> Inspeksi Detail Soal, Kunci Jawaban, Pembahasan KaTeX & Jawaban Siswa
                     </p>
                   </div>
                 </div>
@@ -664,11 +648,10 @@ function PenilaianSiswaInner() {
                 {selectedExam.soalList.map((q, idx) => (
                   <div key={q.id} className="p-5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-                      <span className="text-xs font-black text-[#0F172A]">
-                        Soal #{idx + 1} ({q.tipeSoal === "pilihan_ganda" ? "Pilihan Ganda" : "Esai Uraian"})
+                      <span className="text-xs font-black text-[#0F172A]"> Soal #{idx + 1} ({q.tipeSoal === "pilihan_ganda" ? "Pilihan Ganda" : "Esai Uraian"})
                       </span>
                       <span className={`text-xs font-black px-2.5 py-0.5 rounded-full ${q.isBenar ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}>
-                        {q.isBenar ? "✓ Benar (Nilai: 100)" : "✗ Salah (Nilai: 40)"}
+                        {q.isBenar ? " Benar (Nilai: 100)" : " Salah (Nilai: 40)"}
                       </span>
                     </div>
 
@@ -691,7 +674,7 @@ function PenilaianSiswaInner() {
                     {/* Key Solution & Pembahasan */}
                     <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
                       <div className="text-xs font-black text-blue-900 flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-blue-600" />
+                        <Cpu className="w-4 h-4 text-blue-600" />
                         <span>Kunci Jawaban & Pembahasan KaTeX:</span>
                       </div>
                       <div className="text-xs text-blue-950 font-medium">
@@ -707,8 +690,7 @@ function PenilaianSiswaInner() {
                 <button
                   onClick={() => setSelectedExam(null)}
                   className="px-6 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-black hover:bg-slate-800 transition cursor-pointer shadow-md"
-                >
-                  Tutup Detail Soal
+                > Tutup Detail Soal
                 </button>
               </div>
             </div>
@@ -723,8 +705,7 @@ export default function GuruPenilaianSiswaPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500 font-bold text-xs">
-          Memuat penilaian siswa...
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500 font-bold text-xs"> Memuat penilaian siswa...
         </div>
       }
     >

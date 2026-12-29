@@ -38,6 +38,7 @@ export interface ExamCardTemplateData {
   kota_tanggal: string;
   kepala_sekolah_nama: string;
   kepala_sekolah_nbm: string;
+  ttd_kepala_sekolah_url?: string | null;
 }
 
 const DEFAULT_TEMPLATE: ExamCardTemplateData = {
@@ -48,6 +49,7 @@ const DEFAULT_TEMPLATE: ExamCardTemplateData = {
   kota_tanggal: "Pakem, 7 September 2026",
   kepala_sekolah_nama: "Kepala Sekolah",
   kepala_sekolah_nbm: "NBM -",
+  ttd_kepala_sekolah_url: null,
 };
 
 interface KartuUjianModalProps {
@@ -67,11 +69,9 @@ interface KartuUjianModalProps {
  */
 function generateUniqueQrMatrix(seedStr: string): boolean[][] {
   const size = 25;
-  const grid: boolean[][] = Array.from({ length: size }, () =>
-    Array.from({ length: size }, () => false)
+  const grid: boolean[][] = Array.from({ length: size }, () => Array.from({ length: size }, () => false)
   );
-  const reserved: boolean[][] = Array.from({ length: size }, () =>
-    Array.from({ length: size }, () => false)
+  const reserved: boolean[][] = Array.from({ length: size }, () => Array.from({ length: size }, () => false)
   );
 
   const placeFinder = (r0: number, c0: number) => {
@@ -198,9 +198,7 @@ export function KartuPesertaCard({
           } flex items-center justify-center shrink-0`}
         >
           <img
-            src="/logo.png"
-            alt="Logo Kiri"
-            className={`${
+            src="/logo.png" alt="Logo Kiri" className={`${
               compact ? "w-8 h-8" : "w-11 h-11 sm:w-13 sm:h-13"
             } object-contain`}
           />
@@ -243,9 +241,7 @@ export function KartuPesertaCard({
           } flex items-center justify-center shrink-0 bg-transparent`}
         >
           <img
-            src="/logo-sekolah.png"
-            alt="Logo Sekolah"
-            className={`${
+            src="/logo-sekolah.png" alt="Logo Sekolah" className={`${
               compact ? "w-9 h-9" : "w-12 h-12 sm:w-14 sm:h-14"
             } object-contain bg-transparent`}
           />
@@ -266,8 +262,7 @@ export function KartuPesertaCard({
                   className={`py-0.5 pr-1.5 font-bold whitespace-nowrap ${
                     compact ? "w-[104px]" : "w-[138px]"
                   }`}
-                >
-                  No. Peserta / Ruang
+                > No. Peserta / Ruang
                 </td>
                 <td className="py-0.5 pr-1 font-bold w-2">:</td>
                 <td className="py-0.5 font-extrabold break-words">
@@ -304,10 +299,8 @@ export function KartuPesertaCard({
                     </span>
                     {!compact && canViewSecret && fPassword && onCopyPass && (
                       <button
-                        type="button"
-                        onClick={onCopyPass}
-                        title="Salin Password Kartu"
-                        className="px-2 py-0.5 rounded border border-black/30 hover:bg-neutral-100 text-[10px] font-bold text-black inline-flex items-center gap-1 cursor-pointer"
+                        type="button" onClick={onCopyPass}
+                        title="Salin Password Kartu" className="px-2 py-0.5 rounded border border-black/30 hover:bg-neutral-100 text-[10px] font-bold text-black inline-flex items-center gap-1 cursor-pointer"
                       >
                         {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                         <span>{copied ? "Tersalin" : "Salin"}</span>
@@ -325,17 +318,14 @@ export function KartuPesertaCard({
               <svg
                 viewBox={`0 0 ${qrMatrix.length + 2} ${qrMatrix.length + 2}`}
                 className={compact ? "w-14 h-14" : "w-20 h-20 sm:w-24 sm:h-24"}
-                shapeRendering="crispEdges"
-                aria-label={`QR Code Peserta ${fNama}`}
+                shapeRendering="crispEdges" aria-label={`QR Code Peserta ${fNama}`}
               >
                 <rect
                   width={qrMatrix.length + 2}
                   height={qrMatrix.length + 2}
                   fill="#ffffff"
                 />
-                {qrMatrix.map((row, r) =>
-                  row.map((on, c) =>
-                    on ? (
+                {qrMatrix.map((row, r) => row.map((on, c) => on ? (
                       <rect
                         key={`${r}-${c}`}
                         x={c + 1}
@@ -375,8 +365,7 @@ export function KartuPesertaCard({
                 <span className={compact ? "text-[10px] font-black mt-0.5" : "text-xs font-black mt-1"}>
                   {getInitials(fNama)}
                 </span>
-                <span className={compact ? "text-[7px] font-bold text-neutral-500 uppercase" : "text-[9px] font-bold text-neutral-500 uppercase mt-0.5"}>
-                  Foto Profil
+                <span className={compact ? "text-[7px] font-bold text-neutral-500 uppercase" : "text-[9px] font-bold text-neutral-500 uppercase mt-0.5"}> Foto Profil
                 </span>
               </div>
             )}
@@ -390,14 +379,23 @@ export function KartuPesertaCard({
             <div className="font-semibold truncate">{template.kota_tanggal}</div>
             <div className="font-bold">Kepala Sekolah,</div>
             <div className={compact ? "py-1 flex items-center justify-center" : "py-1.5 flex items-center justify-center"}>
-              <div
-                className={`${
-                  compact ? "w-9 h-9 text-[6px]" : "w-14 h-14 text-[7.5px]"
-                } rounded-full border border-dashed border-black/45 flex flex-col items-center justify-center font-black text-black/60 uppercase leading-tight -rotate-12 select-none`}
-              >
-                <span>RESMI</span>
-                <span>UJIAN</span>
-              </div>
+              {template.ttd_kepala_sekolah_url ? (
+                <img
+                  src={template.ttd_kepala_sekolah_url}
+                  alt="Tanda Tangan Kepala Sekolah" className={`${
+                    compact ? "h-9 max-w-[90px]" : "h-14 max-w-[140px]"
+                  } object-contain mix-blend-multiply`}
+                />
+              ) : (
+                <div
+                  className={`${
+                    compact ? "w-9 h-9 text-[6px]" : "w-14 h-14 text-[7.5px]"
+                  } rounded-full border border-dashed border-black/45 flex flex-col items-center justify-center font-black text-black/60 uppercase leading-tight -rotate-12 select-none`}
+                >
+                  <span>RESMI</span>
+                  <span>UJIAN</span>
+                </div>
+              )}
             </div>
             <div className="font-extrabold underline truncate">
               {template.kepala_sekolah_nama}
@@ -435,6 +433,7 @@ export default function KartuUjianModal({
   const [fKotaTanggal, setFKotaTanggal] = useState(DEFAULT_TEMPLATE.kota_tanggal);
   const [fKepsekNama, setFKepsekNama] = useState(DEFAULT_TEMPLATE.kepala_sekolah_nama);
   const [fKepsekNbm, setFKepsekNbm] = useState(DEFAULT_TEMPLATE.kepala_sekolah_nbm);
+  const [fTtdUrl, setFTtdUrl] = useState<string | null>(null);
 
   const [fNoPeserta, setFNoPeserta] = useState("");
   const [fNisn, setFNisn] = useState("");
@@ -451,6 +450,7 @@ export default function KartuUjianModal({
     setFKotaTanggal(tpl.kota_tanggal || DEFAULT_TEMPLATE.kota_tanggal);
     setFKepsekNama(tpl.kepala_sekolah_nama || DEFAULT_TEMPLATE.kepala_sekolah_nama);
     setFKepsekNbm(tpl.kepala_sekolah_nbm || DEFAULT_TEMPLATE.kepala_sekolah_nbm);
+    setFTtdUrl(tpl.ttd_kepala_sekolah_url || null);
 
     setFNoPeserta(card.nomor_peserta_ujian || "");
     setFNisn(card.nisn || "");
@@ -504,6 +504,7 @@ export default function KartuUjianModal({
           kota_tanggal: fKotaTanggal,
           kepala_sekolah_nama: fKepsekNama,
           kepala_sekolah_nbm: fKepsekNbm,
+          ttd_kepala_sekolah_url: fTtdUrl,
         }),
       });
       const data = await res.json();
@@ -599,7 +600,11 @@ export default function KartuUjianModal({
                 <div>${fKotaTanggal}</div>
                 <div>Kepala Sekolah,</div>
                 <div class="sign-space">
-                  <div class="stamp">RESMI<br/>SEKOLAH</div>
+                  ${
+                    fTtdUrl
+                      ? `<img src="${fTtdUrl}" alt="TTD Kepala Sekolah" style="max-height:48px;max-width:140px;object-fit:contain;" />`
+                      : `<div class="stamp">RESMI<br/>SEKOLAH</div>`
+                  }
                 </div>
                 <div class="sign-name">${fKepsekNama}</div>
                 <div style="font-size:10.5px;">${fKepsekNbm}</div>
@@ -621,15 +626,13 @@ export default function KartuUjianModal({
         <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <IdCard className="w-5 h-5 text-white shrink-0" />
-            <span className="text-sm font-black tracking-tight truncate">
-              Kartu Peserta Ujian (Hitam Putih)
+            <span className="text-sm font-black tracking-tight truncate"> Kartu Peserta Ujian (Hitam Putih)
             </span>
           </div>
           <div className="flex items-center gap-2">
             {viewerRole === "admin" && (
               <button
-                type="button"
-                onClick={() => setIsEditing((v) => !v)}
+                type="button" onClick={() => setIsEditing((v) => !v)}
                 className={`px-3 py-1 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
                   isEditing
                     ? "bg-white text-slate-900"
@@ -641,8 +644,7 @@ export default function KartuUjianModal({
               </button>
             )}
             <button
-              type="button"
-              onClick={onClose}
+              type="button" onClick={onClose}
               className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
@@ -664,11 +666,9 @@ export default function KartuUjianModal({
                 <Lock className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm sm:text-base font-black text-rose-950">
-                  Kartu Peserta Ujian Belum Aktif
+                <h3 className="text-sm sm:text-base font-black text-rose-950"> Kartu Peserta Ujian Belum Aktif
                 </h3>
-                <p className="text-xs text-rose-800 max-w-md mx-auto leading-relaxed">
-                  Status administrasi pembayaran ujian Anda saat ini masih{" "}
+                <p className="text-xs text-rose-800 max-w-md mx-auto leading-relaxed"> Status administrasi pembayaran ujian Anda saat ini masih{" "}
                   <strong>Belum Lunas</strong>. Begitu pembayaran diselesaikan di{" "}
                   <strong>Portal Pembayaran Sekolah</strong> (atau disetujui dispensasi oleh Admin Sekolah), Kartu Peserta, Password, dan QR Code unik Anda akan otomatis tampil di sini.
                 </p>
@@ -678,83 +678,68 @@ export default function KartuUjianModal({
             /* FORM EDIT DATA KARTU (ADMIN SEKOLAH) */
             <form onSubmit={handleSaveCardData} className="space-y-4">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="text-xs font-black text-slate-900">
-                  Kop Surat & Pengesahan Sekolah (Berlaku untuk Semua Kartu)
+                <div className="text-xs font-black text-slate-900"> Kop Surat & Pengesahan Sekolah (Berlaku untuk Semua Kartu)
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Lembaga / Majelis
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> Lembaga / Majelis
                     </label>
                     <input
-                      type="text"
-                      value={fYayasan}
+                      type="text" value={fYayasan}
                       onChange={(e) => setFYayasan(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Nama Sekolah
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> Nama Sekolah
                     </label>
                     <input
-                      type="text"
-                      value={fSekolah}
+                      type="text" value={fSekolah}
                       onChange={(e) => setFSekolah(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Judul Asesmen / Ujian
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> Judul Asesmen / Ujian
                     </label>
                     <input
-                      type="text"
-                      value={fJudulUjian}
+                      type="text" value={fJudulUjian}
                       onChange={(e) => setFJudulUjian(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Tahun Ajaran
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> Tahun Ajaran
                     </label>
                     <input
-                      type="text"
-                      value={fTahunAjaran}
+                      type="text" value={fTahunAjaran}
                       onChange={(e) => setFTahunAjaran(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Kota & Tanggal Cetak
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> Kota & Tanggal Cetak
                     </label>
                     <input
-                      type="text"
-                      value={fKotaTanggal}
+                      type="text" value={fKotaTanggal}
                       onChange={(e) => setFKotaTanggal(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Nama Kepala Sekolah
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> Nama Kepala Sekolah
                     </label>
                     <input
-                      type="text"
-                      value={fKepsekNama}
+                      type="text" value={fKepsekNama}
                       onChange={(e) => setFKepsekNama(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      NIP / NBM Kepala Sekolah
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> NIP / NBM Kepala Sekolah
                     </label>
                     <input
-                      type="text"
-                      value={fKepsekNbm}
+                      type="text" value={fKepsekNbm}
                       onChange={(e) => setFKepsekNbm(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"
                     />
@@ -763,50 +748,41 @@ export default function KartuUjianModal({
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="text-xs font-black text-slate-900">
-                  Data Peserta Siswa Ini
+                <div className="text-xs font-black text-slate-900"> Data Peserta Siswa Ini
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      No. Peserta
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> No. Peserta
                     </label>
                     <input
-                      type="text"
-                      value={fNoPeserta}
+                      type="text" value={fNoPeserta}
                       onChange={(e) => setFNoPeserta(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      NIS / NISN
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> NIS / NISN
                     </label>
                     <input
-                      type="text"
-                      value={fNisn}
+                      type="text" value={fNisn}
                       onChange={(e) => setFNisn(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Nama Lengkap Siswa
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> Nama Lengkap Siswa
                     </label>
                     <input
-                      type="text"
-                      value={fNama}
+                      type="text" value={fNama}
                       onChange={(e) => setFNama(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Password Kartu Ujian
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1"> Password Kartu Ujian
                     </label>
                     <input
-                      type="text"
-                      value={fPassword}
+                      type="text" value={fPassword}
                       onChange={(e) => setFPassword(e.target.value.toUpperCase())}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold uppercase"
                     />
@@ -816,15 +792,12 @@ export default function KartuUjianModal({
 
               <div className="flex justify-end gap-2">
                 <button
-                  type="button"
-                  onClick={() => setIsEditing(false)}
+                  type="button" onClick={() => setIsEditing(false)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={saving}
+                  type="submit" disabled={saving}
                   className="px-5 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {saving ? (
@@ -843,9 +816,7 @@ export default function KartuUjianModal({
               <div className="flex items-center justify-between gap-3 pb-2.5 border-b-4 border-double border-black">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center shrink-0">
                   <img
-                    src="/logo.png"
-                    alt="Logo Kiri"
-                    className="w-11 h-11 sm:w-13 sm:h-13 object-contain"
+                    src="/logo.png" alt="Logo Kiri" className="w-11 h-11 sm:w-13 sm:h-13 object-contain"
                   />
                 </div>
 
@@ -867,9 +838,7 @@ export default function KartuUjianModal({
                 {/* Logo Sekolah Berwarna Transparan di Kanan */}
                 <div className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center shrink-0 bg-transparent">
                   <img
-                    src="/logo-sekolah.png"
-                    alt="Logo Sekolah"
-                    className="w-12 h-12 sm:w-14 sm:h-14 object-contain bg-transparent"
+                    src="/logo-sekolah.png" alt="Logo Sekolah" className="w-12 h-12 sm:w-14 sm:h-14 object-contain bg-transparent"
                   />
                 </div>
               </div>
@@ -881,8 +850,7 @@ export default function KartuUjianModal({
                   <table className="w-full text-xs sm:text-[13px] border-collapse text-black">
                     <tbody>
                       <tr>
-                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap w-[138px]">
-                          No. Peserta / Ruang
+                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap w-[138px]"> No. Peserta / Ruang
                         </td>
                         <td className="py-0.5 pr-2 font-bold w-3">:</td>
                         <td className="py-0.5 font-extrabold break-words">
@@ -890,29 +858,25 @@ export default function KartuUjianModal({
                         </td>
                       </tr>
                       <tr>
-                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap">
-                          NIS / NISN
+                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap"> NIS / NISN
                         </td>
                         <td className="py-0.5 pr-2 font-bold">:</td>
                         <td className="py-0.5 font-extrabold font-mono">{fNisn}</td>
                       </tr>
                       <tr>
-                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap">
-                          Nama
+                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap"> Nama
                         </td>
                         <td className="py-0.5 pr-2 font-bold">:</td>
                         <td className="py-0.5 font-black uppercase">{fNama}</td>
                       </tr>
                       <tr>
-                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap">
-                          Kelas/KK
+                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap"> Kelas/KK
                         </td>
                         <td className="py-0.5 pr-2 font-bold">:</td>
                         <td className="py-0.5 font-extrabold">{card.nama_kelas}</td>
                       </tr>
                       <tr>
-                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap">
-                          User
+                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap"> User
                         </td>
                         <td className="py-0.5 pr-2 font-bold">:</td>
                         <td className="py-0.5 font-extrabold font-mono">
@@ -920,8 +884,7 @@ export default function KartuUjianModal({
                         </td>
                       </tr>
                       <tr>
-                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap">
-                          Password
+                        <td className="py-0.5 pr-2 font-bold whitespace-nowrap"> Password
                         </td>
                         <td className="py-0.5 pr-2 font-bold">:</td>
                         <td className="py-0.5 font-black font-mono text-black">
@@ -931,10 +894,8 @@ export default function KartuUjianModal({
                             </span>
                             {canViewSecret && (
                               <button
-                                type="button"
-                                onClick={handleCopyPass}
-                                title="Salin Password Kartu"
-                                className="px-2 py-0.5 rounded border border-black/30 hover:bg-neutral-100 text-[10px] font-bold text-black inline-flex items-center gap-1 cursor-pointer"
+                                type="button" onClick={handleCopyPass}
+                                title="Salin Password Kartu" className="px-2 py-0.5 rounded border border-black/30 hover:bg-neutral-100 text-[10px] font-bold text-black inline-flex items-center gap-1 cursor-pointer"
                               >
                                 {copied ? (
                                   <Check className="w-3 h-3" />
@@ -955,18 +916,14 @@ export default function KartuUjianModal({
                     <div className="p-1 border border-black bg-white inline-block shrink-0">
                       <svg
                         viewBox={`0 0 ${qrMatrix.length + 2} ${qrMatrix.length + 2}`}
-                        className="w-20 h-20 sm:w-24 sm:h-24"
-                        shapeRendering="crispEdges"
-                        aria-label={`QR Code Peserta ${fNama}`}
+                        className="w-20 h-20 sm:w-24 sm:h-24" shapeRendering="crispEdges" aria-label={`QR Code Peserta ${fNama}`}
                       >
                         <rect
                           width={qrMatrix.length + 2}
                           height={qrMatrix.length + 2}
                           fill="#ffffff"
                         />
-                        {qrMatrix.map((row, r) =>
-                          row.map((on, c) =>
-                            on ? (
+                        {qrMatrix.map((row, r) => row.map((on, c) => on ? (
                               <rect
                                 key={`${r}-${c}`}
                                 x={c + 1}
@@ -998,8 +955,7 @@ export default function KartuUjianModal({
                         <span className="text-xs font-black mt-1">
                           {getInitials(fNama)}
                         </span>
-                        <span className="text-[9px] font-bold text-neutral-500 uppercase mt-0.5">
-                          Foto Profil
+                        <span className="text-[9px] font-bold text-neutral-500 uppercase mt-0.5"> Foto Profil
                         </span>
                       </div>
                     )}
@@ -1009,13 +965,20 @@ export default function KartuUjianModal({
                     <div className="font-semibold">{fKotaTanggal}</div>
                     <div className="font-bold">Kepala Sekolah,</div>
 
-                    {/* Stempel Hitam Putih */}
+                    {/* Tanda Tangan / Stempel Hitam Putih */}
                     <div className="py-1.5 flex items-center justify-center">
-                      <div className="w-14 h-14 rounded-full border-2 border-dashed border-black/45 flex flex-col items-center justify-center text-[7.5px] font-black text-black/60 uppercase leading-tight -rotate-12 select-none">
-                        <span>RESMI</span>
-                        <span>PANITIA</span>
-                        <span>UJIAN</span>
-                      </div>
+                      {fTtdUrl ? (
+                        <img
+                          src={fTtdUrl}
+                          alt="Tanda Tangan Kepala Sekolah" className="h-14 max-w-[140px] object-contain mix-blend-multiply"
+                        />
+                      ) : (
+                        <div className="w-14 h-14 rounded-full border-2 border-dashed border-black/45 flex flex-col items-center justify-center text-[7.5px] font-black text-black/60 uppercase leading-tight -rotate-12 select-none">
+                          <span>RESMI</span>
+                          <span>PANITIA</span>
+                          <span>UJIAN</span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="font-extrabold underline text-black">
@@ -1033,22 +996,18 @@ export default function KartuUjianModal({
           {/* Footer Tombol Aksi */}
           {!isEditing && (
             <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
-              <span className="text-[11px] text-slate-500">
-                Gunakan <strong>Password</strong> pada kartu ini bersama{" "}
+              <span className="text-[11px] text-slate-500"> Gunakan <strong>Password</strong> pada kartu ini bersama{" "}
                 <strong>Token Ujian</strong> dari Pengawas Ruang.
               </span>
               <div className="flex flex-col-reverse sm:flex-row items-center gap-2">
                 <button
-                  type="button"
-                  onClick={onClose}
+                  type="button" onClick={onClose}
                   className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                >
-                  Tutup
+                > Tutup
                 </button>
                 {(card.eligible || viewerRole === "admin") && (
                   <button
-                    type="button"
-                    onClick={handlePrint}
+                    type="button" onClick={handlePrint}
                     className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-xs cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />

@@ -15,7 +15,7 @@ import {
   Edit3,
   Send,
   ShieldCheck,
-  Sparkles,
+  Cpu,
   DoorOpen,
   Key,
   Shuffle,
@@ -278,8 +278,7 @@ export default function GuruUjianGridClient({
       <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-2 border border-slate-200/90 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
-            type="button"
-            onClick={() => setActiveTab("kuis")}
+            type="button" onClick={() => setActiveTab("kuis")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === "kuis"
                 ? "bg-[#5574EA] text-white shadow-2xs"
@@ -287,15 +286,13 @@ export default function GuruUjianGridClient({
             }`}
           >
             <ClipboardCheck className="w-4 h-4" />
-            <span>
-              Tugas &amp; Kuis Siswa (
+            <span> Tugas &amp; Kuis Siswa (
               {quizStudents.filter((s) => s.totalSelesai > 0).length})
             </span>
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("ulangan")}
+            type="button" onClick={() => setActiveTab("ulangan")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === "ulangan"
                 ? "bg-[#0F172A] text-white shadow-2xs"
@@ -307,8 +304,7 @@ export default function GuruUjianGridClient({
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("kiriman")}
+            type="button" onClick={() => setActiveTab("kiriman")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === "kiriman"
                 ? "bg-blue-700 text-white shadow-2xs"
@@ -320,8 +316,7 @@ export default function GuruUjianGridClient({
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab("pengawas")}
+            type="button" onClick={() => setActiveTab("pengawas")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
               activeTab === "pengawas"
                 ? "bg-emerald-700 text-white shadow-2xs"
@@ -335,17 +330,15 @@ export default function GuruUjianGridClient({
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            href="/guru/ujian/create?tipe=ulangan"
-            className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+            href="/guru/ujian/create?tipe=ulangan" className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Buat Ulangan</span>
           </Link>
           <Link
-            href="/guru/ujian/kirim-soal"
-            className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+            href="/guru/ujian/kirim-soal" className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-white" />
+            <Cpu className="w-4 h-4 text-white" />
             <span>Generate & Kirim Soal Ujian</span>
           </Link>
         </div>
@@ -390,8 +383,7 @@ export default function GuruUjianGridClient({
                 ]).map((t) => (
                   <button
                     key={t.val}
-                    type="button"
-                    onClick={() => setSelectedTingkat(t.val)}
+                    type="button" onClick={() => setSelectedTingkat(t.val)}
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                       selectedTingkat === t.val
                         ? "bg-[#5574EA] text-white shadow-2xs"
@@ -423,11 +415,9 @@ export default function GuruUjianGridClient({
                 <div className="relative">
                   <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
-                    type="text"
-                    value={quizSearchQuery}
+                    type="text" value={quizSearchQuery}
                     onChange={(e) => setQuizSearchQuery(e.target.value)}
-                    placeholder="Cari nama siswa..."
-                    className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#5574EA] w-44 sm:w-56"
+                    placeholder="Cari nama siswa..." className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#5574EA] w-44 sm:w-56"
                   />
                 </div>
               </div>
@@ -435,10 +425,8 @@ export default function GuruUjianGridClient({
 
             {/* Ringkasan Singkat Tingkat Terpilih */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
-              <div className="font-bold text-slate-700">
-                Daftar Siswa{" "}
-                <span className="text-[#5574EA]">
-                  Kelas {selectedTingkat === 12 ? "XII" : selectedTingkat === 11 ? "XI" : "X"}
+              <div className="font-bold text-slate-700"> Daftar Siswa{" "}
+                <span className="text-[#5574EA]"> Kelas {selectedTingkat === 12 ? "XII" : selectedTingkat === 11 ? "XI" : "X"}
                 </span>{" "}
                 •{" "}
                 <span>
@@ -446,11 +434,9 @@ export default function GuruUjianGridClient({
                 </span>
               </div>
               <div className="flex items-center gap-2 text-[11px] font-bold">
-                <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Sudah Mengerjakan: {sudahCount}
+                <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"> Sudah Mengerjakan: {sudahCount}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                  Belum: {Math.max(0, filteredStudents.length - sudahCount)}
+                <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200"> Belum: {Math.max(0, filteredStudents.length - sudahCount)}
                 </span>
               </div>
             </div>
@@ -459,18 +445,15 @@ export default function GuruUjianGridClient({
             {loadingQuizStudents ? (
               <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center">
                 <Loader2 className="w-6 h-6 animate-spin text-[#5574EA] mx-auto" />
-                <p className="text-xs font-semibold text-slate-500 mt-2">
-                  Memuat data pengerjaan kuis siswa...
+                <p className="text-xs font-semibold text-slate-500 mt-2"> Memuat data pengerjaan kuis siswa...
                 </p>
               </div>
             ) : filteredStudents.length === 0 ? (
               <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center space-y-1.5">
                 <Users className="w-8 h-8 text-slate-300 mx-auto" />
-                <p className="text-sm font-bold text-slate-700">
-                  Belum ada siswa pada filter tingkat &amp; jurusan ini
+                <p className="text-sm font-bold text-slate-700"> Belum ada siswa pada filter tingkat &amp; jurusan ini
                 </p>
-                <p className="text-xs text-slate-500">
-                  Coba pilih tingkat kelas atau jurusan lain di atas.
+                <p className="text-xs text-slate-500"> Coba pilih tingkat kelas atau jurusan lain di atas.
                 </p>
               </div>
             ) : (
@@ -509,8 +492,7 @@ export default function GuruUjianGridClient({
                                 {st.namaKelas}
                               </span>
                             </div>
-                            <div className="text-[11px] text-slate-500">
-                              NISN: {st.nisn}
+                            <div className="text-[11px] text-slate-500"> NISN: {st.nisn}
                             </div>
                           </div>
                         </div>
@@ -522,13 +504,10 @@ export default function GuruUjianGridClient({
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>{st.totalSelesai} Kuis Selesai</span>
                               </span>
-                              <span className="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold">
-                                Rata-rata: {st.rataRataNilai}
+                              <span className="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold"> Rata-rata: {st.rataRataNilai}
                               </span>
                               <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedStudentId(isExpanded ? null : st.id)
+                                type="button" onClick={() => setExpandedStudentId(isExpanded ? null : st.id)
                                 }
                                 className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-[#5574EA] flex items-center gap-1 transition cursor-pointer"
                               >
@@ -542,8 +521,7 @@ export default function GuruUjianGridClient({
                               </button>
                             </>
                           ) : (
-                            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[11px] font-semibold">
-                              Belum mengerjakan kuis
+                            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[11px] font-semibold"> Belum mengerjakan kuis
                             </span>
                           )}
                         </div>
@@ -552,8 +530,7 @@ export default function GuruUjianGridClient({
                       {/* Rincian Kuis yang Sudah Dikerjakan Siswa */}
                       {isExpanded && st.submissions.length > 0 && (
                         <div className="px-5 pb-4 pt-2 bg-slate-50/80 border-t border-slate-100 space-y-2">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                            Riwayat Pengerjaan Kuis ({st.submissions.length})
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400"> Riwayat Pengerjaan Kuis ({st.submissions.length})
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {st.submissions.map((sub) => (
@@ -569,8 +546,7 @@ export default function GuruUjianGridClient({
                                     {sub.babJudul}
                                   </div>
                                   {sub.selesaiPada && (
-                                    <div className="text-[10px] text-slate-400 mt-0.5">
-                                      Selesai:{" "}
+                                    <div className="text-[10px] text-slate-400 mt-0.5"> Selesai:{" "}
                                       {new Date(sub.selesaiPada).toLocaleString("id-ID", {
                                         day: "2-digit",
                                         month: "short",
@@ -587,8 +563,7 @@ export default function GuruUjianGridClient({
                                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                         : "bg-blue-50 text-blue-800 border border-blue-200"
                                     }`}
-                                  >
-                                    Skor {sub.skor}
+                                  > Skor {sub.skor}
                                   </span>
                                 </div>
                               </div>
@@ -613,8 +588,7 @@ export default function GuruUjianGridClient({
           {!loadingWorkflow && !hasExplicitAssignments && (
             <div className="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200 text-blue-900 text-xs font-semibold flex items-start gap-2.5">
               <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-              <span>
-                Admin Sekolah belum menetapkan tingkat ajar spesifik untuk akun
+              <span> Admin Sekolah belum menetapkan tingkat ajar spesifik untuk akun
                 Anda di menu <strong>Data Guru</strong>, sehingga sementara
                 ketiga Room (<strong>Kelas X, XI, dan XII</strong>) terbuka.
                 Begitu Admin menentukan tingkat yang Anda ampu, room tingkat
@@ -626,8 +600,7 @@ export default function GuruUjianGridClient({
           {loadingWorkflow ? (
             <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center">
               <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />
-              <p className="text-xs font-bold text-slate-500 mt-2">
-                Memuat Room Ujian Kelas X, XI, dan XII...
+              <p className="text-xs font-bold text-slate-500 mt-2"> Memuat Room Ujian Kelas X, XI, dan XII...
               </p>
             </div>
           ) : (
@@ -671,8 +644,7 @@ export default function GuruUjianGridClient({
                                 ? room.accentBadge
                                 : "bg-slate-400 text-white"
                             }`}
-                          >
-                            Kelas {room.roman}
+                          > Kelas {room.roman}
                           </span>
 
                           {isAllowed ? (
@@ -717,22 +689,18 @@ export default function GuruUjianGridClient({
                         {!isAllowed ? (
                           <div className="p-5 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1.5">
                             <Lock className="w-6 h-6 text-slate-300 mx-auto" />
-                            <p className="text-xs font-bold text-slate-500">
-                              Room Kelas {room.roman} Terkunci
+                            <p className="text-xs font-bold text-slate-500"> Room Kelas {room.roman} Terkunci
                             </p>
-                            <p className="text-[11px] text-slate-400">
-                              Anda tidak ditugaskan mengajar pada tingkat{" "}
+                            <p className="text-[11px] text-slate-400"> Anda tidak ditugaskan mengajar pada tingkat{" "}
                               {room.roman}. Hubungi Admin Sekolah jika ada
                               perubahan penugasan.
                             </p>
                           </div>
                         ) : roomSubs.length === 0 ? (
                           <div className="p-5 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1">
-                            <p className="text-xs font-bold text-slate-600">
-                              Belum ada soal dikirim untuk Kelas {room.roman}
+                            <p className="text-xs font-bold text-slate-600"> Belum ada soal dikirim untuk Kelas {room.roman}
                             </p>
-                            <p className="text-[11px] text-slate-400">
-                              Klik tombol di bawah untuk generate soal dari
+                            <p className="text-[11px] text-slate-400"> Klik tombol di bawah untuk generate soal dari
                               materi atau input manual.
                             </p>
                           </div>
@@ -783,8 +751,7 @@ export default function GuruUjianGridClient({
                                 </div>
 
                                 {sub.catatan_admin && (
-                                  <div className="p-2 rounded-lg bg-blue-50 border border-blue-200 text-[10px] font-semibold text-blue-900">
-                                    Admin: {sub.catatan_admin}
+                                  <div className="p-2 rounded-lg bg-blue-50 border border-blue-200 text-[10px] font-semibold text-blue-900"> Admin: {sub.catatan_admin}
                                   </div>
                                 )}
 
@@ -811,9 +778,7 @@ export default function GuruUjianGridClient({
                                       <span>{isRev ? "Perbaiki & Kirim Ulang" : "Edit Soal"}</span>
                                     </Link>
                                     <button
-                                      type="button"
-                                      onClick={() =>
-                                        handleDeleteSubmission(sub.id)
+                                      type="button" onClick={() => handleDeleteSubmission(sub.id)
                                       }
                                       disabled={deletingSubId === sub.id}
                                       className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 hover:underline cursor-pointer disabled:opacity-50"
@@ -837,13 +802,12 @@ export default function GuruUjianGridClient({
                           href={`/guru/ujian/kirim-soal?tingkat=${room.tingkat}`}
                           className={`w-full py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition shadow-xs ${room.accentBtn}`}
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-white" />
+                          <Cpu className="w-3.5 h-3.5 text-white" />
                           <span>Generate & Upload Soal Kelas {room.roman}</span>
                         </Link>
                       ) : (
                         <button
-                          type="button"
-                          disabled
+                          type="button" disabled
                           className="w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center gap-2 cursor-not-allowed"
                         >
                           <Lock className="w-3.5 h-3.5" />
@@ -866,16 +830,13 @@ export default function GuruUjianGridClient({
         (exams.length === 0 ? (
           <div className="saas-card rounded-3xl p-12 text-center bg-white border border-slate-200 space-y-4">
             <Clock className="w-12 h-12 text-slate-300 mx-auto" />
-            <h3 className="text-base font-bold text-slate-700">
-              Belum Ada Ulangan Harian Dibuat
+            <h3 className="text-base font-bold text-slate-700"> Belum Ada Ulangan Harian Dibuat
             </h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto font-medium">
-              Guru dapat membuat Ulangan Harian sendiri di sini (aktivitasnya
+            <p className="text-xs text-slate-500 max-w-md mx-auto font-medium"> Guru dapat membuat Ulangan Harian sendiri di sini (aktivitasnya
               otomatis terpantau oleh Admin Sekolah).
             </p>
             <Link
-              href="/guru/ujian/create?tipe=ulangan"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs"
+              href="/guru/ujian/create?tipe=ulangan" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs"
             >
               <Plus className="w-4 h-4" />
               <span>Buat Ulangan Sekarang</span>
@@ -985,8 +946,7 @@ export default function GuruUjianGridClient({
                     <DeleteExamButton
                       ujianId={u.id}
                       judul={u.judul}
-                      onDeleted={() =>
-                        setExams((prev) => prev.filter((item) => item.id !== u.id))
+                      onDeleted={() => setExams((prev) => prev.filter((item) => item.id !== u.id))
                       }
                     />
                   </div>
@@ -1007,11 +967,9 @@ export default function GuruUjianGridClient({
         ) : proctorDuties.length === 0 ? (
           <div className="saas-card rounded-3xl p-12 text-center bg-white border border-slate-200 space-y-3">
             <ShieldCheck className="w-12 h-12 text-slate-300 mx-auto" />
-            <h3 className="text-base font-bold text-slate-700">
-              Belum Ada Jadwal Pengawas Ujian
+            <h3 className="text-base font-bold text-slate-700"> Belum Ada Jadwal Pengawas Ujian
             </h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto font-medium">
-              Ketika Admin Sekolah menugaskan Anda sebagai pengawas di ruangan
+            <p className="text-xs text-slate-500 max-w-md mx-auto font-medium"> Ketika Admin Sekolah menugaskan Anda sebagai pengawas di ruangan
               ujian tertentu, jadwal beserta tombol Live Monitor Pengawas akan
               otomatis muncul di sini.
             </p>
@@ -1039,8 +997,7 @@ export default function GuruUjianGridClient({
                   <h3 className="text-base font-black text-slate-900">
                     {duty.ujian_judul}
                   </h3>
-                  <p className="text-xs text-slate-600 font-medium">
-                    Mapel: <strong>{duty.ujian_mapel}</strong> • Durasi:{" "}
+                  <p className="text-xs text-slate-600 font-medium"> Mapel: <strong>{duty.ujian_mapel}</strong> • Durasi:{" "}
                     <strong>{duty.ujian_durasi_menit} Menit</strong>
                   </p>
 
@@ -1058,8 +1015,7 @@ export default function GuruUjianGridClient({
                   </div>
 
                   {duty.catatan && (
-                    <p className="text-[11px] text-slate-500 italic">
-                      Catatan Admin: {duty.catatan}
+                    <p className="text-[11px] text-slate-500 italic"> Catatan Admin: {duty.catatan}
                     </p>
                   )}
 
@@ -1068,12 +1024,10 @@ export default function GuruUjianGridClient({
                     <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700">
                       <span className="inline-flex items-center gap-1">
                         <Users className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>
-                          Daftar Siswa Ruangan Ini ({duty.peserta_list?.length || 0} Siswa)
+                        <span> Daftar Siswa Ruangan Ini ({duty.peserta_list?.length || 0} Siswa)
                         </span>
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px]">
-                        Kelas {duty.tingkat === 12 ? "XII" : duty.tingkat === 11 ? "XI" : "X"} •{" "}
+                      <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px]"> Kelas {duty.tingkat === 12 ? "XII" : duty.tingkat === 11 ? "XI" : "X"} •{" "}
                         {duty.jurusan_kode === "SEMUA" || !duty.jurusan_kode
                           ? "Semua Jurusan"
                           : duty.jurusan_kode}
@@ -1118,8 +1072,7 @@ export default function GuruUjianGridClient({
                         ))}
                       </div>
                     ) : (
-                      <p className="text-[11px] text-slate-400 italic">
-                        Menunggu pembagian peserta ruangan dari Admin Sekolah.
+                      <p className="text-[11px] text-slate-400 italic"> Menunggu pembagian peserta ruangan dari Admin Sekolah.
                       </p>
                     )}
                   </div>

@@ -6,7 +6,7 @@ import {
   Upload,
   Image as ImageIcon,
   Palette,
-  Sparkles,
+  Cpu,
   Check,
   RefreshCw,
   FolderOpen,
@@ -59,11 +59,11 @@ export const PRESET_BANNER_PHOTOS = [
 
 // Pilihan Ikon Ilustrasi Visual Google Classroom
 export const PRESET_ILLUSTRATIONS = [
-  { id: "math", name: "Matematika & Rumus", desc: "Geometri, Aljabar, f(x)", icon: "📐" },
-  { id: "english", name: "Bahasa Inggris", desc: 'Speech Bubbles "Hello!" & "Great!"', icon: "💬" },
-  { id: "science", name: "IPA & Sains", desc: "Mikroskop, Lab Flask, Atom", icon: "🔬" },
-  { id: "tech", name: "Informatika & Coding", desc: "Laptop, Kode, < / >", icon: "💻" },
-  { id: "literature", name: "Bahasa & Sastra", desc: "Buku Terbuka & Pena Emas", icon: "📚" },
+  { id: "math", name: "Matematika & Rumus", desc: "Geometri, Aljabar, f(x)", icon: "" },
+  { id: "english", name: "Bahasa Inggris", desc: 'Speech Bubbles "Hello!" & "Great!"', icon: "" },
+  { id: "science", name: "IPA & Sains", desc: "Mikroskop, Lab Flask, Atom", icon: "" },
+  { id: "tech", name: "Informatika & Coding", desc: "Laptop, Kode, < / >", icon: "" },
+  { id: "literature", name: "Bahasa & Sastra", desc: "Buku Terbuka & Pena Emas", icon: "" },
 ];
 
 export interface CustomizeBannerModalProps {
@@ -157,12 +157,10 @@ export default function CustomizeBannerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto"
-      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto" onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-slate-800 animate-in zoom-in-95 duration-150 my-6"
-        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-slate-800 animate-in zoom-in-95 duration-150 my-6" onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modal */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/80">
@@ -171,18 +169,15 @@ export default function CustomizeBannerModal({
               <Palette className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 font-sans">
-                Sesuaikan Banner &amp; Tampilan Mapel
+              <h3 className="text-base font-bold text-slate-900 font-sans"> Sesuaikan Banner &amp; Tampilan Mapel
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
-                Pilih antara Ikon Ilustrasi Google Classroom atau Unggah Foto Kustom
+              <p className="text-xs text-slate-500 font-medium"> Pilih antara Ikon Ilustrasi Google Classroom atau Unggah Foto Kustom
               </p>
             </div>
           </div>
 
           <button
-            type="button"
-            onClick={onClose}
+            type="button" onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -194,11 +189,10 @@ export default function CustomizeBannerModal({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
               <span className="flex items-center gap-1.5 uppercase tracking-wider text-[11px] text-[#5574EA]">
-                <Sparkles className="w-3.5 h-3.5" />
+                <Cpu className="w-3.5 h-3.5" />
                 <span>Pratinjau Banner Langsung (Live Preview)</span>
               </span>
-              <span className="text-[11px] font-semibold text-slate-500">
-                Mode: {activeTab === "photo" ? "📷 Foto Kustom" : "🎨 Ikon Ilustrasi"}
+              <span className="text-[11px] font-semibold text-slate-500"> Mode: {activeTab === "photo" ? " Foto Kustom" : " Ikon Ilustrasi"}
               </span>
             </div>
 
@@ -231,11 +225,9 @@ export default function CustomizeBannerModal({
 
               {/* Token badge at bottom */}
               <div className="relative z-10 flex items-center justify-between pt-3">
-                <span className="text-[11px] text-white/80 font-medium">
-                  Pengajar: Guru Pengampu
+                <span className="text-[11px] text-white/80 font-medium"> Pengajar: Guru Pengampu
                 </span>
-                <span className="px-3 py-1 rounded-full bg-black/30 backdrop-blur-md text-white font-mono text-xs font-bold border border-white/20 shadow-xs">
-                  Token: {tokenCode.toUpperCase()}
+                <span className="px-3 py-1 rounded-full bg-black/30 backdrop-blur-md text-white font-mono text-xs font-bold border border-white/20 shadow-xs"> Token: {tokenCode.toUpperCase()}
                 </span>
               </div>
             </div>
@@ -244,8 +236,7 @@ export default function CustomizeBannerModal({
           {/* TABS SELECTOR: IKON ILUSTRASI vs FOTO KUSTOM */}
           <div className="flex p-1 bg-slate-100 rounded-2xl gap-1 border border-slate-200">
             <button
-              type="button"
-              onClick={() => setActiveTab("illustration")}
+              type="button" onClick={() => setActiveTab("illustration")}
               className={`flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
                 activeTab === "illustration"
                   ? "bg-white text-[#5574EA] shadow-xs"
@@ -257,8 +248,7 @@ export default function CustomizeBannerModal({
             </button>
 
             <button
-              type="button"
-              onClick={() => setActiveTab("photo")}
+              type="button" onClick={() => setActiveTab("photo")}
               className={`flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
                 activeTab === "photo"
                   ? "bg-white text-[#5574EA] shadow-xs"
@@ -273,8 +263,7 @@ export default function CustomizeBannerModal({
           {/* TAB 1: PILIHAN ILUSTRASI */}
           {activeTab === "illustration" && (
             <div className="space-y-3">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Pilih Desain Ilustrasi Mapel (Google Classroom Style)
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider"> Pilih Desain Ilustrasi Mapel (Google Classroom Style)
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -283,8 +272,7 @@ export default function CustomizeBannerModal({
                   return (
                     <button
                       key={illu.id}
-                      type="button"
-                      onClick={() => setSelectedIllustration(illu.id)}
+                      type="button" onClick={() => setSelectedIllustration(illu.id)}
                       className={`p-3 rounded-2xl border text-left transition flex items-center gap-3 cursor-pointer ${
                         isSelected
                           ? "bg-blue-50/90 border-[#5574EA] ring-2 ring-blue-500/20 shadow-xs"
@@ -324,29 +312,22 @@ export default function CustomizeBannerModal({
                     <Upload className="w-5 h-5" />
                   </div>
                   <div>
-                    <h5 className="text-xs font-bold text-slate-900">
-                      Unggah Foto dari Perangkat Guru
+                    <h5 className="text-xs font-bold text-slate-900"> Unggah Foto dari Perangkat Guru
                     </h5>
-                    <p className="text-[11px] text-slate-500">
-                      Format JPG, PNG, atau WEBP (Maksimal 5MB)
+                    <p className="text-[11px] text-slate-500"> Format JPG, PNG, atau WEBP (Maksimal 5MB)
                     </p>
                   </div>
                 </div>
 
                 <input
                   ref={fileInputRef}
-                  type="file"
-                  accept="image/png, image/jpeg, image/webp"
-                  className="hidden"
-                  onChange={handleFileUpload}
+                  type="file" accept="image/png, image/jpeg, image/webp" className="hidden" onChange={handleFileUpload}
                 />
 
                 <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
+                  type="button" onClick={() => fileInputRef.current?.click()}
                   className="px-4 py-2 rounded-xl bg-white border border-blue-200 text-blue-700 hover:bg-blue-100/60 font-bold text-xs transition cursor-pointer shadow-2xs whitespace-nowrap"
-                >
-                  Pilih File Foto
+                > Pilih File Foto
                 </button>
               </div>
 
@@ -358,8 +339,7 @@ export default function CustomizeBannerModal({
 
               {/* Galeri Preset Foto Sekolah & Pembelajaran */}
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Atau Pilih dari Galeri Foto Sekolah Pilihan
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider"> Atau Pilih dari Galeri Foto Sekolah Pilihan
                 </label>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -368,8 +348,7 @@ export default function CustomizeBannerModal({
                     return (
                       <button
                         key={preset.id}
-                        type="button"
-                        onClick={() => {
+                        type="button" onClick={() => {
                           setPhotoUrl(preset.url);
                           setActiveTab("photo");
                         }}
@@ -410,8 +389,7 @@ export default function CustomizeBannerModal({
                 <Palette className="w-3.5 h-3.5 text-blue-600" />
                 <span>Warna Gradasi Banner</span>
               </label>
-              <span className="text-[11px] text-slate-500 font-medium">
-                Berfungsi sebagai latar kontras foto / ilustrasi
+              <span className="text-[11px] text-slate-500 font-medium"> Berfungsi sebagai latar kontras foto / ilustrasi
               </span>
             </div>
 
@@ -421,8 +399,7 @@ export default function CustomizeBannerModal({
                 return (
                   <button
                     key={t.id}
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       setThemeColor(t.color);
                       setBgGradient(t.gradient);
                     }}
@@ -460,16 +437,13 @@ export default function CustomizeBannerModal({
         {/* Footer Actions */}
         <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between">
           <button
-            type="button"
-            onClick={onClose}
+            type="button" onClick={onClose}
             className="px-5 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-200/60 transition cursor-pointer"
-          >
-            Batal
+          > Batal
           </button>
 
           <button
-            type="button"
-            onClick={handleSave}
+            type="button" onClick={handleSave}
             className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#5574EA] hover:bg-blue-700 transition shadow-sm active:scale-95 flex items-center gap-2 cursor-pointer"
           >
             <Check className="w-4 h-4" />

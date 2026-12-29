@@ -5,7 +5,7 @@ import MarkdownRenderer from "../materi/MarkdownRenderer";
 import {
   Send,
   Loader2,
-  Sparkles,
+  Cpu,
   Plus,
   MessageSquare,
   Trash2,
@@ -48,11 +48,11 @@ interface ChatSession {
 const DEFAULT_WELCOME_MESSAGE: Message = {
   id: "welcome",
   role: "assistant",
-  content: `Halo! Saya **thinksy Socratic AI Tutor** 🚀🦉.
+  content: `Halo! Saya **thinksy Socratic AI Tutor** .
 
 Saya di sini untuk mendampingimu **berpikir lebih mendalam**, membimbing penyelesaian soal secara **bertahap (*step-by-step*)**, serta membantumu memahami logika dan konsep pelajaran secara mandiri!
 
-📁 **Dukungan Foto Soal & PDF:** Kamu bisa mengunggah **Foto Soal Tugas** atau **Dokumen PDF Materi** dengan mengeklik ikon klip/foto di bawah. Saya akan menelaah dan memberikan petunjuk langkah awal untuk kita bedah bersama!
+ **Dukungan Foto Soal & PDF:** Kamu bisa mengunggah **Foto Soal Tugas** atau **Dokumen PDF Materi** dengan mengeklik ikon klip/foto di bawah. Saya akan menelaah dan memberikan petunjuk langkah awal untuk kita bedah bersama!
 
 **Ada soal atau konsep materi yang ingin kita pelajari bersama hari ini?**`,
 };
@@ -207,8 +207,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
         : displayTitle
       : activeSession?.title || "Percakapan Belajar";
 
-    setSessions((prev) =>
-      prev.map((s) => {
+    setSessions((prev) => prev.map((s) => {
         if (s.id === activeSessionId) {
           return {
             ...s,
@@ -261,8 +260,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
         timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
       };
 
-      setSessions((prev) =>
-        prev.map((s) => {
+      setSessions((prev) => prev.map((s) => {
           if (s.id === activeSessionId) {
             return {
               ...s,
@@ -276,10 +274,9 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: `⚠️ **Maaf, terjadi kendala:** ${err.message || "Gagal terhubung ke server AI."}`,
+        content: ` **Maaf, terjadi kendala:** ${err.message || "Gagal terhubung ke server AI."}`,
       };
-      setSessions((prev) =>
-        prev.map((s) => {
+      setSessions((prev) => prev.map((s) => {
           if (s.id === activeSessionId) {
             return {
               ...s,
@@ -298,11 +295,9 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
     <div className="flex h-full w-full bg-white overflow-hidden font-sans">
       {/* Hidden File Input for PDF & Image Upload */}
       <input
-        type="file"
-        ref={fileInputRef}
+        type="file" ref={fileInputRef}
         onChange={handleFileSelect}
-        accept="image/*,application/pdf"
-        className="hidden"
+        accept="image/*,application/pdf" className="hidden"
       />
 
       {/* SIDEBAR: HISTORI CHAT & CHAT BARU */}
@@ -315,11 +310,9 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
           {/* Header Sidebar */}
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-black text-xs">
-                AI
+              <div className="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-black text-xs"> AI
               </div>
-              <span className="text-xs font-extrabold tracking-tight text-white">
-                Histori Percakapan
+              <span className="text-xs font-extrabold tracking-tight text-white"> Histori Percakapan
               </span>
             </div>
           </div>
@@ -335,8 +328,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
 
           {/* Histori List */}
           <div className="space-y-1.5 pt-2 flex-1 overflow-y-auto pr-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 pb-1">
-              Tersimpan
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 pb-1"> Tersimpan
             </div>
             {sessions.map((s) => {
               const isActive = s.id === activeSessionId;
@@ -356,8 +348,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
                   </div>
                   <button
                     onClick={(e) => deleteSession(e, s.id)}
-                    className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-400 p-1 rounded transition"
-                    title="Hapus percakapan ini"
+                    className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-400 p-1 rounded transition" title="Hapus percakapan ini"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -388,8 +379,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="p-2 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer"
-              title={isSidebarOpen ? "Sembunyikan Sidebar" : "Buka Sidebar Histori"}
+              className="p-2 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer" title={isSidebarOpen ? "Sembunyikan Sidebar" : "Buka Sidebar Histori"}
             >
               {isSidebarOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
             </button>
@@ -400,21 +390,18 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
 
             <div>
               <h3 className="text-sm font-black text-[#E9C77B] flex items-center gap-2">
-                <span>✨ thinksy AI</span>
-                <span className="text-[10px] font-bold bg-blue-400/10 text-white border border-blue-300/30 px-2 py-0.5 rounded-full">
-                  Asisten Belajar Pintar
+                <span> thinksy AI</span>
+                <span className="text-[10px] font-bold bg-blue-400/10 text-white border border-blue-300/30 px-2 py-0.5 rounded-full"> Asisten Belajar Pintar
                 </span>
               </h3>
-              <p className="text-xs text-[#E9C77B]/80 font-medium">
-                Tanya Konsep, Foto Soal & Dokumen Pelajaran 24/7
+              <p className="text-xs text-[#E9C77B]/80 font-medium"> Tanya Konsep, Foto Soal & Dokumen Pelajaran 24/7
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             {remainingQuota !== null && (
-              <span className="text-xs font-bold text-white bg-blue-400/10 border border-blue-300/30 px-3 py-1 rounded-full">
-                Sisa Kuota: {remainingQuota}/20
+              <span className="text-xs font-bold text-white bg-blue-400/10 border border-blue-300/30 px-3 py-1 rounded-full"> Sisa Kuota: {remainingQuota}/20
               </span>
             )}
             <button
@@ -502,7 +489,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
           {loading && (
             <div className="flex items-start gap-3.5 max-w-4xl mx-auto">
               <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
-                <Sparkles className="w-4.5 h-4.5 text-blue-500 animate-spin" />
+                <Cpu className="w-4.5 h-4.5 text-blue-500 animate-spin" />
               </div>
               <div className="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 text-xs sm:text-sm text-slate-600 flex items-center gap-2.5 shadow-xs">
                 <Loader2 className="w-4.5 h-4.5 animate-spin text-blue-600" />
@@ -522,7 +509,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-slate-700 text-xs font-semibold border border-slate-200 hover:border-blue-300 transition shadow-2xs cursor-pointer"
             >
               <Lightbulb className="w-4 h-4 text-blue-500" />
-              <span>💡 Konsep Pythagoras</span>
+              <span> Konsep Pythagoras</span>
             </button>
 
             <button
@@ -530,7 +517,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold border border-blue-300/80 transition shadow-2xs cursor-pointer"
             >
               <ImageIcon className="w-4 h-4 text-blue-600" />
-              <span>📷 Upload Foto Soal</span>
+              <span> Upload Foto Soal</span>
             </button>
 
             <button
@@ -538,7 +525,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-900 text-xs font-bold border border-red-300/80 transition shadow-2xs cursor-pointer"
             >
               <FileText className="w-4 h-4 text-red-600" />
-              <span>📄 Upload Modul PDF</span>
+              <span> Upload Modul PDF</span>
             </button>
           </div>
         )}
@@ -569,8 +556,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
                     setSelectedAttachment(null);
                     if (fileInputRef.current) fileInputRef.current.value = "";
                   }}
-                  className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 transition ml-2"
-                  title="Batalkan lampiran"
+                  className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 transition ml-2" title="Batalkan lampiran"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -586,18 +572,15 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
             >
               {/* Tombol Upload (Foto & PDF) */}
               <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
+                type="button" onClick={() => fileInputRef.current?.click()}
                 disabled={loading}
-                className="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition border border-slate-200 cursor-pointer shadow-2xs flex items-center gap-1"
-                title="Unggah Foto Soal atau Dokumen PDF Modul"
+                className="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition border border-slate-200 cursor-pointer shadow-2xs flex items-center gap-1" title="Unggah Foto Soal atau Dokumen PDF Modul"
               >
                 <Paperclip className="w-5 h-5" />
               </button>
 
               <input
-                type="text"
-                value={input}
+                type="text" value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={selectedAttachment ? `Tuliskan pertanyaan tambahan untuk file ${selectedAttachment.name}...` : "Tanyakan materi, informasi, atau unggah foto/PDF modul..."}
                 disabled={loading}
@@ -605,8 +588,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
               />
 
               <button
-                type="submit"
-                disabled={loading || (!input.trim() && !selectedAttachment)}
+                type="submit" disabled={loading || (!input.trim() && !selectedAttachment)}
                 className="px-5 py-3 rounded-2xl bg-[#193446] hover:bg-[#132836] active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-2 shrink-0"
               >
                 {loading ? (

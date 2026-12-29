@@ -10,7 +10,7 @@ import {
   X,
   Send,
   Loader2,
-  Sparkles,
+  Cpu,
   CheckCircle2,
   List,
   ChevronDown,
@@ -246,7 +246,7 @@ export default function ExamPracticeClient({
     ? aiMessagesByQuestion[currentQ.id] || [
         {
           sender: "tutor",
-          text: `Hai ${namaSiswa || "kamu"}! 👋 Aku siap membantumu membedah soal yang sedang kamu buka di layar:\n\n> *"${currentSnippet}..."*\n\nSilakan tanyakan bagian konsep atau langkah yang membuatmu bingung. Kita bahas bersama tanpa membocorkan jawaban langsung ya.`,
+          text: `Hai ${namaSiswa || "kamu"}!  Aku siap membantumu membedah soal yang sedang kamu buka di layar:\n\n> *"${currentSnippet}..."*\n\nSilakan tanyakan bagian konsep atau langkah yang membuatmu bingung. Kita bahas bersama tanpa membocorkan jawaban langsung ya.`,
         },
       ]
     : [];
@@ -346,7 +346,7 @@ export default function ExamPracticeClient({
       }
       const replyText =
         data.reply ||
-        `💡 **Bimbingan Sokratik:**\n\nCoba telaah kembali kata kunci utama pada pertanyaan ini. Apakah kamu bisa mengidentifikasi konsep yang menghubungkan pertanyaan dengan pilihan jawaban yang ada?`;
+        ` **Bimbingan Sokratik:**\n\nCoba telaah kembali kata kunci utama pada pertanyaan ini. Apakah kamu bisa mengidentifikasi konsep yang menghubungkan pertanyaan dengan pilihan jawaban yang ada?`;
 
       setAiMessagesByQuestion((prev) => ({
         ...prev,
@@ -363,7 +363,7 @@ export default function ExamPracticeClient({
           ...(prev[currentQ.id] || updatedWithUser),
           {
             sender: "tutor",
-            text: `💡 **Petunjuk Sokratik:**\n\nPerhatikan informasi penting yang ada pada soal. Konsep dasar apa yang menurutmu paling tepat untuk membedakan opsi yang benar dan yang salah?`,
+            text: ` **Petunjuk Sokratik:**\n\nPerhatikan informasi penting yang ada pada soal. Konsep dasar apa yang menurutmu paling tepat untuk membedakan opsi yang benar dan yang salah?`,
           },
         ],
       }));
@@ -423,8 +423,7 @@ export default function ExamPracticeClient({
               <Loader2 className="w-5 h-5 animate-spin" />
             </div>
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                Evaluasi Kuis Sedang Berlangsung
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block"> Evaluasi Kuis Sedang Berlangsung
               </span>
               <h2 className="text-base font-bold text-slate-900">
                 {currentPhase.title}
@@ -440,8 +439,7 @@ export default function ExamPracticeClient({
           <div className="space-y-1.5 pt-1">
             <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-slate-900 rounded-full transition-all duration-700 ease-out"
-                style={{ width: `${currentPhase.progress}%` }}
+                className="h-full bg-slate-900 rounded-full transition-all duration-700 ease-out" style={{ width: `${currentPhase.progress}%` }}
               />
             </div>
             <div className="flex justify-between text-[10px] text-slate-400 font-medium">
@@ -450,8 +448,7 @@ export default function ExamPracticeClient({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-400 text-center">
-            Mohon jangan menutup halaman ini selagi AI memproses analisis jawaban.
+          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-400 text-center"> Mohon jangan menutup halaman ini selagi AI memproses analisis jawaban.
           </div>
         </div>
       </div>
@@ -464,14 +461,11 @@ export default function ExamPracticeClient({
         <div className="saas-card rounded-3xl p-8 max-w-md w-full border border-slate-200 shadow-xl bg-white space-y-4">
           <BrainCircuit className="w-10 h-10 text-[#0F172A] mx-auto" />
           <h2 className="text-xl font-extrabold text-[#0F172A]">Kuis Tidak Memuat Soal</h2>
-          <p className="text-xs text-slate-500">
-            Tidak ada soal yang tersedia untuk sesi kuis ini. Silakan kembali ke beranda.
+          <p className="text-xs text-slate-500"> Tidak ada soal yang tersedia untuk sesi kuis ini. Silakan kembali ke beranda.
           </p>
           <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-2 py-3 px-6 rounded-2xl bg-[#0F172A] text-white text-xs font-bold"
-          >
-            Kembali ke Beranda
+            href="/dashboard" className="inline-flex items-center gap-2 py-3 px-6 rounded-2xl bg-[#0F172A] text-white text-xs font-bold"
+          > Kembali ke Beranda
           </Link>
         </div>
       </div>
@@ -511,8 +505,7 @@ export default function ExamPracticeClient({
             <div className="flex items-center justify-end border-b border-slate-200/80 pb-4">
               {/* Tandai Ragu Button */}
               <button
-                type="button"
-                onClick={handleToggleFlag}
+                type="button" onClick={handleToggleFlag}
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border ${
                   flagged[currentQ.id]
                     ? "bg-blue-400 text-[#0F172A] border-blue-500 shadow-sm"
@@ -569,15 +562,13 @@ export default function ExamPracticeClient({
             {/* Essay Input Box */}
             {currentQ.tipeSoal === "esai" && (
               <div className="space-y-2 pt-2">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                  Ketikkan Jawaban Analisis / Penjelasan Anda:
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block"> Ketikkan Jawaban Analisis / Penjelasan Anda:
                 </label>
                 <textarea
                   value={answers[currentQ.id] || ""}
                   onChange={(e) => handleSelectAnswer(e.target.value)}
                   rows={6}
-                  placeholder="Tuliskan langkah pengerjaan atau uraian penjelasan Anda secara rinci..."
-                  className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm text-slate-900"
+                  placeholder="Tuliskan langkah pengerjaan atau uraian penjelasan Anda secara rinci..." className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm text-slate-900"
                 />
               </div>
             )}
@@ -596,9 +587,7 @@ export default function ExamPracticeClient({
               <div className="flex items-center gap-2">
                 {currentIdx < activeQuestions.length - 1 ? (
                   <button
-                    onClick={() =>
-                      setCurrentIdx((prev) =>
-                        Math.min(activeQuestions.length - 1, prev + 1)
+                    onClick={() => setCurrentIdx((prev) => Math.min(activeQuestions.length - 1, prev + 1)
                       )
                     }
                     className="px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
@@ -630,17 +619,14 @@ export default function ExamPracticeClient({
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <FlagTriangleLeft className="w-4 h-4 text-blue-600" />
-                <h3 className="text-xs font-black uppercase tracking-wider text-[#0F172A]">
-                  Navigasi Soal
+                <h3 className="text-xs font-black uppercase tracking-wider text-[#0F172A]"> Navigasi Soal
                 </h3>
               </div>
 
               {/* Minimize/Expand Palette Button */}
               <button
-                type="button"
-                onClick={handleTogglePalette}
-                className="px-2.5 py-1 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200/60 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                title={isPaletteMinimized ? "Tampilkan Navigasi Soal" : "Sembunyikan Navigasi Soal"}
+                type="button" onClick={handleTogglePalette}
+                className="px-2.5 py-1 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200/60 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs" title={isPaletteMinimized ? "Tampilkan Navigasi Soal" : "Sembunyikan Navigasi Soal"}
               >
                 <span className="text-[11px] text-slate-500 font-semibold sm:inline hidden">
                   {isPaletteMinimized ? "Tampilkan" : "Minimize"}
@@ -681,8 +667,7 @@ export default function ExamPracticeClient({
                     return (
                       <button
                         key={q.id}
-                        type="button"
-                        onClick={() => setCurrentIdx(idx)}
+                        type="button" onClick={() => setCurrentIdx(idx)}
                         className={`h-10 rounded-2xl border flex items-center justify-center text-xs transition cursor-pointer ${bgClasses}`}
                       >
                         {idx + 1}
@@ -715,8 +700,7 @@ export default function ExamPracticeClient({
 
             {/* Big Finish Button */}
             <button
-              type="button"
-              onClick={() => setIsSubmitModalOpen(true)}
+              type="button" onClick={() => setIsSubmitModalOpen(true)}
               className="w-full py-3 px-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs uppercase tracking-wider transition shadow-md cursor-pointer flex items-center justify-center gap-2"
             >
               <span>Kumpulkan Ujian</span>
@@ -733,8 +717,7 @@ export default function ExamPracticeClient({
           >
             <div className="overflow-hidden">
               <div
-                id="ai-assistant-section"
-                style={aiBoxHeight ? { height: `${aiBoxHeight}px` } : undefined}
+                id="ai-assistant-section" style={aiBoxHeight ? { height: `${aiBoxHeight}px` } : undefined}
                 className="rounded-3xl border border-slate-200/90 shadow-2xs bg-white overflow-hidden flex flex-col transition-[height] duration-200 text-xs sm:text-sm max-lg:min-h-[280px] max-lg:max-h-[420px]"
               >
                 {/* Unified Thinksy AI Header (#193446) */}
@@ -745,10 +728,9 @@ export default function ExamPracticeClient({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-[#E9C77B] flex items-center gap-1 leading-none">
-                        <span>✨ thinksy AI</span>
+                        <span> thinksy AI</span>
                       </h4>
-                      <p className="text-[9px] text-[#E9C77B]/80 font-medium leading-tight mt-0.5">
-                        Asisten Belajar Pintar
+                      <p className="text-[9px] text-[#E9C77B]/80 font-medium leading-tight mt-0.5"> Asisten Belajar Pintar
                       </p>
                     </div>
                   </div>
@@ -762,10 +744,8 @@ export default function ExamPracticeClient({
                         : "Kuota: 20/hari"}
                     </span>
                     <button
-                      type="button"
-                      onClick={handleCloseAi}
-                      className="text-white/70 hover:text-white p-1 rounded-md hover:bg-white/10 transition cursor-pointer"
-                      title="Tutup Bantuan AI"
+                      type="button" onClick={handleCloseAi}
+                      className="text-white/70 hover:text-white p-1 rounded-md hover:bg-white/10 transition cursor-pointer" title="Tutup Bantuan AI"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -849,10 +829,8 @@ export default function ExamPracticeClient({
                         </span>
                       )}
                       <button
-                        type="submit"
-                        disabled={isAiLoading || !inputMsg.trim() || (isQuizMode && quizTokensLeft <= 0)}
-                        className="w-7 h-7 rounded-xl bg-[#193446] hover:bg-[#132836] text-white disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer flex items-center justify-center shrink-0 shadow-2xs"
-                        title="Kirim (Enter)"
+                        type="submit" disabled={isAiLoading || !inputMsg.trim() || (isQuizMode && quizTokensLeft <= 0)}
+                        className="w-7 h-7 rounded-xl bg-[#193446] hover:bg-[#132836] text-white disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer flex items-center justify-center shrink-0 shadow-2xs" title="Kirim (Enter)"
                       >
                         <Send className="w-3.5 h-3.5 text-[#E9C77B]" />
                       </button>
@@ -865,8 +843,7 @@ export default function ExamPracticeClient({
 
           {!isAiOpen && (
             <button
-              type="button"
-              onClick={handleOpenAi}
+              type="button" onClick={handleOpenAi}
               className="w-full py-2.5 px-3 rounded-2xl bg-[#193446] hover:bg-[#132836] text-white text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-[0.99] animate-in fade-in"
             >
               <div className="w-4 h-4 rounded-sm bg-white/10 flex items-center justify-center p-0.5 border border-[#E9C77B]/40">
@@ -892,11 +869,9 @@ export default function ExamPracticeClient({
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-lg font-extrabold text-[#0F172A]">
-                Konfirmasi Kumpulkan Kuis?
+              <h3 className="text-lg font-extrabold text-[#0F172A]"> Konfirmasi Kumpulkan Kuis?
               </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Kamu telah menjawab <b>{answeredCount}</b> dari total <b>{activeQuestions.length}</b> soal. Jawaban akan dinilai otomatis dan poin belajar akan langsung ditambahkan ke akunmu.
+              <p className="text-xs text-slate-500 leading-relaxed"> Kamu telah menjawab <b>{answeredCount}</b> dari total <b>{activeQuestions.length}</b> soal. Jawaban akan dinilai otomatis dan poin belajar akan langsung ditambahkan ke akunmu.
               </p>
             </div>
 
@@ -904,14 +879,12 @@ export default function ExamPracticeClient({
               <button
                 onClick={() => setIsSubmitModalOpen(false)}
                 className="flex-1 py-3 rounded-2xl border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
-              >
-                Cek Ulang
+              > Cek Ulang
               </button>
               <button
                 onClick={handleFinishExam}
                 className="flex-1 py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition shadow-md cursor-pointer"
-              >
-                Ya, Kumpulkan
+              > Ya, Kumpulkan
               </button>
             </div>
           </div>

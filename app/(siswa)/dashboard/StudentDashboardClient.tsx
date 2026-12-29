@@ -130,8 +130,7 @@ export default function StudentDashboardClient({
     ? `thinksy_pending_unenroll_classes_${userProfile.id}`
     : null;
 
-  const [enrolledClasses, setEnrolledClasses] = useState<any[]>(() =>
-    deduplicateClasses(classesData || [])
+  const [enrolledClasses, setEnrolledClasses] = useState<any[]>(() => deduplicateClasses(classesData || [])
   );
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -270,13 +269,11 @@ export default function StudentDashboardClient({
           const unData = await unres.json();
           if (unData.requests && Array.isArray(unData.requests)) {
             const myApprovedReqs = unData.requests.filter(
-              (r: any) =>
-                r.status === "approved" && r.studentId === currentStudentId
+              (r: any) => r.status === "approved" && r.studentId === currentStudentId
             );
             for (const req of myApprovedReqs) {
               if (req.classId) {
-                setEnrolledClasses((prev) =>
-                  prev.filter((c: any) => {
+                setEnrolledClasses((prev) => prev.filter((c: any) => {
                     const cId = (c.id || "").toLowerCase().trim();
                     const rId = String(req.classId).toLowerCase().trim();
                     const joinedMs = c.joinedAt ? new Date(c.joinedAt).getTime() : 0;
@@ -591,7 +588,7 @@ export default function StudentDashboardClient({
           `${actor} memperbarui jadwal: "${payload.judul || "Jadwal"}" pada ${payload.tanggalFormatted || payload.tanggal || "Tanggal baru"}.`;
         shell.showToast({
           show: true,
-          title: "Jadwal Akademik Diperbarui 📅",
+          title: "Jadwal Akademik Diperbarui ",
           message: notifMsg,
           time: "Baru saja",
           type: "info",
@@ -626,7 +623,7 @@ export default function StudentDashboardClient({
           .substring(0, 100);
         shell.showToast({
           show: true,
-          title: `📢 Pengumuman Baru dari ${author}`,
+          title: ` Pengumuman Baru dari ${author}`,
           message: preview
             ? `"${preview}${preview.length >= 100 ? "..." : ""}"`
             : "Guru telah membagikan pengumuman di Stream kelas.",
@@ -637,7 +634,7 @@ export default function StudentDashboardClient({
         const payload = event.payload || {};
         shell.showToast({
           show: true,
-          title: "Tugas Mendatang Baru 📌",
+          title: "Tugas Mendatang Baru ",
           message: `${payload.title || "Tugas baru"} (Due: ${payload.dueDate || "Segera"})`,
           time: "Baru saja",
           type: "info",
@@ -658,7 +655,7 @@ export default function StudentDashboardClient({
       }
       setToastNotification({
         show: true,
-        title: "Presensi Terverifikasi 🎉",
+        title: "Presensi Terverifikasi ",
         message: "Kehadiran Anda telah disetujui resmi oleh Guru di dashboard!",
         time: "Baru saja",
         type: "success",
@@ -667,7 +664,7 @@ export default function StudentDashboardClient({
       setLearningPoints((prev) => prev + 20);
       setToastNotification({
         show: true,
-        title: "Nilai Tugas Diverifikasi Guru 📝",
+        title: "Nilai Tugas Diverifikasi Guru ",
         message: "Guru telah memeriksa jawaban tugas Anda! Poin bertambah +20.",
         time: "Baru saja",
         type: "success",
@@ -675,7 +672,7 @@ export default function StudentDashboardClient({
     } else if (event.type === "SOAL_PUBLISHED") {
       setToastNotification({
         show: true,
-        title: "Soal Latihan Baru Diterbitkan! ✨",
+        title: "Soal Latihan Baru Diterbitkan! ",
         message: "Guru baru saja menambahkan soal latihan baru di Bank Soal.",
         time: "Baru saja",
         type: "info",
@@ -688,7 +685,7 @@ export default function StudentDashboardClient({
         `${actor} memperbarui jadwal: "${payload.judul || "Jadwal"}" pada ${payload.tanggalFormatted || payload.tanggal || "Tanggal baru"}.`;
       setToastNotification({
         show: true,
-        title: "Jadwal Akademik Diperbarui 📅",
+        title: "Jadwal Akademik Diperbarui ",
         message: notifMsg,
         time: "Baru saja",
         type: "info",
@@ -696,7 +693,7 @@ export default function StudentDashboardClient({
       setNotifications((prev) => [
         {
           id: `acad-${Date.now()}`,
-          title: "Jadwal Akademik Diperbarui 📅",
+          title: "Jadwal Akademik Diperbarui ",
           desc: notifMsg,
           time: "Baru saja",
           type: "info",
@@ -736,7 +733,7 @@ export default function StudentDashboardClient({
 
       setToastNotification({
         show: true,
-        title: `📢 Pengumuman Baru dari ${author}`,
+        title: ` Pengumuman Baru dari ${author}`,
         message: preview
           ? `"${preview}${preview.length >= 100 ? "..." : ""}"`
           : "Guru telah membagikan pengumuman di Stream kelas.",
@@ -747,7 +744,7 @@ export default function StudentDashboardClient({
       setNotifications((prev) => [
         {
           id: `ann-${Date.now()}`,
-          title: `📢 Pengumuman: ${author}`,
+          title: ` Pengumuman: ${author}`,
           desc: preview || "Guru membagikan pengumuman baru di kelas.",
           time: "Baru saja",
           type: "info",
@@ -760,7 +757,7 @@ export default function StudentDashboardClient({
       const payload = event.payload || {};
       setToastNotification({
         show: true,
-        title: "Tugas Mendatang Baru 📌",
+        title: "Tugas Mendatang Baru ",
         message: `${payload.title || "Tugas baru"} (Due: ${payload.dueDate || "Segera"})`,
         time: "Baru saja",
         type: "info",
@@ -768,7 +765,7 @@ export default function StudentDashboardClient({
       setNotifications((prev) => [
         {
           id: `task-${Date.now()}`,
-          title: "Tugas Mendatang Baru 📌",
+          title: "Tugas Mendatang Baru ",
           desc: `${payload.title || "Tugas"} - Due ${payload.dueDate || "Segera"}`,
           time: "Baru saja",
           type: "info",
@@ -786,7 +783,7 @@ export default function StudentDashboardClient({
       const targetName = payload.studentName || payload.nama_lengkap;
       const targetNisn = payload.nisn;
       const title =
-        payload.judul || payload.title || "🔔 Pengingat Tugas dari Guru";
+        payload.judul || payload.title || " Pengingat Tugas dari Guru";
       const desc =
         payload.pesan ||
         payload.desc ||
@@ -1015,8 +1012,7 @@ export default function StudentDashboardClient({
         try {
           const payload = JSON.parse(e.newValue);
           if (payload.action === "delete" && payload.deletedId) {
-            setAgendasState((prev) =>
-              prev.filter((a) => String(a.id) !== String(payload.deletedId))
+            setAgendasState((prev) => prev.filter((a) => String(a.id) !== String(payload.deletedId))
             );
             return;
           }
@@ -1027,8 +1023,7 @@ export default function StudentDashboardClient({
 
             if (!visible) {
               // Pastikan jika target diubah keluar dari siswa ini, agenda langsung hilang
-              setAgendasState((prev) =>
-                prev.filter((a) => String(a.id) !== String(item.id))
+              setAgendasState((prev) => prev.filter((a) => String(a.id) !== String(item.id))
               );
               return;
             }
@@ -1065,7 +1060,7 @@ export default function StudentDashboardClient({
               `Guru memperbarui tanggal "${payload.judul || "Jadwal"}": ${payload.tanggalFormatted || payload.tanggal || "Tanggal baru"}.`;
             setToastNotification({
               show: true,
-              title: "Jadwal Akademik Diperbarui 📅",
+              title: "Jadwal Akademik Diperbarui ",
               message: notifMsg,
               time: "Baru saja",
               type: "info",
@@ -1073,7 +1068,7 @@ export default function StudentDashboardClient({
             setNotifications((prev) => [
               {
                 id: `acad-storage-${Date.now()}`,
-                title: "Jadwal Akademik Diperbarui 📅",
+                title: "Jadwal Akademik Diperbarui ",
                 desc: notifMsg,
                 time: "Baru saja",
                 type: "info",
@@ -1117,7 +1112,7 @@ export default function StudentDashboardClient({
 
       if (isTarget) {
         const notifId = payload.id || `remind-${Date.now()}`;
-        const title = payload.title || "🔔 Pengingat Tugas dari Guru";
+        const title = payload.title || " Pengingat Tugas dari Guru";
         const desc =
           payload.desc ||
           payload.pesan ||
@@ -1180,8 +1175,7 @@ export default function StudentDashboardClient({
   const visibleExams = useMemo(() => {
     const enrolledSubjects = Array.isArray(effectiveEnrolledClasses)
       ? effectiveEnrolledClasses
-          .map((c: any) =>
-            String(c.mata_pelajaran || c.mapel || c.nama_kelas || c.name || "")
+          .map((c: any) => String(c.mata_pelajaran || c.mapel || c.nama_kelas || c.name || "")
               .toLowerCase()
               .trim()
           )
@@ -1205,8 +1199,7 @@ export default function StudentDashboardClient({
     }
     if (!lastActivity) return null;
     const enrolledSubjects = effectiveEnrolledClasses
-      .map((c: any) =>
-        String(c.mata_pelajaran || c.mapel || c.nama_kelas || c.name || "")
+      .map((c: any) => String(c.mata_pelajaran || c.mapel || c.nama_kelas || c.name || "")
           .toLowerCase()
           .trim()
       )
@@ -1280,8 +1273,7 @@ export default function StudentDashboardClient({
   };
 
   const isPresensiClosed = () => getEffectiveMinutes() > getCutoffMinutes();
-  const isPresensiLate = () =>
-    getEffectiveMinutes() > getLateMinutes() && getEffectiveMinutes() <= getCutoffMinutes();
+  const isPresensiLate = () => getEffectiveMinutes() > getLateMinutes() && getEffectiveMinutes() <= getCutoffMinutes();
 
   // Mount effects: load persisted theme & remote data
   useEffect(() => {
@@ -1555,18 +1547,14 @@ export default function StudentDashboardClient({
         ...prev.filter((c) => c.id !== event.payload.chat.id),
       ]);
     } else if (event.type === "CHAT_LIKED" && event.payload?.chatId) {
-      setGlobalChats((prev) =>
-        prev.map((c) =>
-          c.id === event.payload.chatId
+      setGlobalChats((prev) => prev.map((c) => c.id === event.payload.chatId
             ? { ...c, jumlah_suka: event.payload.newLikes }
             : c
         )
       );
     } else if (event.type === "CHAT_COMMENTED" && event.payload?.chatId) {
       const { chatId, comment, newCommentCount } = event.payload;
-      setGlobalChats((prev) =>
-        prev.map((c) =>
-          c.id === chatId
+      setGlobalChats((prev) => prev.map((c) => c.id === chatId
             ? { ...c, jumlah_komentar: newCommentCount || c.jumlah_komentar + 1 }
             : c
         )
@@ -1751,7 +1739,7 @@ export default function StudentDashboardClient({
 
     setToastNotification({
       show: true,
-      title: "Berhasil Bergabung Selamanya! 🎉",
+      title: "Berhasil Bergabung Selamanya! ",
       message: `Selamat, Anda telah terdaftar secara permanen di mapel ${formattedClass.nama_kelas} (${formattedClass.nama_guru}). Mapel aktif selamanya di dashboard Anda.`,
       time: "Baru saja",
       type: "success",
@@ -1864,7 +1852,7 @@ export default function StudentDashboardClient({
       authorAvatarText: (studentName || "S").charAt(0).toUpperCase(),
       authorAvatarColor: "bg-blue-600",
       timeAgo: "Baru saja",
-      text: `📌 [Catatan Belajar Siswa - ${subject}]\n${title}\n\n${content}`,
+      text: ` [Catatan Belajar Siswa - ${subject}]\n${title}\n\n${content}`,
       subjectTag: "mat-8",
       comments: [],
     };
@@ -1921,8 +1909,7 @@ export default function StudentDashboardClient({
       if (res.ok) {
         const data = await res.json();
         if (data.chat) {
-          setGlobalChats((prev) =>
-            prev.map((c) => (c.id === tempId ? { ...data.chat, dibuat_pada: "Baru saja" } : c))
+          setGlobalChats((prev) => prev.map((c) => (c.id === tempId ? { ...data.chat, dibuat_pada: "Baru saja" } : c))
           );
         }
       }
@@ -1931,8 +1918,7 @@ export default function StudentDashboardClient({
 
   const handleLikeChat = async (chatId: string) => {
     let updatedLikes = 0;
-    setGlobalChats((prev) =>
-      prev.map((c) => {
+    setGlobalChats((prev) => prev.map((c) => {
         if (c.id === chatId) {
           updatedLikes = c.jumlah_suka + 1;
           return { ...c, jumlah_suka: updatedLikes };
@@ -2000,8 +1986,7 @@ export default function StudentDashboardClient({
     }));
 
     let newCount = 0;
-    setGlobalChats((prev) =>
-      prev.map((c) => {
+    setGlobalChats((prev) => prev.map((c) => {
         if (c.id === chatId) {
           newCount = c.jumlah_komentar + 1;
           return { ...c, jumlah_komentar: newCount };
@@ -2480,8 +2465,7 @@ export default function StudentDashboardClient({
           chapters={chapters}
           userProfile={userProfile}
           onBackToHome={() => shell.handleSelectClassroomView("home")}
-          onSelectSubject={(subj) =>
-            shell.handleOpenClassSubject(undefined, subj)
+          onSelectSubject={(subj) => shell.handleOpenClassSubject(undefined, subj)
           }
         />
       );
@@ -2532,8 +2516,7 @@ export default function StudentDashboardClient({
         agendasData={agendasState}
         examsData={visibleExams}
         lastActivity={effectiveLastActivity}
-        onNavigateToCourses={() =>
-          shell.handleOpenClassSubject(undefined, "Matematika")
+        onNavigateToCourses={() => shell.handleOpenClassSubject(undefined, "Matematika")
         }
         onOpenCalendar={() => shell.handleSelectClassroomView("calendar")}
         onOpenTodo={() => shell.handleSelectClassroomView("todo")}
@@ -2601,8 +2584,7 @@ export default function StudentDashboardClient({
         {/* Desktop Spacer for Fixed Sidebar so content flows properly next to fixed sidebar */}
         {isSidebarOpen && (
           <div
-            className="w-68 sm:w-72 shrink-0 hidden lg:block pointer-events-none"
-            aria-hidden="true"
+            className="w-68 sm:w-72 shrink-0 hidden lg:block pointer-events-none" aria-hidden="true"
           />
         )}
 
@@ -2610,8 +2592,7 @@ export default function StudentDashboardClient({
         {isSidebarOpen && (
           <div
             onClick={() => setIsSidebarOpen(false)}
-            className="fixed inset-0 top-16 bg-black/40 z-20 lg:hidden backdrop-blur-xs transition-opacity cursor-pointer"
-            aria-hidden="true"
+            className="fixed inset-0 top-16 bg-black/40 z-20 lg:hidden backdrop-blur-xs transition-opacity cursor-pointer" aria-hidden="true"
           />
         )}
 

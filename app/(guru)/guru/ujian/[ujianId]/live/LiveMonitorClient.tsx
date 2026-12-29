@@ -120,8 +120,7 @@ export default function LiveMonitorClient({
           if (payload.eventType === "INSERT") {
             setSessions((prev) => [...prev, payload.new as SesiItem]);
           } else if (payload.eventType === "UPDATE") {
-            setSessions((prev) =>
-              prev.map((s) => (s.id === payload.new.id ? (payload.new as SesiItem) : s))
+            setSessions((prev) => prev.map((s) => (s.id === payload.new.id ? (payload.new as SesiItem) : s))
             );
           }
         }
@@ -182,9 +181,7 @@ export default function LiveMonitorClient({
     setExcludedStudentIds(nextExcluded);
 
     // Otomatis buka status sesi jika terkunci karena keluar screen
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.siswa_id === studentId && s.status === "terkunci"
+    setSessions((prev) => prev.map((s) => s.siswa_id === studentId && s.status === "terkunci"
           ? { ...s, status: "sedang_mengerjakan" }
           : s
       )
@@ -251,9 +248,7 @@ export default function LiveMonitorClient({
       } else {
         setResetSuccessMessage(data.message || "Operasi reset berhasil!");
         if (mode === "unlock") {
-          setSessions((prev) =>
-            prev.map((s) =>
-              s.siswa_id === studentToReset.id
+          setSessions((prev) => prev.map((s) => s.siswa_id === studentToReset.id
                 ? { ...s, status: "sedang_mengerjakan" }
                 : s
             )
@@ -360,8 +355,7 @@ export default function LiveMonitorClient({
     if (!q) return [];
     return allStudents
       .filter(
-        (s) =>
-          s.nama_lengkap?.toLowerCase().includes(q) ||
+        (s) => s.nama_lengkap?.toLowerCase().includes(q) ||
           s.email?.toLowerCase().includes(q) ||
           (s.nisn && s.nisn.toLowerCase().includes(q))
       )
@@ -396,8 +390,7 @@ export default function LiveMonitorClient({
     if (tableSearchQuery.trim()) {
       const q = tableSearchQuery.toLowerCase();
       baseList = baseList.filter(
-        (r) =>
-          r.name.toLowerCase().includes(q) ||
+        (r) => r.name.toLowerCase().includes(q) ||
           r.email.toLowerCase().includes(q) ||
           r.nisn.toLowerCase().includes(q) ||
           (r.kelas_nama && r.kelas_nama.toLowerCase().includes(q))
@@ -429,8 +422,7 @@ export default function LiveMonitorClient({
           )}
           <span className="text-xs font-bold">{toastMessage.text}</span>
           <button
-            type="button"
-            onClick={() => setToastMessage(null)}
+            type="button" onClick={() => setToastMessage(null)}
             className="p-1 rounded-lg hover:bg-black/5 text-slate-500 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -441,8 +433,7 @@ export default function LiveMonitorClient({
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <Link
-          href="/guru/ujian"
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+          href="/guru/ujian" className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Ruang Kelola Ujian</span>
@@ -457,8 +448,7 @@ export default function LiveMonitorClient({
           <button
             onClick={fetchFreshData}
             disabled={isRefreshing}
-            className="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer shadow-xs"
-            title="Refresh Data"
+            className="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer shadow-xs" title="Refresh Data"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-blue-600" : ""}`} />
           </button>
@@ -473,15 +463,12 @@ export default function LiveMonitorClient({
               <span className="text-xs font-black px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200 inline-block">
                 {ujian.mapel}
               </span>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                Durasi: {ujian.durasi_menit} Menit
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200"> Durasi: {ujian.durasi_menit} Menit
               </span>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                KKM: {ujian.passing_grade}
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200"> KKM: {ujian.passing_grade}
               </span>
               {ruanganName && (
-                <span className="text-xs font-black px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-                  Ruang Pengawas: {ruanganName}
+                <span className="text-xs font-black px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200"> Ruang Pengawas: {ruanganName}
                 </span>
               )}
               {isRosterSaving && (
@@ -512,14 +499,12 @@ export default function LiveMonitorClient({
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black text-emerald-800 uppercase flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Siswa Aktif
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Siswa Aktif
               </span>
               <Radio className="w-4 h-4 text-emerald-600 animate-pulse" />
             </div>
             <div className="text-2xl sm:text-3xl font-black text-emerald-950">{countSedang} Siswa</div>
-            <div className="text-[10px] text-emerald-700 font-medium">
-              Sedang live mengerjakan lembar ujian
+            <div className="text-[10px] text-emerald-700 font-medium"> Sedang live mengerjakan lembar ujian
             </div>
           </div>
 
@@ -534,14 +519,12 @@ export default function LiveMonitorClient({
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black text-slate-600 uppercase flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-slate-400" />
-                Siswa Tidak Aktif
+                <span className="w-2 h-2 rounded-full bg-slate-400" /> Siswa Tidak Aktif
               </span>
               <Users className="w-4 h-4 text-slate-400" />
             </div>
             <div className="text-2xl sm:text-3xl font-black text-slate-900">{countBelum} Siswa</div>
-            <div className="text-[10px] text-slate-500 font-medium">
-              Belum masuk / belum memulai ujian
+            <div className="text-[10px] text-slate-500 font-medium"> Belum masuk / belum memulai ujian
             </div>
           </div>
 
@@ -556,14 +539,12 @@ export default function LiveMonitorClient({
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black text-red-800 uppercase flex items-center gap-1.5">
-                <Lock className="w-3 h-3 text-red-600" />
-                Sesi Terkunci
+                <Lock className="w-3 h-3 text-red-600" /> Sesi Terkunci
               </span>
               <AlertCircle className="w-4 h-4 text-red-600" />
             </div>
             <div className="text-2xl sm:text-3xl font-black text-red-950">{countTerkunci} Siswa</div>
-            <div className="text-[10px] text-red-700 font-medium">
-              Keluar ujian (perlu dibuka/direset guru)
+            <div className="text-[10px] text-red-700 font-medium"> Keluar ujian (perlu dibuka/direset guru)
             </div>
           </div>
 
@@ -578,14 +559,12 @@ export default function LiveMonitorClient({
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black text-blue-800 uppercase flex items-center gap-1.5">
-                <CheckCircle2 className="w-3 h-3 text-blue-600" />
-                Selesai Dikumpulkan
+                <CheckCircle2 className="w-3 h-3 text-blue-600" /> Selesai Dikumpulkan
               </span>
               <TrendingUp className="w-4 h-4 text-blue-600" />
             </div>
             <div className="text-2xl sm:text-3xl font-black text-blue-950">{countSelesai} Siswa</div>
-            <div className="text-[10px] text-blue-700 font-medium">
-              Rata-rata: {avgScore} Poin • {passedCount} Lulus
+            <div className="text-[10px] text-blue-700 font-medium"> Rata-rata: {avgScore} Poin • {passedCount} Lulus
             </div>
           </div>
         </div>
@@ -599,17 +578,14 @@ export default function LiveMonitorClient({
               <UserPlus className="w-4 h-4 text-blue-600" />
               <span>Mesin Pencari & Invit Siswa (Database Supabase)</span>
             </h2>
-            <p className="text-xs text-slate-500 font-medium">
-              Siswa terdaftar di Supabase otomatis muncul di ujian ini. Guru dapat menghapus nama siswa, atau mencari nama siswa untuk di-invit ulang sewaktu-waktu.
+            <p className="text-xs text-slate-500 font-medium"> Siswa terdaftar di Supabase otomatis muncul di ujian ini. Guru dapat menghapus nama siswa, atau mencari nama siswa untuk di-invit ulang sewaktu-waktu.
             </p>
           </div>
 
           {countDikeluarkan > 0 && (
             <button
-              type="button"
-              onClick={handleResetAllRoster}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shrink-0"
-              title="Kembalikan semua siswa Supabase ke daftar ujian"
+              type="button" onClick={handleResetAllRoster}
+              className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shrink-0" title="Kembalikan semua siswa Supabase ke daftar ujian"
             >
               <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
               <span>Undang Semua Siswa ({allStudents.length})</span>
@@ -621,16 +597,13 @@ export default function LiveMonitorClient({
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
           <input
-            type="text"
-            value={inviteSearchQuery}
+            type="text" value={inviteSearchQuery}
             onChange={(e) => setInviteSearchQuery(e.target.value)}
-            placeholder="Cari nama siswa atau email di Supabase untuk di-invit (contoh: Bella, Dimas, Rizky)..."
-            className="w-full pl-10 pr-10 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+            placeholder="Cari nama siswa atau email di Supabase untuk di-invit (contoh: Bella, Dimas, Rizky)..." className="w-full pl-10 pr-10 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
           />
           {inviteSearchQuery && (
             <button
-              type="button"
-              onClick={() => setInviteSearchQuery("")}
+              type="button" onClick={() => setInviteSearchQuery("")}
               className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600"
             >
               <X className="w-4 h-4" />
@@ -641,13 +614,11 @@ export default function LiveMonitorClient({
         {/* Recommendation Dropdown / Box when typing */}
         {inviteSearchQuery.trim() !== "" && (
           <div className="p-3 bg-slate-50/90 rounded-2xl border border-slate-200 space-y-2 animate-in fade-in duration-150">
-            <div className="text-[11px] font-bold text-slate-500 px-1">
-              Rekomendasi Siswa Terdaftar di Supabase ({inviteRecommendations.length}):
+            <div className="text-[11px] font-bold text-slate-500 px-1"> Rekomendasi Siswa Terdaftar di Supabase ({inviteRecommendations.length}):
             </div>
 
             {inviteRecommendations.length === 0 ? (
-              <div className="py-4 text-center text-xs text-slate-400 font-medium">
-                Tidak ditemukan siswa dengan kata kunci &quot;{inviteSearchQuery}&quot; di database Supabase.
+              <div className="py-4 text-center text-xs text-slate-400 font-medium"> Tidak ditemukan siswa dengan kata kunci &quot;{inviteSearchQuery}&quot; di database Supabase.
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -676,8 +647,7 @@ export default function LiveMonitorClient({
                           </span>
                         ) : (
                           <button
-                            type="button"
-                            onClick={() => handleInviteStudent(st.id, st.nama_lengkap)}
+                            type="button" onClick={() => handleInviteStudent(st.id, st.nama_lengkap)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black transition cursor-pointer shadow-xs"
                           >
                             <UserPlus className="w-3.5 h-3.5" />
@@ -701,11 +671,9 @@ export default function LiveMonitorClient({
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <input
-                type="text"
-                value={tableSearchQuery}
+                type="text" value={tableSearchQuery}
                 onChange={(e) => setTableSearchQuery(e.target.value)}
-                placeholder="Cari siswa di tabel monitor..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Cari siswa di tabel monitor..." className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
@@ -732,8 +700,7 @@ export default function LiveMonitorClient({
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 filterStatus === "all" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600"
               }`}
-            >
-              Semua Terdaftar ({enrolledRows.length})
+            > Semua Terdaftar ({enrolledRows.length})
             </button>
             <button
               onClick={() => setFilterStatus("aktif")}
@@ -771,8 +738,7 @@ export default function LiveMonitorClient({
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 filterStatus === "selesai" ? "bg-blue-600 text-white shadow-2xs" : "text-slate-600"
               }`}
-            >
-              Selesai ({countSelesai})
+            > Selesai ({countSelesai})
             </button>
             <button
               onClick={() => setFilterStatus("dikeluarkan")}
@@ -885,12 +851,10 @@ export default function LiveMonitorClient({
                     <td className="p-3.5">
                       {st.score !== null ? (
                         st.isPassed ? (
-                          <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-black text-[10px]">
-                            LULUS
+                          <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-black text-[10px]"> LULUS
                           </span>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-black text-[10px]">
-                            REMEDIAL
+                          <span className="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-black text-[10px]"> REMEDIAL
                           </span>
                         )
                       ) : (
@@ -903,8 +867,7 @@ export default function LiveMonitorClient({
                       <div className="flex items-center justify-end gap-1.5 flex-wrap">
                         {st.isExcluded ? (
                           <button
-                            type="button"
-                            onClick={() => handleInviteStudent(st.id, st.name)}
+                            type="button" onClick={() => handleInviteStudent(st.id, st.name)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] transition shadow-2xs cursor-pointer"
                           >
                             <UserPlus className="w-3.5 h-3.5" />
@@ -915,20 +878,16 @@ export default function LiveMonitorClient({
                             {/* Buka Kunci / Reset */}
                             {st.status === "terkunci" ? (
                               <button
-                                type="button"
-                                onClick={() => handleReinviteCycle(st.id, st.name)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] transition shadow-2xs cursor-pointer animate-pulse"
-                                title={`Hapus nama dan invit ulang ${st.name} untuk membuka kunci ujian resmi`}
+                                type="button" onClick={() => handleReinviteCycle(st.id, st.name)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] transition shadow-2xs cursor-pointer animate-pulse" title={`Hapus nama dan invit ulang ${st.name} untuk membuka kunci ujian resmi`}
                               >
                                 <RotateCcw className="w-3.5 h-3.5" />
                                 <span>Invit Ulang</span>
                               </button>
                             ) : (st.status === "sedang_mengerjakan" || st.status === "selesai") && (
                               <button
-                                type="button"
-                                onClick={() => setStudentToReset(st)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-bold text-[11px] transition cursor-pointer border bg-blue-50 hover:bg-blue-100 border-blue-300 text-blue-900"
-                                title={`Reset pengerjaan untuk ${st.name}`}
+                                type="button" onClick={() => setStudentToReset(st)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-bold text-[11px] transition cursor-pointer border bg-blue-50 hover:bg-blue-100 border-blue-300 text-blue-900" title={`Reset pengerjaan untuk ${st.name}`}
                               >
                                 <RotateCcw className="w-3.5 h-3.5 text-blue-700" />
                                 <span>Reset</span>
@@ -937,10 +896,8 @@ export default function LiveMonitorClient({
 
                             {/* Cek Soal */}
                             <button
-                              type="button"
-                              onClick={() => openStudentInspection(st)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-black text-[11px] transition shadow-2xs cursor-pointer"
-                              title={`Periksa analisis butir soal untuk ${st.name}`}
+                              type="button" onClick={() => openStudentInspection(st)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-black text-[11px] transition shadow-2xs cursor-pointer" title={`Periksa analisis butir soal untuk ${st.name}`}
                             >
                               <FileText className="w-3.5 h-3.5 text-white" />
                               <span>Cek Jawaban</span>
@@ -948,10 +905,8 @@ export default function LiveMonitorClient({
 
                             {/* Hapus Nama dari Ujian */}
                             <button
-                              type="button"
-                              onClick={() => handleExcludeStudent(st.id, st.name)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px] transition cursor-pointer"
-                              title={`Hapus ${st.name} dari daftar peserta ujian ini`}
+                              type="button" onClick={() => handleExcludeStudent(st.id, st.name)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px] transition cursor-pointer" title={`Hapus ${st.name} dari daftar peserta ujian ini`}
                             >
                               <UserMinus className="w-3.5 h-3.5 text-rose-600" />
                               <span>Hapus Nama</span>
@@ -976,8 +931,7 @@ export default function LiveMonitorClient({
             <div className="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-                    Akses Dewan Guru
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200"> Akses Dewan Guru
                   </span>
                   <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800">
                     {ujian.mapel}
@@ -995,10 +949,8 @@ export default function LiveMonitorClient({
               </div>
 
               <button
-                type="button"
-                onClick={closeStudentInspection}
-                className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
-                title="Tutup Modal"
+                type="button" onClick={closeStudentInspection}
+                className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" title="Tutup Modal"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1009,21 +961,18 @@ export default function LiveMonitorClient({
               {isLoadingInspection ? (
                 <div className="py-20 text-center space-y-3">
                   <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto" />
-                  <p className="text-xs font-bold text-slate-600">
-                    Mengambil analisis butir soal dan data jawaban siswa dari database...
+                  <p className="text-xs font-bold text-slate-600"> Mengambil analisis butir soal dan data jawaban siswa dari database...
                   </p>
                 </div>
               ) : !inspectionData ? (
-                <div className="py-16 text-center text-slate-500 text-xs">
-                  Data lembar jawaban siswa belum tersedia atau siswa belum mulai mengerjakan.
+                <div className="py-16 text-center text-slate-500 text-xs"> Data lembar jawaban siswa belum tersedia atau siswa belum mulai mengerjakan.
                 </div>
               ) : (
                 <>
                   {/* Summary Scores */}
                   <div className="p-5 rounded-3xl bg-slate-50 border border-slate-200/90 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                     <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-1">
-                      <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
-                        Nilai Akhir Siswa
+                      <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider"> Nilai Akhir Siswa
                       </div>
                       <div className="text-2xl sm:text-3xl font-black text-[#0F172A]">
                         {inspectionData.summary.totalScore}
@@ -1039,8 +988,7 @@ export default function LiveMonitorClient({
                     </div>
 
                     <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-1">
-                      <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
-                        Jawaban Benar
+                      <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider"> Jawaban Benar
                       </div>
                       <div className="text-2xl sm:text-3xl font-black text-emerald-600">
                         {inspectionData.summary.correctCount}
@@ -1050,8 +998,7 @@ export default function LiveMonitorClient({
                     </div>
 
                     <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-1">
-                      <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
-                        Jawaban Salah
+                      <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider"> Jawaban Salah
                       </div>
                       <div className="text-2xl sm:text-3xl font-black text-rose-600">
                         {inspectionData.summary.wrongCount}
@@ -1061,8 +1008,7 @@ export default function LiveMonitorClient({
                     </div>
 
                     <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-1">
-                      <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
-                        Akurasi Materi
+                      <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider"> Akurasi Materi
                       </div>
                       <div className="text-2xl sm:text-3xl font-black text-blue-600">
                         {inspectionData.summary.accuracy}%
@@ -1076,17 +1022,14 @@ export default function LiveMonitorClient({
                   {/* Filter Soal */}
                   <div className="flex items-center gap-1.5 border-b border-slate-200 pb-3 flex-wrap">
                     <button
-                      type="button"
-                      onClick={() => setInspectionFilter("semua")}
+                      type="button" onClick={() => setInspectionFilter("semua")}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                         inspectionFilter === "semua" ? "bg-[#0F172A] text-white" : "bg-slate-100 text-slate-600"
                       }`}
-                    >
-                      Semua Butir Soal ({inspectionData.questions.length})
+                    > Semua Butir Soal ({inspectionData.questions.length})
                     </button>
                     <button
-                      type="button"
-                      onClick={() => setInspectionFilter("benar")}
+                      type="button" onClick={() => setInspectionFilter("benar")}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                         inspectionFilter === "benar" ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-800"
                       }`}
@@ -1095,8 +1038,7 @@ export default function LiveMonitorClient({
                       <span>Benar ({inspectionData.summary.correctCount})</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={() => setInspectionFilter("salah")}
+                      type="button" onClick={() => setInspectionFilter("salah")}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                         inspectionFilter === "salah" ? "bg-rose-600 text-white" : "bg-rose-50 text-rose-800"
                       }`}
@@ -1153,8 +1095,7 @@ export default function LiveMonitorClient({
                             }`}
                           >
                             <div className="flex items-center justify-between gap-3">
-                              <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-100 text-slate-800">
-                                Nomor {q.urutan}
+                              <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-100 text-slate-800"> Nomor {q.urutan}
                               </span>
                               <span
                                 className={`text-xs font-black px-3 py-1 rounded-full ${
@@ -1166,10 +1107,10 @@ export default function LiveMonitorClient({
                                 }`}
                               >
                                 {isCorrect
-                                  ? "✓ Jawaban Benar"
+                                  ? " Jawaban Benar"
                                   : isPartial
                                   ? "• Perlu / Parsial"
-                                  : "✗ Jawaban Salah"}{" "}
+                                  : " Jawaban Salah"}{" "}
                                 • {scoreAwarded} / {poinBobot} Poin
                               </span>
                             </div>
@@ -1208,8 +1149,7 @@ export default function LiveMonitorClient({
 
                                       <div className="flex items-center gap-1.5 shrink-0">
                                         {isKey && (
-                                          <span className="px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-black">
-                                            Kunci Jawaban
+                                          <span className="px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-black"> Kunci Jawaban
                                           </span>
                                         )}
                                         {isStudentPick && (
@@ -1217,8 +1157,7 @@ export default function LiveMonitorClient({
                                             className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                                               isKey ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
                                             }`}
-                                          >
-                                            Pilihan Siswa
+                                          > Pilihan Siswa
                                           </span>
                                         )}
                                       </div>
@@ -1229,8 +1168,7 @@ export default function LiveMonitorClient({
                             ) : (
                               <div className="space-y-2 pt-1 text-xs">
                                 <div className="p-3 rounded-2xl bg-white border border-slate-200">
-                                  <span className="text-[10px] font-black uppercase text-slate-400 block mb-1">
-                                    Jawaban Siswa
+                                  <span className="text-[10px] font-black uppercase text-slate-400 block mb-1"> Jawaban Siswa
                                   </span>
                                   <p className="font-semibold text-slate-800 whitespace-pre-wrap">
                                     {studentEsai || "(Tidak dijawab)"}
@@ -1238,8 +1176,7 @@ export default function LiveMonitorClient({
                                 </div>
                                 {q.kunci_jawaban && (
                                   <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
-                                    <span className="text-[10px] font-black uppercase text-emerald-700 block mb-1">
-                                      Kunci / Rubrik Jawaban
+                                    <span className="text-[10px] font-black uppercase text-emerald-700 block mb-1"> Kunci / Rubrik Jawaban
                                     </span>
                                     <p className="font-semibold text-emerald-950 whitespace-pre-wrap">
                                       {q.kunci_jawaban}
@@ -1282,17 +1219,14 @@ export default function LiveMonitorClient({
                   <RotateCcw className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-blue-800 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-                    Opsi Pengawas Ujian
+                  <span className="text-[10px] font-black uppercase tracking-wider text-blue-800 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200"> Opsi Pengawas Ujian
                   </span>
-                  <h3 className="text-lg font-black text-slate-900 mt-0.5">
-                    Reset / Buka Kunci Siswa
+                  <h3 className="text-lg font-black text-slate-900 mt-0.5"> Reset / Buka Kunci Siswa
                   </h3>
                 </div>
               </div>
               <button
-                type="button"
-                onClick={() => setStudentToReset(null)}
+                type="button" onClick={() => setStudentToReset(null)}
                 className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -1318,18 +1252,16 @@ export default function LiveMonitorClient({
 
             {resetSuccessMessage ? (
               <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold text-center">
-                ✓ {resetSuccessMessage}
+                 {resetSuccessMessage}
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                  Pilih mode penanganan ujian untuk siswa ini. Siswa yang keluar dari ruang ujian resmi terkunci otomatis oleh sistem pengawasan.
+                <p className="text-xs text-slate-600 font-medium leading-relaxed"> Pilih mode penanganan ujian untuk siswa ini. Siswa yang keluar dari ruang ujian resmi terkunci otomatis oleh sistem pengawasan.
                 </p>
 
                 {/* Opsi 1: Buka Kunci */}
                 <button
-                  type="button"
-                  disabled={isResetting}
+                  type="button" disabled={isResetting}
                   onClick={() => handleResetExam("unlock")}
                   className="w-full p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/60 hover:bg-emerald-100 text-left transition flex items-start gap-3 cursor-pointer group"
                 >
@@ -1341,16 +1273,14 @@ export default function LiveMonitorClient({
                       <span>Buka Kunci (Izinkan Lanjutkan)</span>
                       {isResetting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     </div>
-                    <div className="text-[11px] text-emerald-800 leading-normal">
-                      Mengembalikan status menjadi aktif. Jawaban siswa <strong>TIDAK DIHAPUS</strong> dan siswa dapat langsung melanjutkan.
+                    <div className="text-[11px] text-emerald-800 leading-normal"> Mengembalikan status menjadi aktif. Jawaban siswa <strong>TIDAK DIHAPUS</strong> dan siswa dapat langsung melanjutkan.
                     </div>
                   </div>
                 </button>
 
                 {/* Opsi 2: Reset Total */}
                 <button
-                  type="button"
-                  disabled={isResetting}
+                  type="button" disabled={isResetting}
                   onClick={() => handleResetExam("fresh")}
                   className="w-full p-4 rounded-2xl border-2 border-rose-300 bg-rose-50/60 hover:bg-rose-100 text-left transition flex items-start gap-3 cursor-pointer group"
                 >
@@ -1362,8 +1292,7 @@ export default function LiveMonitorClient({
                       <span>Reset Total (Mulai Ulang dari Awal)</span>
                       {isResetting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     </div>
-                    <div className="text-[11px] text-rose-800 leading-normal">
-                      Menghapus seluruh jawaban & sesi sebelumnya. Siswa mengulang pengerjaan dari butir soal nomor 1 dengan timer baru.
+                    <div className="text-[11px] text-rose-800 leading-normal"> Menghapus seluruh jawaban & sesi sebelumnya. Siswa mengulang pengerjaan dari butir soal nomor 1 dengan timer baru.
                     </div>
                   </div>
                 </button>
@@ -1372,12 +1301,10 @@ export default function LiveMonitorClient({
 
             <div className="pt-2 flex items-center justify-end">
               <button
-                type="button"
-                disabled={isResetting}
+                type="button" disabled={isResetting}
                 onClick={() => setStudentToReset(null)}
                 className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
-              >
-                Batal
+              > Batal
               </button>
             </div>
           </div>

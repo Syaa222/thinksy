@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Bot, Send, Sparkles, AlertCircle, X, ChevronRight, HelpCircle } from "lucide-react";
+import { Bot, Send, Cpu, AlertCircle, X, ChevronRight, HelpCircle } from "lucide-react";
 import MarkdownRenderer from "@/components/materi/MarkdownRenderer";
 
 interface Message {
@@ -34,7 +34,7 @@ export default function TutorStreamPanel({
       id: "welcome",
       role: "assistant",
       content:
-        "Hai! Aku **Tutor Sokratik AI** 🦉. Aku tidak akan memberi kunci jawaban langsung, tapi aku siap membimbingmu memahami langkah demi langkah. Bagian mana yang ingin kita diskusikan?",
+        "Hai! Aku **Tutor Sokratik AI** . Aku tidak akan memberi kunci jawaban langsung, tapi aku siap membimbingmu memahami langkah demi langkah. Bagian mana yang ingin kita diskusikan?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -106,17 +106,13 @@ export default function TutorStreamPanel({
         const chunk = decoder.decode(value, { stream: true });
         streamedContent += chunk;
 
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantMsgId ? { ...m, content: streamedContent } : m
+        setMessages((prev) => prev.map((m) => m.id === assistantMsgId ? { ...m, content: streamedContent } : m
           )
         );
       }
     } catch (err: any) {
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === assistantMsgId
-            ? { ...m, content: `⚠️ ${err.message || "Terjadi gangguan saat menghubungkan ke tutor."}` }
+      setMessages((prev) => prev.map((m) => m.id === assistantMsgId
+            ? { ...m, content: ` ${err.message || "Terjadi gangguan saat menghubungkan ke tutor."}` }
             : m
         )
       );
@@ -137,21 +133,18 @@ export default function TutorStreamPanel({
           </div>
           <div>
             <h3 className="font-black text-xs text-[#E9C77B] flex items-center gap-1.5 leading-none">
-              <span>✨ thinksy AI</span>
+              <span> thinksy AI</span>
             </h3>
-            <p className="text-[10px] text-[#E9C77B]/80 font-medium leading-tight mt-0.5">
-              Asisten Belajar Pintar
+            <p className="text-[10px] text-[#E9C77B]/80 font-medium leading-tight mt-0.5"> Asisten Belajar Pintar
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-300/30 bg-blue-400/10 text-white">
-            Sisa: {remainingQuota}/20
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-300/30 bg-blue-400/10 text-white"> Sisa: {remainingQuota}/20
           </span>
           <button
             onClick={onClose}
-            className="p-1.5 text-white/70 hover:text-white rounded-lg hover:bg-white/10 transition"
-            aria-label="Tutup Panel"
+            className="p-1.5 text-white/70 hover:text-white rounded-lg hover:bg-white/10 transition" aria-label="Tutup Panel"
           >
             <X className="w-4 h-4" />
           </button>
@@ -164,15 +157,13 @@ export default function TutorStreamPanel({
           onClick={() => handleSend("Bisa beri petunjuk langkah pertama tanpa memberi jawaban?")}
           disabled={loading}
           className="whitespace-nowrap px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-[#193446] hover:text-[#193446] transition font-medium"
-        >
-          💡 Petunjuk Awal
+        > Petunjuk Awal
         </button>
         <button
           onClick={() => handleSend("Jelaskan konsep matematika di balik soal ini dengan contoh sederhana.")}
           disabled={loading}
           className="whitespace-nowrap px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-[#193446] hover:text-[#193446] transition font-medium"
-        >
-          📖 Konsep Dasar
+        > Konsep Dasar
         </button>
       </div>
 
@@ -196,7 +187,7 @@ export default function TutorStreamPanel({
         ))}
         {loading && (
           <div className="flex items-center gap-2 text-xs text-slate-500 bg-white border border-slate-200 p-2.5 rounded-xl w-fit">
-            <Sparkles className="w-4 h-4 text-[#E9C77B] animate-spin" />
+            <Cpu className="w-4 h-4 text-[#E9C77B] animate-spin" />
             <span>Tutor AI sedang menalar petunjuk...</span>
           </div>
         )}
@@ -213,16 +204,13 @@ export default function TutorStreamPanel({
           className="flex items-center gap-2"
         >
           <input
-            type="text"
-            value={input}
+            type="text" value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Tanyakan langkah atau konsep..."
-            disabled={loading}
+            placeholder="Tanyakan langkah atau konsep..." disabled={loading}
             className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#193446] text-slate-800"
           />
           <button
-            type="submit"
-            disabled={!input.trim() || loading}
+            type="submit" disabled={!input.trim() || loading}
             className="p-2.5 rounded-xl bg-[#193446] text-[#E9C77B] hover:bg-[#152a38] disabled:opacity-50 transition"
           >
             <Send className="w-4 h-4" />

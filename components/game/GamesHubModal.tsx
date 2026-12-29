@@ -8,7 +8,7 @@ import {
   Flame,
   Trophy,
   RotateCcw,
-  Sparkles,
+  Cpu,
   Award,
   Timer,
   CheckCircle2,

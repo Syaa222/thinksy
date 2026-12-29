@@ -178,8 +178,7 @@ export default async function MateriDetailPage({
       studentPhoto={studentPhoto}
       listMateri={listMateri}
       initialMateriId={mid}
-      initialViewMode="pdf"
-      chapterProgressPercent={chapterProgressPercent}
+      initialViewMode="pdf" chapterProgressPercent={chapterProgressPercent}
       answeredCount={answeredCount}
       totalSoalCount={totalSoalCount}
     />

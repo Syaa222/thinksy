@@ -9,7 +9,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
-  Sparkles,
+  Cpu,
   AlertCircle,
   Eye,
   Plus,
@@ -195,7 +195,7 @@ export default function EditorSoalReviewGatePage({
         setDireviewAt(data.direviewAt);
         setNotification({
           type: "success",
-          text: `🎉 Review Gate Passed: ${data.message}`,
+          text: ` Review Gate Passed: ${data.message}`,
         });
 
         setTimeout(() => {
@@ -204,7 +204,7 @@ export default function EditorSoalReviewGatePage({
       } else {
         setNotification({
           type: "success",
-          text: "✅ Perubahan bank soal berhasil disimpan sebagai draft/review.",
+          text: " Perubahan bank soal berhasil disimpan sebagai draft/review.",
         });
       }
     } catch (err: any) {
@@ -215,8 +215,7 @@ export default function EditorSoalReviewGatePage({
   };
 
   const handleSetCorrectOption = (targetIndex: number) => {
-    setOpsiList((prev) =>
-      prev.map((op, idx) => ({
+    setOpsiList((prev) => prev.map((op, idx) => ({
         ...op,
         benar: idx === targetIndex,
       }))
@@ -224,14 +223,12 @@ export default function EditorSoalReviewGatePage({
   };
 
   const handleUpdateOptionText = (index: number, val: string) => {
-    setOpsiList((prev) =>
-      prev.map((op, idx) => (idx === index ? { ...op, teks_opsi: val } : op))
+    setOpsiList((prev) => prev.map((op, idx) => (idx === index ? { ...op, teks_opsi: val } : op))
     );
   };
 
   const handleUpdateOptionDistraktor = (index: number, val: string) => {
-    setOpsiList((prev) =>
-      prev.map((op, idx) => (idx === index ? { ...op, alasan_salah: val } : op))
+    setOpsiList((prev) => prev.map((op, idx) => (idx === index ? { ...op, alasan_salah: val } : op))
     );
   };
 
@@ -242,14 +239,12 @@ export default function EditorSoalReviewGatePage({
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
           <div className="flex items-center gap-3">
             <Link
-              href="/guru/soal"
-              className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition"
+              href="/guru/soal" className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div>
-              <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                Review Gate & Editor Bank Soal
+              <h1 className="text-xl font-bold text-slate-900 tracking-tight"> Review Gate & Editor Bank Soal
               </h1>
               <p className="text-xs text-slate-500">{babJudul}</p>
             </div>
@@ -293,8 +288,7 @@ export default function EditorSoalReviewGatePage({
             <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                    Tipe Soal
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5"> Tipe Soal
                   </label>
                   <select
                     value={tipeSoal}
@@ -308,8 +302,7 @@ export default function EditorSoalReviewGatePage({
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                    Tingkat Kesulitan
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5"> Tingkat Kesulitan
                   </label>
                   <select
                     value={tingkatSoal}
@@ -323,12 +316,10 @@ export default function EditorSoalReviewGatePage({
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                    Status Review
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5"> Status Review
                   </label>
                   <input
-                    type="text"
-                    disabled
+                    type="text" disabled
                     value={statusSoal}
                     className="w-full text-xs border border-slate-200 rounded-xl p-2.5 bg-slate-50 text-slate-600 font-bold uppercase"
                   />
@@ -338,19 +329,16 @@ export default function EditorSoalReviewGatePage({
 
             {/* Pertanyaan */}
             <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-3">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
-                Pertanyaan Soal (Markdown & LaTeX $...$)
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block"> Pertanyaan Soal (Markdown & LaTeX $...$)
               </label>
               <textarea
                 rows={4}
                 value={pertanyaan}
                 onChange={(e) => setPertanyaan(e.target.value)}
-                placeholder="Tuliskan stimulus atau pertanyaan di sini..."
-                className="w-full text-sm border border-slate-200 rounded-xl p-3 font-sans focus:ring-2 focus:ring-[#193446]"
+                placeholder="Tuliskan stimulus atau pertanyaan di sini..." className="w-full text-sm border border-slate-200 rounded-xl p-3 font-sans focus:ring-2 focus:ring-[#193446]"
               />
               <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 text-xs">
-                <span className="font-bold text-slate-500 block mb-1 text-[10px] uppercase">
-                  Pratinjau Rumus:
+                <span className="font-bold text-slate-500 block mb-1 text-[10px] uppercase"> Pratinjau Rumus:
                 </span>
                 <MarkdownRenderer content={pertanyaan || "_Pratinjau kosong_"} />
               </div>
@@ -360,8 +348,7 @@ export default function EditorSoalReviewGatePage({
             {tipeSoal === "pilihan_ganda" && (
               <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Opsi Jawaban & Penjelasan Distraktor Miskonsepsi
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700"> Opsi Jawaban & Penjelasan Distraktor Miskonsepsi
                   </h3>
                   <span className="text-[11px] text-slate-500">Pilih 1 kunci yang benar</span>
                 </div>
@@ -378,8 +365,7 @@ export default function EditorSoalReviewGatePage({
                       >
                         <div className="flex items-center gap-3">
                           <button
-                            type="button"
-                            onClick={() => handleSetCorrectOption(idx)}
+                            type="button" onClick={() => handleSetCorrectOption(idx)}
                             className={`w-7 h-7 rounded-xl font-bold text-xs flex items-center justify-center transition ${
                               op.benar
                                 ? "bg-emerald-600 text-white shadow-xs"
@@ -389,15 +375,13 @@ export default function EditorSoalReviewGatePage({
                             {letter}
                           </button>
                           <input
-                            type="text"
-                            value={op.teks_opsi}
+                            type="text" value={op.teks_opsi}
                             onChange={(e) => handleUpdateOptionText(idx, e.target.value)}
                             placeholder={`Teks pilihan ${letter}...`}
                             className="flex-1 text-xs border border-slate-200 rounded-xl p-2 bg-white"
                           />
                           {op.benar && (
-                            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900">
-                              Kunci Resmi
+                            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900"> Kunci Resmi
                             </span>
                           )}
                         </div>
@@ -405,8 +389,7 @@ export default function EditorSoalReviewGatePage({
                         {!op.benar && (
                           <div className="pl-10">
                             <input
-                              type="text"
-                              value={op.alasan_salah || ""}
+                              type="text" value={op.alasan_salah || ""}
                               onChange={(e) => handleUpdateOptionDistraktor(idx, e.target.value)}
                               placeholder={`Penjelasan miskonsepsi/kenapa opsi ${letter} salah...`}
                               className="w-full text-[11px] border border-blue-200 rounded-lg p-1.5 bg-blue-50/50 text-blue-950 placeholder:text-blue-800/60"
@@ -422,15 +405,12 @@ export default function EditorSoalReviewGatePage({
 
             {tipeSoal === "isian_singkat" && (
               <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
-                  Kunci Jawaban Isian Singkat
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block"> Kunci Jawaban Isian Singkat
                 </label>
                 <input
-                  type="text"
-                  value={kunciJawaban}
+                  type="text" value={kunciJawaban}
                   onChange={(e) => setKunciJawaban(e.target.value)}
-                  placeholder="Contoh: 45 (atau pisahkan alternatif dengan tanda koma jika ada lebih dari 1 bentuk)"
-                  className="w-full text-sm border border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-[#193446]"
+                  placeholder="Contoh: 45 (atau pisahkan alternatif dengan tanda koma jika ada lebih dari 1 bentuk)" className="w-full text-sm border border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-[#193446]"
                 />
               </div>
             )}
@@ -438,11 +418,9 @@ export default function EditorSoalReviewGatePage({
             {tipeSoal === "esai" && (
               <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
-                    Rubrik Penilaian Esai AI
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block"> Rubrik Penilaian Esai AI
                   </label>
-                  <span className="text-[11px] text-slate-500">
-                    Total Bobot: {rubrikList.reduce((acc, r) => acc + (Number(r.bobot) || 0), 0)}%
+                  <span className="text-[11px] text-slate-500"> Total Bobot: {rubrikList.reduce((acc, r) => acc + (Number(r.bobot) || 0), 0)}%
                   </span>
                 </div>
 
@@ -453,25 +431,20 @@ export default function EditorSoalReviewGatePage({
                       className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-3 text-xs"
                     >
                       <input
-                        type="text"
-                        value={r.kriteria}
+                        type="text" value={r.kriteria}
                         onChange={(e) => {
                           const val = e.target.value;
-                          setRubrikList((prev) =>
-                            prev.map((item, idx) => (idx === rIdx ? { ...item, kriteria: val } : item))
+                          setRubrikList((prev) => prev.map((item, idx) => (idx === rIdx ? { ...item, kriteria: val } : item))
                           );
                         }}
-                        placeholder="Nama kriteria..."
-                        className="flex-1 bg-white border border-slate-200 rounded-lg p-2"
+                        placeholder="Nama kriteria..." className="flex-1 bg-white border border-slate-200 rounded-lg p-2"
                       />
                       <div className="flex items-center gap-1">
                         <input
-                          type="number"
-                          value={r.bobot}
+                          type="number" value={r.bobot}
                           onChange={(e) => {
                             const val = Number(e.target.value);
-                            setRubrikList((prev) =>
-                              prev.map((item, idx) => (idx === rIdx ? { ...item, bobot: val } : item))
+                            setRubrikList((prev) => prev.map((item, idx) => (idx === rIdx ? { ...item, bobot: val } : item))
                             );
                           }}
                           className="w-16 bg-white border border-slate-200 rounded-lg p-2 text-center"
@@ -497,8 +470,7 @@ export default function EditorSoalReviewGatePage({
                 rows={4}
                 value={pembahasan}
                 onChange={(e) => setPembahasan(e.target.value)}
-                placeholder="Langkah 1: Identifikasi nilai awal...&#10;Langkah 2: Terapkan rumus...&#10;Langkah 3: Hitung hasil akhir..."
-                className="w-full text-sm border border-slate-200 rounded-xl p-3 font-sans focus:ring-2 focus:ring-[#193446]"
+                placeholder="Langkah 1: Identifikasi nilai awal...&#10;Langkah 2: Terapkan rumus...&#10;Langkah 3: Hitung hasil akhir..." className="w-full text-sm border border-slate-200 rounded-xl p-3 font-sans focus:ring-2 focus:ring-[#193446]"
               />
             </div>
 
@@ -506,8 +478,7 @@ export default function EditorSoalReviewGatePage({
             <div className="sticky bottom-4 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-4 shadow-lg flex items-center justify-between gap-3">
               <div className="text-xs text-slate-500">
                 {direviewAt ? (
-                  <span>
-                    Terakhir diverifikasi:{" "}
+                  <span> Terakhir diverifikasi:{" "}
                     <strong>{new Date(direviewAt).toLocaleDateString("id-ID")}</strong>
                   </span>
                 ) : (
@@ -517,16 +488,13 @@ export default function EditorSoalReviewGatePage({
 
               <div className="flex items-center gap-2">
                 <button
-                  type="button"
-                  onClick={() => handleSave(false)}
+                  type="button" onClick={() => handleSave(false)}
                   disabled={saving}
                   className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition"
-                >
-                  Simpan Draft
+                > Simpan Draft
                 </button>
                 <button
-                  type="button"
-                  onClick={() => handleSave(true)}
+                  type="button" onClick={() => handleSave(true)}
                   disabled={saving}
                   className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm"
                 >

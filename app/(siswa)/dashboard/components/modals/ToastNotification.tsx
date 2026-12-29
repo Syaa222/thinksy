@@ -77,8 +77,7 @@ export default function ToastNotification({
 
       <button
         onClick={onClose}
-        className="text-slate-400 hover:text-white transition cursor-pointer"
-        aria-label="Tutup Notifikasi"
+        className="text-slate-400 hover:text-white transition cursor-pointer" aria-label="Tutup Notifikasi"
       >
         <X className="w-4 h-4" />
       </button>

@@ -13,7 +13,7 @@ import {
   Save,
   Check,
   X,
-  Sparkles,
+  Cpu,
   Loader2,
 } from "lucide-react";
 
@@ -230,11 +230,9 @@ export default function PenilaianEsaiPage() {
               <FileCheck className="w-4 h-4 text-[#0F172A]" />
               <span>PENILAIAN & KOREKSI OTOMATIS AI</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
-              Penilaian & Koreksi Tugas Siswa
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight"> Penilaian & Koreksi Tugas Siswa
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-3xl">
-              Koreksi otomatis seluruh jawaban siswa di database menggunakan AI yang disesuaikan dengan teks bacaan bab, atau tinjau dan ubah nilai secara manual.
+            <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-3xl"> Koreksi otomatis seluruh jawaban siswa di database menggunakan AI yang disesuaikan dengan teks bacaan bab, atau tinjau dan ubah nilai secara manual.
             </p>
           </div>
 
@@ -250,7 +248,7 @@ export default function PenilaianEsaiPage() {
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-white animate-pulse" />
+                <Cpu className="w-4 h-4 text-white animate-pulse" />
                 <span>Koreksi Otomatis AI (Seluruh Siswa)</span>
               </>
             )}
@@ -267,8 +265,7 @@ export default function PenilaianEsaiPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs flex items-center justify-between">
             <div className="space-y-1">
-              <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                TOTAL JAWABAN MASUK
+              <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> TOTAL JAWABAN MASUK
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-extrabold text-[#0F172A]">
@@ -284,8 +281,7 @@ export default function PenilaianEsaiPage() {
 
           <div className="bg-[#0F172A] p-6 rounded-3xl border border-slate-800 shadow-xs flex items-center justify-between text-white">
             <div className="space-y-1">
-              <div className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                SELESAI DINILAI (DATABASE)
+              <div className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider"> SELESAI DINILAI (DATABASE)
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-extrabold text-white">
@@ -304,12 +300,10 @@ export default function PenilaianEsaiPage() {
             className="bg-white p-6 rounded-3xl border border-slate-200 hover:border-blue-400 shadow-xs flex items-center justify-between transition text-left cursor-pointer group"
           >
             <div className="space-y-1">
-              <h3 className="text-sm font-extrabold text-[#0F172A] group-hover:text-blue-600 transition flex items-center gap-1.5">
-                Parameter Rubrik AI
-                <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+              <h3 className="text-sm font-extrabold text-[#0F172A] group-hover:text-blue-600 transition flex items-center gap-1.5"> Parameter Rubrik AI
+                <Cpu className="w-3.5 h-3.5 text-blue-500" />
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
-                Klik untuk sesuaikan bobot & kriteria konsep bab
+              <p className="text-xs text-slate-500 font-medium"> Klik untuk sesuaikan bobot & kriteria konsep bab
               </p>
             </div>
             <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
@@ -320,8 +314,7 @@ export default function PenilaianEsaiPage() {
 
         <div className="space-y-4 pt-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-[#0F172A]">
-              Daftar Antrean Penilaian Esai
+            <h2 className="text-base font-extrabold text-[#0F172A]"> Daftar Antrean Penilaian Esai
             </h2>
             {isLoadingSubmissions && (
               <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold">
@@ -360,8 +353,7 @@ export default function PenilaianEsaiPage() {
                             {sub.name}
                           </h3>
                           {isSaved && (
-                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">
-                              Nilai Tersimpan ✓
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300"> Nilai Tersimpan 
                             </span>
                           )}
                         </div>
@@ -395,16 +387,14 @@ export default function PenilaianEsaiPage() {
                     <div className="p-6 border-t border-slate-200 bg-slate-50/50 space-y-5">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div className="space-y-2">
-                          <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                            PERTANYAAN ESAI:
+                          <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> PERTANYAAN ESAI:
                           </span>
                           <div className="p-4 rounded-2xl bg-white border border-slate-200 text-xs text-slate-900 font-semibold">
                             <MarkdownRenderer content={sub.soal} />
                           </div>
                         </div>
                         <div className="space-y-2">
-                          <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                            JAWABAN SISWA:
+                          <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> JAWABAN SISWA:
                           </span>
                           <div className="p-4 rounded-2xl bg-white border border-slate-200 text-xs text-slate-900 leading-relaxed font-mono">
                             <MarkdownRenderer content={sub.jawaban} />
@@ -414,8 +404,7 @@ export default function PenilaianEsaiPage() {
 
                       <div className="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col md:flex-row justify-between gap-6">
                         <div className="flex-1 space-y-3">
-                          <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                            EVALUASI RUBRIK AI & CATATAN MASUKAN:
+                          <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> EVALUASI RUBRIK AI & CATATAN MASUKAN:
                           </span>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                             {sub.rubrik.map((r, idx) => (
@@ -429,37 +418,30 @@ export default function PenilaianEsaiPage() {
                             ))}
                           </div>
                           <div className="pt-2">
-                            <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-                              CATATAN / MASUKAN GURU KEPADA SISWA:
+                            <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1"> CATATAN / MASUKAN GURU KEPADA SISWA:
                             </label>
                             <input
-                              type="text"
-                              value={currentCatatanVal}
-                              onChange={(e) =>
-                                setCatatanState((prev) => ({
+                              type="text" value={currentCatatanVal}
+                              onChange={(e) => setCatatanState((prev) => ({
                                   ...prev,
                                   [sub.id]: e.target.value,
                                 }))
                               }
-                              placeholder="Ketik catatan atau masukan perbaikan di sini..."
-                              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]"
+                              placeholder="Ketik catatan atau masukan perbaikan di sini..." className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]"
                             />
                           </div>
                         </div>
 
                         <div className="w-full md:w-64 space-y-3 shrink-0 border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-6 flex flex-col justify-between">
                           <div className="space-y-2">
-                            <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-                              SKOR FINAL GURU:
+                            <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"> SKOR FINAL GURU:
                             </span>
                             <div className="flex items-center gap-3">
                               <input
-                                type="number"
-                                min={0}
+                                type="number" min={0}
                                 max={100}
                                 value={currentScoreVal}
-                                onChange={(e) =>
-                                  setScoresState((prev) => ({
+                                onChange={(e) => setScoresState((prev) => ({
                                     ...prev,
                                     [sub.id]: Number(e.target.value),
                                   }))
@@ -535,48 +517,40 @@ export default function PenilaianEsaiPage() {
 
             <form onSubmit={handleSaveRubrik} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-                  1. Pemahaman Konsep (Maks Poin)
+                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1"> 1. Pemahaman Konsep (Maks Poin)
                 </label>
                 <input
-                  type="number"
-                  value={rubrikKonsep}
+                  type="number" value={rubrikKonsep}
                   onChange={(e) => setRubrikKonsep(Number(e.target.value))}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A]"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-                  2. Ketepatan Langkah Matematika (Maks Poin)
+                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1"> 2. Ketepatan Langkah Matematika (Maks Poin)
                 </label>
                 <input
-                  type="number"
-                  value={rubrikLangkah}
+                  type="number" value={rubrikLangkah}
                   onChange={(e) => setRubrikLangkah(Number(e.target.value))}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A]"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-                  3. Kebenaran Jawaban Akhir (Maks Poin)
+                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1"> 3. Kebenaran Jawaban Akhir (Maks Poin)
                 </label>
                 <input
-                  type="number"
-                  value={rubrikJawaban}
+                  type="number" value={rubrikJawaban}
                   onChange={(e) => setRubrikJawaban(Number(e.target.value))}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A]"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
-                  4. Kejelasan Struktur Penjelasan (Maks Poin)
+                <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1"> 4. Kejelasan Struktur Penjelasan (Maks Poin)
                 </label>
                 <input
-                  type="number"
-                  value={rubrikStruktur}
+                  type="number" value={rubrikStruktur}
                   onChange={(e) => setRubrikStruktur(Number(e.target.value))}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A]"
                 />
@@ -591,15 +565,12 @@ export default function PenilaianEsaiPage() {
 
               <div className="flex gap-3 pt-3">
                 <button
-                  type="button"
-                  onClick={() => setIsRubrikModalOpen(false)}
+                  type="button" onClick={() => setIsRubrikModalOpen(false)}
                   className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-extrabold flex items-center justify-center gap-2"
+                  type="submit" className="flex-1 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-extrabold flex items-center justify-center gap-2"
                 >
                   <Save className="w-4 h-4 text-white" />
                   <span>Simpan Rubrik</span>

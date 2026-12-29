@@ -7,7 +7,7 @@ import {
   ChevronUp,
   RotateCcw,
   Clock,
-  Sparkles,
+  Cpu,
   SlidersHorizontal,
 } from "lucide-react";
 
@@ -91,8 +91,7 @@ export default function UatDevMenu({
       {/* ─── KONDISI 1: MINIMIZED (TIDAK MENGHALANGI PANDANGAN) ─── */}
       {isMinimized ? (
         <button
-          type="button"
-          onClick={() => handleToggleMinimize(false)}
+          type="button" onClick={() => handleToggleMinimize(false)}
           className={`group flex items-center gap-2 px-3 py-2 rounded-full border shadow-xl backdrop-blur-md transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 ${
             mockTime
               ? "bg-blue-950/90 text-white border-blue-500/60 shadow-blue-950/40 ring-2 ring-blue-400/30"
@@ -116,8 +115,7 @@ export default function UatDevMenu({
           <div className="flex items-center gap-1.5 text-xs font-semibold">
             {mockTime ? (
               <>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-white">
-                  UAT:
+                <span className="text-[10px] uppercase font-bold tracking-wider text-white"> UAT:
                 </span>
                 <span className="text-white font-extrabold">{mockTime} WIB</span>
               </>
@@ -143,21 +141,17 @@ export default function UatDevMenu({
                 <Timer className="w-3.5 h-3.5" />
               </div>
               <div>
-                <h4 className="font-bold text-slate-100 text-xs leading-none">
-                  UAT Simulasi Presensi
+                <h4 className="font-bold text-slate-100 text-xs leading-none"> UAT Simulasi Presensi
                 </h4>
-                <p className="text-[10px] text-slate-400 mt-0.5">
-                  Uji coba status kehadiran siswa
+                <p className="text-[10px] text-slate-400 mt-0.5"> Uji coba status kehadiran siswa
                 </p>
               </div>
             </div>
 
             {/* Tombol Minimize */}
             <button
-              type="button"
-              onClick={() => handleToggleMinimize(true)}
-              className="flex items-center gap-1 text-[11px] font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-1 rounded-lg transition-colors cursor-pointer shadow-2xs"
-              title="Minimize panel UAT agar tidak menghalangi pandangan"
+              type="button" onClick={() => handleToggleMinimize(true)}
+              className="flex items-center gap-1 text-[11px] font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-1 rounded-lg transition-colors cursor-pointer shadow-2xs" title="Minimize panel UAT agar tidak menghalangi pandangan"
             >
               <span>Minimize</span>
               <ChevronDown className="w-3.5 h-3.5" />
@@ -166,8 +160,7 @@ export default function UatDevMenu({
 
           {/* Preset Waktu Presensi */}
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              Pilih Skenario Waktu:
+            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block"> Pilih Skenario Waktu:
             </label>
             <select
               value={mockTime || ""}
@@ -175,20 +168,15 @@ export default function UatDevMenu({
               suppressHydrationWarning
               className="w-full bg-slate-800/90 hover:bg-slate-800 text-white font-medium text-xs rounded-xl px-2.5 py-2 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer transition-colors"
             >
-              <option value="" suppressHydrationWarning>
-                🕒 Waktu Nyata Sekarang ({currentRealTime} WIB)
+              <option value="" suppressHydrationWarning> Waktu Nyata Sekarang ({currentRealTime} WIB)
               </option>
-              <option value="06:30">
-                🟢 06:30 WIB (Tepat Waktu • +10 Poin)
+              <option value="06:30"> 06:30 WIB (Tepat Waktu • +10 Poin)
               </option>
-              <option value="07:15">
-                🟡 07:15 WIB (Batas Tepat Waktu • +10 Poin)
+              <option value="07:15"> 07:15 WIB (Batas Tepat Waktu • +10 Poin)
               </option>
-              <option value="07:45">
-                🟠 07:45 WIB (Terlambat • +3 Poin)
+              <option value="07:45"> 07:45 WIB (Terlambat • +3 Poin)
               </option>
-              <option value="08:15">
-                🔴 08:15 WIB (Lewat Batas Akhir • Alpha)
+              <option value="08:15"> 08:15 WIB (Lewat Batas Akhir • Alpha)
               </option>
             </select>
           </div>
@@ -198,21 +186,17 @@ export default function UatDevMenu({
             <div className="relative flex-1">
               <Clock className="w-3 h-3 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
-                type="text"
-                placeholder="Custom jam (HH:mm)..."
-                value={customTime}
+                type="text" placeholder="Custom jam (HH:mm)..." value={customTime}
                 onChange={(e) => setCustomTime(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleApplyCustomTime()}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-7 pr-2 py-1 text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
               />
             </div>
             <button
-              type="button"
-              onClick={handleApplyCustomTime}
+              type="button" onClick={handleApplyCustomTime}
               disabled={!customTime.trim()}
               className="px-2.5 py-1 rounded-lg bg-blue-500 hover:bg-blue-400 disabled:opacity-40 text-slate-950 font-bold text-[10px] transition-colors cursor-pointer disabled:pointer-events-none"
-            >
-              Set
+            > Set
             </button>
           </div>
 
@@ -221,23 +205,18 @@ export default function UatDevMenu({
             {mockTime ? (
               <>
                 <span className="flex items-center gap-1.5 text-white font-extrabold text-[11px]">
-                  <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-                  Simulasi: {mockTime} WIB
+                  <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" /> Simulasi: {mockTime} WIB
                 </span>
                 <button
-                  type="button"
-                  onClick={() => handleTimeChange(null)}
-                  className="flex items-center gap-1 text-slate-400 hover:text-white hover:underline text-[10px] font-semibold cursor-pointer transition-colors"
-                  title="Kembalikan jam ke waktu nyata lokal"
+                  type="button" onClick={() => handleTimeChange(null)}
+                  className="flex items-center gap-1 text-slate-400 hover:text-white hover:underline text-[10px] font-semibold cursor-pointer transition-colors" title="Kembalikan jam ke waktu nyata lokal"
                 >
-                  <RotateCcw className="w-3 h-3" />
-                  Reset Nyata
+                  <RotateCcw className="w-3 h-3" /> Reset Nyata
                 </button>
               </>
             ) : (
               <span className="text-slate-400 text-[10px] flex items-center gap-1.5 font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                Menggunakan jam nyata perangkat
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Menggunakan jam nyata perangkat
               </span>
             )}
           </div>

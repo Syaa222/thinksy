@@ -173,21 +173,17 @@ export default function GuruClassroomHomeView({
       {/* ══════════════════════════════════════════════════════════════════════ */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 gap-3 border-b border-slate-200/80">
         <div>
-          <h1 className="text-2xl font-normal text-slate-800 font-sans tracking-tight">
-            Teaching
+          <h1 className="text-2xl font-normal text-slate-800 font-sans tracking-tight"> Teaching
           </h1>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Mata pelajaran aktif yang Anda ampu sebagai pendidik ({visibleClasses.length} mapel)
+          <p className="text-xs text-slate-500 font-medium mt-0.5"> Mata pelajaran aktif yang Anda ampu sebagai pendidik ({visibleClasses.length} mapel)
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {effectiveArchived.length > 0 && (
             <button
-              type="button"
-              onClick={onViewArchived}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer border border-slate-200 active:scale-95"
-              title="Buka halaman Arsip Mapel"
+              type="button" onClick={onViewArchived}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer border border-slate-200 active:scale-95" title="Buka halaman Arsip Mapel"
             >
               <Archive className="w-3.5 h-3.5 text-slate-600" />
               <span>Lihat Mapel di Arsip ({effectiveArchived.length})</span>
@@ -195,8 +191,7 @@ export default function GuruClassroomHomeView({
           )}
 
           <button
-            type="button"
-            onClick={onCreateClassClick}
+            type="button" onClick={onCreateClassClick}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#5574EA] hover:bg-blue-700 text-white font-bold text-xs shadow-xs hover:shadow-md transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
@@ -228,23 +223,19 @@ export default function GuruClassroomHomeView({
           <div className="flex items-center gap-3 pt-2">
             {effectiveArchived.length > 0 && onViewArchived && (
               <button
-                type="button"
-                onClick={onViewArchived}
+                type="button" onClick={onViewArchived}
                 className="px-5 py-2.5 rounded-full bg-[#5574EA] hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
-              >
-                Lihat Mapel di Arsip
+              > Lihat Mapel di Arsip
               </button>
             )}
             <button
-              type="button"
-              onClick={onCreateClassClick}
+              type="button" onClick={onCreateClassClick}
               className={`px-5 py-2.5 rounded-full font-bold text-xs transition cursor-pointer ${
                 effectiveArchived.length > 0
                   ? "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
                   : "bg-[#5574EA] hover:bg-blue-700 text-white shadow-xs"
               }`}
-            >
-              Buat Mapel Baru
+            > Buat Mapel Baru
             </button>
           </div>
         </div>
@@ -264,8 +255,7 @@ export default function GuruClassroomHomeView({
               >
                 {/* Top Banner with Custom Photo or Google Classroom SVG Illustration */}
                 <div
-                  className="rounded-t-3xl p-5 text-white relative"
-                  style={{ backgroundColor: cls.themeColor || "#1967D2" }}
+                  className="rounded-t-3xl p-5 text-white relative" style={{ backgroundColor: cls.themeColor || "#1967D2" }}
                 >
                   {/* Background Gradient & Illustration (clipped safely to rounded-t-3xl) */}
                   <div
@@ -296,13 +286,11 @@ export default function GuruClassroomHomeView({
                     {/* 3 DOTS MENU */}
                     <div className="relative">
                       <button
-                        type="button"
-                        onClick={(e) => {
+                        type="button" onClick={(e) => {
                           e.stopPropagation();
                           setOpenMenuClassId(isMenuOpen ? null : cls.id);
                         }}
-                        className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
-                        title="Menu Opsi Mapel"
+                        className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Menu Opsi Mapel"
                       >
                         <MoreVertical className="w-5 h-5" />
                       </button>
@@ -310,13 +298,11 @@ export default function GuruClassroomHomeView({
                       {/* POPUP DROPDOWN: Customize Banner, Move, Hide, Unenroll, Report abuse */}
                       {isMenuOpen && (
                         <div
-                          className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 z-50 text-slate-800 text-sm animate-in fade-in zoom-in-95 duration-100 overflow-hidden"
-                          onClick={(e) => e.stopPropagation()}
+                          className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 z-50 text-slate-800 text-sm animate-in fade-in zoom-in-95 duration-100 overflow-hidden" onClick={(e) => e.stopPropagation()}
                         >
                           {/* 0. Customize Banner & Foto */}
                           <button
-                            type="button"
-                            onClick={() => {
+                            type="button" onClick={() => {
                               setOpenMenuClassId(null);
                               setCustomizingClass(cls);
                             }}
@@ -330,8 +316,7 @@ export default function GuruClassroomHomeView({
 
                           {/* 1. Move */}
                           <button
-                            type="button"
-                            onClick={() => handleOpenMoveModal(cls)}
+                            type="button" onClick={() => handleOpenMoveModal(cls)}
                             className="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-3 transition cursor-pointer text-xs font-semibold text-slate-700 hover:text-slate-900"
                           >
                             <ArrowUpDown className="w-4 h-4 text-slate-500" />
@@ -340,8 +325,7 @@ export default function GuruClassroomHomeView({
 
                           {/* 2. Hide */}
                           <button
-                            type="button"
-                            onClick={() => handleHideClass(cls.id)}
+                            type="button" onClick={() => handleHideClass(cls.id)}
                             className="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-3 transition cursor-pointer text-xs font-semibold text-slate-700 hover:text-slate-900"
                           >
                             <EyeOff className="w-4 h-4 text-slate-500" />
@@ -352,8 +336,7 @@ export default function GuruClassroomHomeView({
 
                           {/* 3. Unenroll */}
                           <button
-                            type="button"
-                            onClick={() => handleOpenUnenrollModal(cls)}
+                            type="button" onClick={() => handleOpenUnenrollModal(cls)}
                             className="w-full px-4 py-2.5 text-left hover:bg-rose-50 flex items-center gap-3 transition cursor-pointer text-xs font-semibold text-rose-600 hover:text-rose-700"
                           >
                             <UserMinus className="w-4 h-4 text-rose-500" />
@@ -362,8 +345,7 @@ export default function GuruClassroomHomeView({
 
                           {/* 4. Report abuse */}
                           <button
-                            type="button"
-                            onClick={() => handleOpenReportModal(cls)}
+                            type="button" onClick={() => handleOpenReportModal(cls)}
                             className="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-3 transition cursor-pointer text-xs font-semibold text-slate-600 hover:text-slate-900"
                           >
                             <Flag className="w-4 h-4 text-slate-400" />
@@ -382,10 +364,8 @@ export default function GuruClassroomHomeView({
 
                     {/* Class Token Badge */}
                     <button
-                      type="button"
-                      onClick={(e) => handleCopy(e, cls.subjectCode)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-mono font-bold transition cursor-pointer shadow-xs active:scale-95 border border-white/20"
-                      title="Klik untuk menyalin token mapel ke siswa"
+                      type="button" onClick={(e) => handleCopy(e, cls.subjectCode)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-mono font-bold transition cursor-pointer shadow-xs active:scale-95 border border-white/20" title="Klik untuk menyalin token mapel ke siswa"
                     >
                       <span>Token: {cls.subjectCode.toUpperCase()}</span>
                       {isThisCopied ? (
@@ -411,8 +391,7 @@ export default function GuruClassroomHomeView({
                     </div>
 
                     <button
-                      type="button"
-                      onClick={(e) => {
+                      type="button" onClick={(e) => {
                         e.stopPropagation();
                         if (onOpenGrades) onOpenGrades(cls.id);
                         else onOpenClass(cls.id);
@@ -437,12 +416,10 @@ export default function GuruClassroomHomeView({
       {/* MOVE MODAL */}
       {isMoveModalOpen && selectedClassForMove && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={() => setIsMoveModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150" onClick={() => setIsMoveModalOpen(false)}
         >
           <div
-            className="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4"
-            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4" onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
@@ -454,14 +431,12 @@ export default function GuruClassroomHomeView({
               </button>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Atur posisi tampilan kartu mapel <strong>{selectedClassForMove.name}</strong> di dashboard pengampu Anda:
+            <p className="text-xs text-slate-600 leading-relaxed"> Atur posisi tampilan kartu mapel <strong>{selectedClassForMove.name}</strong> di dashboard pengampu Anda:
             </p>
 
             <div className="space-y-2">
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   showToast(`Mapel ${selectedClassForMove.name} dipindahkan ke posisi paling atas.`);
                   setIsMoveModalOpen(false);
                 }}
@@ -472,8 +447,7 @@ export default function GuruClassroomHomeView({
               </button>
 
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   showToast(`Posisi mapel ${selectedClassForMove.name} diperbarui.`);
                   setIsMoveModalOpen(false);
                 }}
@@ -486,11 +460,9 @@ export default function GuruClassroomHomeView({
 
             <div className="flex justify-end pt-2">
               <button
-                type="button"
-                onClick={() => setIsMoveModalOpen(false)}
+                type="button" onClick={() => setIsMoveModalOpen(false)}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-              >
-                Tutup
+              > Tutup
               </button>
             </div>
           </div>
@@ -500,12 +472,10 @@ export default function GuruClassroomHomeView({
       {/* UNENROLL MODAL */}
       {isUnenrollModalOpen && selectedClassForUnenroll && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={() => setIsUnenrollModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150" onClick={() => setIsUnenrollModalOpen(false)}
         >
           <div
-            className="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4"
-            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4" onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
@@ -522,8 +492,7 @@ export default function GuruClassroomHomeView({
                 <Archive className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>Pindahkan Mapel ke Arsip (Archived Subjects)</span>
               </p>
-              <p className="text-[11px] text-blue-800 leading-relaxed">
-                Apakah Anda yakin ingin membatalkan pengampuan (unenroll) mapel <strong>{selectedClassForUnenroll.name}</strong>?
+              <p className="text-[11px] text-blue-800 leading-relaxed"> Apakah Anda yakin ingin membatalkan pengampuan (unenroll) mapel <strong>{selectedClassForUnenroll.name}</strong>?
               </p>
               <ul className="text-[11px] text-blue-900 list-disc list-inside space-y-1 pt-1">
                 <li>Mapel akan dipindahkan ke menu <strong>Arsip Mapel</strong>.</li>
@@ -535,15 +504,12 @@ export default function GuruClassroomHomeView({
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
-                type="button"
-                onClick={() => setIsUnenrollModalOpen(false)}
+                type="button" onClick={() => setIsUnenrollModalOpen(false)}
                 className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-              >
-                Batal
+              > Batal
               </button>
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   handleHideClass(selectedClassForUnenroll.id);
                   setIsUnenrollModalOpen(false);
                   showToast(`Mapel ${selectedClassForUnenroll.name} berhasil di-unenroll dan dipindahkan ke Arsip.`);
@@ -561,12 +527,10 @@ export default function GuruClassroomHomeView({
       {/* REPORT ABUSE MODAL */}
       {isReportModalOpen && selectedClassForReport && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={() => setIsReportModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150" onClick={() => setIsReportModalOpen(false)}
         >
           <div
-            className="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4"
-            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4" onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
@@ -578,8 +542,7 @@ export default function GuruClassroomHomeView({
               </button>
             </div>
 
-            <p className="text-xs text-slate-600">
-              Laporkan masalah, penyalahgunaan token mapel, atau kendala konten pada mapel <strong>{selectedClassForReport.name}</strong> ke Administrator:
+            <p className="text-xs text-slate-600"> Laporkan masalah, penyalahgunaan token mapel, atau kendala konten pada mapel <strong>{selectedClassForReport.name}</strong> ke Administrator:
             </p>
 
             <div className="space-y-3">
@@ -602,8 +565,7 @@ export default function GuruClassroomHomeView({
                 <textarea
                   rows={3}
                   required
-                  placeholder="Jelaskan kendala atau pelanggaran yang terjadi..."
-                  value={reportDetail}
+                  placeholder="Jelaskan kendala atau pelanggaran yang terjadi..." value={reportDetail}
                   onChange={(e) => setReportDetail(e.target.value)}
                   className="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-rose-500 resize-none"
                 />
@@ -612,22 +574,18 @@ export default function GuruClassroomHomeView({
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
-                type="button"
-                onClick={() => setIsReportModalOpen(false)}
+                type="button" onClick={() => setIsReportModalOpen(false)}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-              >
-                Batal
+              > Batal
               </button>
               <button
-                type="button"
-                onClick={() => {
+                type="button" onClick={() => {
                   showToast("Terima kasih, laporan penyalahgunaan berhasil dikirim ke Administrator.");
                   setIsReportModalOpen(false);
                   setReportDetail("");
                 }}
                 className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95"
-              >
-                Kirim Laporan
+              > Kirim Laporan
               </button>
             </div>
           </div>

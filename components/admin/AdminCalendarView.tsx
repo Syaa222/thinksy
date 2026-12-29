@@ -15,7 +15,7 @@ import {
   Check,
   Loader2,
   AlertCircle,
-  Sparkles,
+  Cpu,
   RefreshCw,
   Search,
   DoorOpen,
@@ -351,9 +351,7 @@ export default function AdminCalendarView({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan periode.");
 
-      setKbmSchedules((prev) =>
-        prev.map((s) =>
-          s.tahun_ajaran === selectedTahunAjaran.trim()
+      setKbmSchedules((prev) => prev.map((s) => s.tahun_ajaran === selectedTahunAjaran.trim()
             ? {
                 ...s,
                 periode_mulai: periodeMulai,
@@ -367,8 +365,7 @@ export default function AdminCalendarView({
           (p) => p.tahun_ajaran === selectedTahunAjaran.trim()
         );
         if (exists) {
-          return prev.map((p) =>
-            p.tahun_ajaran === selectedTahunAjaran.trim()
+          return prev.map((p) => p.tahun_ajaran === selectedTahunAjaran.trim()
               ? {
                   ...p,
                   periode_mulai: periodeMulai,
@@ -426,8 +423,7 @@ export default function AdminCalendarView({
 
   const classesInTingkat = useMemo(() => {
     return classes.filter(
-      (c) =>
-        Number(c.tingkat || parseTingkatFromNamaKelas(c.nama_kelas)) ===
+      (c) => Number(c.tingkat || parseTingkatFromNamaKelas(c.nama_kelas)) ===
         selectedTingkat
     );
   }, [classes, selectedTingkat]);
@@ -459,11 +455,9 @@ export default function AdminCalendarView({
       const tt = ag.target_type || "all";
       if (tt === "all") return true;
       if (tt === "kelas") {
-        const ids = (ag.target_kelas_ids || []).map((v) =>
-          v.toLowerCase().trim()
+        const ids = (ag.target_kelas_ids || []).map((v) => v.toLowerCase().trim()
         );
-        const names = (ag.target_kelas_names || []).map((v) =>
-          v.toLowerCase().trim()
+        const names = (ag.target_kelas_names || []).map((v) => v.toLowerCase().trim()
         );
         return (
           ids.includes(selectedKelasId.toLowerCase()) ||
@@ -663,8 +657,7 @@ export default function AdminCalendarView({
     rowKey: string,
     patch: Partial<KbmDraftRow>
   ) => {
-    setKbmRows((prev) =>
-      prev.map((row) => (row.rowKey === rowKey ? { ...row, ...patch } : row))
+    setKbmRows((prev) => prev.map((row) => (row.rowKey === rowKey ? { ...row, ...patch } : row))
     );
   };
 
@@ -673,9 +666,7 @@ export default function AdminCalendarView({
     teacher: AdminTeacherItem
   ) => {
     const teacherMapels = mapels.filter((m) => m.guru_id === teacher.id);
-    setKbmRows((prev) =>
-      prev.map((row) =>
-        row.rowKey === rowKey
+    setKbmRows((prev) => prev.map((row) => row.rowKey === rowKey
           ? {
               ...row,
               guruId: teacher.id,
@@ -748,8 +739,7 @@ export default function AdminCalendarView({
         if (!res.ok) throw new Error(data.error || "Gagal memperbarui jadwal.");
 
         if (data.schedule) {
-          setKbmSchedules((prev) =>
-            prev.map((s) => (s.id === data.schedule.id ? data.schedule : s))
+          setKbmSchedules((prev) => prev.map((s) => (s.id === data.schedule.id ? data.schedule : s))
           );
         }
         showToast(data.message || "Jadwal mapel berhasil diperbarui.");
@@ -869,8 +859,7 @@ export default function AdminCalendarView({
           )}
           <span>{toast.message}</span>
           <button
-            type="button"
-            onClick={() => setToast(null)}
+            type="button" onClick={() => setToast(null)}
             className="ml-1 opacity-75 hover:opacity-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -886,11 +875,9 @@ export default function AdminCalendarView({
               <CalendarIcon className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight">
-                Kalender Sekolah & Jadwal Mapel Guru
+              <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight"> Kalender Sekolah & Jadwal Mapel Guru
               </h1>
-              <p className="text-xs text-slate-500 font-medium mt-0.5 max-w-2xl">
-                Pilih tanggal pada kalender untuk menambahkan jadwal KBM
+              <p className="text-xs text-slate-500 font-medium mt-0.5 max-w-2xl"> Pilih tanggal pada kalender untuk menambahkan jadwal KBM
                 (Senin–Jumat) sesuai periode tahun ajaran maupun event sekolah /
                 siswa khusus (Senin–Minggu).
               </p>
@@ -898,8 +885,7 @@ export default function AdminCalendarView({
           </div>
 
           <button
-            type="button"
-            onClick={loadAllCalendarData}
+            type="button" onClick={loadAllCalendarData}
             disabled={loading}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer self-start sm:self-center shrink-0"
           >
@@ -923,24 +909,19 @@ export default function AdminCalendarView({
         <div className="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 items-end">
           {/* Tahun Ajaran */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Tahun Ajaran
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1"> Tahun Ajaran
             </label>
             {isCustomTahunAjaran ? (
               <div className="flex items-center gap-1.5">
                 <input
-                  type="text"
-                  value={selectedTahunAjaran}
+                  type="text" value={selectedTahunAjaran}
                   onChange={(e) => setSelectedTahunAjaran(e.target.value)}
-                  placeholder="2026/2027"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="2026/2027" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <button
-                  type="button"
-                  onClick={() => setIsCustomTahunAjaran(false)}
+                  type="button" onClick={() => setIsCustomTahunAjaran(false)}
                   className="px-2.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-500 hover:bg-slate-100 cursor-pointer"
-                >
-                  Pilih
+                > Pilih
                 </button>
               </div>
             ) : (
@@ -961,12 +942,10 @@ export default function AdminCalendarView({
 
           {/* Periode Mulai */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Periode Mulai
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1"> Periode Mulai
             </label>
             <input
-              type="date"
-              value={periodeMulai}
+              type="date" value={periodeMulai}
               onChange={(e) => setPeriodeMulai(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
@@ -974,22 +953,18 @@ export default function AdminCalendarView({
 
           {/* Periode Selesai + Simpan Periode */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Periode Selesai
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1"> Periode Selesai
             </label>
             <div className="flex items-center gap-1.5">
               <input
-                type="date"
-                value={periodeSelesai}
+                type="date" value={periodeSelesai}
                 onChange={(e) => setPeriodeSelesai(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               <button
-                type="button"
-                onClick={handleSavePeriodRange}
+                type="button" onClick={handleSavePeriodRange}
                 disabled={savingPeriodDates}
-                title="Terapkan rentang tanggal ke seluruh jadwal pada Tahun Ajaran ini"
-                className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 transition cursor-pointer disabled:opacity-50"
+                title="Terapkan rentang tanggal ke seluruh jadwal pada Tahun Ajaran ini" className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 transition cursor-pointer disabled:opacity-50"
               >
                 {savingPeriodDates ? "..." : "Simpan"}
               </button>
@@ -998,8 +973,7 @@ export default function AdminCalendarView({
 
           {/* Pemisah 3 Tingkat (X / XI / XII) + Filter Kelas */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Tingkat &amp; Kelas / Jurusan
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1"> Tingkat &amp; Kelas / Jurusan
             </label>
             <div className="grid grid-cols-3 gap-1.5 mb-2">
               {([10, 11, 12] as const).map((t) => {
@@ -1007,8 +981,7 @@ export default function AdminCalendarView({
                 return (
                   <button
                     key={t}
-                    type="button"
-                    onClick={() => {
+                    type="button" onClick={() => {
                       setSelectedTingkat(t);
                       setSelectedKelasId("all");
                     }}
@@ -1017,8 +990,7 @@ export default function AdminCalendarView({
                         ? "bg-[#5574EA] text-white border-[#5574EA]"
                         : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
                     }`}
-                  >
-                    Kelas {tingkatToRoman(t)}
+                  > Kelas {tingkatToRoman(t)}
                   </button>
                 );
               })}
@@ -1028,8 +1000,7 @@ export default function AdminCalendarView({
               onChange={(e) => setSelectedKelasId(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
-              <option value="all">
-                Semua Kelas {tingkatToRoman(selectedTingkat)} ({classesInTingkat.length})
+              <option value="all"> Semua Kelas {tingkatToRoman(selectedTingkat)} ({classesInTingkat.length})
               </option>
               {classesInTingkat.map((k) => {
                 const jml = scheduleCountByKelas.get(k.id) || 0;
@@ -1044,8 +1015,7 @@ export default function AdminCalendarView({
 
           {/* Filter Guru Pengajar dari DB */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Filter Guru Pengajar
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1"> Filter Guru Pengajar
             </label>
             <select
               value={selectedGuruId}
@@ -1075,8 +1045,7 @@ export default function AdminCalendarView({
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     if (currentMonth === 0) {
                       setCurrentMonth(11);
                       setCurrentYear((y) => y - 1);
@@ -1089,8 +1058,7 @@ export default function AdminCalendarView({
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     if (currentMonth === 11) {
                       setCurrentMonth(0);
                       setCurrentYear((y) => y + 1);
@@ -1112,23 +1080,20 @@ export default function AdminCalendarView({
                     <RefreshCw className="w-4 h-4 text-slate-400 animate-spin" />
                   )}
                 </h2>
-                <p className="text-[11px] text-slate-500 font-medium">
-                  Periode {selectedTahunAjaran}: {periodeMulai} s/d{" "}
+                <p className="text-[11px] text-slate-500 font-medium"> Periode {selectedTahunAjaran}: {periodeMulai} s/d{" "}
                   {periodeSelesai}
                 </p>
               </div>
             </div>
 
             <button
-              type="button"
-              onClick={() => {
+              type="button" onClick={() => {
                 setCurrentYear(now.getFullYear());
                 setCurrentMonth(now.getMonth());
                 setSelectedDateStr(todayIso);
               }}
               className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer"
-            >
-              Hari Ini
+            > Hari Ini
             </button>
           </div>
 
@@ -1194,8 +1159,7 @@ export default function AdminCalendarView({
               return (
                 <button
                   key={cell.isoDate}
-                  type="button"
-                  onClick={() => setSelectedDateStr(cell.isoDate)}
+                  type="button" onClick={() => setSelectedDateStr(cell.isoDate)}
                   className={`min-h-[88px] sm:min-h-[106px] p-2 rounded-2xl border text-left flex flex-col justify-between transition cursor-pointer ${
                     isSelected
                       ? "bg-blue-50/80 border-[#5574EA] ring-2 ring-[#5574EA]/30 shadow-xs"
@@ -1259,8 +1223,7 @@ export default function AdminCalendarView({
         {/* RIGHT 1/3: SELECTED DATE DETAILS & PRIMARY ACTION BUTTONS */}
         <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
           <div className="pb-3 border-b border-slate-100 space-y-2.5">
-            <div className="text-[11px] font-extrabold text-[#5574EA] uppercase tracking-wider">
-              Rincian Tanggal Terpilih
+            <div className="text-[11px] font-extrabold text-[#5574EA] uppercase tracking-wider"> Rincian Tanggal Terpilih
             </div>
             <h3 className="text-base sm:text-lg font-black text-slate-900">
               {formatIndonesianDate(selectedDateStr)}
@@ -1270,9 +1233,7 @@ export default function AdminCalendarView({
             <div className="flex flex-wrap gap-2 pt-1">
               {isSelectedDateMondayToFriday && (
                 <button
-                  type="button"
-                  onClick={() =>
-                    openCreateKbmModal(selectedDateDayName as KbmDayName)
+                  type="button" onClick={() => openCreateKbmModal(selectedDateDayName as KbmDayName)
                   }
                   className="flex-1 py-2 px-3 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
                 >
@@ -1282,8 +1243,7 @@ export default function AdminCalendarView({
               )}
 
               <button
-                type="button"
-                onClick={() => openCreateEventModal(selectedDateStr)}
+                type="button" onClick={() => openCreateEventModal(selectedDateStr)}
                 className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -1302,8 +1262,7 @@ export default function AdminCalendarView({
                 </span>
 
                 {selectedDateKbmList.length === 0 ? (
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 text-center">
-                    Belum ada jadwal mapel hari {selectedDateDayName} pada
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 text-center"> Belum ada jadwal mapel hari {selectedDateDayName} pada
                     periode ini.
                   </div>
                 ) : (
@@ -1319,36 +1278,29 @@ export default function AdminCalendarView({
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-600 text-white">
-                                Kelas {kbm.nama_kelas}
+                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-600 text-white"> Kelas {kbm.nama_kelas}
                               </span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white text-sky-800 border border-sky-200">
-                                Tatap Muka / KBM
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white text-sky-800 border border-sky-200"> Tatap Muka / KBM
                               </span>
                             </div>
                             <h4 className="text-sm font-black text-slate-900 mt-1.5">
                               {kbm.mata_pelajaran}
                             </h4>
-                            <p className="text-xs font-semibold text-slate-700">
-                              Guru: {kbm.nama_guru}
+                            <p className="text-xs font-semibold text-slate-700"> Guru: {kbm.nama_guru}
                             </p>
                           </div>
 
                           {rawSlot && (
                             <div className="flex items-center gap-1 shrink-0">
                               <button
-                                type="button"
-                                onClick={() => openEditKbmModal(rawSlot)}
-                                className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 transition cursor-pointer"
-                                title="Ubah jadwal mapel"
+                                type="button" onClick={() => openEditKbmModal(rawSlot)}
+                                className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 transition cursor-pointer" title="Ubah jadwal mapel"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                               </button>
                               <button
-                                type="button"
-                                onClick={() => handleDeleteKbmSlot(rawSlot.id)}
-                                className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition cursor-pointer"
-                                title="Hapus jadwal mapel"
+                                type="button" onClick={() => handleDeleteKbmSlot(rawSlot.id)}
+                                className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition cursor-pointer" title="Hapus jadwal mapel"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1376,15 +1328,13 @@ export default function AdminCalendarView({
             {/* Section B: Event / Agenda di Luar Mapel (Senin - Minggu) */}
             <div className="space-y-2.5 pt-1">
               <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                <span>
-                  Event & Agenda Sekolah ({selectedDateEventList.length})
+                <Cpu className="w-3.5 h-3.5 text-emerald-600" />
+                <span> Event & Agenda Sekolah ({selectedDateEventList.length})
                 </span>
               </span>
 
               {selectedDateEventList.length === 0 ? (
-                <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 text-center">
-                  Belum ada event pada tanggal ini.
+                <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 text-center"> Belum ada event pada tanggal ini.
                 </div>
               ) : (
                 selectedDateEventList.map((ev) => (
@@ -1425,18 +1375,14 @@ export default function AdminCalendarView({
 
                       <div className="flex items-center gap-1 shrink-0">
                         <button
-                          type="button"
-                          onClick={() => openEditEventModal(ev)}
-                          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 transition cursor-pointer"
-                          title="Ubah event"
+                          type="button" onClick={() => openEditEventModal(ev)}
+                          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 transition cursor-pointer" title="Ubah event"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          type="button"
-                          onClick={() => handleDeleteEvent(ev.id)}
-                          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition cursor-pointer"
-                          title="Hapus event"
+                          type="button" onClick={() => handleDeleteEvent(ev.id)}
+                          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition cursor-pointer" title="Hapus event"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1474,12 +1420,10 @@ export default function AdminCalendarView({
       {/* ===================================================================== */}
       {isKbmModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
-          onClick={() => setIsKbmModalOpen(false)}
+          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto" onClick={() => setIsKbmModalOpen(false)}
         >
           <div
-            className="bg-white rounded-3xl w-full max-w-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto flex flex-col max-h-[92vh]"
-            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl w-full max-w-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto flex flex-col max-h-[92vh]" onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
@@ -1489,14 +1433,12 @@ export default function AdminCalendarView({
                     ? "Ubah Jadwal Mapel Guru (KBM)"
                     : "Input Jadwal Mengajar Guru (Senin – Jumat)"}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Pilih kelas, hari (Senin–Jumat), cari guru pengajar, pilih
+                <p className="text-xs text-slate-500 mt-0.5"> Pilih kelas, hari (Senin–Jumat), cari guru pengajar, pilih
                   mata pelajaran milik guru tersebut, dan tentukan ruangan.
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setIsKbmModalOpen(false)}
+                type="button" onClick={() => setIsKbmModalOpen(false)}
                 className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1519,8 +1461,7 @@ export default function AdminCalendarView({
                 {/* Top Meta: Kelas (DB), Hari (Sen-Jum), Periode Mulai & Selesai */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                      Pilih Kelas *
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1"> Pilih Kelas *
                     </label>
                     <select
                       required
@@ -1528,8 +1469,7 @@ export default function AdminCalendarView({
                       onChange={(e) => setKbmModalKelasId(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 cursor-pointer"
                     >
-                      <option value="" disabled>
-                        Pilih Kelas...
+                      <option value="" disabled> Pilih Kelas...
                       </option>
                       {classes.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -1540,14 +1480,12 @@ export default function AdminCalendarView({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                      Hari (Senin–Jumat) *
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1"> Hari (Senin–Jumat) *
                     </label>
                     <select
                       required
                       value={kbmModalHari}
-                      onChange={(e) =>
-                        setKbmModalHari(e.target.value as KbmDayName)
+                      onChange={(e) => setKbmModalHari(e.target.value as KbmDayName)
                       }
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 cursor-pointer"
                     >
@@ -1560,12 +1498,10 @@ export default function AdminCalendarView({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                      Periode Mulai *
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1"> Periode Mulai *
                     </label>
                     <input
-                      type="date"
-                      required
+                      type="date" required
                       value={periodeMulai}
                       onChange={(e) => setPeriodeMulai(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900"
@@ -1573,12 +1509,10 @@ export default function AdminCalendarView({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                      Periode Selesai *
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1"> Periode Selesai *
                     </label>
                     <input
-                      type="date"
-                      required
+                      type="date" required
                       value={periodeSelesai}
                       onChange={(e) => setPeriodeSelesai(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900"
@@ -1589,14 +1523,12 @@ export default function AdminCalendarView({
                 {/* Dynamic Rows: Searchable Guru -> Guru's Mapels -> Jam -> DB Ruangan */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">
-                      Daftar Guru & Mapel Hari {kbmModalHari} (
+                    <span className="text-xs font-extrabold text-slate-800 uppercase tracking-wider"> Daftar Guru & Mapel Hari {kbmModalHari} (
                       {selectedTahunAjaran})
                     </span>
                     {!editingKbmSlot && (
                       <button
-                        type="button"
-                        onClick={handleAddKbmRow}
+                        type="button" onClick={handleAddKbmRow}
                         className="inline-flex items-center gap-1 text-xs font-bold text-[#5574EA] hover:text-blue-800 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -1623,20 +1555,15 @@ export default function AdminCalendarView({
                         className="p-4 rounded-2xl border border-slate-200 bg-white shadow-3xs space-y-3"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-extrabold text-slate-500">
-                            Sesi Pelajaran #{idx + 1}
+                          <span className="text-[11px] font-extrabold text-slate-500"> Sesi Pelajaran #{idx + 1}
                           </span>
                           {!editingKbmSlot && kbmRows.length > 1 && (
                             <button
-                              type="button"
-                              onClick={() =>
-                                setKbmRows((prev) =>
-                                  prev.filter((r) => r.rowKey !== row.rowKey)
+                              type="button" onClick={() => setKbmRows((prev) => prev.filter((r) => r.rowKey !== row.rowKey)
                                 )
                               }
                               className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
-                            >
-                              Hapus Baris
+                            > Hapus Baris
                             </button>
                           )}
                         </div>
@@ -1644,16 +1571,13 @@ export default function AdminCalendarView({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {/* Guru Pengajar: Realtime Searchable Autocomplete Dropdown */}
                           <div className="relative">
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
-                              Guru Mengajar (Cari Nama) *
+                            <label className="block text-xs font-semibold text-slate-700 mb-1"> Guru Mengajar (Cari Nama) *
                             </label>
                             <div className="relative">
                               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                               <input
-                                type="text"
-                                value={row.guruSearch}
-                                onFocus={() =>
-                                  handleUpdateKbmRow(row.rowKey, {
+                                type="text" value={row.guruSearch}
+                                onFocus={() => handleUpdateKbmRow(row.rowKey, {
                                     isGuruDropdownOpen: true,
                                   })
                                 }
@@ -1674,8 +1598,7 @@ export default function AdminCalendarView({
                                     });
                                   }, 160);
                                 }}
-                                placeholder="Ketik nama guru..."
-                                className="w-full pl-8 pr-8 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Ketik nama guru..." className="w-full pl-8 pr-8 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                               />
                               {row.guruId && (
                                 <Check className="w-3.5 h-3.5 text-emerald-600 absolute right-3 top-1/2 -translate-y-1/2" />
@@ -1685,8 +1608,7 @@ export default function AdminCalendarView({
                             {row.isGuruDropdownOpen && (
                               <div className="absolute left-0 right-0 mt-1 bg-white rounded-xl border border-slate-200 shadow-xl max-h-48 overflow-y-auto z-30 divide-y divide-slate-100">
                                 {matchedTeachers.length === 0 ? (
-                                  <div className="px-3 py-2.5 text-xs text-slate-400 italic">
-                                    Guru tidak ditemukan di database.
+                                  <div className="px-3 py-2.5 text-xs text-slate-400 italic"> Guru tidak ditemukan di database.
                                   </div>
                                 ) : (
                                   matchedTeachers.map((t) => {
@@ -1696,8 +1618,7 @@ export default function AdminCalendarView({
                                     return (
                                       <button
                                         key={t.id}
-                                        type="button"
-                                        onMouseDown={(e) => {
+                                        type="button" onMouseDown={(e) => {
                                           e.preventDefault();
                                           handleSelectTeacherForRow(
                                             row.rowKey,
@@ -1729,8 +1650,7 @@ export default function AdminCalendarView({
 
                           {/* Mata Pelajaran: Strictly Mapels created by Selected Guru */}
                           <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
-                              Mata Pelajaran (Milik Guru Terpilih) *
+                            <label className="block text-xs font-semibold text-slate-700 mb-1"> Mata Pelajaran (Milik Guru Terpilih) *
                             </label>
                             <select
                               required
@@ -1752,17 +1672,14 @@ export default function AdminCalendarView({
                               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer"
                             >
                               {!row.guruId ? (
-                                <option value="">
-                                  Pilih guru pengajar terlebih dahulu...
+                                <option value=""> Pilih guru pengajar terlebih dahulu...
                                 </option>
                               ) : mapelsBySelectedGuru.length === 0 ? (
-                                <option value="">
-                                  Guru ini belum membuat mapel di database
+                                <option value=""> Guru ini belum membuat mapel di database
                                 </option>
                               ) : (
                                 <>
-                                  <option value="" disabled>
-                                    Pilih mata pelajaran...
+                                  <option value="" disabled> Pilih mata pelajaran...
                                   </option>
                                   {mapelsBySelectedGuru.map((m) => (
                                     <option key={m.id} value={m.id}>
@@ -1774,8 +1691,7 @@ export default function AdminCalendarView({
                             </select>
                             {row.guruId &&
                               mapelsBySelectedGuru.length === 0 && (
-                                <p className="text-[10px] text-blue-700 font-medium mt-1">
-                                  Guru terpilih belum memiliki mapel aktif di
+                                <p className="text-[10px] text-blue-700 font-medium mt-1"> Guru terpilih belum memiliki mapel aktif di
                                   tabel kelas_aktif_mapel.
                                 </p>
                               )}
@@ -1784,15 +1700,12 @@ export default function AdminCalendarView({
 
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                           <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
-                              Jam Mulai *
+                            <label className="block text-xs font-semibold text-slate-700 mb-1"> Jam Mulai *
                             </label>
                             <input
-                              type="time"
-                              required
+                              type="time" required
                               value={row.jamMulai}
-                              onChange={(e) =>
-                                handleUpdateKbmRow(row.rowKey, {
+                              onChange={(e) => handleUpdateKbmRow(row.rowKey, {
                                   jamMulai: e.target.value,
                                 })
                               }
@@ -1801,15 +1714,12 @@ export default function AdminCalendarView({
                           </div>
 
                           <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
-                              Jam Selesai *
+                            <label className="block text-xs font-semibold text-slate-700 mb-1"> Jam Selesai *
                             </label>
                             <input
-                              type="time"
-                              required
+                              type="time" required
                               value={row.jamSelesai}
-                              onChange={(e) =>
-                                handleUpdateKbmRow(row.rowKey, {
+                              onChange={(e) => handleUpdateKbmRow(row.rowKey, {
                                   jamSelesai: e.target.value,
                                 })
                               }
@@ -1826,15 +1736,13 @@ export default function AdminCalendarView({
                             <select
                               required
                               value={row.ruangan}
-                              onChange={(e) =>
-                                handleUpdateKbmRow(row.rowKey, {
+                              onChange={(e) => handleUpdateKbmRow(row.rowKey, {
                                   ruangan: e.target.value,
                                 })
                               }
                               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 cursor-pointer"
                             >
-                              <option value="" disabled>
-                                Pilih Ruangan...
+                              <option value="" disabled> Pilih Ruangan...
                               </option>
                               {rooms.map((rm) => {
                                 const busy = getRoomOccupiedInfo(
@@ -1865,15 +1773,12 @@ export default function AdminCalendarView({
               {/* Modal Footer */}
               <div className="px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex items-center justify-end gap-2.5">
                 <button
-                  type="button"
-                  onClick={() => setIsKbmModalOpen(false)}
+                  type="button" onClick={() => setIsKbmModalOpen(false)}
                   className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-                >
-                  Batal
+                > Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={savingKbm}
+                  type="submit" disabled={savingKbm}
                   className="px-5 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold shadow-xs flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
                 >
                   {savingKbm ? (
@@ -1909,11 +1814,9 @@ export default function AdminCalendarView({
         availableClassesProp={availableClassesTarget}
         availableKelasProp={availableKelasTarget}
         availableStudentsProp={availableStudentsTarget}
-        teacherNameProp="Admin Sekolah"
-        allowKbmCategory={false}
+        teacherNameProp="Admin Sekolah" allowKbmCategory={false}
         onSaved={(savedItem, isNew) => {
-          setAgendas((prev) =>
-            isNew
+          setAgendas((prev) => isNew
               ? [savedItem, ...prev]
               : prev.map((a) => (a.id === savedItem.id ? savedItem : a))
           );

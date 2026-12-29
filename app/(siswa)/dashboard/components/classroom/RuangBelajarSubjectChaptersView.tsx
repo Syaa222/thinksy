@@ -15,7 +15,7 @@ import {
   Clock,
   Award,
   Globe,
-  Sparkles,
+  Cpu,
 } from "lucide-react";
 import { ChapterItem } from "../../types";
 import { ClassBannerGraphic } from "@/components/guru/classroom/ClassBannerGraphics";
@@ -58,7 +58,7 @@ const SUBJECT_DETAILS: Record<string, any> = {
     bgBadge: "bg-emerald-600/20 text-emerald-300 border-emerald-500/30",
     headerBg: "bg-slate-900 border border-slate-800",
     desc: "Sistem Organisasi Kehidupan, Gerak dan Gaya, Usaha dan Energi, Struktur Bumi & Tata Surya.",
-    icon: Sparkles,
+    icon: Cpu,
   },
   "Ilmu Pengetahuan Alam": {
     name: "IPA (Ilmu Pengetahuan Alam)",
@@ -67,7 +67,7 @@ const SUBJECT_DETAILS: Record<string, any> = {
     bgBadge: "bg-emerald-600/20 text-emerald-300 border-emerald-500/30",
     headerBg: "bg-slate-900 border border-slate-800",
     desc: "Sistem Organisasi Kehidupan, Gerak dan Gaya, Usaha dan Energi, Struktur Bumi & Tata Surya.",
-    icon: Sparkles,
+    icon: Cpu,
   },
 };
 
@@ -504,8 +504,7 @@ export default function RuangBelajarSubjectChaptersView({
 
         <div className="relative z-10 space-y-3 max-w-3xl drop-shadow-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-wider text-white border border-white/20 shadow-xs">
-              RUANG BELAJAR
+            <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-wider text-white border border-white/20 shadow-xs"> RUANG BELAJAR
             </span>
             <span className="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-white/90 border border-white/10">
               {classTheme.subjectCode ? classTheme.subjectCode.toUpperCase() : meta.code} • {classTheme.section || "Kurikulum Merdeka"}
@@ -530,14 +529,11 @@ export default function RuangBelajarSubjectChaptersView({
           </div>
 
           <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-white/90 font-medium border-t border-white/20">
-            <div>
-              📚 Total: <strong className="text-white">{semesterChapters.length} Bab</strong>
+            <div> Total: <strong className="text-white">{semesterChapters.length} Bab</strong>
             </div>
-            <div>
-              📄 Materi: <strong className="text-white">{totalMateriCount} Bahan Pembelajaran</strong>
+            <div> Materi: <strong className="text-white">{totalMateriCount} Bahan Pembelajaran</strong>
             </div>
-            <div>
-              🎯 Pembahasan: <strong className="text-white">Latihan Pemahaman Konsep & Kuis Mandiri</strong>
+            <div> Pembahasan: <strong className="text-white">Latihan Pemahaman Konsep & Kuis Mandiri</strong>
             </div>
           </div>
         </div>
@@ -550,14 +546,13 @@ export default function RuangBelajarSubjectChaptersView({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse" />
               <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2 font-heading">
-                <span>📢 Pengumuman Guru Matematika</span>
+                <span> Pengumuman Guru Matematika</span>
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
                   {matematikaAnnouncements.length} Kiriman
                 </span>
               </h2>
             </div>
-            <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-              Pengajar: {classTheme.teacherName || "Ibu Siti Rahmawati, M.Pd."}
+            <span className="text-xs text-slate-500 font-medium hidden sm:inline"> Pengajar: {classTheme.teacherName || "Ibu Siti Rahmawati, M.Pd."}
             </span>
           </div>
 
@@ -567,8 +562,7 @@ export default function RuangBelajarSubjectChaptersView({
                 key={post.id}
                 post={post}
                 currentUserName={userProfile?.nama_lengkap || "Siswa"}
-                currentUserRole="Siswa"
-                isTeacher={false}
+                currentUserRole="Siswa" isTeacher={false}
                 onAddComment={handleStudentAddComment}
               />
             ))}
@@ -619,11 +613,9 @@ export default function RuangBelajarSubjectChaptersView({
               <Layers className="w-8 h-8" />
             </div>
             <div className="space-y-1.5 max-w-md">
-              <h3 className="text-base sm:text-lg font-bold text-slate-800">
-                Belum Ada Bab yang Dipublikasikan
+              <h3 className="text-base sm:text-lg font-bold text-slate-800"> Belum Ada Bab yang Dipublikasikan
               </h3>
-              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                Guru pengampu kelas ini belum menambahkan bab atau materi pembelajaran. Bab baru akan langsung muncul secara otomatis di sini setelah diterbitkan oleh guru.
+              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed"> Guru pengampu kelas ini belum menambahkan bab atau materi pembelajaran. Bab baru akan langsung muncul secara otomatis di sini setelah diterbitkan oleh guru.
               </p>
             </div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
@@ -663,7 +655,7 @@ export default function RuangBelajarSubjectChaptersView({
                     </h3>
                     {isSelectedFromDueSoon && (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 border border-blue-200 flex items-center gap-1 shadow-2xs animate-pulse">
-                        <Sparkles className="w-3 h-3 text-blue-600" />
+                        <Cpu className="w-3 h-3 text-blue-600" />
                         <span>{language === "en" ? "Opened from Due Soon" : "Dibuka dari Due Soon"}</span>
                       </span>
                     )}

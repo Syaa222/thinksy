@@ -18,7 +18,7 @@ import {
   KeyRound,
   X,
   Loader2,
-  Sparkles,
+  Cpu,
   ArrowRight,
   ShieldCheck,
   FileText,
@@ -221,8 +221,7 @@ export default function DaftarUjianClient({
   useRealtimeDashboard((event) => {
     if (event.type === "EXAM_STATUS_CHANGED" && event.payload) {
       const { ujianId, status } = event.payload;
-      setExamList((prev) =>
-        prev.map((e) => (e.id === ujianId ? { ...e, status } : e))
+      setExamList((prev) => prev.map((e) => (e.id === ujianId ? { ...e, status } : e))
       );
       setToastNotification({
         show: true,
@@ -305,8 +304,7 @@ export default function DaftarUjianClient({
   );
 
   const ujianList = useMemo(
-    () =>
-      examList.filter(
+    () => examList.filter(
         (e) => e.tipe === "ujian" || (!/ulangan|formatif/i.test(e.judul) && e.tipe !== "ulangan")
       ),
     [examList]
@@ -443,7 +441,7 @@ export default function DaftarUjianClient({
 
       setToastNotification({
         show: true,
-        title: "Token Terverifikasi ✓",
+        title: "Token Terverifikasi ",
         message: "Memulai sesi pengerjaan. Harap patuhi tata tertib CBT.",
         time: "Baru saja",
         type: "success",
@@ -527,46 +525,6 @@ export default function DaftarUjianClient({
         }`}
       >
         <div className="p-5 sm:p-6 space-y-4">
-          {/* Header Badges */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${theme.badgeBg}`}>
-              {theme.typeLabel}
-            </span>
-
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                {exam.mapel || "Matematika"}
-              </span>
-
-              {isClosed ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 border border-slate-300 flex items-center gap-1">
-                  <Lock className="w-2.5 h-2.5 text-slate-500" />
-                  <span>Dinonaktifkan Guru</span>
-                </span>
-              ) : isLocked ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-300 flex items-center gap-1">
-                  <Lock className="w-2.5 h-2.5 text-red-600" />
-                  <span>Terkunci (Perlu Reset Guru)</span>
-                </span>
-              ) : isInProgress ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300 flex items-center gap-1 animate-pulse">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                  <span>Sedang Dikerjakan</span>
-                </span>
-              ) : isDone ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
-                  <CheckCircle className="w-2.5 h-2.5" />
-                  <span>Selesai</span>
-                </span>
-              ) : (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                  <span>Tersedia</span>
-                </span>
-              )}
-            </div>
-          </div>
-
           {/* Title & Description */}
           <div>
             <h3 className="text-base font-extrabold text-slate-900 leading-snug line-clamp-2">
@@ -578,8 +536,7 @@ export default function DaftarUjianClient({
                 {exam.deskripsi.replace(/<!--[\s\S]*?-->/g, "").trim()}
               </p>
             ) : (
-              <p className="text-xs text-slate-400 mt-1 italic">
-                Evaluasi asesmen kurikulum terstandar.
+              <p className="text-xs text-slate-400 mt-1 italic"> Evaluasi asesmen kurikulum terstandar.
               </p>
             )}
           </div>
@@ -603,8 +560,7 @@ export default function DaftarUjianClient({
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Lembar Jawaban Terkumpul</span>
               </div>
-              <span className="text-[11px] font-semibold text-slate-500">
-                Nilai diperiksa Guru
+              <span className="text-[11px] font-semibold text-slate-500"> Nilai diperiksa Guru
               </span>
             </div>
           )}
@@ -618,7 +574,11 @@ export default function DaftarUjianClient({
               className="w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5 cursor-not-allowed select-none"
             >
               <Lock className="w-3.5 h-3.5" />
-              <span>Ujian Tidak Aktif (Dinonaktifkan Guru)</span>
+              <span>
+                {isOfficial
+                  ? "Ujian Dinonaktifkan Admin Sekolah"
+                  : "Ulangan Dinonaktifkan Guru"}
+              </span>
             </button>
           ) : isLocked ? (
             <div className="w-full space-y-1.5">
@@ -629,8 +589,7 @@ export default function DaftarUjianClient({
                 <Lock className="w-3.5 h-3.5 text-red-500" />
                 <span>Ujian Terkunci (Perlu Reset Guru)</span>
               </button>
-              <p className="text-[10.5px] text-center text-red-600 font-medium leading-tight">
-                Anda keluar dari ruang ujian resmi. Sesi pengerjaan terkunci dan memerlukan reset dari Guru di Dashboard Guru.
+              <p className="text-[10.5px] text-center text-red-600 font-medium leading-tight"> Anda keluar dari ruang ujian resmi. Sesi pengerjaan terkunci dan memerlukan reset dari Guru di Dashboard Guru.
               </p>
             </div>
           ) : isInProgress ? (
@@ -695,8 +654,7 @@ export default function DaftarUjianClient({
         {/* Navigation & Back Link + Kartu Ujian Saya */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 bg-white hover:bg-blue-50/80 px-3.5 py-1.5 rounded-full border border-slate-200 transition shadow-2xs"
+            href="/dashboard" className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 bg-white hover:bg-blue-50/80 px-3.5 py-1.5 rounded-full border border-slate-200 transition shadow-2xs"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali ke Dashboard Siswa</span>
@@ -704,8 +662,7 @@ export default function DaftarUjianClient({
 
           <div className="flex flex-wrap items-center gap-2">
             <button
-              type="button"
-              onClick={() => setIsExamCardModalOpen(true)}
+              type="button" onClick={() => setIsExamCardModalOpen(true)}
               className={`inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full border transition shadow-2xs cursor-pointer ${
                 myExamCard?.eligible
                   ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200"
@@ -745,11 +702,9 @@ export default function DaftarUjianClient({
                   <BookOpen className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                    Ulangan Harian & Formatif
+                  <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight"> Ulangan Harian & Formatif
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Daftar ulangan harian dan asesmen formatif dari guru mata pelajaran Anda.
+                  <p className="text-xs text-slate-500"> Daftar ulangan harian dan asesmen formatif dari guru mata pelajaran Anda.
                   </p>
                 </div>
               </div>
@@ -764,11 +719,9 @@ export default function DaftarUjianClient({
                 <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
                   <BookOpen className="w-5 h-5" />
                 </div>
-                <h4 className="text-sm font-bold text-slate-800">
-                  Belum Ada Ulangan yang Diterbitkan
+                <h4 className="text-sm font-bold text-slate-800"> Belum Ada Ulangan yang Diterbitkan
                 </h4>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Guru pengampu belum menerbitkan ulangan harian atau ulangan bab untuk kelas Anda.
+                <p className="text-xs text-slate-500 max-w-sm mx-auto"> Guru pengampu belum menerbitkan ulangan harian atau ulangan bab untuk kelas Anda.
                 </p>
               </div>
             ) : (
@@ -788,11 +741,9 @@ export default function DaftarUjianClient({
                   <Award className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                    Ujian Resmi (PTS / PAS / Asesmen Sumatif)
+                  <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight"> Ujian Resmi (PTS / PAS / Asesmen Sumatif)
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Pilih tingkat kelas Anda (X / XI / XII). Hanya ujian yang dibuka oleh Admin Sekolah yang tampil di sini.
+                  <p className="text-xs text-slate-500"> Pilih tingkat kelas Anda (X / XI / XII). Hanya ujian yang dibuka oleh Admin Sekolah yang tampil di sini.
                   </p>
                 </div>
               </div>
@@ -818,8 +769,7 @@ export default function DaftarUjianClient({
                 ]).map((tab) => (
                   <button
                     key={String(tab.key)}
-                    type="button"
-                    onClick={() => setUjianTingkatTab(tab.key)}
+                    type="button" onClick={() => setUjianTingkatTab(tab.key)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border ${
                       ujianTingkatTab === tab.key
                         ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
@@ -837,14 +787,12 @@ export default function DaftarUjianClient({
                 <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
                   <Award className="w-5 h-5" />
                 </div>
-                <h4 className="text-sm font-bold text-slate-800">
-                  Belum Ada Ujian Resmi Dibuka
+                <h4 className="text-sm font-bold text-slate-800"> Belum Ada Ujian Resmi Dibuka
                   {ujianTingkatTab !== "all"
                     ? ` untuk Kelas ${ujianTingkatTab === 10 ? "X" : ujianTingkatTab === 11 ? "XI" : "XII"}`
                     : ""}
                 </h4>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Admin Sekolah belum membuka atau mempublikasikan ujian resmi pada tingkat ini.
+                <p className="text-xs text-slate-500 max-w-sm mx-auto"> Admin Sekolah belum membuka atau mempublikasikan ujian resmi pada tingkat ini.
                 </p>
               </div>
             ) : (
@@ -867,11 +815,9 @@ export default function DaftarUjianClient({
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-sm text-slate-900">
-                    Verifikasi Token Soal
+                  <h3 className="font-extrabold text-sm text-slate-900"> Verifikasi Token Soal
                   </h3>
-                  <p className="text-[11px] text-slate-500">
-                    Masukkan token untuk membuka ruang pengerjaan
+                  <p className="text-[11px] text-slate-500"> Masukkan token untuk membuka ruang pengerjaan
                   </p>
                 </div>
               </div>
@@ -900,8 +846,7 @@ export default function DaftarUjianClient({
             {/* Token & Password Kartu Ujian Inputs */}
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">
-                  Kode Token Ujian
+                <label className="text-xs font-bold text-slate-700 block"> Kode Token Ujian
                 </label>
                 <div className="relative">
                   <input
@@ -915,12 +860,10 @@ export default function DaftarUjianClient({
                     onKeyDown={(e) => {
                       if (e.key === "Enter") handleVerifyTokenAndProceed();
                     }}
-                    placeholder="CONTOH: ABC-123"
-                    className="w-full text-center font-mono text-base font-extrabold tracking-widest px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400"
+                    placeholder="CONTOH: ABC-123" className="w-full text-center font-mono text-base font-extrabold tracking-widest px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400"
                   />
                   <button
-                    type="button"
-                    onClick={() => setShowTokenPassword(!showTokenPassword)}
+                    type="button" onClick={() => setShowTokenPassword(!showTokenPassword)}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                   >
                     {showTokenPassword ? (
@@ -937,8 +880,7 @@ export default function DaftarUjianClient({
                   !selectedExamForToken.isKeseluruhanBab &&
                   selectedExamForToken.tipe !== "ulangan")) && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 block">
-                    Password Kartu Ujian (Pribadi)
+                  <label className="text-xs font-bold text-slate-700 block"> Password Kartu Ujian (Pribadi)
                   </label>
                   <div className="relative">
                     <input
@@ -951,12 +893,10 @@ export default function DaftarUjianClient({
                       onKeyDown={(e) => {
                         if (e.key === "Enter") handleVerifyTokenAndProceed();
                       }}
-                      placeholder="CONTOH: THK-4821"
-                      className="w-full text-center font-mono text-base font-extrabold tracking-widest px-4 py-3 rounded-xl border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400"
+                      placeholder="CONTOH: THK-4821" className="w-full text-center font-mono text-base font-extrabold tracking-widest px-4 py-3 rounded-xl border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400"
                     />
                     <button
-                      type="button"
-                      onClick={() => setShowCardPassword(!showCardPassword)}
+                      type="button" onClick={() => setShowCardPassword(!showCardPassword)}
                       className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                     >
                       {showCardPassword ? (
@@ -976,23 +916,19 @@ export default function DaftarUjianClient({
                 </div>
               )}
 
-              <p className="text-[11px] text-slate-500 leading-normal">
-                Token ujian diberikan oleh pengawas (berubah tiap 5 menit), sedangkan Password Kartu Ujian tertera pada kartu ujian pribadi Anda.
+              <p className="text-[11px] text-slate-500 leading-normal"> Token ujian diberikan oleh pengawas (berubah tiap 5 menit), sedangkan Password Kartu Ujian tertera pada kartu ujian pribadi Anda.
               </p>
             </div>
 
             {/* Modal Actions */}
             <div className="flex items-center gap-2 pt-2">
               <button
-                type="button"
-                onClick={() => setSelectedExamForToken(null)}
+                type="button" onClick={() => setSelectedExamForToken(null)}
                 className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition cursor-pointer"
-              >
-                Batal
+              > Batal
               </button>
               <button
-                type="button"
-                onClick={handleVerifyTokenAndProceed}
+                type="button" onClick={handleVerifyTokenAndProceed}
                 disabled={isVerifyingToken || !tokenInput.trim()}
                 className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer"
               >

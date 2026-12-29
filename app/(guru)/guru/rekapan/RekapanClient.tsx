@@ -12,7 +12,7 @@ import {
   Loader2,
   RefreshCw,
   Search,
-  Sparkles,
+  Cpu,
   Users,
 } from "lucide-react";
 import type {
@@ -191,8 +191,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
     const q = searchQuery.trim().toLowerCase();
     if (q) {
       list = list.filter(
-        (s) =>
-          s.nama.toLowerCase().includes(q) ||
+        (s) => s.nama.toLowerCase().includes(q) ||
           s.nisn.toLowerCase().includes(q) ||
           s.rombelLabel.toLowerCase().includes(q) ||
           s.jurusanKode.toLowerCase().includes(q)
@@ -341,8 +340,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
   }, [activeTab, filteredStudents, data]);
 
   const jurusanOptions = useMemo(
-    () =>
-      data.availableJurusan && data.availableJurusan.length > 0
+    () => data.availableJurusan && data.availableJurusan.length > 0
         ? data.availableJurusan
         : DEFAULT_JURUSAN_OPTIONS,
     [data.availableJurusan]
@@ -353,7 +351,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
 
   const getTabIcon = (id: RekapanTabId) => {
     if (id === "presensi") return CalendarCheck;
-    if (id === "kuis") return Sparkles;
+    if (id === "kuis") return Cpu;
     if (id === "ulangan") return ClipboardList;
     return GraduationCap;
   };
@@ -377,8 +375,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
             return (
               <button
                 key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
+                type="button" onClick={() => setActiveTab(tab.id)}
                 className={`px-3.5 py-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
                   active
                     ? "bg-[#5574EA] text-white shadow-xs"
@@ -398,8 +395,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
             <div className="flex items-center gap-2">
               <label className="text-xs font-bold text-slate-600">Bulan:</label>
               <input
-                type="month"
-                value={selectedMonth}
+                type="month" value={selectedMonth}
                 onChange={(e) => handleMonthChange(e.target.value)}
                 className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
@@ -469,21 +465,17 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
             <div className="relative sm:w-56">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                type="text"
-                value={searchQuery}
+                type="text" value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nama siswa atau NISN..."
-                className="w-full pl-9 pr-3 py-2 text-xs font-medium rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                placeholder="Cari nama siswa atau NISN..." className="w-full pl-9 pr-3 py-2 text-xs font-medium rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
               />
             </div>
 
             <div className="flex items-center gap-2">
               <button
-                type="button"
-                onClick={() => fetchRekapan()}
+                type="button" onClick={() => fetchRekapan()}
                 disabled={isRefreshing}
-                title="Muat Ulang Data"
-                className="inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer disabled:opacity-50"
+                title="Muat Ulang Data" className="inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw
                   className={`w-4 h-4 ${isRefreshing ? "animate-spin text-blue-600" : ""}`}
@@ -491,8 +483,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
               </button>
 
               <button
-                type="button"
-                onClick={handleDownloadExcel}
+                type="button" onClick={handleDownloadExcel}
                 disabled={isExporting || filteredStudents.length === 0}
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition cursor-pointer disabled:opacity-50"
               >
@@ -526,11 +517,9 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
           {filteredStudents.length === 0 ? (
             <div className="p-12 text-center space-y-2.5">
               <Users className="w-10 h-10 text-slate-300 mx-auto" />
-              <h3 className="text-sm font-bold text-slate-700">
-                Tidak Ada Data Siswa
+              <h3 className="text-sm font-bold text-slate-700"> Tidak Ada Data Siswa
               </h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
-                Belum ada siswa yang sesuai dengan filter atau belum ada siswa terdaftar di database.
+              <p className="text-xs text-slate-500 max-w-md mx-auto"> Belum ada siswa yang sesuai dengan filter atau belum ada siswa terdaftar di database.
               </p>
             </div>
           ) : activeTab === "presensi" ? (
@@ -547,8 +536,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                     {data.attendanceDates.map((dt) => (
                       <th
                         key={dt}
-                        className="px-3 py-3 text-center whitespace-nowrap"
-                        title={dt}
+                        className="px-3 py-3 text-center whitespace-nowrap" title={dt}
                       >
                         {formatShortDate(dt)}
                       </th>
@@ -574,8 +562,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                       </td>
                       <td className="px-4 py-3">
                         {st.tingkat ? (
-                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
-                            Kelas {tingkatToRoman(st.tingkat)}
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]"> Kelas {tingkatToRoman(st.tingkat)}
                           </span>
                         ) : (
                           <span className="text-slate-400">-</span>
@@ -659,8 +646,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                     {data.quizColumns.map((col) => (
                       <th
                         key={col.id}
-                        className="px-3 py-3 text-center min-w-[90px]"
-                        title={col.label}
+                        className="px-3 py-3 text-center min-w-[90px]" title={col.label}
                       >
                         {col.shortLabel || col.label}
                       </th>
@@ -683,8 +669,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                       </td>
                       <td className="px-4 py-3">
                         {st.tingkat ? (
-                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
-                            Kelas {tingkatToRoman(st.tingkat)}
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]"> Kelas {tingkatToRoman(st.tingkat)}
                           </span>
                         ) : (
                           <span className="text-slate-400">-</span>
@@ -754,8 +739,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                     ))}
                     <th className="px-3 py-3 text-center">Selesai</th>
                     <th className="px-3 py-3 text-center">Rata-rata</th>
-                    <th className="px-4 py-3 text-center">
-                      Status KKM ({data.kkmStandar})
+                    <th className="px-4 py-3 text-center"> Status KKM ({data.kkmStandar})
                     </th>
                   </tr>
                 </thead>
@@ -773,8 +757,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                       </td>
                       <td className="px-4 py-3">
                         {st.tingkat ? (
-                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
-                            Kelas {tingkatToRoman(st.tingkat)}
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]"> Kelas {tingkatToRoman(st.tingkat)}
                           </span>
                         ) : (
                           <span className="text-slate-400">-</span>
@@ -857,8 +840,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                     ))}
                     <th className="px-3 py-3 text-center">Selesai</th>
                     <th className="px-3 py-3 text-center">Rata-rata</th>
-                    <th className="px-4 py-3 text-center">
-                      Status KKM ({data.kkmStandar})
+                    <th className="px-4 py-3 text-center"> Status KKM ({data.kkmStandar})
                     </th>
                   </tr>
                 </thead>
@@ -876,8 +858,7 @@ export default function RekapanClient({ initialData }: RekapanClientProps) {
                       </td>
                       <td className="px-4 py-3">
                         {st.tingkat ? (
-                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
-                            Kelas {tingkatToRoman(st.tingkat)}
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]"> Kelas {tingkatToRoman(st.tingkat)}
                           </span>
                         ) : (
                           <span className="text-slate-400">-</span>

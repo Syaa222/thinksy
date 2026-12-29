@@ -9,7 +9,7 @@ import {
   Edit3,
   ArrowUp,
   ArrowDown,
-  Sparkles,
+  Cpu,
   AlertCircle,
   Lightbulb,
 } from "lucide-react";
@@ -119,23 +119,19 @@ export default function ReviewStyleQuestionCard({
         <div className="flex items-center gap-1.5">
           {onAiVariasi && (
             <button
-              type="button"
-              onClick={onAiVariasi}
+              type="button" onClick={onAiVariasi}
               disabled={isGeneratingVariasi}
-              className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs flex items-center gap-1.5 transition border border-blue-200 cursor-pointer disabled:opacity-50"
-              title="Buat variasi soal serupa menggunakan AI"
+              className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs flex items-center gap-1.5 transition border border-blue-200 cursor-pointer disabled:opacity-50" title="Buat variasi soal serupa menggunakan AI"
             >
-              <Sparkles className={`w-3.5 h-3.5 text-blue-600 ${isGeneratingVariasi ? "animate-spin" : ""}`} />
+              <Cpu className={`w-3.5 h-3.5 text-blue-600 ${isGeneratingVariasi ? "animate-spin" : ""}`} />
               <span>{isGeneratingVariasi ? "Membuat Variasi..." : "Variasikan AI"}</span>
             </button>
           )}
 
           {onMoveUp && index > 0 && (
             <button
-              type="button"
-              onClick={onMoveUp}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition cursor-pointer"
-              title="Geser ke Atas"
+              type="button" onClick={onMoveUp}
+              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition cursor-pointer" title="Geser ke Atas"
             >
               <ArrowUp className="w-4 h-4" />
             </button>
@@ -143,18 +139,15 @@ export default function ReviewStyleQuestionCard({
 
           {onMoveDown && index < total - 1 && (
             <button
-              type="button"
-              onClick={onMoveDown}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition cursor-pointer"
-              title="Geser ke Bawah"
+              type="button" onClick={onMoveDown}
+              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition cursor-pointer" title="Geser ke Bawah"
             >
               <ArrowDown className="w-4 h-4" />
             </button>
           )}
 
           <button
-            type="button"
-            onClick={() => setIsEditing(!isEditing)}
+            type="button" onClick={() => setIsEditing(!isEditing)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition cursor-pointer ${
               isEditing
                 ? "bg-blue-600 text-white shadow-xs"
@@ -166,10 +159,8 @@ export default function ReviewStyleQuestionCard({
           </button>
 
           <button
-            type="button"
-            onClick={onDelete}
-            className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
-            title="Hapus Soal Ini"
+            type="button" onClick={onDelete}
+            className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer" title="Hapus Soal Ini"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -209,10 +200,8 @@ export default function ReviewStyleQuestionCard({
               ].map((item) => (
                 <button
                   key={item.label}
-                  type="button"
-                  onClick={() => onUpdate({ pertanyaan: `${q.pertanyaan} ${item.snippet} ` })}
-                  className="px-2 py-0.5 text-[10px] font-mono font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-300 hover:border-blue-400 rounded-md transition cursor-pointer"
-                  title={item.title}
+                  type="button" onClick={() => onUpdate({ pertanyaan: `${q.pertanyaan} ${item.snippet} ` })}
+                  className="px-2 py-0.5 text-[10px] font-mono font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-300 hover:border-blue-400 rounded-md transition cursor-pointer" title={item.title}
                 >
                   {item.label}
                 </button>
@@ -223,13 +212,11 @@ export default function ReviewStyleQuestionCard({
               rows={3}
               value={q.pertanyaan}
               onChange={(e) => onUpdate({ pertanyaan: e.target.value })}
-              className="w-full px-4 py-2.5 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 leading-relaxed"
-              placeholder="Ketik soal... Formula gunakan $a^m \times a^n$ atau $$\frac{a}{b}$$"
+              className="w-full px-4 py-2.5 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 leading-relaxed" placeholder="Ketik soal... Formula gunakan $a^m \times a^n$ atau $$\frac{a}{b}$$"
             />
             {/* Live Render Mini Preview */}
             <div className="p-3 bg-slate-50/70 border border-slate-200/70 rounded-xl text-xs text-slate-800">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                Tampilan Render Rumus:
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1"> Tampilan Render Rumus:
               </span>
               <MarkdownRenderer content={q.pertanyaan || "*(Pertanyaan masih kosong)*"} />
             </div>
@@ -237,8 +224,7 @@ export default function ReviewStyleQuestionCard({
         ) : (
           <div
             onClick={() => setIsEditing(true)}
-            className="text-sm sm:text-base text-slate-900 leading-relaxed font-medium cursor-pointer hover:bg-slate-50/70 p-2.5 rounded-2xl transition border border-transparent hover:border-slate-200 group"
-            title="Klik untuk mengedit teks pertanyaan"
+            className="text-sm sm:text-base text-slate-900 leading-relaxed font-medium cursor-pointer hover:bg-slate-50/70 p-2.5 rounded-2xl transition border border-transparent hover:border-slate-200 group" title="Klik untuk mengedit teks pertanyaan"
           >
             <MarkdownRenderer content={q.pertanyaan || "*(Klik di sini untuk menulis teks pertanyaan)*"} />
             <span className="text-[10px] text-blue-600 font-bold opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-1 mt-1">
@@ -251,12 +237,10 @@ export default function ReviewStyleQuestionCard({
         {isPilihanGanda && (
           <div className="space-y-2.5 pt-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700">
-                Pilihan Jawaban (Klik bulatan huruf untuk memilih kunci BENAR):
+              <span className="text-xs font-bold text-slate-700"> Pilihan Jawaban (Klik bulatan huruf untuk memilih kunci BENAR):
               </span>
               <button
-                type="button"
-                onClick={() => setShowMisconceptions(!showMisconceptions)}
+                type="button" onClick={() => setShowMisconceptions(!showMisconceptions)}
                 className="text-[11px] text-blue-600 hover:text-blue-800 font-bold transition cursor-pointer"
               >
                 {showMisconceptions ? "Sembunyikan Miskonsepsi" : "Kelola Analisis Miskonsepsi"}
@@ -280,8 +264,7 @@ export default function ReviewStyleQuestionCard({
                     <div className="flex items-start gap-2.5">
                       {/* Tombol Huruf Opsi (Klik untuk menjadikan Kunci Benar) */}
                       <button
-                        type="button"
-                        onClick={() => handleSetCorrectOption(oIdx)}
+                        type="button" onClick={() => handleSetCorrectOption(oIdx)}
                         className={`w-7 h-7 rounded-full flex items-center justify-center font-black text-xs shrink-0 transition cursor-pointer ${
                           isCorrect
                             ? "bg-emerald-600 text-white shadow-xs"
@@ -296,8 +279,7 @@ export default function ReviewStyleQuestionCard({
                       <div className="flex-1 min-w-0">
                         {isEditing ? (
                           <input
-                            type="text"
-                            value={opt.teks}
+                            type="text" value={opt.teks}
                             onChange={(e) => handleUpdateOptionTeks(oIdx, e.target.value)}
                             placeholder={`Teks opsi ${letter}...`}
                             className="w-full text-xs font-medium bg-transparent border-b border-slate-300 focus:outline-none focus:border-blue-600 py-0.5"
@@ -310,8 +292,7 @@ export default function ReviewStyleQuestionCard({
                       </div>
 
                       {isCorrect && (
-                        <span className="text-[10px] font-black text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full shrink-0">
-                          Kunci Benar
+                        <span className="text-[10px] font-black text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full shrink-0"> Kunci Benar
                         </span>
                       )}
                     </div>
@@ -324,11 +305,9 @@ export default function ReviewStyleQuestionCard({
                           <span>Alasan Miskonsepsi (Jika siswa pilih {letter}):</span>
                         </span>
                         <input
-                          type="text"
-                          value={opt.alasanSalah || ""}
+                          type="text" value={opt.alasanSalah || ""}
                           onChange={(e) => handleUpdateOptionAlasan(oIdx, e.target.value)}
-                          placeholder="Contoh: Siswa menjumlahkan pangkat pada pembagian..."
-                          className="w-full px-2.5 py-1 text-[11px] rounded-lg border border-blue-200 bg-blue-50/40 text-blue-900 focus:outline-none focus:border-blue-400"
+                          placeholder="Contoh: Siswa menjumlahkan pangkat pada pembagian..." className="w-full px-2.5 py-1 text-[11px] rounded-lg border border-blue-200 bg-blue-50/40 text-blue-900 focus:outline-none focus:border-blue-400"
                         />
                       </div>
                     )}
@@ -342,16 +321,13 @@ export default function ReviewStyleQuestionCard({
         {/* 4. Kunci Jawaban Resmi (Untuk Isian / Esai) */}
         {!isPilihanGanda && (
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-              Kunci Jawaban Resmi / Rubrik Penilaian:
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block"> Kunci Jawaban Resmi / Rubrik Penilaian:
             </span>
             {isEditing ? (
               <input
-                type="text"
-                value={q.kunciJawaban}
+                type="text" value={q.kunciJawaban}
                 onChange={(e) => onUpdate({ kunciJawaban: e.target.value })}
-                placeholder="Ketik kata kunci jawaban yang tepat..."
-                className="w-full px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-blue-600"
+                placeholder="Ketik kata kunci jawaban yang tepat..." className="w-full px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-blue-600"
               />
             ) : (
               <div className="text-xs font-bold text-blue-700">
@@ -370,11 +346,9 @@ export default function ReviewStyleQuestionCard({
             </span>
             {!isEditing && (
               <button
-                type="button"
-                onClick={() => setIsEditing(true)}
+                type="button" onClick={() => setIsEditing(true)}
                 className="text-[10px] text-blue-700 font-bold hover:underline cursor-pointer"
-              >
-                Edit Pembahasan
+              > Edit Pembahasan
               </button>
             )}
           </div>
@@ -384,8 +358,7 @@ export default function ReviewStyleQuestionCard({
               rows={2}
               value={q.pembahasan}
               onChange={(e) => onUpdate({ pembahasan: e.target.value })}
-              placeholder="Tuliskan langkah-langkah penyelesaian agar siswa paham..."
-              className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-800"
+              placeholder="Tuliskan langkah-langkah penyelesaian agar siswa paham..." className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-800"
             />
           ) : (
             <div className="text-xs text-slate-700 leading-relaxed font-medium">

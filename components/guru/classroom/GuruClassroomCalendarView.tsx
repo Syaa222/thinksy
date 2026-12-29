@@ -388,27 +388,22 @@ export default function GuruClassroomCalendarView({
             <CalendarIcon className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight font-sans">
-              Kalender Akademik
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight font-sans"> Kalender Akademik
             </h1>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Jadwal mapel KBM (Senin–Jumat) dikelola oleh Admin Sekolah (hanya lihat detail). Anda tetap bebas menjadwalkan event, tugas, atau agenda khusus siswa di hari Senin–Minggu.
+            <p className="text-xs text-slate-500 font-medium mt-0.5"> Jadwal mapel KBM (Senin–Jumat) dikelola oleh Admin Sekolah (hanya lihat detail). Anda tetap bebas menjadwalkan event, tugas, atau agenda khusus siswa di hari Senin–Minggu.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <button
-            type="button"
-            onClick={handleJumpToToday}
+            type="button" onClick={handleJumpToToday}
             className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer"
-          >
-            Hari Ini
+          > Hari Ini
           </button>
 
           <button
-            type="button"
-            onClick={() => handleOpenCreateModal(selectedDateStr || todayStr)}
+            type="button" onClick={() => handleOpenCreateModal(selectedDateStr || todayStr)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -422,21 +417,17 @@ export default function GuruClassroomCalendarView({
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl">
             <button
-              type="button"
-              onClick={handlePrevMonth}
+              type="button" onClick={handlePrevMonth}
               disabled={currentYear === 2024 && currentMonth === 0}
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:bg-white hover:text-slate-900 transition disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
-              title="Bulan sebelumnya"
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:bg-white hover:text-slate-900 transition disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed" title="Bulan sebelumnya"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
 
             <button
-              type="button"
-              onClick={handleNextMonth}
+              type="button" onClick={handleNextMonth}
               disabled={currentYear === 2030 && currentMonth === 11}
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:bg-white hover:text-slate-900 transition disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
-              title="Bulan berikutnya"
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:bg-white hover:text-slate-900 transition disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed" title="Bulan berikutnya"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -451,8 +442,7 @@ export default function GuruClassroomCalendarView({
                 <RefreshCw className="w-4 h-4 text-slate-400 animate-spin" />
               )}
             </div>
-            <p className="text-[11px] text-slate-400 font-medium">
-              Tahun Ajaran 2026 / 2027 • {currentMonthAgendas.length} Agenda Bulan Ini
+            <p className="text-[11px] text-slate-400 font-medium"> Tahun Ajaran 2026 / 2027 • {currentMonthAgendas.length} Agenda Bulan Ini
             </p>
           </div>
         </div>
@@ -462,8 +452,7 @@ export default function GuruClassroomCalendarView({
             <select
               value={currentMonth}
               onChange={(e) => setCurrentMonth(Number(e.target.value))}
-              aria-label="Pilih Bulan"
-              className="text-xs bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl pl-3.5 pr-8 py-2 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer transition shadow-2xs appearance-none"
+              aria-label="Pilih Bulan" className="text-xs bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl pl-3.5 pr-8 py-2 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer transition shadow-2xs appearance-none"
             >
               {MONTH_NAMES.map((name, idx) => (
                 <option key={name} value={idx}>
@@ -478,8 +467,7 @@ export default function GuruClassroomCalendarView({
             <select
               value={currentYear}
               onChange={(e) => setCurrentYear(Number(e.target.value))}
-              aria-label="Pilih Tahun"
-              className="text-xs bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl pl-3.5 pr-8 py-2 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer transition shadow-2xs appearance-none"
+              aria-label="Pilih Tahun" className="text-xs bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl pl-3.5 pr-8 py-2 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer transition shadow-2xs appearance-none"
             >
               {[2024, 2025, 2026, 2027, 2028, 2029, 2030].map((yr) => (
                 <option key={yr} value={yr}>
@@ -548,8 +536,7 @@ export default function GuruClassroomCalendarView({
                   </span>
 
                   <button
-                    type="button"
-                    onClick={(e) => {
+                    type="button" onClick={(e) => {
                       e.stopPropagation();
                       handleOpenCreateModal(cell.isoDate);
                     }}
@@ -568,8 +555,7 @@ export default function GuruClassroomCalendarView({
                         setSelectedDateStr(cell.isoDate);
                         setSelectedReadOnlyKbm(kbm);
                       }}
-                      className="text-[10px] font-bold px-1.5 py-0.5 rounded-md truncate cursor-pointer transition bg-sky-100 text-sky-900 border border-sky-200 hover:bg-sky-200/80 flex items-center gap-1"
-                      title={`[KBM Resmi] ${kbm.mata_pelajaran} • Kelas ${kbm.nama_kelas} (${kbm.jam})`}
+                      className="text-[10px] font-bold px-1.5 py-0.5 rounded-md truncate cursor-pointer transition bg-sky-100 text-sky-900 border border-sky-200 hover:bg-sky-200/80 flex items-center gap-1" title={`[KBM Resmi] ${kbm.mata_pelajaran} • Kelas ${kbm.nama_kelas} (${kbm.jam})`}
                     >
                       <Lock className="w-2.5 h-2.5 shrink-0 text-sky-700" />
                       <span className="truncate">
@@ -613,8 +599,7 @@ export default function GuruClassroomCalendarView({
       <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
-              Agenda {formatIndonesianDate(selectedDateStr)}
+            <h3 className="text-base font-bold text-slate-900"> Agenda {formatIndonesianDate(selectedDateStr)}
             </h3>
             <p className="text-xs text-slate-500 font-medium">
               {selectedDateKbmEvents.length + selectedDateAgendas.length > 0
@@ -624,8 +609,7 @@ export default function GuruClassroomCalendarView({
           </div>
 
           <button
-            type="button"
-            onClick={() => handleOpenCreateModal(selectedDateStr)}
+            type="button" onClick={() => handleOpenCreateModal(selectedDateStr)}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 text-xs font-bold transition cursor-pointer self-start sm:self-center"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -657,8 +641,7 @@ export default function GuruClassroomCalendarView({
                       <span className="font-bold text-slate-900 text-sm">
                         {kbm.mata_pelajaran}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-600 text-white">
-                        Kelas {kbm.nama_kelas}
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-600 text-white"> Kelas {kbm.nama_kelas}
                       </span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-600 border border-slate-200 inline-flex items-center gap-1">
                         <Lock className="w-2.5 h-2.5" />
@@ -671,8 +654,7 @@ export default function GuruClassroomCalendarView({
                   </div>
                 </div>
 
-                <span className="px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-xs font-bold text-sky-800 self-end sm:self-center shrink-0">
-                  Lihat Detail
+                <span className="px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-xs font-bold text-sky-800 self-end sm:self-center shrink-0"> Lihat Detail
                 </span>
               </div>
             ))}
@@ -740,18 +722,14 @@ export default function GuruClassroomCalendarView({
 
                 <div className="flex items-center gap-2 self-end sm:self-center">
                   <button
-                    type="button"
-                    onClick={(e) => handleOpenEditModal(item, e)}
+                    type="button" onClick={(e) => handleOpenEditModal(item, e)}
                     className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer"
-                  >
-                    Ubah
+                  > Ubah
                   </button>
 
                   <button
-                    type="button"
-                    onClick={(e) => handleDeleteAgenda(item.id, e)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                    title="Hapus jadwal"
+                    type="button" onClick={(e) => handleDeleteAgenda(item.id, e)}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus jadwal"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -761,8 +739,7 @@ export default function GuruClassroomCalendarView({
           </div>
         ) : currentMonthAgendas.length > 0 ? (
           <div className="space-y-2">
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-              Agenda Lain di Bulan {MONTH_NAMES[currentMonth]} {currentYear}:
+            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2"> Agenda Lain di Bulan {MONTH_NAMES[currentMonth]} {currentYear}:
             </div>
             {currentMonthAgendas.slice(0, 5).map((item) => (
               <div
@@ -779,14 +756,11 @@ export default function GuruClassroomCalendarView({
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
-                    Ubah
+                  <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200"> Ubah
                   </span>
                   <button
-                    type="button"
-                    onClick={(e) => handleDeleteAgenda(item.id, e)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                    title="Hapus jadwal"
+                    type="button" onClick={(e) => handleDeleteAgenda(item.id, e)}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus jadwal"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -795,8 +769,7 @@ export default function GuruClassroomCalendarView({
             ))}
           </div>
         ) : (
-          <div className="py-8 text-center text-xs text-slate-400">
-            Belum ada agenda akademik tersimpan pada bulan {MONTH_NAMES[currentMonth]} {currentYear}.
+          <div className="py-8 text-center text-xs text-slate-400"> Belum ada agenda akademik tersimpan pada bulan {MONTH_NAMES[currentMonth]} {currentYear}.
           </div>
         )}
       </div>
@@ -804,12 +777,10 @@ export default function GuruClassroomCalendarView({
       {/* MODAL DETAIL JADWAL KBM RESMI (READ-ONLY BAGI GURU) */}
       {selectedReadOnlyKbm && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setSelectedReadOnlyKbm(null)}
+          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setSelectedReadOnlyKbm(null)}
         >
           <div
-            className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
-            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -817,8 +788,7 @@ export default function GuruClassroomCalendarView({
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-600 text-white">
-                    Tatap Muka / KBM
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-600 text-white"> Tatap Muka / KBM
                   </span>
                   <h3 className="text-base font-black text-slate-900 mt-1">
                     {selectedReadOnlyKbm.mata_pelajaran}
@@ -826,8 +796,7 @@ export default function GuruClassroomCalendarView({
                 </div>
               </div>
               <button
-                type="button"
-                onClick={() => setSelectedReadOnlyKbm(null)}
+                type="button" onClick={() => setSelectedReadOnlyKbm(null)}
                 className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -837,8 +806,7 @@ export default function GuruClassroomCalendarView({
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 font-medium">Kelas / Jurusan</span>
-                <span className="font-extrabold text-slate-900">
-                  Kelas {selectedReadOnlyKbm.nama_kelas}
+                <span className="font-extrabold text-slate-900"> Kelas {selectedReadOnlyKbm.nama_kelas}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -864,8 +832,7 @@ export default function GuruClassroomCalendarView({
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-slate-200/80">
                 <span className="text-slate-500 font-medium">Periode Aktif</span>
-                <span className="font-semibold text-slate-700">
-                  T.A. {selectedReadOnlyKbm.tahun_ajaran} (
+                <span className="font-semibold text-slate-700"> T.A. {selectedReadOnlyKbm.tahun_ajaran} (
                   {selectedReadOnlyKbm.periode_mulai} s/d{" "}
                   {selectedReadOnlyKbm.periode_selesai})
                 </span>
@@ -874,19 +841,16 @@ export default function GuruClassroomCalendarView({
 
             <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-medium flex items-start gap-2.5">
               <Lock className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-              <span>
-                Jadwal mapel Senin–Jumat dikelola terpusat oleh{" "}
+              <span> Jadwal mapel Senin–Jumat dikelola terpusat oleh{" "}
                 <strong>Admin Sekolah</strong>. Hubungi Admin Sekolah apabila
                 terdapat perubahan jam atau pergantian jadwal mengajar.
               </span>
             </div>
 
             <button
-              type="button"
-              onClick={() => setSelectedReadOnlyKbm(null)}
+              type="button" onClick={() => setSelectedReadOnlyKbm(null)}
               className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
-            >
-              Tutup Detail
+            > Tutup Detail
             </button>
           </div>
         </div>
@@ -902,8 +866,7 @@ export default function GuruClassroomCalendarView({
         availableKelasProp={availableKelas}
         availableStudentsProp={availableStudents}
         onSaved={(savedItem, isNew) => {
-          setAgendas((prev) =>
-            isNew
+          setAgendas((prev) => isNew
               ? [savedItem, ...prev]
               : prev.map((a) => (a.id === savedItem.id ? savedItem : a))
           );

@@ -152,8 +152,7 @@ export default function AnnouncementComposerModal({
             {editingPost ? "Edit announcement" : "Announcement"}
           </h2>
           <button
-            type="button"
-            onClick={onClose}
+            type="button" onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -163,15 +162,13 @@ export default function AnnouncementComposerModal({
         <form onSubmit={handleSubmit} className="px-6 pb-6 space-y-4">
           {/* "FOR" ROW: Class Selector + Students Pill (Matches Screenshot 2) */}
           <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
-              For
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block"> For
             </span>
             <div className="flex flex-wrap items-center gap-2">
               {/* Class Dropdown */}
               <div className="relative">
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     setIsClassDropdownOpen(!isClassDropdownOpen);
                     setIsAudienceDropdownOpen(false);
                   }}
@@ -186,8 +183,7 @@ export default function AnnouncementComposerModal({
                     {availableClasses.map((cls) => (
                       <button
                         key={cls.id}
-                        type="button"
-                        onClick={() => {
+                        type="button" onClick={() => {
                           setSelectedClass(cls.id);
                           setIsClassDropdownOpen(false);
                         }}
@@ -208,8 +204,7 @@ export default function AnnouncementComposerModal({
               {/* All Students Pill */}
               <div className="relative">
                 <button
-                  type="button"
-                  onClick={() => {
+                  type="button" onClick={() => {
                     setIsAudienceDropdownOpen(!isAudienceDropdownOpen);
                     setIsClassDropdownOpen(false);
                   }}
@@ -224,8 +219,7 @@ export default function AnnouncementComposerModal({
                 {isAudienceDropdownOpen && (
                   <div className="absolute left-0 mt-1 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 z-20">
                     <button
-                      type="button"
-                      onClick={() => {
+                      type="button" onClick={() => {
                         setTargetAudience("all");
                         setIsAudienceDropdownOpen(false);
                       }}
@@ -235,8 +229,7 @@ export default function AnnouncementComposerModal({
                       {targetAudience === "all" && <Check className="w-3.5 h-3.5 text-blue-600" />}
                     </button>
                     <button
-                      type="button"
-                      onClick={() => {
+                      type="button" onClick={() => {
                         setTargetAudience("selected");
                         setIsAudienceDropdownOpen(false);
                       }}
@@ -257,8 +250,7 @@ export default function AnnouncementComposerModal({
               ref={textareaRef}
               rows={4}
               required
-              placeholder="Announce something to your class"
-              value={text}
+              placeholder="Announce something to your class" value={text}
               onChange={(e) => setText(e.target.value)}
               className="w-full p-4 text-xs sm:text-sm text-slate-800 placeholder-blue-600/70 focus:placeholder-slate-400 focus:outline-none resize-none leading-relaxed"
             />
@@ -267,50 +259,40 @@ export default function AnnouncementComposerModal({
             <div className="flex items-center gap-1 px-3 py-2 border-t border-slate-100 bg-slate-50/60">
               {/* Bold */}
               <button
-                type="button"
-                onClick={() => handleFormat("bold")}
-                title="Tebal (Ctrl+B / **bold**)"
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition cursor-pointer"
+                type="button" onClick={() => handleFormat("bold")}
+                title="Tebal (Ctrl+B / **bold**)" className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition cursor-pointer"
               >
                 <Bold className="w-4 h-4 font-black" />
               </button>
 
               {/* Italic */}
               <button
-                type="button"
-                onClick={() => handleFormat("italic")}
-                title="Miring (Ctrl+I / *italic*)"
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition cursor-pointer"
+                type="button" onClick={() => handleFormat("italic")}
+                title="Miring (Ctrl+I / *italic*)" className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition cursor-pointer"
               >
                 <Italic className="w-4 h-4" />
               </button>
 
               {/* Underline */}
               <button
-                type="button"
-                onClick={() => handleFormat("underline")}
-                title="Garis Bawah (Ctrl+U / <u>text</u>)"
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition cursor-pointer"
+                type="button" onClick={() => handleFormat("underline")}
+                title="Garis Bawah (Ctrl+U / <u>text</u>)" className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition cursor-pointer"
               >
                 <Underline className="w-4 h-4" />
               </button>
 
               {/* Bullet List */}
               <button
-                type="button"
-                onClick={() => handleFormat("bullet")}
-                title="Daftar Butir (• item)"
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition cursor-pointer"
+                type="button" onClick={() => handleFormat("bullet")}
+                title="Daftar Butir (• item)" className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition cursor-pointer"
               >
                 <List className="w-4 h-4" />
               </button>
 
               {/* Remove Formatting */}
               <button
-                type="button"
-                onClick={() => handleFormat("clear")}
-                title="Hapus Pemformatan"
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-slate-200 transition cursor-pointer ml-1"
+                type="button" onClick={() => handleFormat("clear")}
+                title="Hapus Pemformatan" className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-slate-200 transition cursor-pointer ml-1"
               >
                 <RemoveFormatting className="w-4 h-4" />
               </button>
@@ -327,9 +309,7 @@ export default function AnnouncementComposerModal({
                 >
                   <span className="truncate max-w-[200px]">{att.title}</span>
                   <button
-                    type="button"
-                    onClick={() =>
-                      setAttachments((prev) => prev.filter((_, i) => i !== idx))
+                    type="button" onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))
                     }
                     className="text-blue-500 hover:text-rose-600 ml-1"
                   >
@@ -352,34 +332,27 @@ export default function AnnouncementComposerModal({
                     : "Tambahkan Tautan Web"}
                 </span>
                 <button
-                  type="button"
-                  onClick={() => setAttachmentModalType(null)}
+                  type="button" onClick={() => setAttachmentModalType(null)}
                   className="text-slate-400 hover:text-slate-600"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
               <input
-                type="text"
-                placeholder="Judul Lampiran (Opsional)..."
-                value={attachmentTitleInput}
+                type="text" placeholder="Judul Lampiran (Opsional)..." value={attachmentTitleInput}
                 onChange={(e) => setAttachmentTitleInput(e.target.value)}
                 className="w-full text-xs p-2 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
               <div className="flex items-center gap-2">
                 <input
-                  type="url"
-                  placeholder="https://..."
-                  value={attachmentUrlInput}
+                  type="url" placeholder="https://..." value={attachmentUrlInput}
                   onChange={(e) => setAttachmentUrlInput(e.target.value)}
                   className="flex-1 text-xs p-2 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
                 <button
-                  type="button"
-                  onClick={handleAddAttachment}
+                  type="button" onClick={handleAddAttachment}
                   className="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition"
-                >
-                  Tambah
+                > Tambah
                 </button>
               </div>
             </div>
@@ -387,8 +360,7 @@ export default function AnnouncementComposerModal({
 
           {/* HIDDEN FILE INPUT */}
           <input
-            type="file"
-            ref={fileInputRef}
+            type="file" ref={fileInputRef}
             onChange={handleFileUpload}
             className="hidden"
           />
@@ -399,40 +371,32 @@ export default function AnnouncementComposerModal({
             <div className="flex items-center gap-2">
               {/* Google Drive */}
               <button
-                type="button"
-                onClick={() => setAttachmentModalType("drive")}
-                title="Tambahkan dari Google Drive"
-                className="w-9 h-9 rounded-full border border-slate-300 hover:border-slate-400 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition cursor-pointer"
+                type="button" onClick={() => setAttachmentModalType("drive")}
+                title="Tambahkan dari Google Drive" className="w-9 h-9 rounded-full border border-slate-300 hover:border-slate-400 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition cursor-pointer"
               >
                 <Triangle className="w-4 h-4 text-blue-600 fill-blue-500/20" />
               </button>
 
               {/* YouTube */}
               <button
-                type="button"
-                onClick={() => setAttachmentModalType("youtube")}
-                title="Tambahkan video YouTube"
-                className="w-9 h-9 rounded-full border border-slate-300 hover:border-slate-400 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition cursor-pointer"
+                type="button" onClick={() => setAttachmentModalType("youtube")}
+                title="Tambahkan video YouTube" className="w-9 h-9 rounded-full border border-slate-300 hover:border-slate-400 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition cursor-pointer"
               >
                 <Play className="w-4 h-4 text-red-600 fill-red-600" />
               </button>
 
               {/* Upload file */}
               <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                title="Unggah file lampiran"
-                className="w-9 h-9 rounded-full border border-slate-300 hover:border-slate-400 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition cursor-pointer"
+                type="button" onClick={() => fileInputRef.current?.click()}
+                title="Unggah file lampiran" className="w-9 h-9 rounded-full border border-slate-300 hover:border-slate-400 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition cursor-pointer"
               >
                 <Upload className="w-4 h-4 text-slate-600" />
               </button>
 
               {/* Link */}
               <button
-                type="button"
-                onClick={() => setAttachmentModalType("link")}
-                title="Tambahkan link tautan"
-                className="w-9 h-9 rounded-full border border-slate-300 hover:border-slate-400 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition cursor-pointer"
+                type="button" onClick={() => setAttachmentModalType("link")}
+                title="Tambahkan link tautan" className="w-9 h-9 rounded-full border border-slate-300 hover:border-slate-400 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition cursor-pointer"
               >
                 <Link2 className="w-4 h-4 text-slate-600" />
               </button>
@@ -441,48 +405,40 @@ export default function AnnouncementComposerModal({
             {/* Cancel & Post buttons (Matches Screenshot 2) */}
             <div className="flex items-center gap-3">
               <button
-                type="button"
-                onClick={onClose}
+                type="button" onClick={onClose}
                 className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
-              >
-                Cancel
+              > Cancel
               </button>
 
               {/* Post Button with Dropdown Arrow */}
               <div className="relative inline-flex rounded-full shadow-xs">
                 <button
-                  type="submit"
-                  disabled={!text.trim()}
+                  type="submit" disabled={!text.trim()}
                   className="px-6 py-2 rounded-l-full bg-[#5574EA] hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
                 >
                   {editingPost ? "Save changes" : "Post"}
                 </button>
                 <button
-                  type="button"
-                  disabled={!text.trim()}
+                  type="button" disabled={!text.trim()}
                   onClick={() => setIsPostMenuOpen(!isPostMenuOpen)}
-                  className="px-2.5 py-2 rounded-r-full bg-[#4361D6] hover:bg-blue-800 disabled:bg-slate-300 disabled:text-slate-400 text-white transition cursor-pointer border-l border-white/20"
-                  title="Opsi Publikasi"
+                  className="px-2.5 py-2 rounded-r-full bg-[#4361D6] hover:bg-blue-800 disabled:bg-slate-300 disabled:text-slate-400 text-white transition cursor-pointer border-l border-white/20" title="Opsi Publikasi"
                 >
                   <ChevronDown className="w-3.5 h-3.5" />
                 </button>
 
                 {isPostMenuOpen && (
                   <div
-                    className="absolute right-0 bottom-full mb-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs font-semibold text-slate-700 animate-in fade-in zoom-in-95 duration-100"
-                    onClick={(e) => e.stopPropagation()}
+                    className="absolute right-0 bottom-full mb-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs font-semibold text-slate-700 animate-in fade-in zoom-in-95 duration-100" onClick={(e) => e.stopPropagation()}
                   >
                     <button
-                      type="submit"
-                      onClick={() => setIsPostMenuOpen(false)}
+                      type="submit" onClick={() => setIsPostMenuOpen(false)}
                       className="w-full px-4 py-2 text-left hover:bg-blue-50 text-blue-600 flex items-center justify-between transition cursor-pointer"
                     >
                       <span>Posting Sekarang</span>
                       <span className="text-[10px] text-slate-400 font-normal">Langsung</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={(e) => {
+                      type="button" onClick={(e) => {
                         setIsPostMenuOpen(false);
                         handleSubmit(e as any);
                       }}
@@ -492,8 +448,7 @@ export default function AnnouncementComposerModal({
                       <span className="text-[10px] text-slate-400 font-normal">Jadwal</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={(e) => {
+                      type="button" onClick={(e) => {
                         setIsPostMenuOpen(false);
                         handleSubmit(e as any);
                       }}
