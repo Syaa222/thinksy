@@ -22,6 +22,7 @@ import {
   Plus,
   ArrowLeft,
   ArrowRight,
+  IdCard,
 } from "lucide-react";
 import { tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 import AdminRuangUjianLivePanel from "@/components/admin/AdminRuangUjianLivePanel";
@@ -125,7 +126,7 @@ interface ClassOption {
 
 export default function AdminUjianManagementView() {
   const [activeTab, setActiveTab] = useState<
-    "live" | "kiriman" | "ruangan" | "pengawas"
+    "live" | "kiriman" | "ruangan" | "pengawas" | "kartu"
   >("live");
   const [selectedRoomTingkat, setSelectedRoomTingkat] = useState<
     10 | 11 | 12
@@ -559,6 +560,19 @@ export default function AdminUjianManagementView() {
           <ShieldCheck className="w-4 h-4" />
           <span>Pengawas Ujian ({proctors.length})</span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("kartu")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+            activeTab === "kartu"
+              ? "bg-[#0F172A] text-white"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <IdCard className="w-4 h-4" />
+          <span>Kartu Ujian Siswa ({students.length})</span>
+        </button>
       </div>
 
       {errorMsg && (
@@ -578,7 +592,9 @@ export default function AdminUjianManagementView() {
       )}
 
       {activeTab === "live" ? (
-        <AdminRuangUjianLivePanel onToast={showToast} />
+        <AdminRuangUjianLivePanel mode="live" onToast={showToast} />
+      ) : activeTab === "kartu" ? (
+        <AdminRuangUjianLivePanel mode="kartu" onToast={showToast} />
       ) : loading ? (
         <div className="py-16 text-center space-y-2.5 bg-white rounded-3xl border border-slate-200/80">
           <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />

@@ -159,8 +159,10 @@ function createEmptyQuestion(idx: number): EditableQuestion {
 
 export default function AdminRuangUjianLivePanel({
   onToast,
+  mode = "live",
 }: {
   onToast?: (msg: string) => void;
+  mode?: "live" | "kartu";
 }) {
   const [exams, setExams] = useState<LiveExamItem[]>([]);
   const [studentCards, setStudentCards] = useState<StudentCardRow[]>([]);
@@ -658,7 +660,8 @@ export default function AdminRuangUjianLivePanel({
 
   return (
     <div className="space-y-4">
-      {/* Filter Bar + Tombol Buat Room Ujian */}
+      {/* Filter Bar + Tombol Buat Room Ujian (Khusus mode="live") */}
+      {mode === "live" && (
       <div className="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -696,18 +699,6 @@ export default function AdminRuangUjianLivePanel({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowCardsPanel((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
-              showCardsPanel
-                ? "bg-slate-900 text-white border-slate-900"
-                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-            }`}
-          >
-            <IdCard className="w-3.5 h-3.5" />
-            <span>Kartu & Password Ujian ({studentCards.length})</span>
-          </button>
-          <button
-            type="button"
             onClick={() => loadExams()}
             disabled={loading}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer"
@@ -725,15 +716,16 @@ export default function AdminRuangUjianLivePanel({
           </button>
         </div>
       </div>
+      )}
 
-      {/* PANEL KARTU & PASSWORD UJIAN SISWA (TERINTEGRASI PEMBAYARAN) */}
-      {showCardsPanel && (
+      {/* PANEL KARTU UJIAN SISWA (Khusus mode="kartu") */}
+      {mode === "kartu" && (
         <div className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
                 <IdCard className="w-4 h-4 text-blue-600" />
-                <span>Kartu Peserta & Password Ujian Siswa</span>
+                <span>Kartu Ujian Siswa</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 Kartu Ujian & Password otomatis aktif saat pembayaran siswa berstatus{" "}
@@ -1170,8 +1162,8 @@ x-api-key: THINKSY-PAY-2026-SECRET
         </div>
       )}
 
-      {/* Daftar Room Ujian Live */}
-      {loading ? (
+      {/* Daftar Room Ujian Live (Khusus mode="live") */}
+      {mode === "live" && (loading ? (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center space-y-2">
           <Loader2 className="w-6 h-6 text-blue-600 animate-spin mx-auto" />
           <p className="text-xs font-bold text-slate-500">
@@ -1422,7 +1414,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
             );
           })}
         </div>
-      )}
+      ))}
 
       {/* ================================================================ */}
       {/* MODAL 1: BUAT RUANG UJIAN BARU                                   */}
