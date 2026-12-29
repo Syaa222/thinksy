@@ -3,6 +3,11 @@ import { getDbPool } from "@/lib/db";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ADMIN_ROLES, requireApiAuth } from "@/lib/auth/server-guard";
 import { ensureUjianWorkflowSchema } from "@/lib/ujian-workflow-schema";
+import {
+  ensureExamCardSchema,
+  isExamCardEligible,
+  normalizePaymentStatus,
+} from "@/lib/exam-card-password";
 import { getExamPackage, saveExamPackage, ExamQuestion } from "@/lib/exam-questions-store";
 import {
   parseTingkatFromNamaKelas,
@@ -31,6 +36,7 @@ export async function GET() {
 
     await ensureUjianWorkflowSchema();
     const pool = getDbPool();
+    await ensureExamCardSchema(pool);
 
     await pool.query(`
       ALTER TABLE public.ruangan
@@ -122,6 +128,7 @@ export async function GET() {
       ),
       pool.query(
         `SELECT DISTINCT ON (p.id) p.id, p.nama_lengkap, COALESCE(p.nisn, '-') AS nisn,
+                COALESCE(p.status_pembayaran_ujian, 'belum_lunas') AS status_pembayaran_ujian,
                 COALESCE(k.nama_kelas, 'X UMUM') AS nama_kelas,
                 COALESCE(k.tingkat, 10) AS tingkat,
                 COALESCE(j.kode, '') AS jurusan_kode
@@ -149,6 +156,7 @@ export async function GET() {
         String(st.jurusan_kode || "").trim().toUpperCase() ||
         knownJur.find((k) => up.includes(k)) ||
         "UMUM";
+      const payStatus = normalizePaymentStatus(st.status_pembayaran_ujian);
       return {
         id: String(st.id),
         nama_lengkap: String(st.nama_lengkap || "Siswa"),
@@ -156,6 +164,8 @@ export async function GET() {
         nama_kelas: namaKelas,
         tingkat: derivedTingkat as 10 | 11 | 12,
         jurusan_kode: derivedJur,
+        status_pembayaran_ujian: payStatus,
+        kartu_ujian_aktif: isExamCardEligible(payStatus),
       };
     });
     const studentById = new Map(normalizedStudents.map((s) => [s.id, s]));
@@ -378,6 +388,7 @@ export async function POST(req: Request) {
 
     await ensureUjianWorkflowSchema();
     const pool = getDbPool();
+    await ensureExamCardSchema(pool);
 
     await pool.query(`
       ALTER TABLE public.ruangan
@@ -780,6 +791,7 @@ export async function PATCH(req: Request) {
 
     await ensureUjianWorkflowSchema();
     const pool = getDbPool();
+    await ensureExamCardSchema(pool);
 
     await pool.query(`
       ALTER TABLE public.ruangan
@@ -868,6 +880,7 @@ export async function DELETE(req: Request) {
 
     await ensureUjianWorkflowSchema();
     const pool = getDbPool();
+    await ensureExamCardSchema(pool);
 
     await pool.query(`
       ALTER TABLE public.ruangan
