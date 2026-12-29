@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import KartuUjianModal, {
   DigitalExamCardData,
+  ExamCardTemplateData,
 } from "@/components/ujian/KartuUjianModal";
 import { useRealtimeDashboard } from "@/hooks/useRealtimeDashboard";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -116,6 +117,7 @@ export default function DaftarUjianClient({
 
   // Digital Exam Card (Kartu Ujian Terintegrasi Status Pembayaran)
   const [myExamCard, setMyExamCard] = useState<DigitalExamCardData | null>(null);
+  const [myCardTemplate, setMyCardTemplate] = useState<ExamCardTemplateData | null>(null);
   const [mySekolahNama, setMySekolahNama] = useState<string>(
     (sekolahData as any)?.nama || (sekolahData as any)?.nama_sekolah || "SMK / SMA THINKSY"
   );
@@ -126,6 +128,7 @@ export default function DaftarUjianClient({
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.card) setMyExamCard(data.card);
+        if (data?.cardTemplate) setMyCardTemplate(data.cardTemplate);
         if (data?.sekolahNama) setMySekolahNama(data.sekolahNama);
       })
       .catch(() => {});
@@ -1008,6 +1011,7 @@ export default function DaftarUjianClient({
         isOpen={isExamCardModalOpen}
         onClose={() => setIsExamCardModalOpen(false)}
         card={myExamCard}
+        cardTemplate={myCardTemplate}
         sekolahNama={mySekolahNama}
         viewerRole="siswa"
       />

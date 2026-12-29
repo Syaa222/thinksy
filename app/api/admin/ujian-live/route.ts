@@ -15,8 +15,11 @@ import {
 } from "@/lib/exam-rolling-token";
 import {
   ensureStudentExamPasswords,
+  getExamCardTemplateConfig,
   normalizePaymentStatus,
   resetStudentExamPassword,
+  saveExamCardTemplateConfig,
+  updateStudentExamCardData,
   updateStudentPaymentStatus,
 } from "@/lib/exam-card-password";
 
@@ -226,8 +229,13 @@ export async function GET(req: Request) {
     });
 
     let studentCards: any[] = [];
+    let cardTemplate: any = null;
     try {
-      studentCards = await ensureStudentExamPasswords(getDbPool());
+      const pool = getDbPool();
+      [studentCards, cardTemplate] = await Promise.all([
+        ensureStudentExamPasswords(pool),
+        getExamCardTemplateConfig(pool),
+      ]);
     } catch (cardErr) {
       console.error("[ADMIN UJIAN LIVE] studentCards error:", cardErr);
     }
@@ -237,6 +245,7 @@ export async function GET(req: Request) {
       serverNow: nowMs,
       exams: items,
       studentCards,
+      cardTemplate,
       webhookInfo: {
         endpoint: "/api/integrasi/pembayaran",
         apiKeyConfigured: Boolean(
@@ -600,6 +609,36 @@ export async function POST(req: Request) {
         updatedCount,
         status,
         message: `${updatedCount} siswa diperbarui menjadi ${label}.`,
+      });
+    }
+
+    // 4e. Simpan Perubahan Data Kartu Peserta Ujian (Identitas Siswa + Template Kop/TTD Sekolah)
+    if (action === "save_exam_card_data") {
+      const pool = getDbPool();
+      const studentId = body.studentId ? String(body.studentId).trim() : "";
+      if (studentId) {
+        await updateStudentExamCardData(pool, studentId, {
+          nama_lengkap: body.nama_lengkap,
+          nisn: body.nisn,
+          nomor_peserta_ujian: body.nomor_peserta_ujian,
+          password_ujian: body.password_ujian,
+          periode_kartu_ujian: body.judul_ujian || body.periode_kartu_ujian,
+        });
+      }
+      const savedTemplate = await saveExamCardTemplateConfig(pool, {
+        yayasan: body.yayasan,
+        sekolah_nama: body.sekolah_nama,
+        judul_ujian: body.judul_ujian,
+        tahun_ajaran: body.tahun_ajaran,
+        kota_tanggal: body.kota_tanggal,
+        kepala_sekolah_nama: body.kepala_sekolah_nama,
+        kepala_sekolah_nbm: body.kepala_sekolah_nbm,
+      });
+
+      return NextResponse.json({
+        success: true,
+        cardTemplate: savedTemplate,
+        message: "Data Kartu Peserta Ujian berhasil disimpan.",
       });
     }
 

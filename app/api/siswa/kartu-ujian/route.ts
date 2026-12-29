@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getDbPool } from "@/lib/db";
-import { getStudentExamCardById } from "@/lib/exam-card-password";
+import {
+  getExamCardTemplateConfig,
+  getStudentExamCardById,
+} from "@/lib/exam-card-password";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +20,10 @@ export async function GET() {
     }
 
     const pool = getDbPool();
-    const card = await getStudentExamCardById(pool, user.id);
+    const [card, cardTemplate] = await Promise.all([
+      getStudentExamCardById(pool, user.id),
+      getExamCardTemplateConfig(pool),
+    ]);
 
     if (!card) {
       return NextResponse.json(
@@ -45,12 +51,14 @@ export async function GET() {
     // Keamanan: Password Kartu Ujian HANYA diberikan jika status LUNAS atau DISPENSASI
     return NextResponse.json({
       success: true,
-      sekolahNama,
+      sekolahNama: cardTemplate?.sekolah_nama || sekolahNama,
+      cardTemplate,
       card: {
         id: card.id,
         nama_lengkap: card.nama_lengkap,
         nisn: card.nisn,
         email: card.email,
+        foto_url: card.foto_url,
         nama_kelas: card.nama_kelas,
         tingkat: card.tingkat,
         jurusan_kode: card.jurusan_kode,

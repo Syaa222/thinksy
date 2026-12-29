@@ -32,6 +32,7 @@ import {
 import { TINGKAT_OPTIONS, tingkatToRoman } from "@/lib/jurusan-kelas-utils";
 import KartuUjianModal, {
   DigitalExamCardData,
+  ExamCardTemplateData,
 } from "@/components/ujian/KartuUjianModal";
 
 interface LiveExamItem {
@@ -167,6 +168,7 @@ export default function AdminRuangUjianLivePanel({
   const [showCardsPanel, setShowCardsPanel] = useState(false);
   const [showWebhookGuide, setShowWebhookGuide] = useState(false);
   const [previewCard, setPreviewCard] = useState<StudentCardRow | null>(null);
+  const [cardTemplate, setCardTemplate] = useState<ExamCardTemplateData | null>(null);
   const [loading, setLoading] = useState(true);
   const [tingkatFilter, setTingkatFilter] = useState<10 | 11 | 12 | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -222,6 +224,9 @@ export default function AdminRuangUjianLivePanel({
         setExams(data.exams);
         if (Array.isArray(data.studentCards)) {
           setStudentCards(data.studentCards);
+        }
+        if (data.cardTemplate) {
+          setCardTemplate(data.cardTemplate);
         }
         setSecondsTick(0);
       }
@@ -919,12 +924,14 @@ x-api-key: THINKSY-PAY-2026-SECRET
         </div>
       )}
 
-      {/* Modal Preview & Cetak Kartu Ujian (Admin) */}
+      {/* Modal Preview, Edit & Cetak Kartu Ujian (Admin) */}
       <KartuUjianModal
         isOpen={Boolean(previewCard)}
         onClose={() => setPreviewCard(null)}
         card={previewCard}
+        cardTemplate={cardTemplate}
         viewerRole="admin"
+        onSaved={() => loadExams(true)}
       />
 
       {/* Daftar Room Ujian Live */}

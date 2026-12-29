@@ -10,6 +10,7 @@ export interface StudentExamCard {
   nama_lengkap: string;
   nisn: string;
   email: string;
+  foto_url: string | null;
   nama_kelas: string;
   tingkat: 10 | 11 | 12;
   jurusan_kode: string;
@@ -21,6 +22,26 @@ export interface StudentExamCard {
   ruangan_nama: string;
   eligible: boolean;
 }
+
+export interface ExamCardTemplateConfig {
+  yayasan: string;
+  sekolah_nama: string;
+  judul_ujian: string;
+  tahun_ajaran: string;
+  kota_tanggal: string;
+  kepala_sekolah_nama: string;
+  kepala_sekolah_nbm: string;
+}
+
+export const DEFAULT_EXAM_CARD_TEMPLATE: ExamCardTemplateConfig = {
+  yayasan: "MAJELIS PENDIDIKAN DASAR DAN MENENGAH",
+  sekolah_nama: "SMK MUHAMMADIYAH PAKEM",
+  judul_ujian: "ASESMEN TENGAH SEMESTER (ATS)",
+  tahun_ajaran: "TAHUN AJARAN 2026/2027",
+  kota_tanggal: "Pakem, 7 September 2026",
+  kepala_sekolah_nama: "Kepala Sekolah",
+  kepala_sekolah_nbm: "NBM -",
+};
 
 export function normalizePaymentStatus(raw: unknown): PaymentExamStatus {
   const v = String(raw || "").trim().toLowerCase();
@@ -66,10 +87,137 @@ export async function ensureExamCardSchema(pool: Pool): Promise<void> {
       ADD COLUMN IF NOT EXISTS password_ujian TEXT,
       ADD COLUMN IF NOT EXISTS nomor_peserta_ujian TEXT,
       ADD COLUMN IF NOT EXISTS status_pembayaran_ujian TEXT DEFAULT 'belum_lunas',
-      ADD COLUMN IF NOT EXISTS periode_kartu_ujian TEXT DEFAULT 'PTS/PAS 2026/2027',
+      ADD COLUMN IF NOT EXISTS periode_kartu_ujian TEXT DEFAULT 'ASESMEN TENGAH SEMESTER (ATS)',
       ADD COLUMN IF NOT EXISTS pembayaran_diperbarui_pada TIMESTAMPTZ;
+
+    CREATE TABLE IF NOT EXISTS public.kartu_ujian_config (
+      id TEXT PRIMARY KEY DEFAULT 'default',
+      yayasan TEXT NOT NULL DEFAULT 'MAJELIS PENDIDIKAN DASAR DAN MENENGAH',
+      sekolah_nama TEXT NOT NULL DEFAULT 'SMK MUHAMMADIYAH PAKEM',
+      judul_ujian TEXT NOT NULL DEFAULT 'ASESMEN TENGAH SEMESTER (ATS)',
+      tahun_ajaran TEXT NOT NULL DEFAULT 'TAHUN AJARAN 2026/2027',
+      kota_tanggal TEXT NOT NULL DEFAULT 'Pakem, 7 September 2026',
+      kepala_sekolah_nama TEXT NOT NULL DEFAULT 'Kepala Sekolah',
+      kepala_sekolah_nbm TEXT NOT NULL DEFAULT 'NBM -',
+      diperbarui_pada TIMESTAMPTZ DEFAULT now()
+    );
   `);
   schemaEnsured = true;
+}
+
+export async function getExamCardTemplateConfig(
+  pool: Pool
+): Promise<ExamCardTemplateConfig> {
+  await ensureExamCardSchema(pool);
+  const { rows } = await pool.query(
+    `SELECT yayasan, sekolah_nama, judul_ujian, tahun_ajaran,
+            kota_tanggal, kepala_sekolah_nama, kepala_sekolah_nbm
+     FROM public.kartu_ujian_config
+     WHERE id = 'default'
+     LIMIT 1`
+  );
+  if (!rows[0]) return { ...DEFAULT_EXAM_CARD_TEMPLATE };
+  return {
+    yayasan: String(rows[0].yayasan || DEFAULT_EXAM_CARD_TEMPLATE.yayasan),
+    sekolah_nama: String(rows[0].sekolah_nama || DEFAULT_EXAM_CARD_TEMPLATE.sekolah_nama),
+    judul_ujian: String(rows[0].judul_ujian || DEFAULT_EXAM_CARD_TEMPLATE.judul_ujian),
+    tahun_ajaran: String(rows[0].tahun_ajaran || DEFAULT_EXAM_CARD_TEMPLATE.tahun_ajaran),
+    kota_tanggal: String(rows[0].kota_tanggal || DEFAULT_EXAM_CARD_TEMPLATE.kota_tanggal),
+    kepala_sekolah_nama: String(
+      rows[0].kepala_sekolah_nama || DEFAULT_EXAM_CARD_TEMPLATE.kepala_sekolah_nama
+    ),
+    kepala_sekolah_nbm: String(
+      rows[0].kepala_sekolah_nbm || DEFAULT_EXAM_CARD_TEMPLATE.kepala_sekolah_nbm
+    ),
+  };
+}
+
+export async function saveExamCardTemplateConfig(
+  pool: Pool,
+  patch: Partial<ExamCardTemplateConfig>
+): Promise<ExamCardTemplateConfig> {
+  await ensureExamCardSchema(pool);
+  const cur = await getExamCardTemplateConfig(pool);
+  const next: ExamCardTemplateConfig = {
+    yayasan: patch.yayasan !== undefined ? String(patch.yayasan).trim() : cur.yayasan,
+    sekolah_nama:
+      patch.sekolah_nama !== undefined ? String(patch.sekolah_nama).trim() : cur.sekolah_nama,
+    judul_ujian:
+      patch.judul_ujian !== undefined ? String(patch.judul_ujian).trim() : cur.judul_ujian,
+    tahun_ajaran:
+      patch.tahun_ajaran !== undefined ? String(patch.tahun_ajaran).trim() : cur.tahun_ajaran,
+    kota_tanggal:
+      patch.kota_tanggal !== undefined ? String(patch.kota_tanggal).trim() : cur.kota_tanggal,
+    kepala_sekolah_nama:
+      patch.kepala_sekolah_nama !== undefined
+        ? String(patch.kepala_sekolah_nama).trim()
+        : cur.kepala_sekolah_nama,
+    kepala_sekolah_nbm:
+      patch.kepala_sekolah_nbm !== undefined
+        ? String(patch.kepala_sekolah_nbm).trim()
+        : cur.kepala_sekolah_nbm,
+  };
+  await pool.query(
+    `INSERT INTO public.kartu_ujian_config
+       (id, yayasan, sekolah_nama, judul_ujian, tahun_ajaran, kota_tanggal, kepala_sekolah_nama, kepala_sekolah_nbm, diperbarui_pada)
+     VALUES ('default', $1, $2, $3, $4, $5, $6, $7, now())
+     ON CONFLICT (id) DO UPDATE SET
+       yayasan = EXCLUDED.yayasan,
+       sekolah_nama = EXCLUDED.sekolah_nama,
+       judul_ujian = EXCLUDED.judul_ujian,
+       tahun_ajaran = EXCLUDED.tahun_ajaran,
+       kota_tanggal = EXCLUDED.kota_tanggal,
+       kepala_sekolah_nama = EXCLUDED.kepala_sekolah_nama,
+       kepala_sekolah_nbm = EXCLUDED.kepala_sekolah_nbm,
+       diperbarui_pada = now()`,
+    [
+      next.yayasan,
+      next.sekolah_nama,
+      next.judul_ujian,
+      next.tahun_ajaran,
+      next.kota_tanggal,
+      next.kepala_sekolah_nama,
+      next.kepala_sekolah_nbm,
+    ]
+  );
+  return next;
+}
+
+export async function updateStudentExamCardData(
+  pool: Pool,
+  studentId: string,
+  patch: {
+    nama_lengkap?: string;
+    nisn?: string;
+    nomor_peserta_ujian?: string;
+    password_ujian?: string;
+    periode_kartu_ujian?: string;
+  }
+): Promise<void> {
+  await ensureExamCardSchema(pool);
+  await pool.query(
+    `UPDATE public.profil
+     SET nama_lengkap = COALESCE($1, nama_lengkap),
+         nisn = COALESCE($2, nisn),
+         nomor_peserta_ujian = COALESCE($3, nomor_peserta_ujian),
+         password_ujian = COALESCE($4, password_ujian),
+         periode_kartu_ujian = COALESCE($5, periode_kartu_ujian)
+     WHERE id = $6::uuid`,
+    [
+      patch.nama_lengkap !== undefined ? String(patch.nama_lengkap).trim() : null,
+      patch.nisn !== undefined ? String(patch.nisn).trim() : null,
+      patch.nomor_peserta_ujian !== undefined
+        ? String(patch.nomor_peserta_ujian).trim()
+        : null,
+      patch.password_ujian !== undefined
+        ? String(patch.password_ujian).trim().toUpperCase()
+        : null,
+      patch.periode_kartu_ujian !== undefined
+        ? String(patch.periode_kartu_ujian).trim()
+        : null,
+      studentId,
+    ]
+  );
 }
 
 // Alias kompatibilitas dengan pemanggil lama
@@ -171,6 +319,7 @@ export async function ensureStudentExamPasswords(
           p.nama_lengkap,
           COALESCE(p.nisn, '-') AS nisn,
           COALESCE(au.email, '') AS email,
+          p.foto_url,
           COALESCE(p.password_ujian, '') AS password_ujian,
           COALESCE(p.nomor_peserta_ujian, '') AS nomor_peserta_ujian,
           COALESCE(p.status_pembayaran_ujian, 'belum_lunas') AS status_pembayaran_ujian,
@@ -212,6 +361,7 @@ export async function ensureStudentExamPasswords(
         nama_lengkap: String(st.nama_lengkap || "Siswa"),
         nisn: String(st.nisn || "-"),
         email: String(st.email || ""),
+        foto_url: st.foto_url ? String(st.foto_url) : null,
         nama_kelas: namaKelas,
         tingkat: derivedTingkat as 10 | 11 | 12,
         jurusan_kode: derivedJur,
@@ -270,6 +420,7 @@ export async function getStudentExamCardById(
     pool.query(
       `SELECT p.id, p.nama_lengkap, COALESCE(p.nisn, '-') AS nisn,
               COALESCE(au.email, '') AS email,
+              p.foto_url,
               COALESCE(p.password_ujian, '') AS password_ujian,
               COALESCE(p.nomor_peserta_ujian, '') AS nomor_peserta_ujian,
               COALESCE(p.status_pembayaran_ujian, 'belum_lunas') AS status_pembayaran_ujian,
@@ -314,6 +465,7 @@ export async function getStudentExamCardById(
     nama_lengkap: String(st.nama_lengkap || "Siswa"),
     nisn: String(st.nisn || "-"),
     email: String(st.email || ""),
+    foto_url: st.foto_url ? String(st.foto_url) : null,
     nama_kelas: namaKelas,
     tingkat: derivedTingkat as 10 | 11 | 12,
     jurusan_kode: derivedJur,
