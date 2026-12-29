@@ -351,7 +351,7 @@ export default function AttendanceModal({
 
             {cameraError ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-slate-950 text-white space-y-3 z-20 animate-in fade-in duration-200">
-                <div className="w-14 h-14 rounded-2xl bg-blue-500/20 border border-blue-400/30 text-blue-400 flex items-center justify-center shadow-lg shadow-blue-500/10">
+                <div className="w-14 h-14 rounded-2xl bg-blue-500/20 border border-blue-400/30 text-white flex items-center justify-center shadow-lg shadow-blue-500/10">
                   <CameraOff className="w-7 h-7" />
                 </div>
                 <div className="space-y-1 max-w-xs">
@@ -368,7 +368,7 @@ export default function AttendanceModal({
                     {cameraError.message}
                   </p>
                   {cameraError.details && (
-                    <p className="text-[10px] text-blue-300/90 bg-blue-950/50 px-2.5 py-1.5 rounded-lg border border-blue-500/30 mt-1">
+                    <p className="text-[10px] text-white/90 bg-blue-950/50 px-2.5 py-1.5 rounded-lg border border-blue-500/30 mt-1">
                       💡 {cameraError.details}
                     </p>
                   )}
@@ -436,7 +436,7 @@ export default function AttendanceModal({
                   >
                     {isFaceModelLoading ? (
                       <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-300" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                         <span>Menyiapkan AI Deteksi...</span>
                       </>
                     ) : isLivenessPassed ? (

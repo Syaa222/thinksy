@@ -543,7 +543,7 @@ export default function SettingsModal({
                 </>
               ) : (
                 <>
-                  <Save className="w-4 h-4 text-blue-400 dark:text-white" />
+                  <Save className="w-4 h-4 text-white dark:text-white" />
                   <span className="hidden sm:inline">{dict.saveSettings}</span>
                 </>
               )}
@@ -585,7 +585,7 @@ export default function SettingsModal({
                   onClose();
                   onOpenProfileCard();
                 }}
-                className="px-4 py-2.5 rounded-2xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-black transition flex items-center gap-2 cursor-pointer shadow-xs"
+                className="px-4 py-2.5 rounded-2xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 text-blue-700 dark:text-white border border-blue-200 dark:border-blue-800 text-xs font-black transition flex items-center gap-2 cursor-pointer shadow-xs"
               >
                 <Layers className="w-4 h-4" />
                 <span>Lihat Kartu Pelajar</span>
@@ -1076,7 +1076,7 @@ export default function SettingsModal({
                   <h3 className="text-base font-black text-[#0F172A] dark:text-white flex items-center gap-2">
                     <span>2. Informasi & Biodata Kartu Tanda Pelajar</span>
                     {isProfileLockedByGuru && (
-                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300">
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-white border border-blue-300">
                         Dikelola Guru
                       </span>
                     )}
@@ -1091,10 +1091,10 @@ export default function SettingsModal({
 
               {isProfileLockedByGuru && (
                 <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-white flex items-center justify-center shrink-0">
                     <Shield className="w-4 h-4" />
                   </div>
-                  <div className="space-y-0.5 text-xs text-blue-900 dark:text-blue-200">
+                  <div className="space-y-0.5 text-xs text-blue-900 dark:text-white">
                     <span className="font-extrabold block">Pengaturan Profil Resmi Dikunci oleh Guru</span>
                     <p className="font-medium opacity-90 leading-relaxed">
                       Sesuai kebijakan sekolah, pengeditan data resmi Kartu Pelajar dipindahkan ke Dashboard Guru agar data terstandar. Untuk perubahan data resmi, silakan hubungi wali kelas.
@@ -1332,7 +1332,7 @@ export default function SettingsModal({
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-xl bg-slate-900 text-blue-400 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
                       <Moon className="w-5 h-5" />
                     </div>
                     {themeMode === "dark" && (
@@ -1415,7 +1415,7 @@ export default function SettingsModal({
                         <div className="text-xs font-black text-[#0F172A] dark:text-white flex items-center gap-1.5">
                           <span>{c.label}</span>
                           {isSelected && (
-                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold">
+                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-white font-bold">
                               Aktif
                             </span>
                           )}
@@ -1524,7 +1524,7 @@ export default function SettingsModal({
                 </>
               ) : (
                 <>
-                  <Save className="w-4 h-4 text-blue-400 dark:text-slate-950" />
+                  <Save className="w-4 h-4 text-white dark:text-slate-950" />
                   <span>Simpan Semua Pengaturan</span>
                 </>
               )}

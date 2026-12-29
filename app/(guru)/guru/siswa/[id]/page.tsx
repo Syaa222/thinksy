@@ -203,7 +203,7 @@ export default function GuruDetailSiswaPage({
               type="button"
               onClick={handleGenerateAIDiagnosis}
               disabled={isGeneratingDiagnosis}
-              className="px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-slate-950 text-xs font-extrabold flex items-center gap-2 shadow-md transition cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-blue-500 hover:bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-extrabold flex items-center gap-2 shadow-md transition cursor-pointer disabled:opacity-50"
             >
               {isGeneratingDiagnosis ? (
                 <>
@@ -228,7 +228,7 @@ export default function GuruDetailSiswaPage({
         {aiDiagnosis && (
           <div className="bg-[#090D16] text-white p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-300 relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-blue-400 text-xs font-extrabold uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-white text-xs font-extrabold uppercase tracking-wider">
                 <Sparkles className="w-4 h-4" />
                 <span>Hasil Asesmen Diagnostik & Intervensi AI</span>
               </div>
@@ -309,7 +309,7 @@ export default function GuruDetailSiswaPage({
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
                 <path
-                  className="text-blue-400"
+                  className="text-white"
                   strokeDasharray="82, 100"
                   strokeWidth="3.5"
                   strokeLinecap="round"
@@ -506,7 +506,7 @@ export default function GuruDetailSiswaPage({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center font-bold">
-                    <FileText className="w-5 h-5 text-blue-400" />
+                    <FileText className="w-5 h-5 text-white" />
                   </div>
                   <div>
                     <h3 className="text-sm font-extrabold text-[#0F172A]">

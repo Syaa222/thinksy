@@ -145,7 +145,7 @@ export default function TutorStreamPanel({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-300/30 bg-blue-400/10 text-blue-200">
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-300/30 bg-blue-400/10 text-white">
             Sisa: {remainingQuota}/20
           </span>
           <button

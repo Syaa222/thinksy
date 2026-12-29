@@ -528,7 +528,7 @@ export default function AdminUjianManagementView() {
           <Shuffle className="w-4 h-4" />
           <span>Kiriman Soal Guru ({submissions.length})</span>
           {pendingCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-blue-400 text-slate-950 text-[10px] font-black">
+            <span className="px-1.5 py-0.5 rounded-full bg-[#5574EA] hover:bg-[#4361D6] text-white text-[10px] font-black">
               {pendingCount} Baru
             </span>
           )}

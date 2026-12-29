@@ -152,7 +152,7 @@ export default function BankSoalManualPage() {
         {/* Notification Toast */}
         {notification && (
           <div className="fixed top-5 right-5 z-50 flex items-center gap-3 bg-[#0F172A] text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-blue-500/40 animate-in fade-in slide-in-from-top duration-200">
-            <CheckCircle2 className="w-5 h-5 text-blue-400 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-white shrink-0" />
             <span className="text-xs font-bold">{notification}</span>
             <button onClick={() => setNotification(null)} className="text-slate-400 hover:text-white ml-2">
               <X className="w-4 h-4" />
@@ -179,7 +179,7 @@ export default function BankSoalManualPage() {
             }}
             className="px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs shadow-xs transition flex items-center gap-2 cursor-pointer shrink-0"
           >
-            <Plus className="w-4 h-4 text-blue-400" />
+            <Plus className="w-4 h-4 text-white" />
             <span>Tambah Soal Baru</span>
           </button>
         </div>

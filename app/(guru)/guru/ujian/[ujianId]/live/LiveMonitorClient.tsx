@@ -942,7 +942,7 @@ export default function LiveMonitorClient({
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-black text-[11px] transition shadow-2xs cursor-pointer"
                               title={`Periksa analisis butir soal untuk ${st.name}`}
                             >
-                              <FileText className="w-3.5 h-3.5 text-blue-400" />
+                              <FileText className="w-3.5 h-3.5 text-white" />
                               <span>Cek Jawaban</span>
                             </button>
 

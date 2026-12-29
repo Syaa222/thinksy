@@ -245,12 +245,12 @@ export default function PenilaianEsaiPage() {
           >
             {isBatchGrading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-blue-300" />
+                <Loader2 className="w-4 h-4 animate-spin text-white" />
                 <span>AI Sedang Mengoreksi Seluruh Siswa...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-blue-300 animate-pulse" />
+                <Sparkles className="w-4 h-4 text-white animate-pulse" />
                 <span>Koreksi Otomatis AI (Seluruh Siswa)</span>
               </>
             )}
@@ -294,7 +294,7 @@ export default function PenilaianEsaiPage() {
                 <span className="text-xs text-slate-400 font-bold">tugas tersimpan</span>
               </div>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 text-blue-400 flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 text-white flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-6 h-6" />
             </div>
           </div>
@@ -492,12 +492,12 @@ export default function PenilaianEsaiPage() {
                             >
                               {isSavingThis ? (
                                 <>
-                                  <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                                  <Loader2 className="w-4 h-4 animate-spin text-white" />
                                   <span>Menyimpan...</span>
                                 </>
                               ) : (
                                 <>
-                                  <Save className="w-4 h-4 text-blue-400" />
+                                  <Save className="w-4 h-4 text-white" />
                                   <span>Simpan & Setujui Nilai</span>
                                 </>
                               )}
@@ -601,7 +601,7 @@ export default function PenilaianEsaiPage() {
                   type="submit"
                   className="flex-1 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-extrabold flex items-center justify-center gap-2"
                 >
-                  <Save className="w-4 h-4 text-blue-400" />
+                  <Save className="w-4 h-4 text-white" />
                   <span>Simpan Rubrik</span>
                 </button>
               </div>

@@ -262,7 +262,7 @@ export default function LatihanSatuSoalClient({
               <span className={`text-[11px] font-semibold uppercase tracking-wider ${theme.textMuted}`}>
                 Latihan Interaktif
               </span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+              <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-blue-500/10 text-white border border-blue-500/20">
                 {totalTerjawab} dari {soalList.length} terjawab
               </span>
             </div>
@@ -277,7 +277,7 @@ export default function LatihanSatuSoalClient({
 
             <button
               onClick={() => setIsTutorOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30 font-bold text-xs transition cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-white border border-blue-500/30 font-bold text-xs transition cursor-pointer"
             >
               <Bot className="w-4 h-4" />
               <span className="hidden sm:inline">Tutor AI</span>
@@ -540,7 +540,7 @@ export default function LatihanSatuSoalClient({
                   className={`mt-2.5 p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed transition-all ${theme.petunjukBox}`}
                 >
                   <div className="flex items-start gap-2">
-                    <Lightbulb className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                    <Lightbulb className="w-4 h-4 text-white shrink-0 mt-0.5" />
                     <div>
                       <p className="font-medium">
                         {currentQ.petunjuk ||
@@ -557,7 +557,7 @@ export default function LatihanSatuSoalClient({
               <div
                 className={`p-4 rounded-2xl border flex items-center justify-between text-xs sm:text-sm ${
                   isDarkMode
-                    ? "bg-blue-950/30 border-blue-800 text-blue-200"
+                    ? "bg-blue-950/30 border-blue-800 text-white"
                     : "bg-blue-50 border-blue-200 text-blue-900"
                 }`}
               >

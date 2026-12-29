@@ -857,7 +857,7 @@ function GuruKirimSoalUjianContent() {
                   {generatingAi ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <Sparkles className="w-4 h-4 text-blue-300" />
+                    <Sparkles className="w-4 h-4 text-white" />
                   )}
                   <span>{generatingAi ? "Menyusun..." : "Generate AI"}</span>
                 </button>

@@ -673,7 +673,7 @@ export default function ExamPracticeClient({
                     if (isCurrent) {
                       bgClasses = "ring-2 ring-blue-600 border-blue-600 font-black text-blue-600 bg-blue-50";
                     } else if (isFlag) {
-                      bgClasses = "bg-blue-400 text-slate-900 border-blue-500 font-bold";
+                      bgClasses = "bg-[#5574EA] hover:bg-[#4361D6] text-white border-blue-500 font-bold";
                     } else if (isAnswered) {
                       bgClasses = "bg-[#0F172A] text-white border-slate-900 font-bold";
                     }
@@ -754,7 +754,7 @@ export default function ExamPracticeClient({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-300/30 bg-blue-400/10 text-blue-200">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-300/30 bg-blue-400/10 text-white">
                       {isQuizMode
                         ? `Kuota Kuis: ${quizTokensLeft}/${maxQuizTokens}`
                         : remainingQuota !== null
@@ -874,7 +874,7 @@ export default function ExamPracticeClient({
               </div>
               <span className="text-[#E9C77B]">Tanya thinksy AI</span>
               {isQuizMode && (
-                <span className="text-[10px] bg-blue-400/20 text-blue-200 border border-blue-300/30 px-2 py-0.2 rounded-full">
+                <span className="text-[10px] bg-blue-400/20 text-white border border-blue-300/30 px-2 py-0.2 rounded-full">
                   {quizTokensLeft}/{maxQuizTokens}
                 </span>
               )}

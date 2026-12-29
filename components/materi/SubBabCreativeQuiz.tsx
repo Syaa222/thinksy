@@ -406,7 +406,7 @@ export default function SubBabCreativeQuiz({
         {/* Konteks Studi Kasus & Pertanyaan */}
         <div className="py-4 space-y-3">
           <div className="p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            <span className="font-bold text-blue-700 dark:text-blue-400 mr-1.5">📖 Kasus Nyata:</span>
+            <span className="font-bold text-blue-700 dark:text-white mr-1.5">📖 Kasus Nyata:</span>
             <MarkdownRenderer content={quiz.scenario} isCompact inline />
           </div>
 
@@ -421,7 +421,7 @@ export default function SubBabCreativeQuiz({
           <button
             type="button"
             onClick={() => setShowHints(!showHints)}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-blue-400 hover:text-blue-800 py-1.5 px-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/50 hover:bg-blue-100 transition cursor-pointer border border-blue-200/60 dark:border-blue-800/50"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-white hover:text-blue-800 py-1.5 px-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/50 hover:bg-blue-100 transition cursor-pointer border border-blue-200/60 dark:border-blue-800/50"
           >
             <Lightbulb className="w-3.5 h-3.5 text-blue-500 shrink-0" />
             <span>{showHints ? "Tutup Petunjuk Penalaran" : "💡 Butuh Bantuan? Buka Petunjuk Bertahap"}</span>
@@ -430,9 +430,9 @@ export default function SubBabCreativeQuiz({
 
           {showHints && (
             <div className="mt-2.5 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-900/40 space-y-2.5 text-xs animate-in fade-in duration-150">
-              <div className="font-bold text-blue-900 dark:text-blue-300 flex items-center justify-between">
+              <div className="font-bold text-blue-900 dark:text-white flex items-center justify-between">
                 <span>Panduan Berpikir Langkah demi Langkah:</span>
-                <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-400">
+                <span className="text-[10px] font-semibold text-blue-700 dark:text-white">
                   Petunjuk 1 sampai {revealedHintCount} dari {quiz.hints.length}
                 </span>
               </div>
@@ -440,7 +440,7 @@ export default function SubBabCreativeQuiz({
               <div className="space-y-1.5">
                 {quiz.hints.slice(0, revealedHintCount).map((hint, hIdx) => (
                   <div key={hIdx} className="flex items-start gap-2 text-slate-700 dark:text-slate-300">
-                    <span className="w-5 h-5 rounded-full bg-blue-200 dark:bg-blue-900 text-blue-900 dark:text-blue-200 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-5 h-5 rounded-full bg-blue-200 dark:bg-blue-900 text-blue-900 dark:text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {hIdx + 1}
                     </span>
                     <div className="leading-relaxed flex-1">
@@ -455,7 +455,7 @@ export default function SubBabCreativeQuiz({
                   <button
                     type="button"
                     onClick={() => setRevealedHintCount((prev) => Math.min(quiz.hints.length, prev + 1))}
-                    className="text-[11px] font-bold text-blue-800 dark:text-blue-300 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-bold text-blue-800 dark:text-white hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Buka Langkah Petunjuk Berikutnya ({revealedHintCount + 1}) →</span>
                   </button>
@@ -469,7 +469,7 @@ export default function SubBabCreativeQuiz({
                         `Tolong beri panduan berpikir sokratik langkah demi langkah untuk memecahkan kuis sub-bab ${subBabUrutan}: "${quiz.problem}". Jangan langsung berikan jawaban akhir, bimbing saya memahami konsep dasarnya.`
                       )
                     }
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 dark:text-white hover:underline cursor-pointer"
                   >
                     <Sparkles className="w-3 h-3 text-blue-500" />
                     <span>Tanya Asisten AI Sokratik</span>
@@ -585,7 +585,7 @@ export default function SubBabCreativeQuiz({
             ) : (
               effectiveSelectedIdx !== null && (
                 <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-100 space-y-2">
-                  <div className="flex items-center gap-2 font-bold text-blue-800 dark:text-blue-300">
+                  <div className="flex items-center gap-2 font-bold text-blue-800 dark:text-white">
                     <Lightbulb className="w-4 h-4 text-blue-600" />
                     <span>Petunjuk Bimbingan Berpikir:</span>
                   </div>

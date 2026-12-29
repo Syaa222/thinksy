@@ -372,7 +372,7 @@ export default function GuruClassroomCalendarView({
           {toastMessage.type === "success" ? (
             <CheckCircle2 className="w-5 h-5 text-emerald-300 shrink-0" />
           ) : (
-            <Bell className="w-5 h-5 text-blue-300 shrink-0" />
+            <Bell className="w-5 h-5 text-white shrink-0" />
           )}
           <span>{toastMessage.text}</span>
           <button onClick={() => setToastMessage(null)} className="ml-2 hover:opacity-80 cursor-pointer">

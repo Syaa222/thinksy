@@ -115,7 +115,7 @@ export default function RuangUlanganSubjectChaptersView({
       <div className="rounded-3xl bg-slate-900 border border-slate-800 text-white p-6 sm:p-8 shadow-sm relative overflow-hidden">
         <div className="relative z-10 space-y-4 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-blue-600/20 text-blue-300 border border-blue-500/30 text-[11px] font-bold">
+            <span className="px-3 py-1 rounded-full bg-blue-600/20 text-white border border-blue-500/30 text-[11px] font-bold">
               ULANGAN HARIAN FORMATIF
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-medium">
@@ -128,7 +128,7 @@ export default function RuangUlanganSubjectChaptersView({
 
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
-              <SubjectIcon className="w-6 h-6 text-blue-400" />
+              <SubjectIcon className="w-6 h-6 text-white" />
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
@@ -142,11 +142,11 @@ export default function RuangUlanganSubjectChaptersView({
 
           <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-300 font-medium border-t border-slate-800">
             <div className="flex items-center gap-1.5">
-              <GraduationCap className="w-4 h-4 text-blue-400" />
+              <GraduationCap className="w-4 h-4 text-white" />
               <span>Total: <strong className="text-white">{semesterChapters.length} Bab Ulangan</strong></span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Award className="w-4 h-4 text-blue-400" />
+              <Award className="w-4 h-4 text-white" />
               <span>Standar Kelulusan: <strong className="text-white">KKM 75</strong></span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -174,7 +174,7 @@ export default function RuangUlanganSubjectChaptersView({
                     : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200/80"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isSelected ? "text-blue-400" : "text-slate-500"}`} />
+                <Icon className={`w-3.5 h-3.5 ${isSelected ? "text-white" : "text-slate-500"}`} />
                 <span>{subj.name}</span>
               </button>
             );

@@ -191,7 +191,7 @@ export default function RuangUjianSubjectsView({
       <div className="rounded-3xl bg-slate-900 border border-slate-800 text-white p-6 sm:p-8 shadow-sm relative overflow-hidden">
         <div className="relative z-10 space-y-4 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-blue-600/20 text-blue-300 border border-blue-500/30 text-[11px] font-bold">
+            <span className="px-3 py-1 rounded-full bg-blue-600/20 text-white border border-blue-500/30 text-[11px] font-bold">
               PENILAIAN SUMATIF RESMI SEKOLAH
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-medium">
@@ -204,7 +204,7 @@ export default function RuangUjianSubjectsView({
 
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
-              <GraduationCap className="w-6 h-6 text-blue-400" />
+              <GraduationCap className="w-6 h-6 text-white" />
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
@@ -223,11 +223,11 @@ export default function RuangUjianSubjectsView({
               <span>Waktu Terpantau Server</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <KeyRound className="w-4 h-4 text-blue-400" />
+              <KeyRound className="w-4 h-4 text-white" />
               <span>Akses Token Pengawas Ruang</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-blue-400" />
+              <ShieldCheck className="w-4 h-4 text-white" />
               <span>CBT Mode (Layar Penuh Otomatis)</span>
             </div>
           </div>
@@ -334,7 +334,7 @@ export default function RuangUjianSubjectsView({
                   onClick={() => handleOpenTokenModal(subj)}
                   className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition cursor-pointer shadow-xs flex items-center justify-center gap-2 group-hover:bg-blue-600"
                 >
-                  <KeyRound className="w-3.5 h-3.5 text-blue-300" />
+                  <KeyRound className="w-3.5 h-3.5 text-white" />
                   <span>Mulai Ujian {subj.name}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>

@@ -255,7 +255,7 @@ export default function UnifiedGlobalChatModal({
           {/* Header */}
           <div className="p-4 border-b border-slate-200 bg-white">
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-xl bg-[#0F172A] text-blue-400 flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-xl bg-[#0F172A] text-white flex items-center justify-center font-bold">
                 <MessageSquare className="w-4 h-4" />
               </div>
               <div>
@@ -495,7 +495,7 @@ export default function UnifiedGlobalChatModal({
                 {isSending ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
-                  <Send className="w-4 h-4 text-blue-300" />
+                  <Send className="w-4 h-4 text-white" />
                 )}
                 <span className="hidden sm:inline">Kirim</span>
               </button>

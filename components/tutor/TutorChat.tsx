@@ -163,7 +163,7 @@ export default function TutorChat({
           <div>
             <h3 className="text-xs font-black text-[#E9C77B] flex items-center gap-1 tracking-tight">
               <Sparkles className="w-3 h-3 text-[#E9C77B] animate-spin" style={{ animationDuration: "3s" }} />
-              thinksy AI {mode === "kuis" && <span className="text-[10px] text-blue-200 font-bold ml-1 px-1.5 py-0.2 rounded-md bg-blue-500/30 border border-blue-400/40">KUIS</span>}
+              thinksy AI {mode === "kuis" && <span className="text-[10px] text-white font-bold ml-1 px-1.5 py-0.2 rounded-md bg-blue-500/30 border border-blue-400/40">KUIS</span>}
             </h3>
             <p className="text-[10px] text-slate-300 font-medium">
               {mode === "kuis" ? "Bimbingan Sokratik Kuis • Anti-Kunci Jawaban" : "Panduan Step-by-Step Tanpa Kunci Jawaban"}
@@ -177,7 +177,7 @@ export default function TutorChat({
               className={`text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all ${
                 quizTokensLeft <= 1
                   ? "bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse"
-                  : "bg-blue-500/20 text-blue-300 border-blue-500/30"
+                  : "bg-blue-500/20 text-white border-blue-500/30"
               }`}
               title="Kuota bantuan AI dibatasi selama mengerjakan kuis"
             >

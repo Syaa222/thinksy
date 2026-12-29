@@ -939,7 +939,7 @@ export default function EditBabNormalScreen({
                 {isGeneratingChapterAi ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <Sparkles className="w-3.5 h-3.5 text-blue-300" />
+                  <Sparkles className="w-3.5 h-3.5 text-white" />
                 )}
                 <span>{isGeneratingChapterAi ? "Menyusun..." : "Generate Materi AI"}</span>
               </button>
@@ -1237,7 +1237,7 @@ export default function EditBabNormalScreen({
                                   {generatingMiniModuleId === m.id ? (
                                     <Loader2 className="w-3 h-3 animate-spin" />
                                   ) : (
-                                    <Sparkles className="w-3 h-3 text-blue-300" />
+                                    <Sparkles className="w-3 h-3 text-white" />
                                   )}
                                   <span>AI</span>
                                 </button>
@@ -1435,7 +1435,7 @@ export default function EditBabNormalScreen({
                   {isGeneratingBabQuiz ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Sparkles className="w-3.5 h-3.5 text-blue-300" />
+                    <Sparkles className="w-3.5 h-3.5 text-white" />
                   )}
                   <span>{isGeneratingBabQuiz ? "Membuat..." : "Generate AI"}</span>
                 </button>

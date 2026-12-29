@@ -203,7 +203,7 @@ function PenilaianSiswaInner() {
         {/* PAGE HEADER BAR */}
         <div className="bg-[#090D16] text-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs font-black">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-white border border-blue-500/30 text-xs font-black">
               <GraduationCap className="w-4 h-4" />
               <span>Portal Penilaian & Rapor Seluruh Guru</span>
             </div>
@@ -220,7 +220,7 @@ function PenilaianSiswaInner() {
               href="/guru"
               className="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-2 transition border border-slate-700 shadow-sm"
             >
-              <ArrowLeft className="w-4 h-4 text-blue-400" />
+              <ArrowLeft className="w-4 h-4 text-white" />
               <span>Dashboard Utama</span>
             </Link>
           </div>
@@ -401,7 +401,7 @@ function PenilaianSiswaInner() {
                     <div>
                       <h3 className="text-base font-black text-white flex items-center gap-2">
                         <span>{selectedStudent.nama}</span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-white border border-blue-400/30">
                           {selectedStudent.namaKelas}
                         </span>
                       </h3>
@@ -414,7 +414,7 @@ function PenilaianSiswaInner() {
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="bg-slate-800/80 px-3.5 py-2 rounded-xl text-center border border-slate-700">
                       <div className="text-[10px] text-slate-400 font-bold uppercase">Rata-rata</div>
-                      <div className="text-sm font-black text-blue-400">{selectedStudent.skorRataRata}%</div>
+                      <div className="text-sm font-black text-white">{selectedStudent.skorRataRata}%</div>
                     </div>
                     <div className="bg-slate-800/80 px-3.5 py-2 rounded-xl text-center border border-slate-700">
                       <div className="text-[10px] text-slate-400 font-bold uppercase">Streak</div>
@@ -425,7 +425,7 @@ function PenilaianSiswaInner() {
                     </div>
                     <div className="bg-slate-800/80 px-3.5 py-2 rounded-xl text-center border border-slate-700">
                       <div className="text-[10px] text-slate-400 font-bold uppercase">Poin XP</div>
-                      <div className="text-sm font-black text-blue-400">{selectedStudent.poinXP} XP</div>
+                      <div className="text-sm font-black text-white">{selectedStudent.poinXP} XP</div>
                     </div>
                   </div>
                 </div>
@@ -476,7 +476,7 @@ function PenilaianSiswaInner() {
                         : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
                     }`}
                   >
-                    <Award className="w-4 h-4 text-blue-400" />
+                    <Award className="w-4 h-4 text-white" />
                     <span>💎 Poin & Lencana</span>
                   </button>
 
@@ -488,7 +488,7 @@ function PenilaianSiswaInner() {
                         : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
                     }`}
                   >
-                    <Bot className="w-4 h-4 text-blue-300" />
+                    <Bot className="w-4 h-4 text-white" />
                     <span>🤖 Diagnostik AI & Remedial</span>
                   </button>
                 </div>

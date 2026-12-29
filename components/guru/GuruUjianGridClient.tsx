@@ -345,7 +345,7 @@ export default function GuruUjianGridClient({
             href="/guru/ujian/kirim-soal"
             className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-blue-300" />
+            <Sparkles className="w-4 h-4 text-white" />
             <span>Generate & Kirim Soal Ujian</span>
           </Link>
         </div>
@@ -837,7 +837,7 @@ export default function GuruUjianGridClient({
                           href={`/guru/ujian/kirim-soal?tingkat=${room.tingkat}`}
                           className={`w-full py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition shadow-xs ${room.accentBtn}`}
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-blue-300" />
+                          <Sparkles className="w-3.5 h-3.5 text-white" />
                           <span>Generate & Upload Soal Kelas {room.roman}</span>
                         </Link>
                       ) : (

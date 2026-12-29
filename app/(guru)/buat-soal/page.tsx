@@ -195,8 +195,8 @@ export default function AIQuestionGeneratorPage() {
         {/* Title Card */}
         <div className="rounded-3xl bg-[#090D16] border border-slate-800 p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
           <div className="relative space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-bold border border-blue-400/30">
-              <Bot className="w-4 h-4 text-blue-300" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-white text-xs font-bold border border-blue-400/30">
+              <Bot className="w-4 h-4 text-white" />
               <span>Generator Bacaan Bab Panjang & Paket Soal Sokratik</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -391,7 +391,7 @@ export default function AIQuestionGeneratorPage() {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-blue-300" />
+                    <Sparkles className="w-4 h-4 text-white" />
                     <span>
                       {mode === "materi"
                         ? "Generate Modul Bacaan Lengkap"

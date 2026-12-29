@@ -425,7 +425,7 @@ export default function AiQuestionGeneratorModal({
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-blue-300" />
+                  <Sparkles className="w-4 h-4 text-white" />
                   <span>Generate Soal Sekarang</span>
                 </>
               )}

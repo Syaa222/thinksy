@@ -189,7 +189,7 @@ export default function ReviewSoalEksplorasiPage() {
         {/* Toast Notification */}
         {notification && (
           <div className="fixed top-5 right-5 z-50 flex items-center gap-3 bg-[#0F172A] text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-blue-500/40 animate-in fade-in slide-in-from-top duration-200">
-            <CheckCircle2 className="w-5 h-5 text-blue-400 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-white shrink-0" />
             <span className="text-xs font-bold">{notification}</span>
             <button onClick={() => setNotification(null)} className="text-slate-400 hover:text-white ml-2">
               <X className="w-4 h-4" />
@@ -347,7 +347,7 @@ export default function ReviewSoalEksplorasiPage() {
                         </div>
 
                         {option.benar && (
-                          <span className="text-[9px] bg-[#0F172A] text-blue-400 font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1 uppercase tracking-wider">
+                          <span className="text-[9px] bg-[#0F172A] text-white font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1 uppercase tracking-wider">
                             <Check className="w-3 h-3 stroke-[3]" /> KUNCI JAWABAN
                           </span>
                         )}
@@ -399,7 +399,7 @@ export default function ReviewSoalEksplorasiPage() {
                         onClick={() => handlePublish(currentQ.id)}
                         className="w-full py-3 px-4 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-blue-400" />
+                        <CheckCircle2 className="w-4 h-4 text-white" />
                         <span>Terbitkan</span>
                       </button>
 
@@ -514,7 +514,7 @@ export default function ReviewSoalEksplorasiPage() {
                   type="submit"
                   className="flex-1 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-extrabold flex items-center justify-center gap-2"
                 >
-                  <Save className="w-4 h-4 text-blue-400" />
+                  <Save className="w-4 h-4 text-white" />
                   <span>Simpan Revisi</span>
                 </button>
               </div>

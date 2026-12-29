@@ -433,11 +433,11 @@ export default function GamesHubModal({
         <div className="relative bg-[#090D16] text-white px-6 py-5 border-b border-slate-800">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-blue-400 text-slate-950 flex items-center justify-center font-black text-xl shadow-md">
+              <div className="w-10 h-10 rounded-2xl bg-[#5574EA] hover:bg-[#4361D6] text-white flex items-center justify-center font-black text-xl shadow-md">
                 <Gamepad2 className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-blue-400">
+                <span className="text-[10px] font-black uppercase tracking-widest text-white">
                   THINKSY GAME HUB
                 </span>
                 <h3 className="text-lg font-black text-white">
@@ -704,9 +704,9 @@ export default function GamesHubModal({
                   <button
                     onClick={handleClaimReward}
                     disabled={isClaiming || score === 0}
-                    className="w-full py-3.5 rounded-2xl bg-blue-500 hover:bg-blue-400 text-slate-950 font-black text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full py-3.5 rounded-2xl bg-blue-500 hover:bg-[#5574EA] hover:bg-[#4361D6] text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
-                    <Award className="w-5 h-5 text-blue-200" />
+                    <Award className="w-5 h-5 text-white" />
                     <span>
                       {isClaiming
                         ? "Menyimpan ke Akun..."

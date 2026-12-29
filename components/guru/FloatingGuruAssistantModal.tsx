@@ -280,13 +280,13 @@ export default function FloatingGuruAssistantModal() {
             {/* Modal Header Bar */}
             <div className="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between border-b border-slate-800 shrink-0">
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-2xl bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-extrabold shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-blue-500/20 border border-blue-500/40 text-white flex items-center justify-center font-extrabold shrink-0">
                   <Bot className="w-6 h-6" />
                 </div>
                 <div>
                   <h1 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
                     <span>ASISTEN KHUSUS GURU: AI PEMBUAT SOAL & CATATAN</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-white border border-blue-500/30">
                       FULL-SCREEN MODAL
                     </span>
                   </h1>
@@ -454,12 +454,12 @@ export default function FloatingGuruAssistantModal() {
                       >
                         {isGenerating ? (
                           <>
-                            <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                            <Loader2 className="w-4 h-4 animate-spin text-white" />
                             <span>Gemini AI Sedang Menyusun Soal...</span>
                           </>
                         ) : (
                           <>
-                            <Zap className="w-4 h-4 text-blue-400" />
+                            <Zap className="w-4 h-4 text-white" />
                             <span>Hasilkan Soal AI Sekarang</span>
                           </>
                         )}
@@ -646,7 +646,7 @@ export default function FloatingGuruAssistantModal() {
                         type="submit"
                         className="w-full py-3 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
                       >
-                        <Save className="w-4 h-4 text-blue-400" />
+                        <Save className="w-4 h-4 text-white" />
                         <span>Simpan Catatan Guru</span>
                       </button>
                     </form>

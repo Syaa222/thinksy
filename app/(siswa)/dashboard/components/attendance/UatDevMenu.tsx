@@ -95,7 +95,7 @@ export default function UatDevMenu({
           onClick={() => handleToggleMinimize(false)}
           className={`group flex items-center gap-2 px-3 py-2 rounded-full border shadow-xl backdrop-blur-md transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 ${
             mockTime
-              ? "bg-blue-950/90 text-blue-200 border-blue-500/60 shadow-blue-950/40 ring-2 ring-blue-400/30"
+              ? "bg-blue-950/90 text-white border-blue-500/60 shadow-blue-950/40 ring-2 ring-blue-400/30"
               : "bg-[#0F172A]/90 hover:bg-[#0F172A] text-slate-200 border-slate-700/80 hover:border-slate-500 shadow-slate-950/50"
           }`}
           title="Klik untuk membuka Pengaturan Simulasi Jam Presensi (UAT)"
@@ -103,7 +103,7 @@ export default function UatDevMenu({
           <div className="relative flex items-center justify-center">
             <Timer
               className={`w-4 h-4 shrink-0 transition-transform group-hover:rotate-12 ${
-                mockTime ? "text-blue-400 animate-pulse" : "text-emerald-400"
+                mockTime ? "text-white animate-pulse" : "text-emerald-400"
               }`}
             />
             <span
@@ -116,7 +116,7 @@ export default function UatDevMenu({
           <div className="flex items-center gap-1.5 text-xs font-semibold">
             {mockTime ? (
               <>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-blue-400">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-white">
                   UAT:
                 </span>
                 <span className="text-white font-extrabold">{mockTime} WIB</span>
@@ -139,7 +139,7 @@ export default function UatDevMenu({
           {/* Header Card dengan Tombol Minimize */}
           <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-lg bg-blue-500/20 text-white border border-blue-500/30 flex items-center justify-center shrink-0">
                 <Timer className="w-3.5 h-3.5" />
               </div>
               <div>
@@ -220,7 +220,7 @@ export default function UatDevMenu({
           <div className="flex items-center justify-between pt-1 border-t border-slate-800 text-[11px]">
             {mockTime ? (
               <>
-                <span className="flex items-center gap-1.5 text-blue-300 font-extrabold text-[11px]">
+                <span className="flex items-center gap-1.5 text-white font-extrabold text-[11px]">
                   <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
                   Simulasi: {mockTime} WIB
                 </span>

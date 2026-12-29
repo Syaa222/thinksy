@@ -872,12 +872,12 @@ export default function ExamRoomClient({
             >
               {isStartingExam ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
                   <span>Mempersiapkan Lembar Ujian...</span>
                 </>
               ) : (
                 <>
-                  <PlayCircle className="w-4 h-4 text-blue-400" />
+                  <PlayCircle className="w-4 h-4 text-white" />
                   <span>Mulai Kerjakan Ujian Sekarang</span>
                 </>
               )}
@@ -978,7 +978,7 @@ export default function ExamRoomClient({
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-black transition shadow-xs"
               >
-                <BookOpen className="w-3.5 h-3.5 text-blue-400" />
+                <BookOpen className="w-3.5 h-3.5 text-white" />
                 <span>Beranda Siswa</span>
               </Link>
             </div>
@@ -1177,7 +1177,7 @@ export default function ExamRoomClient({
               href="/dashboard"
               className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer"
             >
-              <BookOpen className="w-4 h-4 text-blue-400" />
+              <BookOpen className="w-4 h-4 text-white" />
               <span>Kembali ke Beranda Siswa</span>
             </Link>
 
@@ -1329,10 +1329,10 @@ export default function ExamRoomClient({
               className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl font-mono text-xs sm:text-sm font-black tracking-wider shadow-inner transition duration-300 border ${
                 isTimerWarning
                   ? "bg-rose-600 text-white border-rose-700 animate-pulse"
-                  : "bg-[#0F172A] text-blue-400 border-slate-800"
+                  : "bg-[#0F172A] text-white border-slate-800"
               }`}
             >
-              <Clock className={`w-3.5 h-3.5 ${isTimerWarning ? "text-white" : "text-blue-400"}`} />
+              <Clock className="w-3.5 h-3.5 text-white" />
               <span>{formatTime(remainingSeconds)}</span>
             </div>
 
@@ -1602,7 +1602,7 @@ export default function ExamRoomClient({
                 let bgStyle =
                   "bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-slate-200";
                 if (isFlagged) {
-                  bgStyle = "bg-blue-400 text-slate-950 font-black border-blue-500 shadow-2xs";
+                  bgStyle = "bg-[#5574EA] hover:bg-[#4361D6] text-white font-black border-blue-500 shadow-2xs";
                 } else if (isAnswered) {
                   bgStyle = "bg-blue-600 text-white font-black border-blue-700 shadow-2xs";
                 }
@@ -1656,7 +1656,7 @@ export default function ExamRoomClient({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-blue-400 text-slate-950 flex items-center justify-center shadow-xs font-black">
+                      <div className="w-8 h-8 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white flex items-center justify-center shadow-xs font-black">
                         <Sparkles className="w-4 h-4 text-slate-900" />
                       </div>
                       <div>
@@ -1684,7 +1684,7 @@ export default function ExamRoomClient({
                     onClick={() => setIsSocraticDrawerOpen(true)}
                     className="w-full py-3.5 px-4 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition shadow-sm hover:shadow-md cursor-pointer group"
                   >
-                    <Sparkles className="w-4 h-4 text-blue-400 group-hover:scale-110 transition-transform" />
+                    <Sparkles className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
                     <span>Buka Bantuan Sokratik</span>
                   </button>
 
@@ -1726,7 +1726,7 @@ export default function ExamRoomClient({
                     <div>
                       <h4 className="text-xs font-black text-[#E9C77B] flex items-center gap-1 tracking-tight">
                         <Sparkles className="w-3 h-3 text-[#E9C77B] animate-spin" style={{ animationDuration: "3s" }} />
-                        thinksy AI <span className="text-[10px] text-blue-200 font-bold ml-1 px-1.5 py-0.2 rounded-md bg-blue-500/30 border border-blue-400/40">KUIS</span>
+                        thinksy AI <span className="text-[10px] text-white font-bold ml-1 px-1.5 py-0.2 rounded-md bg-blue-500/30 border border-blue-400/40">KUIS</span>
                       </h4>
                       <p className="text-[10px] text-slate-300 font-medium">Bimbingan Sokratik Kuis • Anti-Kunci Jawaban</p>
                     </div>
@@ -1737,7 +1737,7 @@ export default function ExamRoomClient({
                       className={`text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all ${
                         quizTokensLeft <= 1
                           ? "bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse"
-                          : "bg-blue-500/20 text-blue-300 border-blue-500/30"
+                          : "bg-blue-500/20 text-white border-blue-500/30"
                       }`}
                       title="Kuota token AI dibatasi selama kuis berlangsung"
                     >
@@ -1947,7 +1947,7 @@ export default function ExamRoomClient({
 
                 let bgStyle = "bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200";
                 if (isFlagged) {
-                  bgStyle = "bg-blue-400 text-slate-950 font-black border-blue-500 shadow-xs";
+                  bgStyle = "bg-[#5574EA] hover:bg-[#4361D6] text-white font-black border-blue-500 shadow-xs";
                 } else if (isAnswered) {
                   bgStyle = "bg-blue-600 text-white font-black border-blue-700 shadow-xs";
                 }

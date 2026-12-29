@@ -710,8 +710,8 @@ export default function AdminRuangUjianLivePanel({
           {showWebhookGuide && (
             <div className="p-4 rounded-2xl bg-slate-900 text-slate-100 space-y-2.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-black text-blue-300 flex items-center gap-1.5">
-                  <Webhook className="w-4 h-4" />
+                <div className="font-black text-white flex items-center gap-1.5">
+                  <Webhook className="w-4 h-4 text-white" />
                   <span>Endpoint Webhook Pembayaran (Untuk Tim Web App Pembayaran)</span>
                 </div>
                 <button
@@ -734,7 +734,7 @@ export default function AdminRuangUjianLivePanel({
               </div>
               <p className="text-[11px] text-slate-300 leading-relaxed">
                 Saat siswa menyelesaikan pembayaran di web app pembayaran, kirim HTTP{" "}
-                <code className="px-1.5 py-0.5 rounded bg-white/10 text-blue-200 font-mono">POST /api/integrasi/pembayaran</code>{" "}
+                <code className="px-1.5 py-0.5 rounded bg-white/10 text-white font-mono">POST /api/integrasi/pembayaran</code>{" "}
                 dengan header{" "}
                 <code className="px-1.5 py-0.5 rounded bg-white/10 text-sky-200 font-mono">x-api-key</code>{" "}
                 (atur env <code className="font-mono text-emerald-300">PAYMENT_WEBHOOK_API_KEY</code> di server). Kartu Ujian & Password siswa otomatis aktif di dashboard siswa.
@@ -849,8 +849,8 @@ x-api-key: THINKSY-PAY-2026-SECRET
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-blue-300 font-mono text-xs font-black tracking-wider">
-                        <Key className="w-3 h-3" />
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-black tracking-wider">
+                        <Key className="w-3 h-3 text-white" />
                         <span>{st.password_ujian || "-"}</span>
                       </div>
                       <div className="flex items-center gap-1">
@@ -1001,8 +1001,8 @@ x-api-key: THINKSY-PAY-2026-SECRET
                   {/* LIVE ROLLING TOKEN BOX (5 MENIT) */}
                   <div className="p-3.5 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                        <Key className="w-3 h-3 text-blue-400" />
+                      <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-300 uppercase tracking-wider">
+                        <Key className="w-3 h-3 text-white" />
                         <span>
                           {ex.rolling_token
                             ? "Token Dinamis (Ganti Tiap 5 Menit)"
@@ -1010,11 +1010,11 @@ x-api-key: THINKSY-PAY-2026-SECRET
                         </span>
                       </div>
                       <div className="flex items-center gap-3 mt-1">
-                        <span className="text-2xl font-mono font-black tracking-[0.2em] text-blue-300">
+                        <span className="text-2xl font-mono font-black tracking-[0.2em] text-white">
                           {ex.liveToken}
                         </span>
                         {ex.rolling_token && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/10 text-[11px] font-mono font-bold text-sky-300">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/10 text-[11px] font-mono font-bold text-white">
                             <Clock className="w-3 h-3" />
                             <span>{formatCountdown(rem)}</span>
                           </span>
@@ -1039,7 +1039,7 @@ x-api-key: THINKSY-PAY-2026-SECRET
                         type="button"
                         disabled={busyId === `rot-${ex.id}`}
                         onClick={() => handleRotateToken(ex.id)}
-                        className="px-3 py-1.5 rounded-xl bg-blue-400 hover:bg-blue-300 text-slate-950 text-xs font-black flex items-center gap-1.5 transition cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white text-xs font-black flex items-center gap-1.5 transition cursor-pointer"
                       >
                         <RefreshCw
                           className={`w-3.5 h-3.5 ${

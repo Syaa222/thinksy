@@ -144,7 +144,7 @@ export default function KartuUjianModal({
         <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-              <IdCard className="w-5 h-5 text-blue-300" />
+              <IdCard className="w-5 h-5 text-white" />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-base font-black tracking-tight uppercase truncate">
@@ -225,8 +225,8 @@ export default function KartuUjianModal({
           {card.eligible && card.password_ujian ? (
             <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
-                  <Key className="w-3.5 h-3.5 text-blue-400" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 flex items-center gap-1.5">
+                  <Key className="w-3.5 h-3.5 text-white" />
                   <span>Password Kartu Ujian (Pribadi)</span>
                 </span>
                 <button
@@ -242,7 +242,7 @@ export default function KartuUjianModal({
                   <span>{copied ? "Tersalin" : "Salin"}</span>
                 </button>
               </div>
-              <div className="text-center py-1 font-mono text-xl sm:text-2xl font-black tracking-[0.18em] sm:tracking-[0.25em] text-blue-300 break-all">
+              <div className="text-center py-1 font-mono text-xl sm:text-2xl font-black tracking-[0.18em] sm:tracking-[0.25em] text-white break-all">
                 {card.password_ujian}
               </div>
               <p className="text-[11px] text-slate-300 text-center">

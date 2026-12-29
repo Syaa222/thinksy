@@ -288,7 +288,7 @@ export default function GuruClassroomHomeView({
                       <p className="text-xs text-blue-100 font-medium truncate">
                         {cls.section}
                       </p>
-                      <p className="text-[11px] text-blue-200">
+                      <p className="text-[11px] text-white">
                         {cls.room}
                       </p>
                     </div>

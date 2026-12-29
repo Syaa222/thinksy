@@ -604,7 +604,7 @@ function GuruBuatUjianContent() {
                 onClick={() => setIsAiModalOpen(true)}
                 className="px-4 py-2.5 rounded-xl bg-[#5574EA] hover:bg-[#4361D6] text-white font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm active:scale-98"
               >
-                <Sparkles className="w-4 h-4 text-blue-300" />
+                <Sparkles className="w-4 h-4 text-white" />
                 <span>Buat Soal AI Sesuai Bab</span>
               </button>
 
@@ -622,7 +622,7 @@ function GuruBuatUjianContent() {
                 onClick={handleAddQuestion}
                 className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs"
               >
-                <Plus className="w-4 h-4 text-blue-400" />
+                <Plus className="w-4 h-4 text-white" />
                 <span>+ Soal Manual</span>
               </button>
             </div>

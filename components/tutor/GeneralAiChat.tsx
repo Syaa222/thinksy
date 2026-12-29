@@ -346,12 +346,12 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
                   onClick={() => setActiveSessionId(s.id)}
                   className={`group flex items-center justify-between p-3 rounded-xl cursor-pointer text-xs transition duration-150 ${
                     isActive
-                      ? "bg-slate-800 text-blue-400 font-bold border border-slate-700 shadow-xs"
+                      ? "bg-slate-800 text-white font-bold border border-slate-700 shadow-xs"
                       : "text-slate-300 hover:bg-slate-800/60 hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate pr-1">
-                    <MessageSquare className={`w-4 h-4 shrink-0 ${isActive ? "text-blue-400" : "text-slate-400"}`} />
+                    <MessageSquare className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : "text-slate-400"}`} />
                     <span className="truncate font-medium">{s.title}</span>
                   </div>
                   <button
@@ -370,7 +370,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
         {/* Footer Sidebar */}
         <div className="pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between px-1 shrink-0">
           <div className="flex items-center gap-2 truncate pr-1">
-            <div className="w-6 h-6 rounded-md bg-slate-800 text-blue-400 font-black text-[10px] flex items-center justify-center border border-slate-700 shrink-0">
+            <div className="w-6 h-6 rounded-md bg-slate-800 text-white font-black text-[10px] flex items-center justify-center border border-slate-700 shrink-0">
               {userInitials}
             </div>
             <span className="font-semibold text-slate-300 truncate max-w-[100px]">
@@ -401,7 +401,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
             <div>
               <h3 className="text-sm font-black text-[#E9C77B] flex items-center gap-2">
                 <span>✨ thinksy AI</span>
-                <span className="text-[10px] font-bold bg-blue-400/10 text-blue-200 border border-blue-300/30 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold bg-blue-400/10 text-white border border-blue-300/30 px-2 py-0.5 rounded-full">
                   Asisten Belajar Pintar
                 </span>
               </h3>
@@ -413,7 +413,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
 
           <div className="flex items-center gap-2">
             {remainingQuota !== null && (
-              <span className="text-xs font-bold text-blue-200 bg-blue-400/10 border border-blue-300/30 px-3 py-1 rounded-full">
+              <span className="text-xs font-bold text-white bg-blue-400/10 border border-blue-300/30 px-3 py-1 rounded-full">
                 Sisa Kuota: {remainingQuota}/20
               </span>
             )}
@@ -471,7 +471,7 @@ export default function GeneralAiChat({ studentName }: GeneralAiChatProps) {
                           <FileText className="w-5 h-5" />
                         </div>
                         <div className="truncate">
-                          <p className="font-extrabold text-xs text-blue-400 truncate">{msg.attachment.name || "Dokumen.pdf"}</p>
+                          <p className="font-extrabold text-xs text-white truncate">{msg.attachment.name || "Dokumen.pdf"}</p>
                           <p className="text-[10px] text-slate-300">Dokumen PDF • {msg.attachment.size || "PDF"}</p>
                         </div>
                       </div>

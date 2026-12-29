@@ -565,7 +565,7 @@ export default function GuruKelolaSiswaPage() {
         {/* Reminder Toast */}
         {reminderToast && (
           <div className="fixed bottom-8 right-8 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 text-xs font-bold flex items-center gap-3 animate-in slide-in-from-bottom-4 duration-200">
-            <Bell className="w-4 h-4 text-blue-400 animate-bounce" />
+            <Bell className="w-4 h-4 text-white animate-bounce" />
             <span>{reminderToast}</span>
           </div>
         )}
